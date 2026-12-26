@@ -586,6 +586,7 @@ def main():
         s = new_scene(spec, q, res)
         s.render.use_simplify = True      # no picture bigger than a shot can show: the scans' own are 8192 px, and a street full of them is 11 GB
         s.cycles.texture_limit_render = "2048" if spec.get("outdoor") else "4096"
+        s.cycles.debug_use_compact_bvh = bool(spec.get("outdoor"))   # (a street peaks at 12 GB without it)
         if a.gpu and enable_gpu():
             s.cycles.device = "GPU"
         build_house(specs, room_id)

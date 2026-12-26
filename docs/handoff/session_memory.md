@@ -6,17 +6,29 @@
 **Read `docs/art_direction.md` next: the look every room and body is now held to.**
 
 ## The Waterline pass (2026-12-26 on: read this first)
-Branch `claude/confident-lamport-95dbap` (not merged; the game's own rooms are untouched until the slice
-is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art direction, one vertical slice
-(hall, parlour, library, Herengracht), then roll out.
+Branch `claude/confident-lamport-95dbap` (not merged). The brief is `docs/handoff/polish_session_prompt.md`: door,
+art direction, one vertical slice (hall, parlour, library, Herengracht), then roll out.
 - **The parlour door: fixed and played through with real keys** (`tools/dev/play_keys.py`; 16/16, was
   stuck). Cause: walking into a door only leaned it ajar and braced him. Walking and running open doors now;
   only sneaking leans.
-- **Three target frames** (parlour `a`, hall `b`, Herengracht `c`): made by `tools/citygen/canal_house.py`,
-  `tools/blender/manor*.py`. The user on them: interiors "look great"; the street needed ruin, then
-  buildings behind the bridge ("it's a tight smaller city"): the Golden Bend. Final OK on the set not yet given.
-- **ALWAYS set `DW_ROOMS=<dir>/` when running `canal_house.py`** until the slice is approved: without it the
-  new specs overwrite the game's rooms, whose plates are still the old ones.
+- **He and the three target frames are approved** (the user, 2026-12-26: "Approve him and frames"): parlour `a`,
+  hall `b`, Herengracht `c`.
+- **The slice** is `tools/citygen/canal_house.py`: it takes the four rooms' specs and dresses them; running it on
+  its own output changes nothing. `build_city.py` runs it last. To try something without touching the game, set
+  `DW_ROOMS=<dir>/`. New: the library (a wall of books, a wall map with the water's hours in crayon, stuffed
+  parrots, and the Rembrandt stolen in Boston in 1990, a real one out of copyright), the hall's other two cameras,
+  the parlour's `b` and `c`, and three street cameras that all look west, so left and right never flip.
+- **The user on the street's props:** the first ambulance, posts and body bags looked "like fake claymation".
+  They are now `hero_props.py` (scans fetched `full`, real livery, seams, glass) and `wrack.py` (what floats).
+  The rule is in `docs/art_direction.md`, "Nothing near the lens is a smooth box". **Every older vehicle, tram, bus,
+  stall, tent and barrier in the other districts is still the old kind: replace them as each room comes up.**
+- **ONE BLENDER AT A TIME, and nothing else beside a street.** A street peaks at 12 GB of the 15; a second Blender
+  killed two final renders, three engine tests beside one killed a third. Take a lock (`flock <file> blender ...`). Pictures are capped at 2048 px outdoors for the same reason.
+- **What a final costs here** (2048x1152, 44 samples, 4 cores): a street shot 11 to 13 min, a library shot 20, a
+  light grid 3 to 7 a room. `DW_NO_GRID=1` skips the grid while looking.
+- **Look at finals at full size before packing:** the pale tide line, the split trunk and the confetti only showed there.
+- **Plates are JPEG now** (`<shot>_color.jpg`, quality 95, 4:4:4; about a quarter of the PNG): the engine reads
+  either, JPEG first. `depth_pack.py --png` for lossless, `--prune` drops what the spec no longer names.
 - **Rooms light people for real** (`"lighting": "physical"`, `engine/src/game_light.cpp`): the painter's own
   lamps, a probe per shot and a light grid per room (`render_rooms.py --light-only`). `people_power` on a
   lamp: it lights people but not the painting (a window that only glows in the picture).
@@ -40,14 +52,9 @@ is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art di
     size of the one the grips were fitted to: overlay the outlines first (`gunfit.py`).
   - Measure distance to a surface, not to its corners: his bald crown was a hairline test against a coarse
     patch's points. A shadow baked under a hanging arm stays when the arm lifts (`paint.finish(shade=)`).
-- **Tests at this point:** `dw_tests` 231 passed; `--walkthrough` 255 trials, 0 failed; `--shoottest` 432 of
-  432 hit (it needs `--room dam --shoottest <report file>`: in the hall it fires nothing and still "passes"); tool suites
-  pass. `--doortest`, `--wandertest` and the 97-setup `--capture` not re-run since the cast was rebuilt.
-- **Known flaws:** the pistol
-  reload's left arm goes 8 mm deeper into the coat than the old body's; the hall's hanging coats look like
-  robes; the live fire effect needs a rebuild; the `waterpoort` tunnel would be under water at this level.
-- **Next:** the user's OK on the three frames, then the rest of the slice: the library, the other cameras and
-  the peeks of the hall, parlour and Herengracht, their specs and plates into the game.
+- **Tests at this point:** `dw_tests` 234 passed. On the slice's final layouts: `--walkthrough` 255 trials, 0 failed,
+  0 flips; `--doortest` 956 tries, 1 failed (`metro_centraal board_train_1`, a train door untouched by this pass);
+  `--wandertest` clean.
 - **State before this pass** (branch `claude/bold-planck-j88j0x`, contained in this one): the notes below.
 
 ## The bug pass (2026-11-21: read this first)
