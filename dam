@@ -1,0 +1,11 @@
+BEHIND dist   2.0 bearing  160.0 delay 0.00 aim chest fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.00 aim head  fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.00 aim legs  fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.12 aim chest fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.12 aim head  fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.12 aim legs  fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.35 aim chest fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.35 aim head  fired 1 hit 0
+BEHIND dist   2.0 bearing  160.0 delay 0.35 aim legs  fired 1 hit 0
+KNOCKBACK pistol, three rounds at the chest: distance 4.4134 m, 4.62618, 4.31868, 4.68417 reeling, then 4.68494 m
+gang: 9 setups, 0 shots, 0 hit (0%)

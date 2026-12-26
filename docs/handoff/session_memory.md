@@ -29,6 +29,16 @@ is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art di
   - Skip nothing silently: a gear file the loader refused just showed the old model. It logs an error now.
   - The painting's normals must be measured over the depth plate's own pixels, or shadows come out striped.
   - Two bakes at a time is what four cores take; him at 3072 px is 14 minutes, a Drowned 5.
+  - A body region is a name: never interpolate it (`dwc.set_regions`). A licensed gun is never quite the
+    size of the one the grips were fitted to: overlay the outlines first (`gunfit.py`).
+- **Tests at this point:** `dw_tests` 228 passed; `--walkthrough` 255 trials, 0 failed; `--shoottest` 432 of
+  432 hit (it needs `--room dam --shoottest 1`: in the hall it fires nothing and still "passes"); tool suites
+  pass. `--doortest`, `--wandertest` and the 97-setup `--capture` not re-run since the cast was rebuilt.
+- **Known flaws:** a little skin shows through his left glove; a thin gap in the locs by the knot; the pistol
+  reload's left arm goes 8 mm deeper into the coat than the old body's; the hall's hanging coats look like
+  robes; the live fire effect needs a rebuild; the `waterpoort` tunnel would be under water at this level.
+- **Next:** the user's OK on the three frames, then the rest of the slice: the library, the other cameras and
+  the peeks of the hall, parlour and Herengracht, their specs and plates into the game.
 - **State before this pass** (branch `claude/bold-planck-j88j0x`, contained in this one): the notes below.
 
 ## The bug pass (2026-11-21: read this first)

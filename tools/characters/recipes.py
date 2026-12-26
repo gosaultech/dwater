@@ -899,7 +899,10 @@ def pieter(base):
     sc.keep_clear(jersey, jeans, 0.005)
     el, wr = jt["elb_r"], jt["wri_r"]
     # the right sleeve gone from the elbow; the belly burst open under the hem
-    on_arm = lambda V: seg(V, el + (el - wr) * 0.3, wr - (el - wr) * 0.3)[0] < seg(V, [0.02, waist - 0.1, 0.0], [0.02, neck_y, 0.0])[0] * 0.55
+    follows = sc.weights_of(jersey, nj)      # (which cloth is sleeve: what hangs on the arm's bones, not what is near them)
+    of_arm = follows[:, [J["sho_r"], J["elb_r"], J["wri_r"], *range(max(J.values()) + 1, nj)]].sum(1)
+    cloth_at = tree(coords(jersey.data))
+    on_arm = lambda V: (of_arm[nearest(cloth_at, V)] > 0.5) & (V[:, 0] > 0)
     sleeve = sc.tear(jersey, lambda V: np.where(on_arm(V), el[1] + 0.035 - V[:, 1], -1.0), 0.03, 14)   # (the sleeve, not the flank beside it)
     sc.drop(sleeve)
     c = belly + np.array([-0.012, 0.045, 0.0])
