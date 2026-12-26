@@ -72,6 +72,37 @@ TEST(Doors, ALeanLetGoHalfwayStaysThere) {
     EXPECT_NEAR(l.angle, at, 0.01f);
 }
 
+TEST(Doors, LeaningDoesNotTakeAPushBack) {
+    // The play-test's "the door opens, but I can't go through": E pressed with the key still held.
+    Leaf l = door();
+    for (int f = 0; f < 10; ++f) { l.ease(1, 1.0f / 60); l.update(1.0f / 60); }   // not yet at the crack
+    l.push(1);
+    for (int f = 0; f < 60; ++f) { l.ease(1, 1.0f / 60); l.update(1.0f / 60); }   // pushing on all the while
+    EXPECT_TRUE(l.passable());
+    EXPECT_NEAR(l.angle, OPEN, 1e-3f);
+}
+
+TEST(Doors, APressNeverShutsItInHisFace) {
+    Leaf l = door();
+    EXPECT_FALSE(l.press_shuts(false));         // shut already
+    l.push(1);
+    EXPECT_TRUE(l.opening());
+    run(l, 0.4f);
+    EXPECT_TRUE(l.passable());
+    EXPECT_FALSE(l.press_shuts(false));         // still swinging: the second of two quick presses
+    run(l, 0.3f);
+    EXPECT_FALSE(l.opening());
+    EXPECT_FALSE(l.press_shuts(false));         // only just open
+    run(l, SETTLED);
+    EXPECT_TRUE(l.press_shuts(false));          // stood open, and he's standing: it shuts
+    EXPECT_FALSE(l.press_shuts(true));          // on his way through: never
+    l.shut_it();
+    run(l, 0.6f);
+    l.push(1);
+    run(l, 0.6f);
+    EXPECT_FALSE(l.press_shuts(false));         // counted afresh each time it opens
+}
+
 TEST(Doors, ShutItSlams) {
     Leaf l = door();
     l.push(1);

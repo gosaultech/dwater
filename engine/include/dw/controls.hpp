@@ -303,14 +303,21 @@ inline bool back_turn_shares_dodge(Scheme s) { return pad_button(s, ACT_DODGE) =
 // pushing the same way again (a re-grip, a keyboard player lifting a finger) doesn't count as
 // letting go: half a second at the centre still keeps the old frame, and for a second and a half
 // after a cut so does pushing the same way again, since that's him going on the way he was going,
-// not asking to turn round because the picture did. ELI5: a driver steers by the road, not by
+// not asking to turn round because the picture did. But a player who, once he has seen the new
+// picture, turns the stick clearly another way (or swaps one key for another without letting go) is
+// steering by what he now sees, so that takes the new camera at once: "up, to the door I can see"
+// must not walk him off sideways because the last picture called that way something else.
+// ELI5: a driver steers by the road, not by
 // whichever camera is filming the car; the film can cut all it likes.
 struct HeldFrame {
     static constexpr float TURN = 35.0f * DEG2RAD;   // the stick turned this far: a correction (or a new line)
     static constexpr float AGREE = 45.0f * DEG2RAD;  // cameras this close: a correction takes the new one
     static constexpr float GRACE = 0.5f;             // s at the centre that still counts as a re-grip
     static constexpr float AFTER_CUT = 1.5f;         // s after a cut that pushing the same way again still goes on
+    static constexpr float NEW_LINE = 60.0f * DEG2RAD;   // turned this far from where it was at the cut: he steers by the new picture
+    static constexpr float SEEN = 0.2f;              // s after a cut before he can have seen it: a turn before that was meant for the old one
     bool holding = false;
+    Vector2 at_cut{};     // the stick as it was when the new picture came up
     Vector2 fwd{0, -1};   // the camera's forward on the floor (x, z) the stick is read by; its right is (-fwd.y, fwd.x)
     Vector2 in{};         // the stick when the frame was taken or last corrected
     float idle = 0;       // s the stick has been at the centre
@@ -327,7 +334,7 @@ struct HeldFrame {
         const float l = std::hypot(v.x, v.y);
         return l < 1e-6f ? Vector2{0, -1} : Vector2{v.x / l, v.y / l};
     }
-    void take(Vector2 frame_fwd, Vector2 stick) { holding = kept = true; fwd = unit(frame_fwd); in = stick; idle = 0; }
+    void take(Vector2 frame_fwd, Vector2 stick) { holding = kept = true; fwd = unit(frame_fwd); in = at_cut = stick; idle = 0; }
     // Every frame. pushed: the stick asks for a gait (it isn't at the centre); cam: the camera's
     // forward on the floor now. Returns the forward to read the stick by.
     Vector2 update(float dt, Vector2 stick, bool pushed, Vector2 cam) {
@@ -351,6 +358,8 @@ struct HeldFrame {
             take(cam, stick);
             return fwd;
         }
+        if (since_cut < SEEN) at_cut = stick;
+        else if (angle(stick, at_cut) >= NEW_LINE) { take(cam, stick); return fwd; }
         if (angle(stick, in) > TURN) {
             if (angle(cam, fwd) <= AGREE) fwd = cam;
             in = stick;

@@ -462,3 +462,31 @@ TEST(HeldFrame, AReGripKeepsTheFrameButANewLineDoesNot) {
     for (int i = 0; i < 4; ++i) g.update(DT, {}, false, cam_b);
     EXPECT_LT(deg_between(g.update(DT, {1, 0}, true, cam_b), cam_b), 1.0f);   // flicked over to a new line
 }
+
+TEST(HeldFrame, SwappingKeysAfterACutSteersByTheNewPicture) {
+    // The parlour's hall door: he walks to it on A; the shot cuts to one where the door is straight up
+    // the screen; the player puts W down, then lets A go (never a frame with nothing held). By the old
+    // picture's directions W walked him off along the wall.
+    const Vector2 cam_a{-0.4f, 0.92f}, cam_c{0.89f, -0.46f};
+    const Vector2 a{-1, 0}, aw{-0.707f, 0.707f}, w{0, 1};
+    HeldFrame h;
+    Vector2 f = h.update(DT, a, true, cam_a);
+    for (int i = 0; i < 30; ++i) f = h.update(DT, a, true, cam_a);
+    const Vector2 went = stick_world(a, f);
+    for (int i = 0; i < 20; ++i) f = h.update(DT, a, true, cam_c);   // a third of a second: he sees the cut
+    EXPECT_LT(deg_between(stick_world(a, f), went), 1.0f);           // (held: straight on)
+    for (int i = 0; i < 4; ++i) f = h.update(DT, aw, true, cam_c);
+    for (int i = 0; i < 30; ++i) f = h.update(DT, w, true, cam_c);
+    EXPECT_LT(deg_between(stick_world(w, f), cam_c), 1.0f);          // up the screen he sees
+}
+
+TEST(HeldFrame, ATurnMeantForTheOldPictureStaysOnIt) {
+    // He was already turning as it cut: nobody can have seen the new picture within a tenth of a second.
+    const Vector2 down{0, -1}, right{1, 0}, cam_a{0, -1}, cam_b{0, 1};
+    HeldFrame h;
+    h.update(DT, down, true, cam_a);
+    for (int i = 0; i < 6; ++i) h.update(DT, down, true, cam_b);
+    Vector2 f{};
+    for (int i = 0; i < 60; ++i) f = h.update(DT, right, true, cam_b);   // held long after: it never swings round under him
+    EXPECT_LT(deg_between(f, cam_a), 1.0f);
+}

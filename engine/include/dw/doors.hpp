@@ -1,8 +1,8 @@
 // damned_waters/engine/include/dw/doors.hpp
 // Purpose: a door you open the way the modern Resident Evils let you: no loading screen, the
-// leaf is a real thing in the room. Walk into it gently and it eases ajar (lean on it to look
-// through the crack); press it, or run into it, and it swings open away from you; press at an
-// open door and you shut it, with a bang the Drowned hear. A Drowned that reaches a shut door
+// leaf is a real thing in the room. Walk or run into it, or press at it, and it swings open away
+// from you; sneak up against it and it eases ajar (lean on it to look through the crack); stand at
+// an open door and press, and you shut it, with a bang the Drowned hear. A Drowned that reaches a shut door
 // shoves it open. A double-acting leaf: it swings away from whoever pushes it.
 // Pure: the leaf's swing, its collider, and what it says (a creak, a slam). Unit-tested
 // (tests/test_doors.cpp).
@@ -25,6 +25,7 @@ constexpr float EASE_RATE = 0.55f;   // rad/s while he leans on it
 constexpr float OPEN_TIME = 0.5f;    // s, a push
 constexpr float CLOSE_TIME = 0.32f;  // s, pulled shut
 constexpr float THICK = 0.05f;       // m
+constexpr float SETTLED = 0.8f;      // s it has stood open before a press can shut it
 
 enum class Event { None, Creak, Opened, Slam };
 
@@ -40,6 +41,7 @@ struct Leaf {
     bool moving = false;
     bool closing = false;
     float lean = 0;           // still being leant on for this long (s): stop leaning and it stays put
+    float stood_open = 0;     // s since it swung wide
 
     // Where the leaf points now (unit), and its latch end.
     V2 dir() const { const float c = std::cos(angle), s = std::sin(angle); return {ux * c + nx * s, uz * c + nz * s}; }
@@ -47,6 +49,10 @@ struct Leaf {
     bool shut() const { return std::fabs(angle) < 0.03f; }
     bool ajar() const { return std::fabs(angle) >= 0.15f && std::fabs(angle) <= AJAR + 0.06f; }
     bool passable() const { return std::fabs(angle) >= PASSABLE; }
+    bool opening() const { return !closing && std::fabs(target) > AJAR + 0.01f && std::fabs(angle) < std::fabs(target) - 1e-3f; }
+    // Would a press shut it? Only a door that has stood open a moment, and never while he's on his
+    // way through it: a second press on the way in used to slam it in his face.
+    bool press_shuts(bool heading_in) const { return passable() && !opening() && !heading_in && stood_open >= SETTLED; }
     // Which side of the doorway a point is on: +1 the side n points away from (room a), -1 the far side.
     int side_of(float x, float z) const {
         const float mx = hx + ux * width / 2, mz = hz + uz * width / 2;
@@ -65,9 +71,10 @@ struct Leaf {
         closing = false;
     }
     // Leant on from `side` while the stick holds him against it (call it every frame he does): it
-    // creeps toward ajar and stops there; let go and it stays where it got to.
+    // creeps toward ajar and stops there; let go and it stays where it got to. A door already
+    // swinging open keeps swinging (leaning used to take a push back, and leave him stuck at the crack).
     void ease(int side, float dt) {
-        if (locked || std::fabs(angle) >= AJAR || (angle != 0 && (angle > 0) != (side > 0))) return;
+        if (locked || opening() || std::fabs(angle) >= AJAR || (angle != 0 && (angle > 0) != (side > 0))) return;
         target = float(side) * AJAR;
         rate = EASE_RATE;
         closing = false;
@@ -80,6 +87,7 @@ struct Leaf {
         closing = true;
     }
     Event update(float dt) {
+        stood_open = passable() && !closing ? stood_open + dt : 0.0f;
         if (rate == EASE_RATE && !closing) {   // leaning: it moves only while he leans
             if (lean <= 0) target = angle;
             lean -= dt;

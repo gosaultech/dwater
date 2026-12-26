@@ -165,6 +165,19 @@ DW_ROOT=/path/to/tree ../build/macos/damned_waters ...   # read rooms, plates an
 ../build/macos/damned_waters --fit870    # fit the hold on the 870 (arms, wrists, back; aiming, the cheek on the stock; the low ready; the reload), print it, exit
 ```
 
+**Playing it with real keys** (`tools/dev/play_keys.py`, Linux): starts the game on a virtual screen
+and presses W, A, S, D, E and Shift as a person would, steering by the picture and reacting a third
+of a second after a cut. The engine's own tests hold an exact stick, which once hid a door that no
+keyboard player could walk through. ELI5: the tests drive the car on rails; this puts a driver in it.
+
+```bash
+python3 tools/dev/play_keys.py --game <build>/damned_waters --plan parlour_door   # walk and run at it, with and without E
+python3 tools/dev/play_keys.py --game <build>/damned_waters --tour /tmp/tour      # hall, parlour and back, a picture at each stop
+```
+
+The long tests can be split over the cores: `DW_PART=0/4 ... --doortest a.txt` does the first quarter
+of the doors (also `--walkthrough`).
+
 `--fitgrips` takes a few minutes. `DW_FIT_ONLY=PISTOL_LEFT` (or a comma list: `PISTOL_RIGHT`,
 `PISTOL_LEFT`, `SHOTGUN_RIGHT`, `SHOTGUN_LEFT`, `MAG_LEFT`, `SHELL_LEFT`, `PISTOL_RIGHT_INDEXED`,
 `SHOTGUN_RIGHT_INDEXED`) refits just those grips and keeps the rest, `DW_FIT_QUICK=1` makes a fast
@@ -408,11 +421,13 @@ flat: the camera crew moves room to room, nobody has to change the scenery.
 
 - **Doors you push, RE9-style** (`include/dw/doors.hpp`, `src/game_house.cpp`). A door that leads
   somewhere is a real leaf in the room, drawn by the game over a picture painted with the doorway
-  open (Blender builds the room beyond, so an open door shows it). Walk gently into a shut door and
-  it eases ajar; keep leaning on it and the camera looks through the crack (each side of a door
+  open (Blender builds the room beyond, so an open door shows it). Walk or run
+  into a shut door, or press Cross at it, and it swings wide away from you. Sneak up against it and
+  it only eases ajar; keep leaning on it and the camera looks through the crack (each side of a door
   can have a `"peek"` shot in the room file, rendered like any other shot), with whatever is in
-  the next room moving there. Press Cross at it, or run into it, and it swings wide away from you;
-  Cross at an open door slams it shut, and the Drowned hear that. A locked door waits for its key.
+  the next room moving there. Stand at an open door and press Cross, and it slams shut, and the
+  Drowned hear that; pressed on the way through, or as it's still swinging, it does nothing (it used
+  to shut in his face). A locked door waits for its key.
   The leaf is double-acting: it swings away from whoever pushes it, like a saloon door with a temper.
 - **The Drowned follow him through the house.** They see him only with nothing in between (a wall
   or a shut door blocks the line), hear through walls at half the distance, and keep after a noise

@@ -89,6 +89,7 @@ public:
     // Drowned, seen from `shot` (empty: whichever shot covers him). Render and present after.
     void pose_still(float x, float z, float yaw_deg, const std::string& shot);
     void hold_stick(Vector2 m) { staged_in_ = m; }   // (--clip: play on with the stick held, as captures do)
+    std::string trace_line() const;   // one frame, for tools/dev/play_keys.py
     std::string where() const;                        // (--clip: the room, the shot and his heading, for the log)
     // The walk-through (game_walk.cpp): the stick held through every doorway and staircase, both
     // ways, walking and running; a line per try in `report`. Returns how many went wrong.
@@ -230,6 +231,7 @@ private:
     void enter_room(int r);                         // he's stepped into room r (seamless): its shots, lights, sound
     void stream_plates();                           // the plates of the shots near him, decoded in the background (dw/streaming.hpp)
     int room_index(const std::string& id) const;
+    Vector2 push_way() const;
     void update_doors(float dt, Vector2 want, float tilt);   // pushing, leaning, peeking, the stairs
     bool use_door(int room, const Interactable& it);  // Cross at a door: unlock, open, shut, or the stairs
     int doorway_of(int room, const std::string& door_id) const;

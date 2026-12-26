@@ -252,6 +252,10 @@ int main(int argc, char** argv) {
         }
     } else {
         if (!chose_room) game.open_title();
+        // DW_PLAY_TRACE=<file>: a line a frame of where he is, so a tool that presses real keys
+        // (tools/dev/play_keys.py) can see what its presses did.
+        std::FILE* trace = std::getenv("DW_PLAY_TRACE") ? std::fopen(std::getenv("DW_PLAY_TRACE"), "w") : nullptr;
+        double played = 0;
         while (!WindowShouldClose() && !game.quit_requested()) {
             float dt = std::min(GetFrameTime(), 1.0f / 20.0f);
             worst = std::max(worst, double(GetFrameTime()) * 1000.0);
@@ -260,8 +264,10 @@ int main(int argc, char** argv) {
             BeginDrawing();
             game.present();
             EndDrawing();
+            if (trace) { std::fprintf(trace, "%.3f %s\n", played += dt, game.trace_line().c_str()); std::fflush(trace); }
             if (max_frames > 0 && ++frames >= max_frames) break;
         }
+        if (trace) std::fclose(trace);
     }
     tel.end(status ? "failed" : "clean", GetTime() - start, frames, worst);
     game.shutdown();

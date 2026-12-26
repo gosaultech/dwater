@@ -29,6 +29,45 @@ Vector2 stick_for(const Camera3D& cam, float wx, float wz, float tilt) {
     return {(wx * -f.z + wz * f.x) / l * tilt, (wx * f.x + wz * f.z) / l * tilt};
 }
 
+// DW_PART="i/n": only every n-th thing, starting at i (0 .. n-1), so n copies side by side do a long
+// test between them.
+bool in_part(size_t k) {
+    int i = 0, n = 1;
+    if (const char* e = std::getenv("DW_PART")) std::sscanf(e, "%d/%d", &i, &n);
+    return n <= 1 || int(k % size_t(n)) == i;
+}
+
+// Someone at the controls, not a machine: they steer by the picture they see, and it takes them 0.3 s
+// to see that it changed. With keys they have eight directions, stay on one until it's clearly wrong,
+// and the new key goes down before the old one comes up.
+struct Person {
+    static constexpr int REACT = 18, OVERLAP = 4;   // frames
+    const char* name;
+    bool keys;
+    float tilt;   // how hard: 1 runs, 0.6 walks
+    Camera3D seen{};
+    std::string shown;
+    int since = 0, overlap = 0;
+    bool any = false;
+    Vector2 key{}, was{};
+
+    Vector2 aim(const Camera3D& cam, const std::string& view, float dx, float dz) {
+        since = view == shown ? since + 1 : 0;
+        shown = view;
+        if (!any || since == REACT) { seen = cam; any = true; }
+        const Vector2 w = stick_for(seen, dx, dz, 1.0f);
+        if (!keys) return {w.x * tilt, w.y * tilt};
+        const float a = std::round(std::atan2(w.y, w.x) / (kPi / 4)) * (kPi / 4);
+        const Vector2 k{std::round(std::cos(a)), std::round(std::sin(a))};
+        const bool wrong = (key.x == 0 && key.y == 0) || HeldFrame::angle(w, key) > 30 * DEG2RAD;
+        if (wrong && (k.x != key.x || k.y != key.y)) { was = key; key = k; overlap = OVERLAP; }
+        Vector2 v = key;
+        if (overlap > 0) { --overlap; v = {std::clamp(v.x + was.x, -1.0f, 1.0f), std::clamp(v.y + was.y, -1.0f, 1.0f)}; }
+        const float l = std::hypot(v.x, v.y);
+        return l < 0.5f ? Vector2{} : Vector2{v.x / l * tilt, v.y / l * tilt};
+    }
+};
+
 float angle_deg(float ax, float az, float bx, float bz) {
     const float la = std::hypot(ax, az), lb = std::hypot(bx, bz);
     if (la < 1e-4f || lb < 1e-4f) return 0;
@@ -175,6 +214,7 @@ int Game::walkthrough(const std::string& report) {
         if (!d.live && !d.passage) continue;
         float x, z;
         if (d.b >= 0) {   // two rooms on one storey: through it both ways
+            if (!in_part(i)) continue;
             open_door = int(i);
             open_side = 1;
             if (start(d.a, d.ax, d.az, d.bx, d.bz, d.nx, d.nz, x, z)) both_gaits(d.a, x, z, d.nx, d.nz, d.b, false, nullptr);
@@ -189,24 +229,26 @@ int Game::walkthrough(const std::string& report) {
             open_door = int(i);
             open_side = 1;
             if (t < 0 || !start(d.a, d.ax, d.az, d.bx, d.bz, d.nx, d.nz, x, z)) continue;
-            covered.push_back(&it);
+            covered.push_back(&it);   // (whichever part tries it)
+            if (!in_part(i)) { open_door = -1; continue; }
             open_door = int(i);
             open_side = 1;
             both_gaits(d.a, x, z, d.nx, d.nz, t, true, nullptr, d.live ? nullptr : &it);   // (open: walking through starts the stairs)
             open_door = -1;
         }
     }
+    size_t stairs_seen = 0;
     for (size_t r = 0; r < rooms_.size(); ++r)   // stairs and boarding with no doorway: Cross with the stick held
         for (const auto& it : rooms_[r].interactables) {
             if (it.kind != "door" || it.target_room.empty() || std::find(covered.begin(), covered.end(), &it) != covered.end()) continue;
             const int t = room_index(it.target_room);
-            if (t < 0 || rooms_[size_t(t)].floor == rooms_[r].floor) continue;
+            if (t < 0 || rooms_[size_t(t)].floor == rooms_[r].floor || !in_part(stairs_seen++)) continue;
             const RoomSpec& rs = rooms_[r];
             const float cx = (rs.bounds.x0 + rs.bounds.x1) / 2, cz = (rs.bounds.z0 + rs.bounds.z1) / 2;
             const float dx = it.pos.x - cx, dz = it.pos.z - cz, l = std::max(std::hypot(dx, dz), 1e-3f);
             both_gaits(int(r), it.pos.x - dx / l * 0.8f, it.pos.z - dz / l * 0.8f, dx / l, dz / l, t, true, &it);
         }
-    char tail[160];
+    char tail[160];   // (with DW_PART, of this part)
     std::snprintf(tail, sizeof tail, "%d trials, %d failed, %d flip on a re-press", trials, fails, flips);
     out << tail << "\n";
     TraceLog(LOG_INFO, "walkthrough: %s (%s)", tail, report.c_str());
@@ -214,8 +256,9 @@ int Game::walkthrough(const std::string& report) {
 }
 
 // The doors (--doortest REPORT): at every door in the game he walks up to it the way players do
-// (straight at it and from 35 degrees either side, from 1.5 m and 3 m back) and, the stick still
-// held, presses the button (through the same input a pad's press takes). The door must answer:
+// (straight at it and from 35 degrees either side, from 1.5 m and 3 m back; the stick run and walked,
+// and the keyboard walked) and, still pushing on, presses the button (through the same input a pad's
+// press takes), then goes on through. The door must answer:
 // swing, say it's locked, or take him up or down the stairs. NO SPOT: the press found nothing in
 // reach (something kept him off it, or he wasn't facing it); OTHER: it found something else first;
 // DEAD: it found the door and nothing happened.
@@ -226,10 +269,12 @@ int Game::doortest(const std::string& report) {
     banner_t_ = 0;
     reset_fight();
     int fails = 0, n = 0;
+    size_t doors_seen = 0;
     for (size_t r = 0; r < rooms_.size(); ++r) {
         for (size_t i = 0; i < rooms_[r].interactables.size(); ++i) {
             const Interactable it = rooms_[r].interactables[i];
-            if (it.kind != "door") continue;
+            if (it.kind != "door" || !in_part(doors_seen++)) continue;
+            for (const Person& who : {Person{"stick run", false, 1.0f}, Person{"stick walk", false, 0.6f}, Person{"keys walk", true, 0.6f}})
             for (const float back : {1.5f, 3.0f})
             for (const float turn : {0.0f, 35.0f, -35.0f}) {
                 if (rooms_[r].floor != storey_) build_storey(rooms_[r].floor);
@@ -261,14 +306,18 @@ int Game::doortest(const std::string& report) {
                 enter_room(int(r));
                 hero_.settle();
                 // Walk at the spot, then on at the door itself, until he's at it or something stops him.
+                Person person = who;
+                auto steer = [&](float dx, float dz) {
+                    return person.aim(cam_, rooms_[size_t(room_)].id + "/" + shot_ + (peek_ >= 0 ? "+" : ""), dx, dz);
+                };
                 float best = 1e9f;
                 int still = 0;
                 const float tx = it.pos.x + fx * 0.6f, tz = it.pos.z + fz * 0.6f;
                 for (int f = 0; f < 60 * 5; ++f) {
                     const bool near = std::hypot(it.pos.x - player_.x, it.pos.z - player_.z) < 0.35f;
                     const float dx = (near ? tx : it.pos.x) - player_.x, dz = (near ? tz : it.pos.z) - player_.z, d = std::hypot(it.pos.x - player_.x, it.pos.z - player_.z);
-                    if (d < best - 0.01f) { best = d; still = 0; } else if (++still > 20) break;
-                    staged_in_ = stick_for(cam_, dx, dz, 1.0f);
+                    if (d < best - 0.01f) { best = d; still = 0; } else if (++still > 45) break;
+                    staged_in_ = steer(dx, dz);
                     update(DT);
                     if (std::getenv("DW_DOOR_TRACE") && it.id == std::getenv("DW_DOOR_TRACE") && f % 4 == 0)
                         TraceLog(LOG_INFO, "DOOR f%d %s/%s at %.2f,%.2f yaw %.0f vel %.2f,%.2f stick %.2f,%.2f pmode %d", f, rooms_[size_t(room_)].id.c_str(),
@@ -281,7 +330,6 @@ int Game::doortest(const std::string& report) {
                 staged_hit_ = ACT_INTERACT;
                 update(DT);
                 for (int f = 0; f < 5; ++f) update(DT);
-                staged_in_ = {};
                 const bool answered = by_walking || beat_.busy() || !text_queue_.empty() || (di >= 0 && leaves_[size_t(di)].target != leaf0);
                 // Opened: then on through it, the stick held at the far side, as a player does.
                 bool through = true;
@@ -291,22 +339,10 @@ int Game::doortest(const std::string& report) {
                     const int far = dw.a == int(r) ? dw.b : dw.a;
                     const float sgn = dw.a == int(r) ? 1.0f : -1.0f;
                     const float gx = dw.mid_x() + dw.nx * sgn * 1.5f, gz = dw.mid_z() + dw.nz * sgn * 1.5f;
-                    const bool keys = std::getenv("DW_DOOR_KEYS") != nullptr;
-                    Vector2 held{};
-                    int gap = 0;
-                    for (int f = 0; f < 60 * 3 && room_ != far; ++f) {
-                        if (f < 50) { staged_in_ = {}; update(DT); continue; }   // (it swings open)
+                    for (int f = 0; f < 60 * 4 && room_ != far; ++f) {
                         const bool before = std::hypot(dw.mid_x() - player_.x, dw.mid_z() - player_.z) > 0.3f &&
                                             ((player_.x - dw.mid_x()) * dw.nx + (player_.z - dw.mid_z()) * dw.nz) * sgn < 0;
-                        const float aimx = before ? dw.mid_x() : gx, aimz = before ? dw.mid_z() : gz;
-                        Vector2 want = stick_for(cam_, aimx - player_.x, aimz - player_.z, 1.0f);
-                        if (keys) {   // a keyboard: the nearest of eight directions, and a beat with no key down to change key
-                            const float a = std::round(std::atan2(want.y, want.x) / (kPi / 4)) * (kPi / 4);
-                            want = {std::round(std::cos(a)), std::round(std::sin(a))};
-                            if (gap > 0) { --gap; want = {}; }
-                            else if (held.x != want.x || held.y != want.y) { if (held.x != 0 || held.y != 0) { gap = 6; held = {}; want = {}; } else held = want; }
-                        }
-                        staged_in_ = want;
+                        staged_in_ = steer((before ? dw.mid_x() : gx) - player_.x, (before ? dw.mid_z() : gz) - player_.z);
                         update(DT);
                     }
                     staged_in_ = {};
@@ -324,13 +360,14 @@ int Game::doortest(const std::string& report) {
                             }
                     }
                 }
+                staged_in_ = {};
                 const char* verdict = !answered ? (sr < 0 ? "NO SPOT" : (sr != int(r) || ss != int(i)) ? "OTHER" : "DEAD") : through ? "OK" : "NO WAY";
                 const bool ok = answered && through;
                 fails += !ok;
                 ++n;
                 char line[360];
-                std::snprintf(line, sizeof line, "%-8s %-22s %-18s from %.1f m at %+3.0f deg: got to %.2f m of it, facing it by %.0f deg%s",
-                              verdict, rooms_[r].id.c_str(), it.id.c_str(), back, turn,
+                std::snprintf(line, sizeof line, "%-8s %-22s %-18s %-10s from %.1f m at %+3.0f deg: got to %.2f m of it, facing it by %.0f deg%s",
+                              verdict, rooms_[r].id.c_str(), it.id.c_str(), who.name, back, turn,
                               std::hypot(it.pos.x - player_.x, it.pos.z - player_.z),
                               std::fabs(wrap_pi(yaw_towards(player_.x, player_.z, it.pos.x, it.pos.z) - player_.yaw)) * RAD2DEG,
                               by_walking ? " (opened walking into it)" : "");

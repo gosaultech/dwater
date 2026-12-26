@@ -2,9 +2,9 @@
 // Purpose: the house around the fight. Every room is loaded at the start and moved to where it lies
 // (its "origin"), so the rooms of a storey share one floor plan; he walks from one into the next
 // through a doorway and the camera simply cuts to the new room's shot (the next room's plates were
-// decoded in the background while he was still next door). Doors are real: he eases one ajar by
-// walking gently into it and, leaning on it, looks through the crack (the door's peek shot); a
-// push, or running into it, swings it wide; Cross at an open door slams it. The Drowned follow him
+// decoded in the background while he was still next door). Doors are real: walking or running into
+// one, or pressing at it, swings it wide; sneaking up against it eases it ajar and, leaning on it, he
+// looks through the crack (the door's peek shot); Cross at an open door, standing, slams it. The Drowned follow him
 // through the house by the doorways, beat on a shut door and shove it open. A change of storey
 // (down the cellar stairs) is a short beat in the dark. Rooms remember what was taken, read and
 // killed; dying puts him back on the threshold of the room he last walked into.
@@ -323,8 +323,8 @@ void Game::update_doors(float dt, Vector2 want, float tilt) {
             const float into = (want.x * d.nx + want.y * d.nz) / wl * float(side);
             if (into < 0.6f || L.passable()) continue;
             if (L.locked) break;   // (Cross says why)
-            if (gait_ == Gait::Run) {   // running into it: it flies open (a sneak or a walk leans on it)
-                L.push(side);
+            if (gait_ != Gait::Sneak) {   // walking or running into it: it swings open (only a sneak leans on it)
+                if (!L.opening()) L.push(side);
                 break;
             }
             L.ease(side, dt);
@@ -398,8 +398,17 @@ bool Game::use_door(int room, const Interactable& it) {
     }
     doors::Leaf& L = leaves_[size_t(di)];
     if (L.locked) { sfx_.play("door_locked", 0.8f); show_text("It won't open."); return true; }
-    if (L.passable()) L.shut_it();
-    else L.push(L.side_of(player_.x, player_.z));
+    const auto& d = doorways_[size_t(di)];
+    const int side = L.side_of(player_.x, player_.z);
+    if (L.passable()) {
+        const Vector2 w = push_way();
+        const bool heading_in = gait_ != Gait::Still && (w.x * d.nx + w.y * d.nz) * float(side) > 0;
+        if (!L.press_shuts(heading_in)) return false;   // (on his way through, or it has only just swung open)
+        L.shut_it();
+    } else {
+        L.push(side);
+        if (gait_ != Gait::Still) return false;   // (it opens as he walks: no dead stop at the door)
+    }
     return true;
 }
 

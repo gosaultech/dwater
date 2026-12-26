@@ -447,6 +447,14 @@ void Game::animate(float dt) {
     }
 }
 
+// The way across the floor (x, z) the stick or the keys push him now; its length is how hard.
+Vector2 Game::push_way() const {
+    if (!settings_.tank) return stick_world(in_.move, frame_fwd_);
+    const V2 f = forward_from_yaw(player_.yaw);
+    const float k = std::max(0.0f, in_.move.y);
+    return {f.x * k, f.z * k};
+}
+
 void Game::update(float dt) {
     plates_.pump(2);   // the rooms next door, a couple of plates a frame
     input_.scheme = settings_.scheme;
@@ -526,18 +534,7 @@ void Game::update(float dt) {
         if (!leaves_[i].passable() && !doorways_[i].grate && !doorways_[i].glass) shut_.push_back(leaves_[i].collider());   // (bars, glass: seen through)
     }
     update_player(g);
-    {   // the stick, as a way across the floor (for leaning on doors)
-        Vector2 want{};
-        const float tilt = std::min(1.0f, Vector2Length(in_.move));
-        if (settings_.tank) {
-            const V2 f = forward_from_yaw(player_.yaw);
-            want = {f.x * std::max(0.0f, in_.move.y), f.z * std::max(0.0f, in_.move.y)};
-        } else if (tilt > 0) {
-            const Vector2 w = stick_world(in_.move, frame_fwd_);
-            want = {w.x, w.y};
-        }
-        update_doors(g, want, tilt);
-    }
+    update_doors(g, push_way(), std::min(1.0f, Vector2Length(in_.move)));
     if (wake_t_ >= 0 && (wake_t_ -= g) < 0) wake(wake_flag_);
     update_enemies(g);
     fx_.update(g);
@@ -974,7 +971,7 @@ std::string Game::stage(int i) {
                 player_ = {0.62f, dz, kPi / 2};   // at the parlour door, facing it (west)
                 cut_to(select_shot(spec_.zones(), "", player_.x, player_.z));
                 if (i == 27) {
-                    staged_in_ = stick_toward(-1, 0, 0.5f);   // leaning on it, gently
+                    staged_in_ = stick_toward(-1, 0, 0.25f);   // a sneak leans on it; a walk would open it
                     run(1.6f);
                     name = "door_lean_peek";
                 } else {
@@ -1036,7 +1033,7 @@ std::string Game::stage(int i) {
                 player_ = {0.62f, dz, kPi / 2};   // at the library door, facing it (west)
                 cut_to(select_shot(spec_.zones(), "", player_.x, player_.z));
                 if (i == 33) {
-                    staged_in_ = stick_toward(-1, 0, 0.5f);
+                    staged_in_ = stick_toward(-1, 0, 0.25f);
                     run(1.6f);
                     name = "library_door_peek";
                 } else {
@@ -1060,7 +1057,7 @@ std::string Game::stage(int i) {
                     player_ = {dx, dz - 0.62f, kPi};   // at the kelder door, facing it (south)
                     enter_room(room_);
                     cut_to(select_shot(spec_.zones(), "", player_.x, player_.z));
-                    staged_in_ = stick_toward(0, 1, 0.5f);
+                    staged_in_ = stick_toward(0, 1, 0.25f);
                     run(1.6f);
                     name = "kelder_door_peek";
                 }
@@ -1465,6 +1462,21 @@ void Game::pose_still(float x, float z, float yaw_deg, const std::string& shot) 
 std::string Game::where() const {
     return spec_.id + " shot " + shot_ + " at " + std::to_string(player_.x) + "," + std::to_string(player_.z) + " heading " +
            std::to_string(int(std::lround(player_.yaw * RAD2DEG)));
+}
+
+// For play_keys.py: the game's seconds go before it; room shot x z yaw, the camera's way on the
+// floor, and the nearest door's angle (radians) with how far off it is.
+std::string Game::trace_line() const {
+    const Vector3 f = Vector3Subtract(cam_.target, cam_.position);
+    float near = 1e9f, angle = 0;
+    for (size_t i = 0; i < leaves_.size(); ++i) {
+        const auto& d = doorways_[i];
+        if (!d.live || d.passage || rooms_[size_t(d.a)].floor != storey_) continue;
+        const float m = std::hypot(d.mid_x() - player_.x, d.mid_z() - player_.z);
+        if (m < near) { near = m; angle = leaves_[i].angle; }
+    }
+    return TextFormat("%s %s%s %.3f %.3f %.0f %.3f %.3f %.2f %.2f %d", spec_.id.c_str(), shot_.c_str(), peek_ >= 0 ? "+peek" : "", player_.x, player_.z,
+                      player_.yaw * RAD2DEG, f.x, f.z, angle, near, int(!text_queue_.empty() || status_.is_open()));
 }
 
 void Game::upload_studio_lights() {
