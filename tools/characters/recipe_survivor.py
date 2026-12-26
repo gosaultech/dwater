@@ -1,7 +1,7 @@
 # damned_waters/tools/characters/recipe_survivor.py
 """Purpose: him. Dressed for a city under water and made of real things: a storm shell with taped seams,
-a cable-knit jersey, canvas work trousers bloused into laced boots with rubber feet, fingerless gloves, a
-webbing harness carrying a roll-top dry bag and a coil of rope, a torch on his chest. Skin with pores, a
+a fine cream roll-neck, canvas work trousers bloused into laced boots with rubber feet, fingerless gloves, a
+webbing harness carrying a ripstop pack laced with bungee and a coil of rope, a torch on his chest. Skin with pores, a
 goatee of hairs, a scalp parted where each loc is rooted (the locs themselves hang and swing: the engine).
 
 ELI5: a costume department's rail: pattern, stitching, then a week of weather on it.
@@ -43,7 +43,7 @@ def cloth(n, color, weave="rough_linen", repeat=0.12, rough=0.62, thick=0.0008, 
         h = n.sub(n.add(h, n.mul(stitch, 1.2)), n.mul(s, 3.0))
     rub = n.mul(n.edges(0.004), n.ss(n.noise(45.0, 5.0), 0.36, 0.62))
     col = n.mix(col, [min(1.0, c * 2.1 + 0.03) for c in color], n.mul(rub, worn))
-    fold = n.sub(1.0, n.occlusion(0.025, 10))
+    fold = n.sub(1.0, n.occlusion(0.012, 10))
     mud = n.mul(n.add(n.mul(n.ss(fold, 0.15, 0.6), 0.7), n.mul(n.ss(n.sub(0.95, n.z), 0.0, 0.7), 0.8)), n.ss(n.noise(16.0, 7.0), 0.45, 0.66))
     col = n.mix(col, (0.095, 0.078, 0.054), n.mul(mud, dirt))
     rgh = n.add(n.sub(rough, n.mul(n.ss(n.noise(9.0, 6.0), 0.45, 0.62), 0.16 + coat)), n.mul(mud, 0.2))
@@ -67,6 +67,18 @@ def knit(n, color=(0.36, 0.315, 0.235)):
     return dict(color=col, rough=0.88, normal=n.bump(n.add(loop, n.mul(fuzz, 0.2)), 0.9, 0.0022))
 
 
+def fine_knit(n, color=(0.36, 0.315, 0.235)):
+    """Fine merino, cream: smooth, close, its stitches only a grain, a little bloom where light grazes it."""
+    fx = n.math("FRACT", n.mul(n.attr("kx"), 1 / 0.0034))
+    cx = n.math("ABSOLUTE", n.sub(n.mul(fx, 2.0), 1.0))
+    loop = n.math("SINE", n.mul(n.add(n.mul(n.attr("ky"), 1 / 0.003), n.mul(cx, 0.7)), 2 * math.pi))
+    col = n.mix([c * 0.8 for c in color], [c * 1.16 for c in color], n.ss(n.add(n.mul(loop, 0.25), n.noise(30.0, 5.0)), 0.3, 0.75))
+    col = n.mix(col, [c * 0.6 for c in color], n.mul(n.ss(n.noise(5.0, 6.0), 0.46, 0.7), 0.6))                       # damp
+    col = n.mix(col, (0.06, 0.046, 0.032), n.mul(n.ss(n.noise(8.0, 7.0, rough=0.65), 0.6, 0.74), 0.4))
+    col = n.mix(col, n.mix(col, (0.4, 0.36, 0.36), 1.0, "MULTIPLY"), n.ss(n.occlusion(0.008, 10), 0.75, 0.3))
+    return dict(color=col, rough=0.78, normal=n.bump(n.add(n.mul(loop, 0.5), n.mul(n.noise(600.0, 3.0), 0.35)), 0.3, 0.0007))
+
+
 def drowned_knit(n):
     """The same stitches after a month in the canal: felted, silted, bled through."""
     d = knit(n, (0.085, 0.032, 0.028))
@@ -78,26 +90,35 @@ def drowned_knit(n):
     return d
 
 
-def tarp(n, color=(0.4, 0.185, 0.03)):
-    """Welded PVC: a faded ochre, whitened where it has creased, scraped, muddy at the bottom."""
-    c = n.mix(color, [x * 0.68 for x in color], n.ss(n.noise(4.0, 5.0), 0.35, 0.7))
-    c = n.mix(c, (0.5, 0.33, 0.14), n.mul(n.edges(0.006), 0.5))
-    crease = n.ss(n.math("ABSOLUTE", n.sub(n.noise(11.0, 7.0, rough=0.6), 0.5)), 0.014, 0.0)
-    c = n.mix(c, (0.55, 0.4, 0.2), n.mul(crease, 0.45))
-    c = n.mix(c, n.mix(c, (0.35, 0.35, 0.35), 1.0, "MULTIPLY"), n.mul(n.attr("seam"), 0.75))
-    scr = n.mul(n.ss(n.noise(60.0, 4.0, stretch=(1, 1, 0.06)), 0.66, 0.72), n.ss(n.noise(6.0, 3.0), 0.5, 0.65))
-    c = n.mix(c, (0.12, 0.08, 0.045), n.mul(scr, 0.7))
-    mud = n.mul(n.add(n.ss(n.sub(1.24, n.z), 0.0, 0.22), n.mul(n.ss(n.occlusion(0.03, 10), 0.75, 0.3), 0.7)), n.ss(n.noise(14.0, 7.0), 0.42, 0.62))
-    c = n.mix(c, (0.1, 0.082, 0.056), n.mul(mud, 0.85))
-    web = n.grey(n.wrapped("rough_linen", 0.05))
-    return dict(color=c, rough=n.add(n.add(0.3, n.mul(n.noise(20.0, 5.0), 0.2)), n.mul(mud, 0.35)), normal=n.bump(n.sub(n.add(n.mul(web, 0.35), n.mul(crease, 0.5)), n.mul(n.attr("seam"), 1.0)), 0.5, 0.0008))
+def ripstop(n, color=(0.0165, 0.0305, 0.0195)):
+    """Laminated ripstop, forest green: a hard shine over a fine grid of thicker threads, crumpled, scuffed
+    dull at its corners, silt dried in the creases and up from the bottom."""
+    line = lambda v: n.ss(n.math("ABSOLUTE", n.sub(n.math("FRACT", n.mul(v, 1 / 0.0062)), 0.5)), 0.4, 0.47)
+    grid = n.math("MAXIMUM", line(n.x()), line(n.z))
+    c = n.mix([x * 0.72 for x in color], [x * 1.25 for x in color], n.ss(n.noise(5.0, 5.0), 0.35, 0.7))
+    c = n.mix(c, [x * 1.7 for x in color], n.mul(grid, 0.45))
+    crease = n.ss(n.math("ABSOLUTE", n.sub(n.noise(13.0, 7.0, rough=0.6), 0.5)), 0.012, 0.0)
+    c = n.mix(c, [min(1, x * 2.6 + 0.012) for x in color], n.mul(crease, 0.35))
+    rub = n.mul(n.edges(0.007), n.ss(n.noise(50.0, 5.0), 0.38, 0.6))
+    c = n.mix(c, (0.075, 0.095, 0.075), n.mul(rub, 0.6))
+    c = n.mix(c, n.mix(c, (0.3, 0.3, 0.3), 1.0, "MULTIPLY"), n.mul(n.attr("seam"), 0.8))
+    mud = n.mul(n.add(n.ss(n.sub(1.2, n.z), 0.0, 0.22), n.mul(n.ss(n.occlusion(0.025, 10), 0.75, 0.3), 0.8)), n.ss(n.noise(15.0, 7.0), 0.42, 0.63))
+    c = n.mix(c, (0.085, 0.07, 0.048), n.mul(mud, 0.75))
+    rough = n.add(n.add(0.24, n.mul(n.noise(18.0, 5.0), 0.2)), n.add(n.mul(mud, 0.4), n.mul(rub, 0.25)))
+    h = n.sub(n.add(n.mul(grid, 0.35), n.add(n.mul(crease, 0.4), n.mul(n.noise(24.0, 5.0), 0.9))), n.mul(n.attr("seam"), 1.2))
+    return dict(color=c, rough=rough, normal=n.bump(h, 0.5, 0.0011))
 
 
-def webbing(n, color=(0.03, 0.031, 0.03)):
+def poncho(n):
+    """Whatever is stuffed under the bungee, and the tarp rolled below: waxed cotton, coyote brown."""
+    return cloth(n, (0.072, 0.056, 0.034), repeat=0.06, rough=0.66, worn=0.5, dirt=0.7, seam=False, wetline=False)
+
+
+def webbing(n, color=(0.0085, 0.0094, 0.0086)):
     rib = n.math("SINE", n.mul(n.attr("run"), 2 * math.pi / 0.0052))
     col = n.mix([c * 0.75 for c in color], [c * 1.35 for c in color], n.ss(rib, -0.6, 0.7))
     col = n.mix(col, [min(1, c * 5) for c in color], n.mul(n.mul(n.edges(0.003), n.ss(n.noise(40.0, 4.0), 0.4, 0.6)), 0.6))
-    col = n.mix(col, (0.1, 0.083, 0.06), n.mul(n.ss(n.noise(18.0, 6.0), 0.52, 0.7), 0.7))
+    col = n.mix(col, (0.06, 0.051, 0.037), n.mul(n.ss(n.noise(18.0, 6.0), 0.55, 0.72), 0.35))
     return dict(color=col, rough=0.62, normal=n.bump(rib, 0.6, 0.0007))
 
 
@@ -120,7 +141,8 @@ def living_skin(n, tone=(0.125, 0.06, 0.036)):
     stub = n.mul(n.attr("stubble"), n.ss(n.noise(1500.0, 2.0), 0.5, 0.62))
     col = n.mix(col, (0.008, 0.006, 0.005), n.mul(stub, 0.8))
     scalp = n.attr("scalp")
-    col = n.mix(col, (0.01, 0.0075, 0.006), n.mul(scalp, n.add(0.72, n.mul(n.ss(n.noise(900.0, 3.0), 0.35, 0.6), 0.28))))
+    col = n.mix(col, (0.01, 0.0075, 0.006), n.mul(scalp, n.add(0.93, n.mul(n.ss(n.noise(900.0, 3.0), 0.35, 0.6), 0.07))))
+    col = n.mix(col, (0.013, 0.0095, 0.008), n.mul(n.attr("beard"), 0.72))                 # (under the hairs of brow and beard, their shade)
     cut = n.attr("wound")
     col = n.mix(col, (0.15, 0.018, 0.012), n.ss(cut, 0.1, 0.5))
     col = n.mix(col, (0.035, 0.006, 0.005), n.mul(n.attr("blood"), 0.88))
@@ -226,46 +248,58 @@ def buckle(name, at, w, h, x, y):
                    block(name, at + x * w * 0.86 - z * 0.0004, (w * 0.18, h * 0.62, 0.0036), x, y), block(name, at - x * w * 0.86 - z * 0.0004, (w * 0.18, h * 0.62, 0.0036), x, y)], name)
 
 
-def rolled_collar(name, ob, above, high=0.026, thick=0.0085, dense=False):
-    """The rolled neck of a jersey, built on its open edge above a height."""
+def roll_neck(name, ob, above, deep=0.034, thick=0.0022, dense=False):
+    """The neck of a fine jersey: folded down once, flat and close, a clean edge at the top and another where
+    the fold ends. Built on the garment's open edge above a height."""
     import bmesh
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     V = coords(ob.data)
     rim = np.array(sorted({v.index for e in bm.edges if e.is_boundary for v in e.verts if V[v.index][1] > above}))
     bm.free()
-    R = V[rim]
+    R, S = V[rim], Surface(ob)
     c = R.mean(0)
-    a = np.arctan2(R[:, 0] - c[0], R[:, 2] - c[2])
-    n = 200 if dense else 44
+    n, m = (260, 60) if dense else (48, 7)
     t = np.linspace(-math.pi, math.pi, n, endpoint=False)
-    o = np.argsort(a)
-    at = lambda v: np.interp(t, np.r_[a[o] - 2 * math.pi, a[o], a[o] + 2 * math.pi], np.tile(v[o], 3))
-    rad = at(np.hypot(R[:, 0] - c[0], R[:, 2] - c[2]))
-    y = at(R[:, 1])
-    for _ in range(n // 6):
-        rad = (np.roll(rad, 1) + 2 * rad + np.roll(rad, -1)) / 4
-        y = (np.roll(y, 1) + 2 * y + np.roll(y, -1)) / 4
-    m = 36 if dense else 10
+    ang = np.arctan2(R[:, 0] - c[0], R[:, 2] - c[2])
+    o = np.argsort(ang)
+    at = lambda v: np.interp(t, np.r_[ang[o] - 2 * math.pi, ang[o], ang[o] + 2 * math.pi], np.tile(v[o], 3))
+    rad, top = at(np.hypot(R[:, 0] - c[0], R[:, 2] - c[2])), at(R[:, 1])
+    for _ in range(n // 5):
+        rad, top = (np.roll(rad, 1) + 2 * rad + np.roll(rad, -1)) / 4, (np.roll(top, 1) + 2 * top + np.roll(top, -1)) / 4
+    # its outline from inside the neck, over the top edge, down the outside, and in under the fold's end
+    prof = [(-0.6, 0.012), (-0.5, 0.002), (0.1, -0.0012), (0.75, 0.0)] + [(1.0, deep * k / (m - 1)) for k in range(1, m)] + [(0.45, deep + 0.0006), (-0.3, deep - 0.0004)]
     VV, KX, KY = [], [], []
     for i in range(n):
         d = np.array([math.sin(t[i]), 0, math.cos(t[i])])
-        slump = 0.004 * math.sin(3 * t[i] + 1) + 0.003 * math.sin(5 * t[i])
-        for k in range(m):
-            g = 2 * math.pi * k / m
-            bulge = 1 + 0.12 * math.sin(2 * g + 3 * t[i])
-            rib = 0.0011 * math.sin(rad[i] * t[i] * 2 * math.pi / 0.0105) if dense else 0
-            VV.append(c * [1, 0, 1] + d * (rad[i] + 0.004 + (thick + rib) * bulge * math.cos(g)) + np.array([0, y[i] + slump - 0.006 + (high / 2 + rib) * math.sin(g), 0]))
+        for f, down in prof:
+            y = top[i] - down
+            q, nn = S.at(np.array([c[0], 0, c[2]]) + d * (rad[i] + 0.1 * max(down, 0)) + [0, min(y, top[i] - 0.003), 0])
+            q = np.array([q[0], y, q[2]]) if down < 0.006 else q
+            rib = 0.00035 * math.sin(rad[i] * t[i] * 2 * math.pi / 0.0042) if dense and f > 0.7 else 0.0
+            VV.append(q + nn * (thick * f + 0.0008 + rib))
             KX.append(rad[i] * (t[i] + math.pi))
-            KY.append(g * 0.011)
-    F = [(i * m + k, ((i + 1) % n) * m + k, ((i + 1) % n) * m + (k + 1) % m, i * m + (k + 1) % m) for i in range(n) for k in range(m)]
-    ob = sc.new_object(name, VV, F)
-    attr(ob.data, "kx", KX)
-    attr(ob.data, "ky", KY)
-    return ob
+            KY.append(down)
+    k = len(prof)
+    F = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + j + 1, i * k + j + 1) for i in range(n) for j in range(k - 1)]
+    out = sc.new_object(name, VV, F)
+    import bmesh as bmm
+    bm = bmm.new()
+    bm.from_mesh(out.data)
+    bmm.ops.recalc_face_normals(bm, faces=bm.faces)
+    P = coords(out.data)
+    bm.verts.ensure_lookup_table()
+    j = int(np.argmax(P[:, 2]))
+    if bm.verts[j].normal.y > 0:                              # (Blender's y is his back to front: the back of the neck must face backward)
+        bmm.ops.reverse_faces(bm, faces=bm.faces)
+    bm.to_mesh(out.data)
+    bm.free()
+    attr(out.data, "kx", KX)
+    attr(out.data, "ky", KY)
+    return out
 
 
-def knit_numbers(ob, jt, hem, sculpted=True):
+def knit_numbers(ob, jt, hem, sculpted=True, cables=True):
     """Where each point is in the knitting (metres round, metres up), then ribs and cables raised by it."""
     V, N = coords(ob.data), normals(ob.data)
     arm = (np.abs(V[:, 0]) > np.interp(V[:, 1], [jt["chest"][1] - 0.2, jt["sho_l"][1] - 0.06, jt["sho_l"][1] + 0.02], [0.185, 0.175, 0.2]))
@@ -285,14 +319,14 @@ def knit_numbers(ob, jt, hem, sculpted=True):
     rib = np.where(~arm, ss(V[:, 1], hem + 0.07, hem + 0.06), rib)
     cuff = np.minimum(np.abs(V[:, 1] - jt["wri_l"][1]), 9)
     rib = np.where(arm, ss(cuff, 0.085, 0.075), rib)
-    h += 0.0013 * np.sin(kx * 2 * math.pi / 0.0125) * rib
+    h += (0.0013 * np.sin(kx * 2 * math.pi / 0.0125) if cables else 0.0004 * np.sin(kx * 2 * math.pi / 0.0045)) * rib
     period = 0.105   # a cable every hand's width: two ropes of stitches crossing over each other
     u = (np.mod(kx + period / 2, period) - period / 2) / 0.0155
     tw = ky * 2 * math.pi / 0.062
     a, b = np.sin(tw) * 0.62, -np.sin(tw) * 0.62
     ra = np.exp(-((u - a) / 0.42) ** 2) * (1 + 0.35 * np.cos(tw))
     rb = np.exp(-((u - b) / 0.42) ** 2) * (1 - 0.35 * np.cos(tw))
-    h += (0.0034 * np.maximum(ra, rb) - 0.0012 * np.exp(-((np.abs(u) - 1.55) / 0.3) ** 2)) * (1 - rib)
+    h += (0.0034 * np.maximum(ra, rb) - 0.0012 * np.exp(-((np.abs(u) - 1.55) / 0.3) ** 2)) * (1 - rib) * cables
     if sculpted:
         set_coords(ob.data, V + N * h[:, None])
     attr(ob.data, "kx", kx)
@@ -317,61 +351,174 @@ def seams(ob, lines, width=0.0016, stitch=0.0052):
 
 
 # ── The bag, the torch ───────────────────────────────────────────────────────────
-def dry_bag(at, dense):
-    """A 25-litre roll-top: a tarpaulin tube packed full, its mouth rolled down three times and clipped."""
-    w, d, h = 0.146, 0.082, 0.42
-    y0 = at[1] - 0.29
-    nu, nv = (220, 170) if dense else (36, 22)
-    V, F, S = [], [], []
-    c = np.array([at[0], 0, at[2] + d + 0.022])
-    for j in range(nv + 1):
-        t = j / nv
-        y = y0 + h * t
-        base = min(1.0, 0.55 + 3.4 * math.sqrt(max(0, t)) * 0.32) if t < 0.12 else 1.0
-        top = ss(np.array([t]), 0.84, 1.0)[0]
-        ww, dd = w * base * (1 + 0.1 * top), d * base * (1 - 0.72 * top)
-        for i in range(nu):
-            a = 2 * math.pi * i / nu
-            e = 0.62
-            x = math.copysign(abs(math.cos(a)) ** e, math.cos(a)) * ww
-            z = math.copysign(abs(math.sin(a)) ** e, math.sin(a)) * dd
-            V.append((c[0] + x, y, c[2] + z))
-            S.append(max(math.exp(-((t - 0.075) / 0.006) ** 2), math.exp(-((abs(math.cos(a)) - 1) / 0.0011) ** 2) * 0.8))
-    F = [(j * nu + i, (j + 1) * nu + i, (j + 1) * nu + (i + 1) % nu, j * nu + (i + 1) % nu) for j in range(nv) for i in range(nu)]
-    b = len(V)
-    V += [(c[0], y0 - 0.006, c[2])]
-    F += [(b, i, (i + 1) % nu) for i in range(nu)]
-    S.append(0)
-    ob = sc.new_object("bag" + ("_high" if dense else ""), V, F)
-    P, N = coords(ob.data), normals(ob.data)
-    t = (P[:, 1] - y0) / h
-    lump = 0.008 * fbm(P, 9.0, 4, 2)
-    fold = 0.0
-    if dense:   # wrinkles hanging from the roll, and pinched ones where the straps bite
-        fold = 0.0045 * np.sin(np.arctan2(P[:, 0] - c[0], P[:, 2] - c[2]) * 17 + 3 * fbm(P, 7.0, 6, 2)) * ss(t, 0.55, 0.95)
-        fold = fold + 0.0022 * (1 - np.abs(fbm(P * [1, 1.6, 1], 22.0, 8, 4)) * 3).clip(-0.5, 1)
-        fold = fold - 0.006 * np.exp(-((t - 0.36) / 0.022) ** 2) - 0.006 * np.exp(-((t - 0.7) / 0.022) ** 2)
-    set_coords(ob.data, P + N * (lump + fold)[:, None])
-    attr(ob.data, "seam", S)
-    # the roll: the mouth wound round itself, a spiral seen at its ends
-    rows, turn = [], 2.6
-    m = 120 if dense else 22
-    kk = 60 if dense else 12
-    yr, zr = y0 + h + 0.017, c[2]
-    RV, RF = [], []
-    for i in range(kk + 1):
-        u = i / kk * 2 - 1
-        sag = 0.012 * u * u
-        for j in range(m):
-            a = 2 * math.pi * j / m
-            rr = 0.024 * (1 + 0.09 * math.sin(3 * u + 2 * a)) + 0.0028 * ((a / (2 * math.pi)) % 1) + (0.0012 * math.sin(a * 2 + 24 * u) if dense else 0)
-            rr *= 1 - 0.18 * abs(u) ** 6
-            RV.append((c[0] + u * (w + 0.026), yr - sag + rr * math.sin(a) * 0.92, zr + rr * math.cos(a) * 1.12))
-    RF = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(kk) for j in range(m)]
-    RF += [tuple(range(m))[::-1], tuple(kk * m + j for j in range(m))]
-    roll = sc.new_object("roll", RV, RF)
-    attr(roll.data, "seam", np.zeros(len(RV)))
-    return r.join([ob, roll], ob.name), c, y0, h, w, d
+class Pack:
+    """An expedition pack, square and military: a glossy ripstop box with a pocket down its face, webbing
+    loops up either side of that, a bungee laced between them, webbing rows on its flanks."""
+    W, D, H = 0.15, 0.08, 0.47
+    LOOPS = 0.076                                             # how far out from the middle the webbing runs
+    BULGE = (0.064, 0.088, 0.036)                             # what's stuffed under the bungee: half width, half height, depth
+    ACROSS = [0.15, 0.27, 0.39, 0.51, 0.63, 0.75]             # the heights (of its own) the bungee crosses at
+
+    def __init__(self, at):
+        self.c = np.array([at[0], at[1] - 0.29, at[2] + self.D + 0.02])       # the middle of its base
+
+    def body(self, dense):
+        nu, nv = (300, 230) if dense else (44, 26)
+        V, S, F = [], [], []
+        c, w, d, h = self.c, self.W, self.D, self.H
+        for j in range(nv + 1):
+            t = j / nv
+            low, top = min(1.0, 0.8 + 0.2 * (t / 0.07) ** 0.5) if t < 0.07 else 1.0, max(0.0, (t - 0.86) / 0.14)
+            dome = math.sqrt(max(0.0, 1 - top ** 2.4))
+            y = c[1] + h * t
+            for i in range(nu):
+                a = 2 * math.pi * i / nu
+                x = math.copysign(abs(math.cos(a)) ** 0.46, math.cos(a)) * w * low * (0.9 + 0.1 * dome) * (1 if top < 1 else 0.9)
+                z = math.copysign(abs(math.sin(a)) ** 0.46, math.sin(a)) * d * low * (0.38 + 0.62 * dome)
+                front, side = math.sin(a) > 0.25, abs(math.cos(a)) > 0.8
+                pocket = min(1.0, max(0.0, (0.118 - abs(x)) / 0.02)) * min(1.0, max(0.0, (0.7 - t) / 0.03)) * min(1.0, max(0.0, (t - 0.05) / 0.04)) if front else 0.0
+                z += 0.02 * pocket * pocket * (3 - 2 * pocket)
+                bottle = min(1.0, max(0.0, (0.36 - t) / 0.02)) * min(1.0, max(0.0, (t - 0.04) / 0.03)) if side else 0.0
+                x += math.copysign(0.009 * bottle, x)
+                V.append((c[0] + x, y, c[2] + z))
+                lid = math.exp(-((t - 0.845) / 0.0035) ** 2)
+                zip_ = math.exp(-((t - 0.7) / 0.0032) ** 2) * (abs(x) < 0.112) * front
+                S.append(max(lid, zip_, math.exp(-((t - 0.36) / 0.003) ** 2) * side, math.exp(-((t - 0.05) / 0.003) ** 2)))
+        F = [(j * nu + i, (j + 1) * nu + i, (j + 1) * nu + (i + 1) % nu, j * nu + (i + 1) % nu) for j in range(nv) for i in range(nu)]
+        F += [tuple(range(nu)), tuple(nv * nu + i for i in range(nu))[::-1]]
+        ob = sc.new_object("bag" + ("_high" if dense else ""), V, F)
+        P, N = coords(ob.data), normals(ob.data)
+        t = (P[:, 1] - c[1]) / h
+        lump = 0.005 * fbm(P, 8.0, 4, 2)
+        if dense:   # packed full, so mostly taut: pulls at the corners, slack above the pocket
+            lump = lump + 0.002 * (1 - 3 * np.abs(fbm(P * [1, 1.5, 1], 17.0, 8, 4))).clip(-0.5, 1) + 0.0022 * np.sin(P[:, 1] * 95 + 4 * fbm(P, 9.0, 3, 2)) * ss(t, 0.7, 0.78) * ss(t, 0.95, 0.84)
+        set_coords(ob.data, P + N * lump[:, None])
+        attr(ob.data, "seam", S)
+        return ob
+
+    def face(self, x, t):
+        """How far back its face is at x (from the middle), t (of its height), whatever is under the bungee included."""
+        pocket = np.clip((0.118 - abs(x)) / 0.02, 0, 1) * np.clip((0.7 - t) / 0.03, 0, 1) * np.clip((t - 0.05) / 0.04, 0, 1)
+        z = self.D * (1 - (abs(x) / self.W) ** 6) ** 0.17 + 0.02 * pocket * pocket * (3 - 2 * pocket)
+        bw, bh, bd = self.BULGE
+        u, v = abs(x) / bw, abs((t - 0.45) * self.H) / bh
+        return z, bd * (max(0.0, 1 - u ** 3) * max(0.0, 1 - v ** 3)) ** 0.55
+
+    def spot(self, x, t, off=0.0, over=False):
+        z, stuffed = self.face(x, t)
+        return np.array([self.c[0] + x, self.c[1] + self.H * t, self.c[2] + z + off + (stuffed if over else 0.0)])
+
+    def stuffed(self, dense):
+        """The poncho pushed under the bungee: a soft bundle, the cords biting into it."""
+        n, m = (150, 170) if dense else (12, 14)
+        bw, bh, bd = self.BULGE
+        V = []
+        for j in range(m + 1):
+            for i in range(n + 1):
+                x, y = (i / n * 2 - 1) * bw, (j / m * 2 - 1) * bh
+                t = 0.45 + y / self.H
+                V.append(self.spot(x, t, -0.004, True))
+        F = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(m) for i in range(n)]
+        ob = sc.new_object("poncho" + ("_high" if dense else ""), V, F)
+        P, N = coords(ob.data), normals(ob.data)
+        if dense:
+            fold = 0.0065 * np.sin(P[:, 1] * 150 + 5 * fbm(P, 11.0, 6, 3)) + 0.004 * (1 - 3 * np.abs(fbm(P, 26.0, 9, 3)))
+            cord = np.min([r.seg(P, a, b)[0] for a, b in self.cords()], axis=0)
+            set_coords(ob.data, P + N * (fold * ss(cord, 0.0, 0.014) - 0.0055 * np.exp(-(cord / 0.006) ** 2))[:, None])
+        return ob
+
+    def cords(self):
+        return [(self.spot(s * self.LOOPS, a, 0.004, True), self.spot(-s * self.LOOPS, b, 0.004, True)) for a, b in zip(self.ACROSS, self.ACROSS[1:]) for s in (-1, 1)]
+
+    def bungee(self, dense):
+        """Shock cord from loop to loop, crossing over itself all the way up, a cord lock at the top."""
+        out = []
+        weave = (lambda t, g: 1 + 0.09 * math.sin(6 * g + t * 260) * math.sin(6 * g - t * 260)) if dense else None
+        for k, (a, b) in enumerate(zip(self.ACROSS, self.ACROSS[1:])):
+            for s in (-1, 1):
+                pts = []
+                for u in np.linspace(0, 1, 13):
+                    x, t = s * self.LOOPS * (1 - 2 * u), a + (b - a) * u
+                    pts.append(self.spot(x, t, 0.0035 + (0.0045 if s > 0 else 0.0) * math.exp(-((u - 0.5) / 0.12) ** 2), True))
+                out.append(r.tube("cord", r.curve(pts, 110 if dense else 13), 0.0027, 16 if dense else 6, weave))
+        for s in (-1, 1):   # up from the top loops to the lock, and the end hanging from it
+            top = self.ACROSS[-1]
+            pts = [self.spot(s * self.LOOPS, top, 0.004), self.spot(s * 0.045, top + 0.035, 0.005), self.spot(s * 0.006, top + 0.055, 0.007), self.spot(s * 0.007, top + 0.01, 0.012), self.spot(s * 0.013, top - 0.05, 0.016)]
+            out.append(r.tube("cord", r.curve(pts, 90 if dense else 12), 0.0027, 16 if dense else 6, weave))
+        return r.join(out, "bungee" + ("_high" if dense else ""))
+
+    def webs(self, dense):
+        """The loops up its face, three rows round each flank, the haul handle, the straps of the roll below."""
+        out = []
+        n = 420 if dense else 72
+        for s in (-1, 1):
+            t = np.linspace(0.06, 0.985, n)
+            lift = 0.0014 + 0.0042 * np.abs(np.sin(math.pi * (t - 0.09) / 0.06)) ** 0.7 * (t < 0.8)
+            P = np.array([self.spot(s * self.LOOPS, min(q, 0.86), l) for q, l in zip(t, lift)])
+            over = np.clip((t - 0.86) / 0.125, 0, 1)                 # over the shoulder of the lid
+            P[:, 1] = self.c[1] + self.H * (np.minimum(t, 0.86) + 0.135 * np.sin(over * math.pi / 2))
+            P[:, 2] -= 0.062 * (1 - np.cos(over * math.pi / 2))
+            up = np.stack([0 * t, np.sin(over * math.pi / 2), np.cos(over * math.pi / 2)], 1)
+            out.append(band("loops", P, 0.02, 0.0018, None, 0, n, up))
+            for y in (0.44, 0.56, 0.68):
+                a = np.linspace(0.42, 2.72, 11)
+                ring = np.array([(self.c[0] + s * math.copysign(abs(math.sin(q)) ** 0.46, math.sin(q)) * (self.W + 0.0015), self.c[1] + self.H * y, self.c[2] + math.copysign(abs(math.cos(q)) ** 0.46, math.cos(q)) * (self.D + 0.0015)) for q in a])
+                m = 130 if dense else 14
+                f = r.curve(np.array([(s * math.sin(q), 0, math.cos(q)) for q in a]), m)
+                out.append(band("row", ring, 0.024, 0.0018, None, 0, m, f / np.linalg.norm(f, axis=1, keepdims=True)))
+        top = self.c + [0, self.H, 0]
+        out.append(band("handle", [top + [-0.05, -0.006, -0.03], top + [-0.036, 0.022, -0.026], top + [0, 0.03, -0.024], top + [0.036, 0.022, -0.026], top + [0.05, -0.006, -0.03]], 0.024, 0.0032, None, 0, 90 if dense else 12, (0, 0.5, 1)))
+        for s in (-1, 1):
+            a = np.linspace(-2.2, 2.2, 13)
+            q = self.roll_at()
+            ring = np.array([q + [s * 0.085, 0.0405 * math.cos(v) * 1.0, 0.0405 * math.sin(v)] for v in np.linspace(0, 2 * math.pi, 15)])
+            m = 130 if dense else 18
+            f = np.array([(0, math.cos(v), math.sin(v)) for v in np.linspace(0, 2 * math.pi, m)])
+            out.append(band("lash", ring, 0.02, 0.0024, None, 0, m, f))
+            out.append(band("hang", [q + [s * 0.085, 0.036, 0.018], self.spot(s * 0.085, 0.03, 0.002)], 0.02, 0.0022, None, 0, 30 if dense else 4, (0, 0.2, 1)))
+        return r.join(out, "webs" + ("_high" if dense else ""))
+
+    def roll_at(self):
+        return self.c + np.array([0, -0.036, 0.012])
+
+    def roll(self, dense):
+        """A tarp rolled tight and slung under the base."""
+        q, half = self.roll_at(), 0.145
+        n, m = (170, 130) if dense else (12, 16)
+        V = []
+        for i in range(n + 1):
+            u = i / n * 2 - 1
+            for j in range(m):
+                a = 2 * math.pi * j / m
+                rr = 0.037 * (1 - 0.1 * abs(u) ** 8) + 0.0022 * ((a / (2 * math.pi) + 0.2) % 1) - 0.0045 * (math.exp(-((abs(u) * half - 0.085) / 0.012) ** 2))
+                if dense:
+                    rr += 0.0014 * math.sin(5 * a + 26 * u) + 0.0011 * math.sin(3 * a - 41 * u)
+                V.append(q + [u * half, rr * math.sin(a), rr * math.cos(a)])
+        F = [(i * m + j, i * m + (j + 1) % m, (i + 1) * m + (j + 1) % m, (i + 1) * m + j) for i in range(n) for j in range(m)]
+        ends = []
+        for i, sg in ((0, 1), (n, -1)):                        # its ends: the spiral it was rolled in
+            b = len(V)
+            rings = 26 if dense else 3
+            for k in range(1, rings + 1):
+                f = 1 - k / (rings + 0.6)
+                for j in range(m):
+                    a = 2 * math.pi * j / m
+                    dip = 0.004 * abs(math.sin(math.pi * (f * 6 + a / (2 * math.pi)))) if dense else 0.0
+                    V.append(q + [(-1 if i == 0 else 1) * (half - 0.002 - dip), 0.036 * f * math.sin(a), 0.036 * f * math.cos(a)])
+            prev = [i * m + j for j in range(m)]
+            for k in range(rings):
+                cur = [b + k * m + j for j in range(m)]
+                ends += [(prev[j], cur[j], cur[(j + 1) % m], prev[(j + 1) % m])[::sg] for j in range(m)]
+                prev = cur
+            ends.append(tuple(prev)[::-sg])
+        return sc.new_object("tarp" + ("_high" if dense else ""), V, F + ends)
+
+    def hardware(self):
+        out = [buckle("buckle", self.spot(s * self.LOOPS, 0.8, 0.006), 0.0145, 0.017, (1, 0, 0), (0, 1, 0)) for s in (-1, 1)]
+        out.append(block("lock", self.spot(0, self.ACROSS[-1] + 0.05, 0.009), (0.0085, 0.0125, 0.0065), bevel=0.35))
+        out += [buckle("buckle", self.roll_at() + [s * 0.085, 0.004, 0.043], 0.0135, 0.016, (1, 0, 0), (0, 1, 0)) for s in (-1, 1)]
+        out += [block("pull", self.spot(s * 0.104, 0.695, 0.004), (0.0035, 0.0125, 0.0016), bevel=0.3) for s in (1,)]
+        return r.join(out, "buckles")
 
 
 def rope(at, dense):
@@ -526,8 +673,8 @@ def living_flesh(ob, base, detail, seed=2):
         two = rt.find_n(V[i], 2)
         part[i] = two[1][2] - two[0][2]
     line = ss(part, 0.0008, 0.0022)
-    scalp = scalp * np.where(scalp > 0, 0.62 + 0.38 * line, 0)
-    h += 0.0014 * scalp
+    scalp = scalp * np.where(scalp > 0, 0.9 + 0.1 * line, 0)
+    h += 0.0026 * scalp
     jaw = ss(gauss(chin + [0, 0.004, 0.02], (0.075, 0.045, 0.08)), 0.2, 0.6) * (V[:, 1] < m[1] + 0.018) * (1 - lip)
     for n, a in dict(warm=warm, dark=dark, lip=lip, oil=oil, palm=palm, nail=nail, wound=cut, blood=blood, scalp=scalp, stubble=jaw * 0.8).items():
         attr(me, n, np.clip(a, 0, 1))
@@ -589,7 +736,7 @@ def survivor(base):
     knee = [(jt[f"kne_{s}"] + np.array([0, 0.0, -0.05]), 0.17, 0.0055, "star", 7) for s in "lr"] + [(jt[f"kne_{s}"] + np.array([0, 0, 0.06]), 0.15, 0.0085, "ring", 4) for s in "lr"]
     crotch = (jt["hip_l"] + jt["hip_r"]) / 2 + np.array([0, -0.06, 0])
     blouse = [(np.array([jt[f"ank_{s}"][0], boot_top + 0.055, jt[f"ank_{s}"][2]]), 0.12, 0.0085, "ring", 3) for s in "lr"]
-    r.creases(trousers, knee + blouse + [(crotch + [0, 0, -0.09], 0.22, 0.0075, "star", 8), (crotch + [0, 0, 0.1], 0.24, 0.0075, "star", 8)], 3)
+    r.creases(trousers, knee + blouse + [(crotch + [0.075, 0.02, -0.09], 0.13, 0.0035, "star", 4), (crotch + [-0.075, 0.02, -0.09], 0.13, 0.0035, "star", 4), (crotch + [0, -0.02, 0.1], 0.2, 0.005, "star", 6)], 3)
     V = coords(trousers.data)   # bloused: the cloth stands out over the boot tops
     for s in "lr":
         a = jt[f"ank_{s}"]
@@ -599,9 +746,10 @@ def survivor(base):
         puff = 0.017 * np.exp(-((V[:, 1] - boot_top - 0.035) / 0.036) ** 2) * (0.75 + 0.5 * vnoise(V * [14, 0.1, 14], 3))
         V[on] += (np.stack([q[:, 0], 0 * rad, q[:, 2]], 1) / rad[:, None] * puff[:, None])[on]
     set_coords(trousers.data, V)
+    roomy(trousers, crotch, waist)
     arm = lambda V: np.abs(V[:, 0]) > 0.19
-    kn = sc.hang(ob["knit"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.03, neck_y + 0.0), arm(V) * ss(V[:, 1], wrist_y + 0.05, wrist_y + 0.02)), extra=0.045, across=0.035, steps=90, bend=0.35, under=0.009)
-    r.creases(kn, [(np.array([0, waist + 0.02, -0.12]), 0.2, 0.005, "ring", 2)], 4)
+    kn = sc.hang(ob["knit"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.03, neck_y + 0.0), arm(V) * ss(V[:, 1], wrist_y + 0.05, wrist_y + 0.02)), extra=0.022, across=0.012, steps=80, bend=0.3, under=0.004)
+    r.creases(kn, [(np.array([0, waist + 0.02, -0.12]), 0.2, 0.0032, "ring", 3)], 4)
     front_edge = lambda V: (np.abs(V[:, 0]) < 0.1) & (V[:, 2] < 0)
     shell = sc.hang(ob["shell"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.07, neck_y - 0.02), 0.85 * arm(V) * ss(V[:, 1], wrist_y + 0.075, wrist_y + 0.05)), extra=0.05, across=0.03, steps=110, bend=0.45, under=0.005)
     pulls = r.shirt_pulls(jt, np.array([0, jt["pelvis"][1] + 0.1, -0.12]), 1.0)
@@ -610,10 +758,13 @@ def survivor(base):
         a, e, w = jt[f"sho_{s}"], jt[f"elb_{s}"], jt[f"wri_{s}"]
         r.creases(shell, [(e + (w - e) * 0.55, 0.15, 0.0045, "ring", 5), (a + (e - a) * 0.62, 0.15, 0.0042, "ring", 4), (e + [0, 0, -0.045], 0.12, 0.0055, "star", 8), (e + [0, 0, 0.05], 0.13, 0.0055, "star", 9)], 40 + ord(s))
     sc.keep_clear(shell, kn, 0.004)
+    sc.keep_clear(shell, trousers, 0.007)
     A = {"shell": coords(shell.data), "trousers": coords(trousers.data)}
     for n, h in (("straps", "shell"), ("collar", "shell"), ("zips", "shell"), ("pockets", "shell"), ("flaps", "shell"), ("knees", "trousers"), ("cargo", "trousers"), ("cargo_flaps", "trousers")):
         k = r.nearest(r.tree(A[h]), before[h])
         r.follow(ob[n], before[h], A[h][k])
+        if n not in ("collar", "straps"):   # sewn on, not sunk in
+            sc.keep_clear(ob[n], shell if h == "shell" else trousers, 0.0016 if n in ("zips", "knees") else 0.0024, 0.03)
 
     # ── sewing
     front = lambda V: V[:, 2] < jt["chest"][2]
@@ -628,7 +779,8 @@ def survivor(base):
     sx = lambda V: np.sign(V[:, 0])
     legx = lambda V: np.interp(V[:, 1], [boot_top, jt["kne_l"][1], jt["hip_l"][1]], [abs(jt["ank_l"][0]), abs(jt["kne_l"][0]), abs(jt["hip_l"][0])])
     trouser_seams = [lambda V: off(V[:, 2] - jt["kne_l"][2] - 0.012, np.abs(V[:, 0]) > legx(V)), lambda V: off(V[:, 2] - jt["kne_l"][2], np.abs(V[:, 0]) < legx(V)),
-                     lambda V: off(V[:, 0], (V[:, 1] > crotch[1] - 0.02)), lambda V: off(V[:, 1] - waist + 0.03, V[:, 1] > 0.9)]
+                     lambda V: off(V[:, 0], (V[:, 1] > crotch[1] - 0.03) & (V[:, 2] > jt["hip_l"][2])),
+                     lambda V: off(np.where(V[:, 1] > crotch[1] + 0.012, V[:, 0] - 0.031, np.hypot(V[:, 0], V[:, 1] - crotch[1] - 0.012) - 0.031), (V[:, 2] < jt["hip_l"][2]) & (V[:, 1] > crotch[1] - 0.022) & (V[:, 0] > -0.002)), lambda V: off(V[:, 1] - waist + 0.03, V[:, 1] > 0.9)]
     dense_shell = sc.subdivided(shell, 1, "shell")
     seams(dense_shell, shell_seams)
     dense_trousers = sc.subdivided(trousers, 1, "trousers")
@@ -642,24 +794,38 @@ def survivor(base):
     back = coords(shell.data)
     bag_at = np.array([0, bag_at[1], back[(np.abs(back[:, 0]) < 0.08) & (np.abs(back[:, 1] - bag_at[1]) < 0.12)][:, 2].max()])
     pairs, tq = [], next(a for a in base.anchors if a.name == "flashlight")
-    (bl, *_), (bh, c, y0, h, w, d) = dry_bag(bag_at, False), dry_bag(bag_at, True)
-    pvc, web, dark_metal, plastic = paint.finish("tarp", tarp), paint.finish("webbing", webbing), paint.finish("metal", paint.metal, color=(0.3, 0.29, 0.27), rough=0.32, rust=0.7), paint.finish("plastic", paint.plastic, color=(0.018, 0.018, 0.019), rough=0.38)
-    pairs.append((rigid(bl, 2), r.dress(bh, pvc)))
-    lash_l, lash_h, buck = [], [], []
-    for t in (0.36, 0.7):
-        y = y0 + h * t
-        a = np.linspace(-0.62 * math.pi, 0.62 * math.pi, 15)
-        ring = [(c[0] + math.copysign(abs(math.sin(q)) ** 0.62, math.sin(q)) * (w + 0.001), y, c[2] + math.copysign(abs(math.cos(q)) ** 0.62, math.cos(q)) * (d + 0.001)) for q in a]
-        out = np.array([(math.sin(q), 0, math.cos(q)) for q in a])
-        for lst, n in ((lash_l, 24), (lash_h, 160)):
-            f = r.curve(out, n)
-            lst.append(band("lash", ring, 0.021, 0.0028, None, 0, n, f / np.linalg.norm(f, axis=1, keepdims=True)))
-        buck.append(buckle("buckle", (c[0] + 0.055, y, c[2] + d + 0.006), 0.0155, 0.018, (0, 1, 0), (1, 0, 0)))
-    for sxx in (-1, 1):   # the roll's ends, folded down and clipped to the sides
-        pts = [(c[0] + sxx * (w + 0.024), y0 + h + 0.008, c[2]), (c[0] + sxx * (w + 0.03), y0 + h - 0.05, c[2]), (c[0] + sxx * (w + 0.012), y0 + h - 0.13, c[2])]
-        for lst, n in ((lash_l, 8), (lash_h, 90)):
-            lst.append(band("lash", pts, 0.021, 0.0028, None, 0, n, (sxx, 0, 0)))
-        buck.append(buckle("buckle", (c[0] + sxx * (w + 0.032), y0 + h - 0.056, c[2]), 0.0155, 0.018, (0, 0, 1), (0, 1, 0)))
+    web, dark_metal, plastic = paint.finish("webbing", webbing, shade=(0.035, 0.32)), paint.finish("metal", paint.metal, color=(0.055, 0.055, 0.057), rough=0.42, rust=0.25), paint.finish("plastic", paint.plastic, color=(0.018, 0.018, 0.019), rough=0.38)
+    bag = Pack(bag_at)
+    shell_l, shell_h = bag.body(False), bag.body(True)
+    import gear
+    dark = gear.mat("patch", gear.fabric, color=(0.028, 0.034, 0.024), scale=0.0011)       # a subdued patch, the city's three crosses
+    thread = gear.mat("thread", gear.flat, color=(0.085, 0.095, 0.075), rough=0.8)
+    marks = []
+    at, right, up = bag.spot(0.0, 0.775, 0.004), np.array([1.0, 0, 0]), np.array([0, 1.0, 0])
+    def stuck(o, m, proud):
+        X = coords(o.data)
+        for i, v in enumerate(X):
+            hit, q, nn, _ = shell_h.closest_point_on_mesh(tuple(sc.to_b(v[None])[0]))
+            if hit:
+                X[i] = sc.to_e(np.array([q[:]]))[0] + sc.to_e(np.array([nn[:]]))[0] * proud
+        set_coords(o.data, X)
+        marks.append(r.dress(o, m))
+    stuck(gear.patch(at, right, up, 0.074, 0.03), dark, 0.0012)
+    for k in (-1, 0, 1):
+        for g in (0.785, -0.785):
+            x = right * math.cos(g) + up * math.sin(g)
+            y = np.cross([0, 0, 1.0], x)
+            stuck(gear.patch(at + right * 0.0215 * k, x, y, 0.019, 0.0042), thread, 0.0017)
+    pack_paint, brown = paint.finish("ripstop", ripstop), paint.finish("poncho", poncho)
+    r.dress(shell_h, pack_paint)
+    pairs.append((rigid(shell_l, 2), r.join([shell_h, *marks], "bag_high")))
+    for make, m, reach in ((bag.stuffed, brown, 0.6), (bag.roll, brown, 0.3), (bag.bungee, paint.finish("shock", paint.soaked, color=(0.016, 0.019, 0.015), repeat=0.012, rough=0.5, grime=0.5), 0.0), (bag.webs, web, 0.2)):
+        lo, hi = make(False), make(True)
+        lo["reach"] = reach
+        pairs.append((rigid(lo, 2), r.dress(hi, m)))
+    c, y0, h, w, d = bag.c, bag.c[1], bag.H, bag.W, bag.D
+    lash_l, lash_h, buck = [], [], [bag.hardware()]
+    for sxx in (-1, 1):
         # the harness, round under the arm from the chest to the bag
         e = np.array([sxx * 0.136, chest[1] - 0.142, -0.09])
         under = [e + [0, 0.03, 0], e, (sxx * 0.176, chest[1] - 0.19, -0.02), (sxx * 0.165, chest[1] - 0.22, 0.06), (sxx * 0.13, chest[1] - 0.23, 0.12)]
@@ -677,8 +843,8 @@ def survivor(base):
     pairs.append((ll, r.dress(lh, web)))
     bk = r.join(buck, "buckles")
     pairs.append((rigid(sc.lighter(bk, 900), 2), r.dress(sc.subdivided(bk, 1, "buckles_high"), plastic)))
-    ra = np.array([c[0] - w - 0.03, y0 + 0.2, c[2]])
-    pairs.append((rigid(rope(ra, False), 2), r.dress(rope(ra, True), paint.finish("rope", paint.soaked, color=(0.3, 0.27, 0.2), weave="rough_linen", repeat=0.03, grime=0.8))))
+    ra = np.array([c[0] - w - 0.034, y0 + 0.235, c[2] - 0.012])
+    pairs.append((rigid(rope(ra, False), 2), r.dress(rope(ra, True), paint.finish("rope", paint.soaked, color=(0.105, 0.092, 0.06), weave="rough_linen", repeat=0.03, grime=0.6))))
     at = tq.pos + chest
     at[2] = host.at((at[0], at[1], -0.3))[0][2] - 0.036
     pairs.append((rigid(torch(at, False), 2), r.dress(torch(at, True), paint.finish("torch", paint.metal, color=(0.055, 0.06, 0.042), rough=0.42, rust=0.0))))
@@ -692,19 +858,20 @@ def survivor(base):
             pairs.append((lo, r.dress(hi, mat)))
 
     # ── jersey
-    kd = knit_numbers(sc.subdivided(kn, 1, "knit"), jt, hem_knit)
-    wool = paint.finish("wool", knit)
+    kd = knit_numbers(sc.subdivided(kn, 1, "knit"), jt, hem_knit, cables=False)
+    wool = paint.finish("wool", fine_knit, shade=(0.035, 0.32))
     kl = sc.lighter(kd, 4200)
     kl.name = "knit_low"
     pairs.append((kl, r.dress(kd, wool)))
-    cl, ch = rolled_collar("roll", kn, neck_y + 0.02), rolled_collar("roll_high", kn, neck_y + 0.02, dense=True)
+    cl, ch = roll_neck("roll", kn, neck_y - 0.02), roll_neck("roll_high", kn, neck_y - 0.02, dense=True)
+    cl["reach"] = 0.0
     pairs.append((r.bind(cl, kn), r.dress(ch, wool)))
 
     # ── cloth, painted
     charcoal, olive = (0.036, 0.039, 0.043), (0.072, 0.068, 0.047)
-    shellp = paint.finish("shellcloth", cloth, color=charcoal, weave="rough_linen", repeat=0.055, rough=0.76, thick=0.0005, contrast=0.25, worn=0.5, dirt=0.75, coat=0.06)
-    canvas = paint.finish("canvas", cloth, color=olive, weave="denim_fabric" if (paint.surfaces.CACHE / "denim_fabric").exists() else "rough_linen", repeat=0.12, rough=0.72, worn=0.75, dirt=0.9)
-    patch = paint.finish("patch", cloth, color=(0.034, 0.034, 0.031), weave="rough_linen", repeat=0.05, rough=0.7, worn=0.9, dirt=0.9)
+    shellp = paint.finish("shellcloth", cloth, shade=(0.035, 0.32), color=charcoal, weave="rough_linen", repeat=0.055, rough=0.76, thick=0.0005, contrast=0.25, worn=0.5, dirt=0.75, coat=0.06)
+    canvas = paint.finish("canvas", cloth, shade=(0.035, 0.32), color=olive, weave="denim_fabric" if (paint.surfaces.CACHE / "denim_fabric").exists() else "rough_linen", repeat=0.12, rough=0.72, worn=0.75, dirt=0.9)
+    patch = paint.finish("patch", cloth, shade=(0.035, 0.32), color=(0.034, 0.034, 0.031), weave="rough_linen", repeat=0.05, rough=0.7, worn=0.9, dirt=0.9)
     pairs += [r.pair(dense_shell, 8200, shellp, 1.2), r.pair(dense_trousers, 5600, canvas, 1.2)]
     for n, pts, m, lv in (("hood", 900, shellp, 3), ("collar", 520, shellp, 3), ("pockets", 700, shellp, 2), ("flaps", 420, shellp, 2), ("straps", 900, web, 2), ("knees", 700, patch, 2), ("cargo", 700, canvas, 2), ("cargo_flaps", 360, canvas, 2)):
         o = sc.subdivided(ob[n], lv, n, simple=False)
@@ -721,7 +888,7 @@ def survivor(base):
     # zip teeth down both edges
     zp = sc.subdivided(ob["zips"], 2, "zips")
     X, NN = coords(zp.data), normals(zp.data)
-    set_coords(zp.data, X + NN * (0.0007 * np.sin(X[:, 1] * 2 * math.pi / 0.006))[:, None])
+    set_coords(zp.data, X + NN * (0.0005 * np.sin(X[:, 1] * 2 * math.pi / 0.0042))[:, None])
     pairs.append(r.pair(zp, 700, dark_metal))
 
     # ── boots, gloves
@@ -784,17 +951,77 @@ def survivor(base):
             k = np.minimum.reduce([0.0042 - 0.0018 * np.clip(al / 0.03, 0, 1) - np.abs(q[:, 1] - yc), al + 0.017, 0.033 - al, 0.012 - q[:, 2]])
             best = np.maximum(best, ss(k, -0.0004, 0.002))
         return best
-    beard = r.join([bristles("beard", high, goatee, 4200, 0.0052, 0.00016, lambda p: np.array([0.0, -0.75, -0.1]), 3),
+    attr(high.data, "beard", np.maximum(goatee(coords(high.data)) * 0.85, brows(coords(high.data))))
+    # New growth, combed toward the loc each hair belongs to: a full hairline, nowhere for skin to show.
+    grown = np.array([a.pos + head for a in base.anchors if a.name.startswith("loc")])
+    gt = r.tree(grown)
+    scalp_now = attr(high.data, "scalp")
+
+    def to_root(p):
+        q = grown[gt.find(p)[1]] - p
+        return q / max(np.linalg.norm(q), 1e-6) * 1.1
+    beard = r.join([bristles("growth", high, lambda V: scalp_now * 0.9, 15000, 0.0085, 0.00022, to_root, 5, 0.25),
+                    bristles("beard", high, goatee, 4200, 0.0052, 0.00016, lambda p: np.array([0.0, -0.75, -0.1]), 3),
                     bristles("brows", high, brows, 1500, 0.0068, 0.00014, lambda p: np.array([0.9 * np.sign(p[0]), 0.32, 0.0]), 4, 0.15)], "beard")
-    pairs.append((low, r.two_paints(high, beard, (paint.finish("skin", living_skin), paint.finish("hair", hair)))))
+    ivory = paint.finish("ivory", paint.healthy_tooth)
+    pairs += [(l, r.dress(h, ivory)) for l, h in r.mouthful(base, (0.0005, 0.0005), 21, 0, -0.005, 0.25)]
+    pairs.append((low, r.two_paints(high, beard, (paint.finish("skin", living_skin, shade=(0.035, 0.32)), paint.finish("hair", hair)))))
 
     def weight(o, C):
         n = sc.plain(o.name)
-        k = {"body": 2.0, "shell": 0.8, "trousers": 0.62, "knit": 0.95, "gloves": 1.5, "bag": 0.7, "lashings": 0.9, "torch": 1.4, "roll": 1.3, "collar": 1.0, "rope": 0.7}.get(n, 0.85)
+        k = {"body": 2.0, "shell": 0.8, "trousers": 0.62, "knit": 0.95, "gloves": 1.5, "teeth_up": 2.5, "teeth_lo": 2.5, "bag": 1.0, "bungee": 0.9, "webs": 0.8, "poncho": 0.9, "tarp": 0.7, "lashings": 0.9, "torch": 1.4, "roll": 1.3, "collar": 1.0, "rope": 0.7}.get(n, 0.85)
         return k * np.where((C[:, 1] > m[1] - 0.05) & (n == "body"), np.where(C[:, 1] > eyes[0][1] + 0.075, 0.8, 4.2), 1.0)
-    kept = [P[n] for n in sc.KEEP if n in P and n != "hair_cap"]
+    kept = [P[n] for n in sc.KEEP if n in P and n not in ("hair_cap", "teeth_up", "teeth_lo")]
     lens = r.sc.dwc.Anchor("lens", 2, (at + np.array([0, 0.044, -0.0365]) - chest).astype(np.float32), np.array([0, 0, -1], np.float32))
     return pairs, weight, [a for a in base.anchors if a.name.startswith("loc")] + [lens], kept
+
+
+def roomy(ob, crotch, waist, drop=0.034):
+    """Trousers cut for climbing: the front falls straight from the belt instead of following him in, the
+    seat likewise, the crotch hangs lower, and the inside legs have slack."""
+    V = coords(ob.data)
+    mid = crotch[2]
+    near = np.abs(V[:, 0]) < 0.11
+    level = np.clip(((waist - V[:, 1]) / 0.008).astype(int), 0, 60)
+    for sign, keep in ((-1, 1.0), (1, 0.75)):                 # the front, then the seat
+        on = near & ((V[:, 2] - mid) * sign > 0.012) & (V[:, 1] < waist) & (V[:, 1] > crotch[1] - 0.12)
+        full = np.zeros(61)
+        for k in range(61):
+            at = on & (level == k)
+            full[k] = np.percentile(((V[at, 2] - mid) * sign), 92) if at.sum() > 3 else (full[k - 1] if k else 0.0)
+        fall = np.maximum.accumulate(full)                    # (never back in below its fullest point)
+        fall = np.convolve(np.r_[[fall[0]] * 4, fall, [fall[-1]] * 4], np.ones(9) / 9, "valid")
+        reach = (V[:, 2] - mid) * sign
+        side = ss(np.abs(V[:, 0]), 0.11, 0.055) * ss(V[:, 1], crotch[1] - 0.12, crotch[1] - 0.02) * ss(V[:, 1], waist, waist - 0.05)
+        want = fall[level] + (0.008 if sign < 0 else 0.004)
+        V[:, 2] = np.where(on & (reach < want), mid + sign * (reach + (want - reach) * keep * side), V[:, 2])
+    low = V[(np.abs(V[:, 0]) < 0.02) & (np.abs(V[:, 2] - mid) < 0.05)]
+    seat = low[:, 1].min() if len(low) else crotch[1]
+    d = np.hypot(V[:, 0] / 0.06, (V[:, 1] - seat) / 0.075)
+    V[:, 1] -= drop * np.exp(-d ** 2)
+    inner = (np.abs(V[:, 0]) < 0.075) & (V[:, 1] < seat + 0.02) & (V[:, 1] > seat - 0.26)
+    slack = 0.011 * ss(V[:, 1], seat - 0.26, seat - 0.1) * ss(np.abs(V[:, 0]), 0.075, 0.03)
+    V[:, 0] = np.where(inner, np.sign(V[:, 0]) * np.maximum(np.abs(V[:, 0]) - slack, np.minimum(np.abs(V[:, 0]), 0.0035)), V[:, 0])
+    # ... eased together, so none of it shows as a step
+    edges, _ = sc.edges_of(ob.data)
+    n = np.maximum(np.bincount(edges.ravel(), minlength=len(V)), 1)[:, None]
+    soft = (ss(np.abs(V[:, 0]), 0.13, 0.08) * ss(V[:, 1], seat - 0.36, seat - 0.24) * ss(V[:, 1], waist - 0.01, waist - 0.05))[:, None]
+    for _ in range(26):
+        m = np.zeros_like(V)
+        np.add.at(m, edges[:, 0], V[edges[:, 1]])
+        np.add.at(m, edges[:, 1], V[edges[:, 0]])
+        V += (m / n - V) * 0.6 * soft
+    set_coords(ob.data, V)
+    # and slack is never smooth: it swags across the front, and breaks from the fork out over each thigh
+    N = normals(ob.data)
+    fork = np.array([0.0, seat - drop, mid - 0.06])
+    q = V - fork
+    a, dist = np.arctan2(q[:, 1], np.abs(q[:, 0])), np.linalg.norm(q, axis=1)
+    fan = np.sin(a * 11 + 2.2 * fbm(V, 7.0, 71, 2)) * ss(dist, 0.24, 0.07) * ss(dist, 0.012, 0.045)
+    swag = np.sin((V[:, 1] + 5.0 * V[:, 0] ** 2 + 0.012 * fbm(V, 9.0, 72, 2)) * 2 * math.pi / 0.042) * ss(np.abs(V[:, 0]), 0.1, 0.03) * ss(V[:, 1], seat - 0.03, seat + 0.01) * ss(V[:, 1], seat + 0.13, seat + 0.07) * (V[:, 2] < mid)
+    fly = (V[:, 2] < mid) * ss(V[:, 1], seat + 0.02, seat + 0.05) * ss(V[:, 0], 0.0375, 0.0345) * ss(V[:, 0], -0.003, 0.0005)
+    set_coords(ob.data, V + N * (0.0042 * fan + 0.0035 * swag + 0.0026 * fly)[:, None])
+    print(f"[tailor] crotch let down {1000 * drop:.0f} mm, front falls straight from the belt")
 
 
 def rim_distance(ob):

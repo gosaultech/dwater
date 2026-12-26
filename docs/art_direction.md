@@ -36,10 +36,13 @@ ELI5: a tide mark on a bath, on a whole city.
 
 ## The people in it
 
-- **Him:** a charcoal storm shell with taped seams over a cable-knit jersey, canvas trousers with doubled
+- **Him:** a charcoal storm shell with taped seams over a slim cream roll-neck, canvas trousers with doubled
   knees bloused into laced boots with rubber feet, fingerless gloves, a webbing harness with the torch on
-  it. One colour of his own, ochre: the roll-top bag on his back and the strip of cloth that ties his locs
-  half up. Soaked and silted to the waterline like everything else.
+  it. On his back a military pack in forest green: glossy ripstop, black webbing, bungee laced over a
+  stuffed poncho on the side the camera sees, a tarp rolled below, the city's three crosses on a subdued
+  patch. Soaked and silted to the waterline like everything else.
+- **His locs are his signature:** black, thick, healthy, so many that no scalp shows, swept back off his
+  face and falling between jaw and collar. Uneven like hair, never regular like rope.
 - **The Drowned:** the canal is taking them, and each is taken differently. The office worker is opened up
   and grown over with zebra mussels; the woman in the summer dress is a nest of eels; Pieter has swollen
   through his jersey and the crayfish have had his arm to the bone. All of it lives in these canals.

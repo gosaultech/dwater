@@ -350,7 +350,7 @@ def plastered(host, scalp, crown, count, length=(0.035, 0.085), radius=0.00075, 
     return join(made, name)
 
 
-def mouthful(base, drops=(0.011, 0.005), seed=1, missing=4):
+def mouthful(base, drops=(0.011, 0.005), seed=1, missing=4, forward=0.003, crooked=1.0):
     """The teeth, gums and tongue as pieces to bake: some teeth gone, none straight. (light, dense) pairs."""
     out = []
     r = np.random.default_rng(seed)
@@ -358,7 +358,7 @@ def mouthful(base, drops=(0.011, 0.005), seed=1, missing=4):
     m = face_of(base)["mouth"]
     for n, up in (("teeth_up", 1), ("teeth_lo", -1)):
         T = P[n]
-        V = T.pos - np.array([0, 0, 0.003])                       # (forward, and out past the lip: a scream shows them)
+        V = T.pos - np.array([0, 0, forward])                       # (forward, and out past the lip: a scream shows them)
         drop = drops[0 if up > 0 else 1]
         a = np.arctan2(V[:, 0] - V[:, 0].mean(), -(V[:, 2] - V[:, 2].max()))
         joint = int(T.joints[0, 0])
@@ -371,11 +371,11 @@ def mouthful(base, drops=(0.011, 0.005), seed=1, missing=4):
         for i in range(14):
             q = (i + 0.5) / 14 * math.pi - math.pi / 2
             at = np.array([c0[0] + math.sin(q) * half * 0.93, 0, c0[2] - math.cos(q) * deep * 0.95])
-            w = half * 0.125 * (1.18 if i in (6, 7) else 1.0) * r.uniform(0.85, 1.05)
-            tall = abs(edge - base_y) * 0.62 * r.uniform(0.75, 1.1) * (0.25 if i in gone else 1.0)
+            w = half * 0.125 * (1.18 if i in (6, 7) else 1.0) * (1 + crooked * (r.uniform(0.85, 1.05) - 1))
+            tall = abs(edge - base_y) * 0.62 * (1 + crooked * (r.uniform(0.75, 1.1) - 1)) * (0.25 if i in gone else 1.0)
             x = np.array([math.cos(q), 0, math.sin(q)])
             z = np.array([math.sin(q), 0, -math.cos(q)])
-            tilt = r.normal(0, 0.12)
+            tilt = crooked * r.normal(0, 0.12)
             for dense in (False, True):
                 nu, nv = (18, 14) if dense else (6, 4)
                 VV = []

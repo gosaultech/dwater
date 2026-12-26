@@ -67,7 +67,9 @@ class Paint(Net):
         return ao.outputs["AO"]
 
 
-def finish(name, recipe, **k):
+def finish(name, recipe, shade=(0.12, 0.0), **k):
+    """shade: how far (m) the baked shadow looks for what covers a spot, and the darkest it may get. (Short and
+    never black on anything worn where limbs move: a shadow baked under a hanging arm stays when it lifts.)"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -93,7 +95,7 @@ def finish(name, recipe, **k):
         m["alpha"] = 1
     nt.links.new(b.outputs[0], out.inputs["Surface"])
     comb = nt.nodes.new("ShaderNodeCombineColor")
-    occ = n.math("MULTIPLY", n.occlusion(0.12, 16), n.add(0.4, n.mul(n.occlusion(0.02, 12), 0.6)))
+    occ = n.math("MAXIMUM", n.math("MULTIPLY", n.occlusion(shade[0], 16), n.add(0.4, n.mul(n.occlusion(0.02, 12), 0.6))), shade[1])
     n.put(occ, comb.inputs["Red"])
     n.put(r["rough"], comb.inputs["Green"])
     n.put(n.math("MAXIMUM", metal, n.math("MINIMUM", flesh, 0.92)), comb.inputs["Blue"])
@@ -185,6 +187,14 @@ def tooth(n):
     col = n.mix(col, n.mix((0.1, 0.028, 0.03), (0.035, 0.014, 0.018), n.noise(70.0, 5.0)), g)
     col = n.mix(col, (0.008, 0.005, 0.004), n.ss(n.occlusion(0.006, 12), 0.75, 0.25))
     return dict(color=col, rough=0.22, flesh=0.35, normal=n.bump(n.noise(260.0, 4.0), 0.2, 0.0005))
+
+
+def healthy_tooth(n):
+    g = n.attr("gum")
+    col = n.mix((0.47, 0.42, 0.33), (0.36, 0.3, 0.21), n.ss(n.noise(90.0, 5.0), 0.4, 0.7))
+    col = n.mix(col, (0.115, 0.045, 0.042), g)
+    col = n.mix(col, (0.03, 0.014, 0.012), n.ss(n.occlusion(0.005, 12), 0.7, 0.25))
+    return dict(color=col, rough=0.2, flesh=0.4, normal=n.bump(n.noise(260.0, 4.0), 0.08, 0.0004))
 
 
 def wet_hair(n, color=(0.018, 0.014, 0.011)):

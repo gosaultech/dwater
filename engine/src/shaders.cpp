@@ -223,6 +223,7 @@ void main() {
     vec3 albedo = lin(vColor.rgb);
     float spec = 0.04, gloss = 12.0, wrap = 0.2, h = 0.0, bk = 0.0, rim = 0.2;
     vec3 bleed = vec3(1.0);   // how far light creeps past the shadow's edge, per colour (skin: red furthest)
+    float vAoRope = 1.0;   // a loc's own creases
     float metal = 0.0;   // how much of the surroundings the surface mirrors (bare metal)
     vec3 sss = vec3(0.0);
     vec3 strand = vec3(0.0); float aniso = 0.0;   // hair: the strand's direction and the strength of its sheen
@@ -448,18 +449,21 @@ void main() {
         float ang = 6.2832 * p.x;
         vec2 rnd = vec2(cos(ang), sin(ang));
         if (u_rope == 1) {   // his own hair, laid strand by strand (tools/art/locs.py): the tile wound round the rope
-            vec2 uv = vec2(p.x, p.y / 0.128 + p.z * 0.37);
+            vec2 uv = vec2(p.x, p.y / 0.096 + p.z * 0.37);
             float ndv = abs(dot(N, V));
             vec4 c = texture(u_tColor, uv);
             float aa = clamp(1.7 - fwidth(p.y) * 700.0, 0.0, 1.0);
             // A fuzzy outline: the rope is drawn a little fat and its edge frayed, so only the hairs that
             // stand highest reach it (more at the new growth by the scalp and at the worn tip).
-            float frizz = 0.16 * (smoothstep(0.2, 0.0, vAux) + smoothstep(0.88, 1.0, vAux)) * aa;
-            if (c.a < (1.0 - smoothstep(0.08, 0.62, ndv)) * mix(0.62, 0.95, aa) + frizz - 0.05) discard;
+            // (Drawn a quarter fatter than the rope. Its body fills the middle; toward the outline only the
+            // hairs that stand highest are left, fewer and fewer: soft against the light, never fluffy.)
+            float body = smoothstep(0.66, 0.5, ndv);
+            if (c.a < body * mix(0.46, 0.72 + 0.26 * smoothstep(0.5, 0.12, ndv), aa) + 0.06 * smoothstep(0.96, 1.0, vAux) * aa - 0.03) discard;
             vec3 n = texture(u_tFacing, uv).rgb * 2.0 - 1.0, turnto = cross(strand, N);
             N = normalize(turnto * n.x + strand * n.y + N * max(n.z, 0.2));
-            albedo *= c.rgb * 2.3 * mix(0.72, 1.0, ndv) * mix(0.75, 1.15, fbm(vec3(rnd * 0.8, p.y * 30.0 + p.z)));
-            spec = 0.05; gloss = 14.0; wrap = 0.35; rim = 0.1; aniso = 0.09;
+            albedo *= c.rgb * 2.2 * mix(0.12, 1.0, smoothstep(0.42, 0.95, ndv));   // (between one rope and the next it is dark)
+            vAoRope = mix(0.22, 1.0, texture(u_tSurface, uv).r);   // dark in the valleys of the winding, where the light doesn't get
+            spec = 0.06; gloss = 20.0; wrap = 0.25; rim = 0.12; aniso = 0.42 * c.a * c.a;   // healthy hair: black, with a sheen that runs round each rope
         } else {
         float wander = fbm(vec3(rnd * 0.9, p.y * 38.0 + p.z));          // no two turns of the winding alike
         float tw = ang + p.y * (70.0 + 50.0 * fract(p.z * 0.37)) + wander * 5.0;
@@ -641,7 +645,7 @@ void main() {
         else if (mat == 8 || mat == 35 || mat == 37) { albedo *= 1.0 - 0.25 * w; spec += 0.2 * w; gloss = mix(gloss, 50.0, w); }
         spec += drops * 1.5; gloss = mix(gloss, 180.0, clamp(drops * 3.0, 0.0, 1.0));
     }
-    float ao = mix(vAo, vAo * vAo, 0.55);   // deeper in the creases and under the arms than the bake alone
+    float ao = mix(vAo, vAo * vAo, 0.55) * vAoRope;   // deeper in the creases and under the arms than the bake alone
     // Specular anti-aliasing: where the bumped normal swings a long way between neighbouring pixels
     // (fine detail seen from the game's distance), a tight highlight would land on one pixel and not
     // the next and flicker as he moves. Widen it by how much the normal varies across the pixel

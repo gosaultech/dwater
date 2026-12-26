@@ -253,6 +253,11 @@ void Character::add_strands(Strands s) {
             const float frac = std::clamp(along / std::max(length, 1e-5f), 0.0f, 1.0f);
             m.texcoords[idx * 2] = float(brass ? MAT_METAL : s.mat);
             m.texcoords[idx * 2 + 1] = (0.6f + 0.4f * std::min(1.0f, along / 0.06f)) * lit;   // shadowed where they leave the scalp
+            if (!s.light.empty()) {
+                const float x = std::min(along / s.seg[k], float(s.n - 1) - 1e-3f);
+                const float* l = &s.light[size_t(k) * size_t(s.n) + size_t(x)];
+                m.texcoords[idx * 2 + 1] = l[0] + (l[1] - l[0]) * (x - std::floor(x));
+            }
             m.tangents[idx * 4] = o.x + float(j) / float(ring) * (s.ribbon ? 0.999f : 1.0f);
             m.tangents[idx * 4 + 1] = o.y + along;
             m.tangents[idx * 4 + 2] = o.z;

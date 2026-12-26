@@ -231,6 +231,34 @@ def scalp_anchors(b, sel, count, seed=1, prefix="loc"):
             for i, v in enumerate(chosen)]
 
 
+def loc_rows(b, face, start, part_x=-0.012, gap=0.0115):
+    """More roots where hair is looked at closest: a row along the front hairline, one either side of the
+    parting. (Names go on from `start`.)"""
+    ids = b.body_ids[b.weight_of("head", "neck")[b.body_ids] > 0.5]
+    V, N, head = b.V[ids], b.N[ids], b.joints[J["head"]]
+
+    def on_skin(p):
+        for _ in range(4):
+            d = np.linalg.norm(V - p, axis=1)
+            k = np.argsort(d)[:5]
+            w = 1 / (d[k] + 1e-3)
+            w /= w.sum()
+            q, n = (V[k] * w[:, None]).sum(0), (N[k] * w[:, None]).sum(0)
+            n /= np.linalg.norm(n)
+            p = p - n * ((p - q) @ n)
+        return p, n
+    want = [head + np.array([part_x + s * 0.0065, 0.15, z]) for z in np.arange(-0.085, 0.045, gap) for s in (-1, 1)]
+    for a in np.arange(-1.45, 1.46, gap / 0.085):       # round from one ear, over the brow, to the other
+        y = np.interp(abs(a), [0, 0.7, 1.2, 1.6, 2.2, np.pi], SCALP_LEVELS) + 0.004
+        want.append(head + np.array([np.sin(a) * 0.085, y, -0.02 - np.cos(a) * 0.085]))
+    out = []
+    for p in want:
+        q, n = on_skin(p)
+        if scalp_field(face, q[None])[0] > 0.0005 and all(np.linalg.norm(q - head - o.pos) > gap * 0.6 for o in out):
+            out.append(dwc.Anchor(f"loc{start + len(out)}", J["head"], (q - head).astype(np.float32), n.astype(np.float32)))
+    return out
+
+
 def lift(ch: dwc.Character, dy: float):
     """Raise everything (the soles of shoes lift the body)."""
     ch.joints = ch.joints + np.array([0, dy, 0], np.float32)
@@ -241,8 +269,8 @@ def lift(ch: dwc.Character, dy: float):
 # ── The survivor ─────────────────────────────────────────────────────────────────
 def survivor(data: Path) -> dwc.Character:
     """A young man from Amsterdam-Noord trying to get home (locs, goatee), dressed by someone who has had
-    to think about water: a charcoal storm shell over a heavy knit, work trousers with doubled knees
-    tucked into tall laced boots with rubber feet, fingerless gloves, a webbing harness for the dry bag
+    to think about water: a charcoal storm shell over a fine cream roll-neck, work trousers with doubled knees
+    tucked into tall laced boots with rubber feet, fingerless gloves, a webbing harness for the pack
     on his back and the torch on his chest. The patterns only: recipes.py drapes, sews and dirties them."""
     macro = mhdata.Macro(gender=1.0, age_years=26, muscle=0.62, weight=0.45, height=0.5, proportions=0.7, african=1.0, caucasian=0.0)
     b = bm.build(data, macro)
@@ -271,7 +299,7 @@ def survivor(data: Path) -> dwc.Character:
             side = (bb.V[ids, 0] < 0) if s == "l" else (bb.V[ids, 0] >= 0)
             sel = side & (bb.V[ids, 1] < jp[f"hip_{s}"][1] - 0.04)
             out[sel] = gm.radial_min(bb, ids[sel], out[sel], jp[f"hip_{s}"], jp[f"ank_{s}"] + np.array([0, 0.05, 0]),
-                                     lambda t: 0.092 - 0.036 * np.clip((t - 0.3) / 0.5, 0, 1))
+                                     lambda t: 0.1 - 0.044 * np.clip((t - 0.3) / 0.5, 0, 1))
         return out
 
     torso_c = np.array([0.0, jp["chest"][2] + 0.005])
@@ -298,7 +326,11 @@ def survivor(data: Path) -> dwc.Character:
         return np.where(armhand[ids], P[:, 1] - cuff, P[:, 1] - hem)
 
     def knit_trim(bb, ids, P):
-        return np.minimum(hem_and_cuffs(ids, P, hem_knit, cuff_knit), neck_curve(P, collar_y + 0.016, collar_y + 0.0) - P[:, 1])
+        # Round the neck and no further: at the front it ends where the throat turns forward into the chin
+        # (followed any higher it runs out along the jaw like a shelf), rising to the hairline behind.
+        n = jp["neck"]
+        chin = np.where(P[:, 1] > n[1] - 0.03, P[:, 2] - (n[2] - 0.0885), 1.0)
+        return np.minimum.reduce([hem_and_cuffs(ids, P, hem_knit, cuff_knit), neck_curve(P, n[1] + 0.041, n[1] + 0.003) - P[:, 1], chin])
 
     def shell_trim(bb, ids, P):
         front = ~armhand[ids] & (P[:, 2] < torso_c[1] - 0.04)
@@ -340,13 +372,14 @@ def survivor(data: Path) -> dwc.Character:
         gm.Garment("trousers", MAT["cloth"], (58, 58, 50), lambda bb: (legs | (torso & (bb.V[:, 1] < waist_y + 0.03))) & ~hand & (bb.V[:, 1] > boot_top - 0.09),
                    lambda bb, ids: 0.004 + 0.005 * np.clip((bb.V[ids, 1] - boot_top) / 0.12, 0, 1), 3, work_cut, None, trim=trousers_trim),
         gm.Garment("knit", MAT["knit"], (196, 184, 158), lambda bb: upper_to(bb, hem_knit - 0.03, cuff_knit - 0.03) & (bb.V[:, 1] < collar_y + 0.045),
-                   by_arm(0.011, 0.007), 4, None, None, hem=0.005, tension=12, trim=knit_trim),
+                   lambda bb, ids: by_arm(0.0075, 0.006)(bb, ids) - 0.0045 * np.clip((bb.V[ids, 1] - jp["neck"][1] + 0.03) / 0.03, 0, 1), 4, None, None,
+                   hem=0.0025, tension=10, trim=knit_trim),   # fine and close, closest at the neck
         gm.Garment("shell", MAT["cloth"], (40, 43, 47), lambda bb: upper_to(bb, hem_shell - 0.03, cuff_shell - 0.03) & (bb.V[:, 1] < collar_y + 0.01)
                    & ~front_open(bb.V), by_arm(0.025, 0.0135), 6, shell_hang, None, hem=0.007, tension=45, trim=shell_trim),
         gm.Garment("hood", MAT["cloth"], (40, 43, 47), lambda bb: (torso | np.isin(bb.dominant, [J["neck"]])) & (bb.V[:, 2] > jp["neck"][2] + 0.025)
                    & (bb.V[:, 1] > hood_bot - 0.02) & (bb.V[:, 1] < hood_line(bb.V[:, 0]) + 0.03) & (np.abs(bb.V[:, 0]) < hood_w(bb.V[:, 1]) + 0.03),
                    0.046, 5, None, hood_puff, hem=0.012, hides_skin=False, trim=hood_trim),
-        gm.Garment("gloves", MAT["leather"], (30, 26, 22), lambda bb: (hand | arm) & (bb.V[:, 1] < jp["wri_l"][1] + 0.06), 0.0016, 1, None, None,
+        gm.Garment("gloves", MAT["leather"], (30, 26, 22), lambda bb: (hand | arm) & (bb.V[:, 1] < jp["wri_l"][1] + 0.06), 0.0026, 1, None, None,
                    hem=0.002, trim=lambda bb, ids, P: glove_field(ids, P)),
         gm.Garment("shafts", MAT["leather"], (56, 36, 24), lambda bb: shins(bb) & (bb.V[:, 1] < boot_top + 0.03) & (bb.V[:, 1] > 0.05), 0.013, 6,
                    lambda bb, ids, P: _shaft(bb, ids, P, jp), None, hem=0.006, tension=10,
@@ -411,7 +444,8 @@ def survivor(data: Path) -> dwc.Character:
     parts.append(helper(b, "teeth_up", "helper-upper-teeth", MAT["tooth"], (230, 224, 206), "head"))
     parts.append(helper(b, "teeth_lo", "helper-lower-teeth", MAT["tooth"], (230, 224, 206), "jaw"))
     parts.append(helper(b, "tongue", "helper-tongue", MAT["tongue"], (150, 80, 82), "jaw"))
-    anchors = scalp_anchors(b, scalp, 196, seed=7)   # one loc per section of scalp, a thumb's width apart
+    rows = loc_rows(b, f, 1000)                      # one loc per section of scalp, a thumb's width apart,
+    anchors = [a for a in scalp_anchors(b, scalp, 190, seed=7) if all(np.linalg.norm(a.pos - o.pos) > 0.009 for o in rows)] + rows   # closer at the edges
     chest = b.joints[J["chest"]]
     ids = b.body_ids
     back = V[ids][np.argmax(V[ids, 2] * (np.abs(V[ids, 0]) < 0.03) * (np.abs(V[ids, 1] - (chest[1] + 0.03)) < 0.03))]

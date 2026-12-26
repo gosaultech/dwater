@@ -1,13 +1,13 @@
 # damned_waters/tools/art/locs.py
-"""Purpose: the surface of a loc, unrolled: a tile 128 mm along the rope by one turn round it, as three
+"""Purpose: the surface of a healthy loc, unrolled: a tile 96 mm along the rope by one turn round it, as three
 maps for the engine's strands (engine/assets/detail/loc_color.png: colour, with height in alpha;
 loc_facing.png: which way it faces, x round, y along, z out; loc_surface.png: occlusion, roughness).
-Thousands of hairs are laid down one over another: locks wound by the palm that rolled them, hairs that
-wandered off and were caught by the next lock, loops standing proud.
+Coily hair, palm-rolled: thousands of hairs, each a tight spring a millimetre or two across, matted into
+lumps and ridges that wind round the rope as it was rolled, never regular: it is hair, not cordage.
 
   python3 tools/art/locs.py [--out engine/assets/detail]
 
-ELI5: felt is hair that got lost on the way. This lays every hair and lets it get lost.
+ELI5: a rope spun from tiny springs. From across the room you see the winding; close up, the springs.
 """
 import argparse
 import sys
@@ -17,8 +17,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pipeline"))
 ROOT = Path(__file__).resolve().parents[2]
-W, H = 256, 1024          # pixels round, along
-ROUND, ALONG = 0.038, 0.128   # metres
+W, H = 512, 1024              # pixels round, along
+ROUND, ALONG = 0.042, 0.096   # metres
+WINDS = 6                     # turns the ridges make along the tile (whole, so it repeats)
+RIDGES = 3
 
 
 def waves(rng, terms, fu, fv):
@@ -27,27 +29,51 @@ def waves(rng, terms, fu, fv):
     return lambda u, v: sum(np.sin(2 * np.pi * (a * u + b * v) + p) for a, b, p in k) / np.sqrt(terms)
 
 
-def lay(rng, hairs, width, turn, stray, height, buf, ids, start, steps=150, length=0.05):
-    """Lay hairs over the tile: each walks with the winding, straying; the higher one wins the pixel."""
-    bend, lift = waves(rng, 14, 3, 9), waves(rng, 14, 3, 11)
+def ridge(u, v, wander, fade):
+    """The winding the palm left (0..1): soft-edged, wandering, and in places rolled right out."""
+    a = np.sin(np.pi * (RIDGES * u + WINDS * v + 0.42 * wander(u, v))) ** 2
+    k = np.clip(0.55 + 0.6 * fade(u, v), 0.0, 1.0)
+    return 1 - k * (1 - a ** 0.6)
+
+
+def buds(rng, count=46):
+    """Where hair knotted on itself and was rolled in: uneven lumps, longer round the winding than across it."""
+    U, V, R, Z = rng.random(count), rng.random(count), rng.uniform(0.0036, 0.0075, count), rng.uniform(0.45, 1.0, count)
+    lean = np.arctan2(-ROUND / RIDGES, ALONG / WINDS)
+    c, s = np.cos(lean), np.sin(lean)
+
+    def height(u, v):
+        h = np.zeros(np.shape(u))
+        for a, b, r, z in zip(U, V, R, Z):
+            x, y = ((u - a + 0.5) % 1 - 0.5) * ROUND, ((v - b + 0.5) % 1 - 0.5) * ALONG
+            d2 = ((x * c - y * s) / (r * 0.72)) ** 2 + ((x * s + y * c) / (r * 1.3)) ** 2
+            h = np.maximum(h, z * np.sqrt(np.clip(1 - d2, 0, 1)))
+        return h
+    return height
+
+
+def springs(rng, hairs, coil, pitch, length, level, body, buf, ids, start, half=1):
+    """Lay coiled hairs over the tile, each a spring lying along the winding; the higher one wins the pixel."""
+    steps = int(length / 0.00016)
     u, v = rng.random(hairs), rng.random(hairs)
-    lean = turn + rng.normal(0, stray, hairs)
-    drift = rng.normal(0, 0.02, hairs)
-    base = height + rng.normal(0, 0.12, hairs)
-    size = rng.uniform(0.7, 1.3, hairs)
+    lean = np.arctan2(-ROUND / RIDGES, ALONG / WINDS) + rng.normal(0, 0.55, hairs)
+    rho, freq = coil * rng.uniform(0.6, 1.35, hairs), 2 * np.pi / (pitch * rng.uniform(0.75, 1.3, hairs))
+    ph, z0, drift = rng.uniform(0, 6.28, hairs), rng.normal(0, 0.05, hairs), rng.normal(0, 40.0, hairs)
     ds = length / steps
     for i in range(steps):
-        t = i / (steps - 1)
-        a = lean + 0.45 * bend(u, v) + 0.3 * np.sin(t * 9 + drift * 300)
-        u = (u + np.sin(a) * ds / ROUND) % 1
-        v = (v + np.cos(a) * ds / ALONG) % 1
-        lean += drift * rng.normal(1, 0.5, hairs)
-        z = base + 0.22 * lift(u, v) + 0.22 * np.sin(np.pi * t) - 0.1
-        for o in range(-width, width + 1):   # a hair is round: its middle stands higher
-            x = ((u + o * np.cos(a) / W * size) % 1 * W).astype(int) % W
-            y = ((v - o * np.sin(a) / H * size) % 1 * H).astype(int) % H
-            h = z + 0.09 * np.sqrt(max(0.0, 1 - (o / (width + 0.6)) ** 2))
-            k = y * W + x
+        s = i * ds
+        a = lean + drift * s
+        du, dv = np.sin(a), np.cos(a)
+        t = ph + freq * s
+        x = u * ROUND + du * s + (np.cos(t) * dv) * rho
+        y = v * ALONG + dv * s - (np.cos(t) * du) * rho + np.sin(2 * t) * rho * 0.25
+        cu, cv = (x / ROUND) % 1, (y / ALONG) % 1
+        z = level + z0 + 0.16 * np.sin(t) + body(cu, cv)
+        for o in range(-half, half + 1):
+            px = ((cu * W + o * dv).astype(int)) % W
+            py = ((cv * H - o * du).astype(int)) % H
+            k = py * W + px
+            h = z - 0.03 * o * o
             np.maximum.at(buf, k, h)
             won = buf[k] == h
             ids[k[won]] = start + np.nonzero(won)[0]
@@ -64,25 +90,26 @@ def blur(a, r):
 def make(seed=5):
     rng = np.random.default_rng(seed)
     buf, ids = np.zeros(W * H), np.zeros(W * H, int)
-    lay(rng, 5200, 2, 0.62, 0.16, 0.18, buf, ids, 1)              # the core, wound
-    lay(rng, 2600, 1, 0.5, 0.45, 0.42, buf, ids, 6001)            # locks that crossed over
-    lay(rng, 900, 1, 0.2, 1.1, 0.62, buf, ids, 9001, length=0.022)   # strays, matted in
+    wander, knots, fade = waves(rng, 12, 2, 6), waves(rng, 12, 2, 9), waves(rng, 10, 2, 7)
+    bud = buds(rng)
+    body = lambda u, v: 0.42 * ridge(u, v, wander, fade) + 0.5 * bud(u, v) + 0.1 * knots(u, v)
+    springs(rng, 2300, 0.0009, 0.0030, 0.014, 0.2, body, buf, ids, 1, 2)
+    springs(rng, 1100, 0.0013, 0.0042, 0.012, 0.27, body, buf, ids, 6001, 2)
+    springs(rng, 240, 0.0011, 0.0036, 0.008, 0.36, body, buf, ids, 9001)       # a few that stand proud: life, not damage
     h = buf.reshape(H, W)
-    v, u = np.mgrid[0:H, 0:W] / np.array([H, W])[:, None, None]
-    knots = waves(rng, 12, 2, 7)(u, v)                            # it swells and pinches where it was rolled
-    h = h + 0.22 * knots
-    shade = np.random.default_rng(seed + 1).uniform(0.62, 1.25, ids.max() + 1)[ids].reshape(H, W)
-    warm = np.random.default_rng(seed + 2).random(ids.max() + 1)[ids].reshape(H, W)
-    deep = np.clip(1 + 1.7 * (h - blur(h, 9)), 0.18, 1.1)         # hollows between the locks are in shadow
-    col = np.stack([0.5 * shade * (1 + 0.18 * warm), 0.46 * shade * (1 + 0.04 * warm), 0.42 * shade], -1) * deep[..., None]
-    mm = 0.00055                                                  # one unit of height, in metres
-    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * mm / (2 * ROUND / W)
-    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * mm / (2 * ALONG / H)
-    n = np.stack([-gx, -gy, np.ones_like(h)], -1)
-    n /= np.linalg.norm(n, axis=-1, keepdims=True)
-    a = (h - np.percentile(h, 2)) / (np.percentile(h, 98) - np.percentile(h, 2))
-    return (np.concatenate([col, np.clip(a, 0.02, 1)[..., None]], -1), n * 0.5 + 0.5,
-            np.stack([np.clip(deep, 0, 1), 0.62 - 0.12 * a.clip(0, 1), np.zeros_like(h)], -1))
+    n = ids.max() + 1
+    shade = np.random.default_rng(seed + 1).uniform(0.78, 1.18, n)[ids].reshape(H, W)
+    deep = np.clip(1 + 1.4 * (h - blur(h, 7)) + 2.1 * (h - blur(h, 40)), 0.1, 1.5)   # dark between the coils, darker between the ridges
+    col = np.stack([0.47 * shade, 0.455 * shade, 0.45 * shade], -1) * deep[..., None]
+    mm = 0.0021                                                               # one unit of height, in metres
+    s = blur(h, 1)
+    gx = (np.roll(s, -1, 1) - np.roll(s, 1, 1)) * mm / (2 * ROUND / W)
+    gy = (np.roll(s, -1, 0) - np.roll(s, 1, 0)) * mm / (2 * ALONG / H)
+    nrm = np.stack([-gx, -gy, np.ones_like(h)], -1)
+    nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+    lo, hi = np.percentile(h, 1), np.percentile(h, 99)
+    a = np.clip((h - lo) / (hi - lo), 0.02, 1)
+    return np.concatenate([col, a[..., None]], -1), nrm * 0.5 + 0.5, np.stack([np.clip(deep, 0, 1), 0.5 - 0.1 * a, np.zeros_like(h)], -1)
 
 
 def main():

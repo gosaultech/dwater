@@ -774,13 +774,17 @@ as people and objects rather than smooth clay:
   - ELI5: beads on a bent wire. The wire is the curve, each bead a ring, and its size is how thick
     the rope is there: slimmer new growth at the scalp, swelling and thinning as hand-rolled hair
     does, a rounded tip.
-  - The rope's surface is a picture of real matting (`tools/art/locs.py`): thousands of hairs laid one
-    over another, wound by the palm that rolled them, strays caught by the next lock. The tile wraps
-    round every loc; its height frays the outline, so only the hairs that stand highest reach the edge.
-  - He wears them half up. The ones from the brow over the crown are drawn back and tied high behind with
-    a strip of ochre cloth (`Strands::pinned`: tied hair goes where the head goes, then swings from the
-    knot); the sides hang loose to the shoulder, two have worked free at the brow, and a few wear a brass
-    cuff (`strand::Shape::cuff`: four of the rope's own rings gathered into a band).
+  - The rope's surface is a picture of matted coils (`tools/art/locs.py`): thousands of hairs, each a tight
+    spring, over the uneven lumps and half-lost winding that palm-rolling leaves. Regular winding reads as
+    ship's rope. The tile wraps round every loc; its height frays the outline, so only the hairs that
+    stand highest reach the edge.
+  - Where each one lies is worked out in `dw/loc_style.hpp` (tested): two hundred of them, rooted a
+    thumb's width apart and closer at the hairline and the parting, swept back over the ears, ending
+    between jaw and collar. The lowest-rooted take their places against the neck first, the rest go
+    over them in layers, so nothing shares a place and no scalp shows. A test measures how much would.
+    - ELI5: thatching a roof. Start at the eaves, overlap every row, and no rain gets in.
+  - Each point also knows how much of the rest of his hair lies over it, and is that much darker: the
+    shadow between one loc and the next is most of what makes a head of hair look full.
   - Hair holds its style only while the head is upright: on a body lying down it falls and lies
     on the floor. Sanne's long hair uses the same tubes drawn to a point: wet rat-tails.
 - **The Drowned.** Skin swollen and wrinkled (the skin stamp at twice its size, cut deep), waxy
