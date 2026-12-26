@@ -19,7 +19,8 @@ struct Shot { std::string id; V3 pos, look_at; float fov = 55; Rect2 zone{}; int
 struct Spawn { V3 pos; float yaw = 0; };
 struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false;
     float shadow = 1; };   // how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1)
-// Something alive over the painting (dw/fxlive.hpp): "fire", "smoke", "sparks", "strobe" (a beacon),
+// Something alive over the painting (dw/fxlive.hpp): "fire", "blaze" (a painted fire's
+// light alone), "smoke", "sparks", "strobe" (a beacon),
 // "flicker" (a failing light). size: a fire's or smoke's width (m); radius: how far its light reaches;
 // amount: how much a flicker dims; rate: a beacon's turns a second; every: seconds between bursts.
 struct Fx { std::string kind; V3 pos; V3 color{1.0f, 0.55f, 0.2f}; float size = 1, radius = 5, amount = 0.4f, rate = 2, every = 2.5f; int seed = 0; };

@@ -55,7 +55,7 @@ void Game::fx_plate() {
         const Fx& f = spec_.fx[order[k].second];
         Vector3 d{};
         float reach = f.radius;
-        if (f.kind == "fire") {
+        if (f.kind == "fire" || f.kind == "blaze") {   // (a blaze: fire that's painted in; only its light breathes)
             const float b = (fxlive::fire(time_, f.seed) - 1.0f) * 1.6f;
             d = {b, b * 0.45f, b * 0.12f};
         } else if (f.kind == "strobe") {

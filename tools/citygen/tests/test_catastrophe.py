@@ -20,7 +20,7 @@ import catastrophe  # noqa: E402
 import decals  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
-FX = {"fire", "smoke", "sparks", "strobe", "flicker"}
+FX = {"fire", "blaze", "smoke", "sparks", "strobe", "flicker"}
 
 
 def room(rid):
