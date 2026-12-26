@@ -304,7 +304,8 @@ def air(spec):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(vs.outputs[0], out.inputs["Volume"])
     e = 0.02
-    ob = builders.box_aabb("air", (x0 + ox + e, 0.03, z0 + oz + e), (x1 + ox - e, spec["height"] - e, z1 + oz - e), m)
+    lo, hi = spec["render"].get("air_box") or ((x0 + e, 0.03, z0 + e), (x1 - e, spec["height"] - e, z1 - e))   # (a street: just round its beam)
+    ob = builders.box_aabb("air", (lo[0] + ox, lo[1], lo[2] + oz), (hi[0] + ox, hi[1], hi[2] + oz), m)
     coll = bpy.data.collections.get("room_" + spec["id"])   # (the room's lamps light only what's in its collection)
     if coll:
         coll.objects.link(ob)

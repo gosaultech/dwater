@@ -201,6 +201,8 @@ def shell(spec):
             holes.append((a, b))
             if op["kind"] == "window":
                 sash(at, a, b, lo, hi, tw, cfg, op)
+            elif op.get("style") == "front":
+                front_door(at, a, b, hi, tw, cfg, op)
             elif op["kind"] == "door":
                 doorway(at, a, b, hi, tw, cfg, op, live=(side, k) in spec.get("_live", set()))
                 if (side, k) in spec.get("_stairs", set()):
@@ -208,7 +210,10 @@ def shell(spec):
         for a, b in spans(length, holes, 0.13):
             if b - a < 0.05:
                 continue
-            wainscot(at, a, b, dado, paint, seed=hash((side, round(a, 2))) & 0xffff)
+            if cfg.get("tiles"):
+                tiled(at, a, b, dado, paint)
+            else:
+                wainscot(at, a, b, dado, paint)
             if b - a > 0.2 and hang:
                 hanging(at, a, b, dado + 0.02, crown_at - 0.11, hang, [p for p in peeled if p["side"] == side and a <= p["u"] <= b], plaster)
         run(at, -0.0, length, crown_at, CORNICE, paint, "cornice")
@@ -217,7 +222,19 @@ def shell(spec):
     floor(spec, cfg)
 
 
-def wainscot(at, a, b, top, paint, seed=1):
+def tiled(at, a, b, top, paint):
+    """Delft tiles from a black marble skirting to an oak rail: how a hall was made to be mopped down."""
+    black = builders.material({"manor": "marble", "color": [0.016, 0.016, 0.018], "vein": [0.4, 0.38, 0.34], "veins": 0.5})
+    run(at, a, b, 0, [(0, 0), (0.028, 0), (0.028, 0.13), (0.02, 0.142), (0.0, 0.142)], black, "marble_skirting")
+    ob = slab(at, a, b, 0.13, top, 0, 0.012, {"manor": "delft"}, "tiles")
+    for poly in ob.data.polygons:   # laid from the rail down, whole tiles at the top
+        for li in poly.loop_indices:
+            u = ob.data.uv_layers[0].data[li].uv
+            u[1] = u[1] - top
+    run(at, a, b, top, DADO, {"manor": "wood", "ph": "dark_wood", "tint": [0.3, 0.24, 0.2], "gloss": 0.6}, "dado_rail")
+
+
+def wainscot(at, a, b, top, paint):
     """Panelling from the floor to the dado rail: skirting, raised panels about 60 cm wide, the rail."""
     run(at, a, b, 0, SKIRTING, paint, "skirting")
     slab(at, a, b, 0.02, top, 0, 0.008, paint, "dado_ground")
@@ -379,6 +396,112 @@ def doorway(at, a, b, hi, deep, cfg, op, live):
               cap_mat=op.get("overdoor_picture", {"manor": "picture", "image": "breach", "value": 0.8}))
 
 
+def front_door(at, a, b, hi, deep, cfg, op):
+    """The street door: one broad green leaf, two small barred lights in it, a brass letter plate, and
+    over it the fanlight with its levensboom, the carved tree of life Amsterdam puts over its doors."""
+    paint = cfg.get("paint", PAINT)
+    green = op.get("paint", {"manor": "paint", "color": [0.022, 0.05, 0.034], "rough": 0.22, "flake": 1.0})
+    brass, iron = builders.material(kit.BRASS), builders.material({"color": [0.02, 0.02, 0.02], "rough": 0.5, "metal": 0.6, "noise": 0.2})
+    dh = op.get("door_h", 2.42)                 # the leaf's height; the fanlight above it to `hi`
+    architrave(at, a, b, 0.2, hi, paint)
+    for u, s in ((a, -1), (b, 1)):
+        slab(at, min(u, u + s * 0.145), max(u, u + s * 0.145), 0, 0.21, 0, 0.05, paint, "plinth_block")
+        slab(at, min(u, u - s * 0.045), max(u, u - s * 0.045), 0, hi, -deep, 0.0, paint, "frame")
+    slab(at, a, b, hi - 0.04, hi, -deep, 0, paint, "frame")
+    slab(at, a, b, dh, dh + 0.075, -0.2, -0.05, paint, "transom")
+    run(lambda u, v, w: at(u, v, w - 0.05), a, b, dh + 0.04, DADO, paint, "transom_rail")
+    a0, b0, w0 = a + 0.05, b - 0.05, -0.17
+    f = lambda u, v, w: at(u, v, w0 + w)
+    m, st = (a0 + b0) / 2, 0.12
+    lights = [(a0 + st, m - 0.045, 1.3, 2.18), (m + 0.045, b0 - st, 1.3, 2.18)]
+    for u0, u1, v0, v1 in ((a0, a0 + st, 0.012, dh), (b0 - st, b0, 0.012, dh), (m - 0.045, m + 0.045, 0.012, dh), (a0, b0, 0.012, 0.24), (a0, b0, 1.12, 1.3), (a0, b0, 2.18, dh)):
+        slab(f, u0, u1, v0, v1, 0.0, 0.055, green, "leaf")
+    for u0, u1, v0, v1 in lights:               # the barred lights
+        rings(lambda u, v, w: f(u, v, w + 0.055), u0 - 0.02, u1 + 0.02, v0 - 0.02, v1 + 0.02, [(0, 0), (0, 0.014), (0.01, 0.018), (0.024, 0.0)], green, "bead", cap=False)
+        fab("pane", [f(u0, v0, 0.02), f(u1, v0, 0.02), f(u1, v1, 0.02), f(u0, v1, 0.02)], [(0, 1, 2, 3)], PANE)
+        for i in range(1, 5):
+            u = u0 + (u1 - u0) * i / 5
+            tube([f(u, v0, -0.02), f(u, v1, -0.02)], 0.007, iron)
+        for k in range(4):                      # a scroll between the bars
+            v = v0 + (v1 - v0) * (k + 0.5) / 4
+            scroll(lambda x, y: f(x, y, -0.02), (u0 + u1) / 2, v, 0.085, 1.4, 1 if k % 2 else -1, 0.005, iron)
+    for u0, u1 in ((a0 + st, m - 0.045), (m + 0.045, b0 - st)):
+        slab(f, u0, u1, 0.24, 1.12, 0.005, 0.03, green, "field")
+        rings(lambda u, v, w: f(u, v, w + 0.03), u0, u1, 0.24, 1.12, [(0, 0.025), (0.012, 0.018), (0.022, 0.0), (0.06, 0.0), (0.09, 0.016), (0.1, 0.018)], green, "field_panel")
+    slab(f, m - 0.16, m + 0.16, 1.17, 1.25, 0.055, 0.061, brass, "letter_plate")
+    for v in (0.55, 1.75):                      # strap hinges and two shot bolts
+        slab(f, a0 - 0.02, a0 + 0.2, v, v + 0.045, 0.055, 0.062, iron, "hinge")
+    for v0, v1 in ((0.03, 0.34), (2.02, 2.36)):
+        tube([f(b0 - 0.05, v0, 0.075), f(b0 - 0.05, v1, 0.075)], 0.009, iron)
+        slab(f, b0 - 0.08, b0 - 0.02, (v0 + v1) / 2 - 0.03, (v0 + v1) / 2 + 0.03, 0.055, 0.068, iron, "bolt_plate")
+    slab(f, b0 - 0.11, b0 - 0.025, 1.0, 1.1, 0.055, 0.075, iron, "lock")
+    # the fanlight
+    y0, y1 = dh + 0.075, hi - 0.04
+    slab(at, a + 0.045, b - 0.045, y0, y0 + 0.03, -0.17, -0.1, paint, "fan_frame")
+    slab(at, a + 0.045, b - 0.045, y1 - 0.03, y1, -0.17, -0.1, paint, "fan_frame")
+    fab("pane", [at(a, y0, -0.15), at(b, y0, -0.15), at(b, y1, -0.15), at(a, y1, -0.15)], [(0, 1, 2, 3)], PANE)
+    levensboom(lambda x, y: at(x, y, -0.125), (a + b) / 2, y0 + 0.02, (b - a) / 2 - 0.05, y1 - y0 - 0.04, builders.material(op.get("tree", {"manor": "paint", "color": [0.45, 0.43, 0.36]})))
+
+
+def tube(pts, r, m, n=8, name="tube"):
+    """A round bar along points (closed ends don't matter at this size)."""
+    vs, k = [], len(pts)
+    P = [Vector(p) for p in pts]
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, k - 1)] - P[max(i - 1, 0)]).normalized()
+        a = t.cross(Vector((0.13, 0.31, 0.94))).normalized()
+        b = t.cross(a)
+        rr = r[i] if isinstance(r, (list, tuple)) else r
+        vs += [tuple(p + (a * math.cos(2 * math.pi * j / n) + b * math.sin(2 * math.pi * j / n)) * rr) for j in range(n)]
+    return fab(name, vs, [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k - 1) for j in range(n)], m, None, 180)
+
+
+def scroll(at, cx, cy, size, turns, hand, r, m):
+    """An S of iron: a spiral at each end, the lower turned the other way."""
+    pts = []
+    for s in (1, -1):
+        half = []
+        for i in range(27):
+            t = i / 26
+            a = math.pi / 2 - hand * s * t * turns * 2 * math.pi
+            q = size / 2 * (1 - 0.86 * t)
+            half.append((cx + q * math.cos(a) * (1 if s > 0 else 1) * 0.9, cy + s * (size / 2) + s * (q * math.sin(a) - size / 2) * 1.0))
+        pts += list(reversed(half)) if s > 0 else half
+    return tube([at(*p) for p in pts], r, m, 6)
+
+
+def levensboom(at, cx, y0, half, h, m):
+    """The tree: a trunk out of a vase, branches curling away either side, each ending in a tight volute
+    with a leaf at its shoulder, the crown a palmette."""
+    r = 0.011
+    tube([at(cx, y0 + h * t) for t in (0, 0.2, 0.45, 0.7, 0.9)], [0.02, 0.015, 0.013, 0.011, 0.008], m)
+    tube([at(cx - 0.05, y0), at(cx - 0.06, y0 + 0.05), at(cx - 0.02, y0 + 0.1), at(cx, y0 + 0.12)], r, m)
+    tube([at(cx + 0.05, y0), at(cx + 0.06, y0 + 0.05), at(cx + 0.02, y0 + 0.1), at(cx, y0 + 0.12)], r, m)
+    for s in (-1, 1):
+        for root, reach, rise, size in ((0.16, 0.96, 0.1, 0.17), (0.34, 0.74, 0.44, 0.15), (0.52, 0.46, 0.72, 0.12), (0.7, 0.2, 0.9, 0.075)):
+            px, py = cx, y0 + h * root
+            ex, ey = cx + s * half * reach - s * size * 0.55 * 0.6, y0 + h * rise
+            pts = []
+            for i in range(13):
+                t = i / 12
+                pts.append((px + (ex - px) * t, py + (ey - py) * t + 0.09 * math.sin(math.pi * t) * (1 if rise > root else -1)))
+            c, q = (ex, ey - size * 0.3), size * 0.3
+            for i in range(1, 30):              # ... and curls in on itself
+                t = i / 29
+                a = math.pi / 2 - s * t * 1.6 * 2 * math.pi
+                qq = q * (1 - 0.8 * t)
+                pts.append((c[0] + qq * math.cos(a), c[1] + qq * math.sin(a)))
+            tube([at(*p) for p in pts], [r * (1 - 0.5 * i / len(pts)) for i in range(len(pts))], m)
+            for k, (fx, up) in enumerate(((0.45, 1), (0.72, -1))):   # leaves
+                i = int(12 * fx)
+                x, y = pts[i]
+                lf = [(x, y), (x + s * 0.035, y + up * 0.045), (x + s * 0.085, y + up * 0.055), (x + s * 0.05, y + up * 0.015)]
+                fab("leaf", [at(*p) for p in lf], [(0, 1, 2, 3)], m)
+    for k in range(-2, 3):
+        a = math.pi / 2 + k * 0.42
+        tube([at(cx, y0 + h * 0.86), at(cx + 0.05 * math.cos(a), y0 + h * 0.86 + 0.05 * math.sin(a)), at(cx + 0.085 * math.cos(a), y0 + h * 0.86 + 0.075 * math.sin(a))], [0.006, 0.011, 0.003], m)
+
+
 def ceiling(spec, cfg):
     """Moer- en kinderbinten: great beams across, small joists on them, boards over those."""
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
@@ -400,7 +523,7 @@ def ceiling(spec, cfg):
         vs = [(x, h - jd + v, z + u) for x in (x0, x1) for u, v in sec]
         m = len(sec)
         fab("beam", vs, [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)] + [tuple(range(m)), tuple(range(2 * m - 1, m - 1, -1))], wood)
-        for xw, s in ((x0, 1), (x1, -1)):   # its corbel: a scrolled bracket against the wall
+        for xw, s in ((x0, 1), (x1, -1)) if c.get("corbels", True) else ():   # its corbel: a scrolled bracket against the wall
             prof = [(0, 0), (0.52, 0), (0.5, -0.035), (0.42, -0.05)] + [(0.42 - 0.3 * i / 8, -0.05 - 0.15 * math.sin(math.pi / 2 * i / 8) ** 2) for i in range(1, 9)] + [(0.1, -0.25), (0.06, -0.29), (0, -0.3)]
             q = len(prof)
             vs = [(xw + s * o, h - jd - bd + v, z + u) for u in (-bw / 2 + 0.02, bw / 2 - 0.02) for o, v in prof]

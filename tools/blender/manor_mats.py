@@ -7,6 +7,7 @@
 #
 #   {"manor": "paint", "color": [r, g, b], "flake": 1.0}      old oil paint on oak panelling
 #   {"manor": "damask", "color": ..., "figure": ...}          silk wall hanging, a woven figure
+#   {"manor": "lime", "color": ...}                          limewashed plaster, the damp climbing it
 #   {"manor": "velvet", "color": ...}                         curtains, cushions
 #   {"manor": "wood", "ph": id, "tint": ..., "gloss": 0..1}   polished or bare timber
 #   {"manor": "planks"}                                       the wet floor (UVs run along each plank)
@@ -239,6 +240,33 @@ def damask(n, out, k):
     return n.shader(out, col, rough, n.normal(wn, 0.5), **{"Sheen Weight": 0.25, "Sheen Roughness": 0.4})
 
 
+def lime(n, out, k):
+    """Limewashed plaster: trowelled, yellowed by a century of lamps, the damp climbing it from the
+    floor in brown scallops, blown off to the brick here and there."""
+    c = k.get("color", [0.5, 0.46, 0.37])
+    f = _flood()
+    trowel = n.add(n.mul(n.noise(3.2, 7.0), 0.7), n.mul(n.noise(17.0, 4.0), 0.3))
+    col = n.mix([x * 0.8 for x in c], [min(1, x * 1.1) for x in c], n.ss(trowel, 0.35, 0.65))
+    col = n.mix(col, (0.8, 0.72, 0.56), n.mul(n.ss(n.noise(0.6, 3.0), 0.45, 0.75), 0.5), "MULTIPLY")
+    rough = n.add(0.7, n.mul(trowel, 0.15))
+    height = n.mul(trowel, 0.5)
+    if f > 0:
+        wick = n.add(n.z, n.mul(n.sub(n.noise(1.9, 3.0, stretch=(1, 1, 0.35)), 0.5), 0.8))
+        for top, dark in ((f + 1.15, 0.7), (f + 0.85, 0.62)):
+            wet = n.ss(wick, top + 0.02, top - 0.04)
+            col = n.mix(col, (dark, dark * 0.9, dark * 0.72), wet, "MULTIPLY")
+            rim = n.mul(n.ss(wick, top - 0.1, top - 0.012), n.ss(wick, top + 0.018, top))
+            col = n.mix(col, (0.1, 0.07, 0.035), n.mul(rim, 0.6))
+            rough = n.sub(rough, n.mul(wet, 0.1))
+        brick, _, bn = n.scan("damaged_plaster", 0.9)
+        blown = n.mul(n.ss(n.noise(1.35, 7.0, rough=0.6), 0.56, 0.6), n.ss(wick, f + 1.2, f + 0.75))
+        col = n.mix(col, n.mix(brick, (0.75, 0.62, 0.5), 1.0, "MULTIPLY"), blown)
+        height = n.sub(height, n.mul(blown, 1.6))
+        drip = n.mul(n.ss(n.noise(10.0, 3.0, stretch=(1, 1, 0.04)), 0.6, 0.72), n.ss(n.z, 1.2, 2.6))
+        col = n.mix(col, (0.66, 0.56, 0.4), n.mul(drip, 0.5), "MULTIPLY")
+    return n.shader(out, col, rough, n.bump(height, 0.5, 0.006))
+
+
 def velvet(n, out, k):
     c = k.get("color", [0.3, 0.16, 0.035])
     pile, _, wn = n.scan("velour_velvet", 1.0)
@@ -450,9 +478,9 @@ def letter(n, out, k):
     return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter)}
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
-WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "velvet": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
+WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
         "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}}
 
 

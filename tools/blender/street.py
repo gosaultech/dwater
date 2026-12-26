@@ -293,6 +293,14 @@ def facade(f, rng):
         for u0, u1, v0, v1 in layout.cut_rects(W, skin, sh):
             lbox(root, "skin", (u0, v0, 0.0), (u1, v1, 0.025), brick)
         for h in f.get("holes", []):
+            if h.get("stone"):   # sandstone round it: a sill, blocks up the sides, a flat arch with its keystone
+                a, b, c, e = h["u0"], h["u1"], h["v0"], h["v1"]
+                if c > 0:
+                    lbox(root, "sill", (a - 0.1, c - 0.13, 0.0), (b + 0.1, c, 0.11), stone)
+                for x0, x1 in ((a - 0.13, a), (b, b + 0.13)):
+                    lbox(root, "jamb", (x0, c, 0.0), (x1, e, 0.05), trim)
+                lbox(root, "head", (a - 0.13, e, 0.0), (b + 0.13, e + 0.2, 0.055), trim)
+                lbox(root, "keystone", ((a + b) / 2 - 0.09, e - 0.02, 0.0), ((a + b) / 2 + 0.09, e + 0.25, 0.085), stone)
             if h.get("arch"):   # fill the corners above the arch, as the room's spandrels are
                 r = (h["u1"] - h["u0"]) / 2
                 uc, ys = (h["u0"] + h["u1"]) / 2, h["v1"] - r

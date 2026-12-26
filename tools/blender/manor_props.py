@@ -392,6 +392,95 @@ def bricks(root, p, w, h, d):
         y += 0.056
 
 
+# ── The hall ─────────────────────────────────────────────────────────────────────
+def staircase(root, p, w, h, d):
+    """An Amsterdam stair, as steep as a ladder: a closed string, a turned baluster to each tread, a square
+    newel with a ball, a runner held by brass rods, soaked for its first steps. Climbs toward -z; the
+    open side is local x = "rail_side" (-1 or 1)."""
+    s = p.get("rail_side", -1)
+    oak = builders.material(p.get("material", {"manor": "wood", "ph": "dark_wood", "tint": [0.42, 0.33, 0.27], "gloss": 0.65, "scale": 0.9}))
+    white = builders.material(p.get("paint", manor.PAINT))
+    n = round(h / 0.215)
+    rise, go = h / n, d / n
+    for i in range(n):
+        y, z = (i + 1) * rise, d / 2 - i * go
+        kit.soft(root, "tread", (0, y - 0.018, z - go / 2 + 0.012), (w - 0.02, 0.036, go + 0.045), oak, 0.012, 3)
+        builders.part(root, "riser", (0, y - rise / 2 - 0.018, z - 0.012), (w - 0.04, rise - 0.03, 0.022), white)
+    slope = math.atan2(rise, go)
+    # the strings: a deep board each side, its top edge capped, stepping with the pitch
+    L = math.hypot(h, d)
+    for x, m in ((s * (w / 2 - 0.02), white), (-s * (w / 2 - 0.02), white)):
+        lo, hi = 0.27, 0.12
+        vs = [(x + q, y, z) for q in (-0.02, 0.02) for y, z in ((0.0, d / 2 + 0.03), (0.0, d / 2 - 0.12), (h - lo, -d / 2), (h + hi, -d / 2), (rise + hi, d / 2 + 0.03))]
+        manor.fab("string", vs, [(0, 1, 2, 3, 4), (9, 8, 7, 6, 5)] + [(i, (i + 1) % 5, 5 + (i + 1) % 5, 5 + i) for i in range(5)], m, root, 20)
+        kit.soft(root, "string_cap", (x, (rise + h) / 2 + hi + 0.008, 0.015), (0.062, 0.024, L - 0.05), oak, 0.008, 2, rot_x=math.degrees(slope))
+    x = s * (w / 2 - 0.02)
+    rail = 0.86
+    prof = [(0.016, 0.0), (0.016, 0.05), (0.022, 0.06), (0.012, 0.08), (0.013, 0.12), (0.024, 0.24), (0.019, 0.36), (0.011, 0.44), (0.02, 0.46), (0.011, 0.48), (0.015, 0.6), (0.011, rail - 0.1), (0.017, rail - 0.06), (0.012, rail)]
+    broken = p.get("missing", [])
+    for i in range(n * 2):
+        z = d / 2 - (i + 0.5) * go / 2 - 0.03
+        if i in broken or z > d / 2 - 0.08:
+            continue
+        y = (d / 2 - z) / go * rise + 0.14 + rise * 0.4
+        kit.lathe(root, "baluster", prof, white, (x, y - 0.03, z), 14)
+    kit.soft(root, "handrail", (x, (rise + h) / 2 + 0.14 + rail + 0.02, 0.02), (0.062, 0.05, L - 0.02), oak, 0.02, 4, rot_x=math.degrees(slope))
+    nz = d / 2 + 0.03
+    manor.wrap(root, 0.1, 0.1, 0.0, [(0.012, 0), (0.012, 0.2), (0.0, 0.22), (0.0, 1.06), (0.014, 1.08), (0.014, 1.11), (0.004, 1.13)], oak, "newel", back=True, cx=x, cz=nz)
+    kit.lathe(root, "newel_ball", [(0.03, 0), (0.03, 0.012), (0.018, 0.024), (0.022, 0.035), (0.05, 0.07), (0.056, 0.1), (0.045, 0.135), (0.018, 0.155), (0.001, 0.158)], oak, (x, 1.13, nz), 24)
+    red = builders.material({"manor": "velvet", "color": [0.12, 0.014, 0.012], "wick": 0.12})
+    rw = w * 0.62
+    vs = []
+    for i in range(n):   # the runner, a hair proud of every tread and riser
+        y, z = (i + 1) * rise, d / 2 - i * go
+        for yy, zz in ((y - rise + 0.004, z + 0.004), (y - 0.03, z + 0.004), (y - 0.008, z + 0.042), (y + 0.006, z + 0.036), (y + 0.006, z - go + 0.008)):
+            vs += [(-rw / 2, yy, zz), (rw / 2, yy, zz)]
+    manor.fab("runner", vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(vs) // 2 - 1)], red, root, 50)
+    rod = builders.material(kit.BRASS)
+    for i in range(1, n):
+        o = builders.cyl(root, "stair_rod", (0, i * rise + 0.014, d / 2 - i * go + 0.014), 0.007, rw + 0.1, rod, horizontal=True)
+        o.rotation_euler = (0, math.radians(90), 0)
+
+
+def coats(root, p, w, h, d):
+    """A row of coats on pegs, w wide, hung at h: heavy with water to the hem. In bad light they are
+    people."""
+    r = seeded(p)
+    oak = builders.material(TABLE_OAK)
+    kit.soft(root, "peg_board", (0, h, 0.012), (w, 0.12, 0.024), oak, 0.006)
+    kit.soft(root, "hat_shelf", (0, h + 0.13, 0.11), (w, 0.022, 0.22), oak, 0.005)
+    cols = p.get("colors", [[0.05, 0.053, 0.058], [0.095, 0.07, 0.046], [0.045, 0.052, 0.045], [0.1, 0.045, 0.036], [0.06, 0.058, 0.055]])
+    n = p.get("count", 4)
+    for k in range(n):
+        x = -w / 2 + w * (k + 0.5) / n + r.gauss(0, 0.01)
+        kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], builders.material(kit.BRASS), (0, 0, 0), 12)
+        pg = bpy.context.scene.collection.objects[-1]
+        pg.rotation_euler, pg.location = (math.radians(90), 0, 0), (x, -0.024, h)
+        length, wide, seed = r.uniform(0.85, 1.12), r.uniform(0.19, 0.24), r.random() * 30
+        nu, nv = 36, 40
+        for part, (ox, scale, top, L) in enumerate(((0.0, 1.0, 0.0, length), (-0.17, 0.42, 0.13, length * 0.62), (0.17, 0.42, 0.13, length * 0.6))):   # the body, two sleeves
+            vs = []
+            for j in range(nv + 1):
+                t = j / nv
+                sh = min(1.0, (t / 0.13) ** 0.55) if part == 0 else min(1.0, 0.55 + t * 2.5)     # out from the peg to the shoulders
+                a_ = wide * scale * sh * (0.92 + 0.22 * t)
+                b_ = 0.085 * (0.55 if part else 1.0) * (0.4 + 0.6 * sh)
+                y = h - 0.02 - top * 1.05 - L * t
+                for i in range(nu):
+                    a = 2 * math.pi * i / nu
+                    fold = 1 + (0.13 * math.sin(5 * a + seed) + 0.1 * math.sin(9 * a + 2 * seed)) * min(1, t * 1.8) + 0.16 * noise.noise((math.cos(a) * 1.5, t * 3.5, seed + math.sin(a) * 1.5))
+                    vs.append((x + ox * (0.75 + 0.35 * t) + a_ * fold * math.cos(a), y + 0.02 * noise.noise((a, 7, seed)) * t, 0.1 + b_ * fold * math.sin(a) * (1 if math.sin(a) > 0 else 0.7)))
+            fs = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)] + [tuple(range(nu))]
+            c = cols[(k + p.get("seed", 0)) % len(cols)]
+            manor.fab("coat", vs, fs, {"ph": "rough_linen", "mono": 1.0, "tint": c, "value": 1.5, "scale": 0.8, "bump": 2.0, "rough": 1.0, "bevel": 0.0}, root, 180)
+
+
+def bulb(root, p, w, h, d):
+    """A bare glow: the lamp inside a lantern."""
+    ob = kit.lathe(root, "bulb", [(0.0, 0), (w * 0.3, h * 0.1), (w / 2, h * 0.4), (w * 0.4, h * 0.75), (0.0, h)], builders.emissive("bulb_%s" % p.get("color"), tuple(p.get("color", [1.0, 0.62, 0.3])), p.get("strength", 30.0)), (0, 0, 0), 16)
+    ob.visible_shadow = False
+
+
 # ── Light ────────────────────────────────────────────────────────────────────────
 def pleated_lamp(root, p, w, h, d):
     """A turned brass lamp under a pleated silk shade, still burning (the light itself is the spec's).
@@ -417,5 +506,5 @@ def pleated_lamp(root, p, w, h, d):
         kit.lathe(root, "shade_rim", [(R - 0.004, -0.004), (R + 0.003, -0.004), (R + 0.003, 0.006), (R - 0.004, 0.006)], builders.material({"manor": "velvet", "color": [0.2, 0.11, 0.03]}), (0, y, 0), 72).visible_shadow = False
 
 
-PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp)}
+PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb)}
 kit.PROPS.update(PROPS)

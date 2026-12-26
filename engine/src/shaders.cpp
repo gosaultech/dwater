@@ -823,7 +823,7 @@ void main() {
     c /= 5.0;
     if (c.a <= 0.003) discard;
     float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
-    float k = clamp(0.3 + 1.5 * F, 0.0, 0.85) * c.a * pl.b;
+    float k = clamp(0.52 + 2.2 * F, 0.0, 0.94) * c.a * pl.b;
     finalColor = vec4(c.rgb / max(c.a, 1e-3) * vec3(0.78, 0.8, 0.76), k);
 })";
 

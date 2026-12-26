@@ -40,7 +40,7 @@ Mesh pane_mesh(float w, float h) {
 Mesh manor_leaf(float w, float h, float flood) {
     MeshData d;
     MeshBuilder b(d);
-    const Color paint{122, 128, 110, 255}, edge{104, 110, 94, 255}, mud{58, 50, 38, 255}, line{30, 25, 18, 255}, brass{168, 128, 58, 255};
+    const Color paint{168, 170, 154, 255}, edge{148, 150, 136, 255}, mud{84, 74, 58, 255}, line{30, 25, 18, 255}, brass{168, 128, 58, 255};
     const float t = doors::THICK / 2;
     // The leaf in bands up its height, so the water's mark is in its paint: brown below, a dark line, clean above.
     struct Band { float y0, y1; Color c; };
