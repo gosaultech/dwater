@@ -44,6 +44,11 @@ const Interactable* find(const RoomSpec& r, const std::string& id) {
 
 float Doorway::width() const { return std::hypot(bx - ax, bz - az); }
 
+bool Doorway::front_faces_b() const {
+    const float s = hinge_at_a ? 1.0f : -1.0f;            // along the leaf from its hinge; +z is a quarter turn from it
+    return -(bz - az) * s * nx + (bx - ax) * s * nz > 0;
+}
+
 std::vector<Doorway> doorways(const std::vector<RoomSpec>& rooms) {
     std::vector<Doorway> out;
     std::vector<std::vector<bool>> used(rooms.size());

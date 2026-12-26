@@ -35,23 +35,30 @@ Mesh pane_mesh(float w, float h) {
     return upload(d);
 }
 
-// The canal house's own door: painted like its panelling, six raised panels in mouldings, a brass box
-// lock with a turned knob, and the flood's line across it like everything else.
-Mesh manor_leaf(float w, float h, float flood) {
+// The canal house's own door: each face finished like the room it looks into (white paint to the hall, dark
+// oak to the library), six raised panels in mouldings, a brass box lock with a turned knob, and the flood's
+// line across it like everything else.
+Mesh manor_leaf(float w, float h, float flood, const std::array<unsigned char, 3>& back, const std::array<unsigned char, 3>& front) {
     MeshData d;
     MeshBuilder b(d);
-    const Color paint{168, 170, 154, 255}, edge{148, 150, 136, 255}, mud{84, 74, 58, 255}, line{30, 25, 18, 255}, brass{168, 128, 58, 255};
+    const Color line{30, 25, 18, 255}, brass{168, 128, 58, 255};
     const float t = doors::THICK / 2;
-    // The leaf in bands up its height, so the water's mark is in its paint: brown below, a dark line, clean above.
     struct Band { float y0, y1; Color c; };
-    const Band bands[] = {{0.003f, flood - 0.035f, mud}, {flood - 0.035f, flood, line}, {flood, h - 0.003f, paint}};
-    for (const Band& k : bands) {
-        if (k.y1 - k.y0 < 0.01f) continue;
-        b.material(MAT_COTTON).color(k.c).box({w / 2, (k.y0 + k.y1) / 2, 0}, {w / 2 - 0.003f, (k.y1 - k.y0) / 2, t}, 0.02f, 10, 6);
-    }
     const float stile = 0.115f, mid = w / 2;
     const std::pair<float, float> rows[] = {{0.24f, 0.86f}, {1.06f, h * 0.76f}, {h * 0.76f + 0.1f, h - 0.13f}};
     for (float side : {-1.0f, 1.0f}) {
+        const auto& own = side < 0 ? back : front;
+        auto tone = [&](float k, float r, float g, float bl) {   // (the finish, k as bright, r g bl of the way to silt)
+            auto c = [k](unsigned char v, float to) { return static_cast<unsigned char>(std::min(255.0f, k * (float(v) * 0.4f + to * 0.6f))); };
+            return Color{c(own[0], r < 0 ? own[0] : r), c(own[1], g < 0 ? own[1] : g), c(own[2], bl < 0 ? own[2] : bl), 255};
+        };
+        const Color paint = tone(1, -1, -1, -1), edge = tone(0.88f, -1, -1, -1), mud = tone(0.62f, 118, 100, 76);
+        // The face in bands up its height, so the water's mark is in its finish: brown below, a dark line, clean above.
+        const Band bands[] = {{0.003f, flood - 0.035f, mud}, {flood - 0.035f, flood, line}, {flood, h - 0.003f, paint}};
+        for (const Band& k : bands) {
+            if (k.y1 - k.y0 < 0.01f) continue;
+            b.material(MAT_COTTON).color(k.c).box({w / 2, (k.y0 + k.y1) / 2, side * t / 2}, {w / 2 - 0.003f, (k.y1 - k.y0) / 2, t / 2}, 0.02f, 10, 6);
+        }
         for (const auto& [y0, y1] : rows)
             for (const float x0 : {stile, mid + 0.045f}) {
                 const float x1 = x0 + (w / 2 - stile - 0.045f), cx = (x0 + x1) / 2, hx = (x1 - x0) / 2;
@@ -148,7 +155,9 @@ bool Game::load_house(const std::string& start) {
     leaves_.clear();
     for (const auto& d : doorways_) {
         leaves_.push_back(doors::hang(d.ax, d.az, d.bx, d.bz, d.nx, d.nz, d.hinge_at_a));
-        leaf_meshes_.push_back(d.live && !d.passage && d.manor ? manor_leaf(d.width(), d.height, rooms_[size_t(d.a)].flood) : d.live && !d.passage ? leaf_mesh(d.width(), d.height, d.grate, d.glass) : Mesh{});
+        const RoomSpec &ra = rooms_[size_t(d.a)], &rb = rooms_[size_t(d.b >= 0 ? d.b : d.a)];
+        const bool fb = d.front_faces_b();
+        leaf_meshes_.push_back(d.live && !d.passage && d.manor ? manor_leaf(d.width(), d.height, ra.flood, fb ? ra.door_paint : rb.door_paint, fb ? rb.door_paint : ra.door_paint) : d.live && !d.passage ? leaf_mesh(d.width(), d.height, d.grate, d.glass) : Mesh{});
         pane_meshes_.push_back(d.live && !d.passage && d.glass ? pane_mesh(d.width(), d.height) : Mesh{});
     }
     shut_doors();   // (the passages among them stand open)

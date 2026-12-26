@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "dw/doors.hpp"
 #include "dw/house.hpp"
 
 using namespace dw;
@@ -125,6 +126,28 @@ TEST(House, TheWayThroughTheDoors) {
     ASSERT_GE(first, 0);
     EXPECT_TRUE((doors[size_t(first)].a == 0 && doors[size_t(first)].b == 1) || (doors[size_t(first)].a == 1 && doors[size_t(first)].b == 0));
     EXPECT_EQ(house::next_doorway(doors, 1, 1), -1);
+}
+
+// Each face of a door is finished like the room it looks into, so the game must know which face is which.
+TEST(House, ALeafKnowsWhichRoomItsFrontLooksInto) {
+    const auto rooms = three_rooms();
+    int paired = 0;
+    for (const auto& d : house::doorways(rooms)) {
+        if (d.b < 0) continue;
+        const V2 dir = doors::hang(d.ax, d.az, d.bx, d.bz, d.nx, d.nz, d.hinge_at_a).dir();   // (as Game::leaf_matrix turns it: +z is (-dir.z, dir.x))
+        const int seen = house::room_at(rooms, 0, d.mid_x() - dir.z * 0.6f, d.mid_z() + dir.x * 0.6f);
+        EXPECT_EQ(seen, d.front_faces_b() ? d.b : d.a);
+        ++paired;
+    }
+    EXPECT_GE(paired, 2);
+}
+
+TEST(House, DoorPaintIsTheRoomsOwn) {
+    const auto rooms = three_rooms();
+    EXPECT_EQ(rooms[0].door_paint, (std::array<unsigned char, 3>{168, 170, 154}));
+    std::string hall = HALL;
+    hall.insert(hall.rfind('}'), R"(, "manor": {"leaf": [78, 50, 36]})");
+    EXPECT_EQ(load_text("hall", hall.c_str()).door_paint, (std::array<unsigned char, 3>{78, 50, 36}));
 }
 
 TEST(House, HingeSideFollowsTheSpec) {

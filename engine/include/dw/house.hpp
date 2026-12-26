@@ -35,6 +35,7 @@ struct Doorway {
     float mid_x() const { return (ax + bx) / 2; }
     float mid_z() const { return (az + bz) / 2; }
     float width() const;
+    bool front_faces_b() const;         // the leaf's +z face (hinge at the origin, width along +x) looks into room b
 };
 
 // All the doorways of all the rooms (rooms already moved to their origins). Doorways pair up only

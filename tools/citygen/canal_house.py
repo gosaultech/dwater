@@ -206,7 +206,7 @@ def bibliotheek(s):
     velvet = {"manor": "velvet", "color": [0.045, 0.085, 0.05]}
     joinery = {"manor": "wood", "ph": "dark_wood", "tint": [0.36, 0.25, 0.165], "gloss": 0.5, "scale": 0.9, "rot": 1.5708, "bevel": 0.003}
     s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
-             manor={"wainscot": 1.12, "crown": 4.9, "water": 0.0052, "paint": joinery, "beams": {"count": 4},
+             manor={"wainscot": 1.12, "crown": 4.9, "water": 0.0052, "paint": joinery, "leaf": [66, 45, 34], "beams": {"count": 4},
                     "hanging": {"manor": "damask", "color": [0.07, 0.026, 0.02], "figure": [0.17, 0.075, 0.05]},
                     "peel": [{"side": "south", "u": 5.25, "v": 2.9, "w": 0.55, "h": 0.8}],
                     "floor": {"kind": "parquet", "ridge": [3.1, 4.5, 24, 3.2], "holes": [[1.5, 4.4, 0.32], [5.0, 5.0, 0.24], [2.3, 2.6, 0.2]]}})

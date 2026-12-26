@@ -98,7 +98,10 @@ RoomSpec RoomSpec::load(const std::string& path) {
     r.physical = d.value("lighting", "") == "physical";
     if (d.contains("render")) r.exposure = d["render"].value("exposure", 0.6f);
     r.flood = d.value("flood", 0.0f);
-    if (d.contains("manor") && d["manor"].is_object()) r.film = d["manor"].value("water", -1.0f);
+    if (d.contains("manor") && d["manor"].is_object()) {
+        r.film = d["manor"].value("water", -1.0f);
+        r.door_paint = d["manor"].value("leaf", r.door_paint);
+    }
     r.rain = d.contains("outdoor") && outdoor.value("rain", true);
     for (const auto& l : outdoor.value("lamps", json::array())) {
         Light L;
