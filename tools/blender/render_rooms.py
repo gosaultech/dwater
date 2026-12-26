@@ -584,6 +584,8 @@ def main():
         builders.OUTDOOR = bool(spec.get("outdoor"))
         builders.WEAR = spec.get("wear", 1.0)
         s = new_scene(spec, q, res)
+        s.render.use_simplify = True      # no picture bigger than a shot can show: the scans' own are 8192 px, and a street full of them is 11 GB
+        s.cycles.texture_limit_render = "2048" if spec.get("outdoor") else "4096"
         if a.gpu and enable_gpu():
             s.cycles.device = "GPU"
         build_house(specs, room_id)
@@ -592,7 +594,7 @@ def main():
         out_dir = Path(a.out) / room_id
         out_dir.mkdir(parents=True, exist_ok=True)
         real = spec.get("lighting") == "physical"
-        if real:
+        if real and not os.environ.get("DW_NO_GRID"):   # (look development: the grid is three minutes in a street)
             t0 = time.time()
             light_grid(s, spec, out_dir / "lights.png", room_id)
             print(f"[light] {room_id} grid in {time.time() - t0:.1f}s")

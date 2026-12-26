@@ -25,6 +25,21 @@ ELI5: a tide mark on a bath, on a whole city.
    books and the good chairs on the table, sandbags at a door that held.
 7. **Black is a choice.** Where he can walk, you can see the floor.
 
+## Nothing near the lens is a smooth box
+The user, on the street's first ambulance, posts and body bags: "fake claymation" beside backgrounds that
+"look so good". A thing within about fifteen metres of a camera is a **hero prop**, and must have what a clay
+model hasn't: seams and gaps, glass you see into, folds, stitches, lettering, chips to the metal, rain on it,
+mud to the waterline.
+- **Scans and detailed models first** (CC0 or CC BY, `tools/assets/sketchfab.py`), fetched with their own
+  textures: the ledger entry says `"full": true` (the default download shrinks them to 1024 px, which alone
+  turns a good model into clay). `tools/blender/hero_slim.py` unpacks them; `hero_props.py` wets, muddies
+  and places them.
+- **No maker's badge:** taken off (`strip`) or under a slap of mud (`MUD_ON`).
+- **Look at each one alone first**, under the street's own light: `tools/blender/hero_studio.py`.
+- **Cloth is hung, not modelled:** `tools/art/coats.py` lets a real garment fall.
+- Still to be done when their rooms come up: the older cars, vans, buses, trams, body bags in rows, luggage,
+  barriers, stalls and tents.
+
 ## The three frames it was set by (2026-12)
 
 - **The parlour:** what they saved, on the table under a lamp; the 1651 dike breach over the mantel; the
@@ -56,6 +71,9 @@ ELI5: a tide mark on a bath, on a whole city.
 | Surfaces that know the waterline | `tools/blender/manor_mats.py` (`{"manor": "paint"}`...) |
 | Furniture, drapes, wreckage | `tools/blender/manor_props.py` |
 | The house's own pictures and tiles | `tools/art/dutch.py make` |
+| The library: books, map, aviary, chandelier, garden | `tools/blender/library_props.py` |
+| What stands close to the lens in a street | `tools/blender/hero_props.py`, `hero_slim.py`, looked over in `hero_studio.py` |
+| The hall's coats | `tools/art/coats.py` |
 | The slice's rooms | `tools/citygen/canal_house.py` |
 | Bodies, guns, items | `tools/characters/sculpt.py`, `gear.py` (their README) |
 | Characters reflected in the water | `engine/src/game_mirror.cpp`, the depth plate's blue channel |

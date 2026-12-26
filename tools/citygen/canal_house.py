@@ -353,7 +353,7 @@ def herengracht(s):
     s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
     s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True, unseen=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
-                    light("point", [44.6, 4.3, 9.9], [1.0, 0.78, 0.52], 420, 3.0, 14.0, radius=0.12)]     # the lamp at the bridge's foot, behind the lens
+                    light("point", [42.9, 4.6, 10.4], [1.0, 0.76, 0.48], 1500, 3.0, 14.0, radius=0.12, unseen=True)]     # the lamp at the bridge's foot, behind the lens
     # What the parlour's lit windows throw on whoever stands before them (the painter shows them glowing).
     s["lights"] += [dict(light("area", [17.4, 1.7, 0.35], LAMP, 0.0, 0.0, 6.0, look_at=[17.4, 1.2, 6.0]), people_power=230.0)]
     s["lights"] += [light("spot", [37.45, 0.8, 2.6], TOWER, 900, 7.0, 9.0, look_at=[43.0, 0.1, 2.2], spot_angle=70, radius=0.06, shadow=2.0)]     # the ambulance's headlamps, still on
