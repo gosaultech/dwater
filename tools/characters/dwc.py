@@ -82,6 +82,26 @@ def _name(s: str) -> bytes:
     return b + b"\0" * (24 - len(b))
 
 
+def regions_by_joint(plain: Character) -> np.ndarray:
+    """Which body region each joint's skin belongs to, as the plain body has it (its commonest)."""
+    votes = np.zeros((len(plain.joints), 256), int)
+    for p in plain.parts:
+        np.add.at(votes, (p.joints[np.arange(len(p.pos)), p.weights.argmax(1)], p.region), 1)
+    return votes.argmax(1).astype(np.uint8)
+
+
+def set_regions(ch: Character, by_joint: np.ndarray) -> int:
+    """Give every point the region of the joint that carries it most; returns how many changed. (A region is a
+    name, not an amount: smoothing a mesh averages it, and halfway from torso to thigh reads as an arm, which
+    then goes missing when the arm is shot off.)"""
+    changed = 0
+    for p in ch.parts:
+        r = by_joint[p.joints[np.arange(len(p.pos)), p.weights.argmax(1)]]
+        changed += int(np.sum(r != p.region))
+        p.region = r
+    return changed
+
+
 def write(path: Path, ch: Character) -> None:
     out = bytearray(MAGIC + struct.pack("<I", VERSION))
     out += struct.pack("<I", len(ch.joints)) + np.asarray(ch.joints, "<f4").tobytes()

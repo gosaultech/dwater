@@ -340,9 +340,9 @@ def survivor(data: Path) -> dwc.Character:
         gm.Garment("trousers", MAT["cloth"], (58, 58, 50), lambda bb: (legs | (torso & (bb.V[:, 1] < waist_y + 0.03))) & ~hand & (bb.V[:, 1] > boot_top - 0.09),
                    lambda bb, ids: 0.004 + 0.005 * np.clip((bb.V[ids, 1] - boot_top) / 0.12, 0, 1), 3, work_cut, None, trim=trousers_trim),
         gm.Garment("knit", MAT["knit"], (196, 184, 158), lambda bb: upper_to(bb, hem_knit - 0.03, cuff_knit - 0.03) & (bb.V[:, 1] < collar_y + 0.045),
-                   by_arm(0.013, 0.0095), 4, None, None, hem=0.005, tension=12, trim=knit_trim),
+                   by_arm(0.011, 0.007), 4, None, None, hem=0.005, tension=12, trim=knit_trim),
         gm.Garment("shell", MAT["cloth"], (40, 43, 47), lambda bb: upper_to(bb, hem_shell - 0.03, cuff_shell - 0.03) & (bb.V[:, 1] < collar_y + 0.01)
-                   & ~front_open(bb.V), by_arm(0.032, 0.0165), 6, shell_hang, None, hem=0.007, tension=45, trim=shell_trim),
+                   & ~front_open(bb.V), by_arm(0.025, 0.0135), 6, shell_hang, None, hem=0.007, tension=45, trim=shell_trim),
         gm.Garment("hood", MAT["cloth"], (40, 43, 47), lambda bb: (torso | np.isin(bb.dominant, [J["neck"]])) & (bb.V[:, 2] > jp["neck"][2] + 0.025)
                    & (bb.V[:, 1] > hood_bot - 0.02) & (bb.V[:, 1] < hood_line(bb.V[:, 0]) + 0.03) & (np.abs(bb.V[:, 0]) < hood_w(bb.V[:, 1]) + 0.03),
                    0.046, 5, None, hood_puff, hem=0.012, hides_skin=False, trim=hood_trim),
@@ -379,8 +379,8 @@ def survivor(data: Path) -> dwc.Character:
             best = np.maximum(best, np.where(where(P), np.minimum.reduce([u, v, (u + v - 0.012) * 0.7071]), -1.0))
         return best
     hip = hem_shell + 0.095
-    parts.append(gm.clip_overlay(b, shell, "pockets", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.128, hip, 0.056, 0.07, front)]), lift=0.007, hem=0.008, detail=1))
-    parts.append(gm.clip_overlay(b, shell, "flaps", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.128, hip + 0.062, 0.06, 0.021, front)]), lift=0.011, hem=0.004, detail=1))
+    parts.append(gm.clip_overlay(b, shell, "pockets", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.12, hip, 0.05, 0.07, front)]), lift=0.0035, hem=0.004, detail=1))
+    parts.append(gm.clip_overlay(b, shell, "flaps", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.12, hip + 0.062, 0.054, 0.021, front)]), lift=0.0055, hem=0.003, detail=1))
     leg_front = lambda P: P[:, 2] < jp["kne_l"][2] + 0.01
     knee_x, knee_y = abs(jp["kne_l"][0]), jp["kne_l"][1]
     parts.append(gm.clip_overlay(b, trousers, "knees", MAT["cloth"], (44, 44, 40), lambda P: boxes(P, [(knee_x, knee_y + 0.01, 0.064, 0.125, leg_front)]), lift=0.002, hem=0.0025, detail=1))
@@ -393,8 +393,8 @@ def survivor(data: Path) -> dwc.Character:
 
     def thigh_flap(P):
         return np.where(out_side(P), np.minimum(0.072 - np.abs(P[:, 2] - mid_z), 0.024 - np.abs(P[:, 1] - (knee_y + 0.312))), -1.0)
-    parts.append(gm.clip_overlay(b, trousers, "cargo", MAT["cloth"], (56, 56, 48), thigh, lift=0.008, hem=0.009, detail=1))
-    parts.append(gm.clip_overlay(b, trousers, "cargo_flaps", MAT["cloth"], (56, 56, 48), thigh_flap, lift=0.0125, hem=0.004, detail=1))
+    parts.append(gm.clip_overlay(b, trousers, "cargo", MAT["cloth"], (56, 56, 48), thigh, lift=0.004, hem=0.005, detail=1))
+    parts.append(gm.clip_overlay(b, trousers, "cargo_flaps", MAT["cloth"], (56, 56, 48), thigh_flap, lift=0.0065, hem=0.003, detail=1))
     for sd in ("l", "r"):   # the boots' rubber feet, and the feet they hide
         parts.append(gm.shoe(b, sd, f"boot_{sd}", MAT["rubber"], (26, 24, 24), MAT["rubber"], (16, 15, 15), sole=0.024, margin=0.0125, shaft_top=0.115))
         feet = np.isin(b.dominant[b.body_quads], [J[f"ank_{sd}"]]).all(axis=1) & (V[b.body_quads][:, :, 1].max(axis=1) < 0.12)

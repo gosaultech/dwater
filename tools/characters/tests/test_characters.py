@@ -147,6 +147,20 @@ class DwcTests(unittest.TestCase):
         self.assertEqual((back.anchors[0].name, back.anchors[0].joint), ("loc7", 4))
         np.testing.assert_array_equal(back.anchors[0].pos, ch.anchors[0].pos)
 
+    def test_a_region_is_a_name_not_an_amount(self):
+        # Between a torso (0) and a thigh there is no arm: regions come from the joint, whatever the mesh's say.
+        ch = toy_character()
+        by_joint = dwc.regions_by_joint(ch)
+        want = [p.region.copy() for p in ch.parts]
+        for p in ch.parts:
+            p.region = np.full(len(p.pos), 3, np.uint8)
+        self.assertGreater(dwc.set_regions(ch, by_joint), 0)
+        for p in ch.parts:
+            top = p.joints[np.arange(len(p.pos)), p.weights.argmax(1)]
+            np.testing.assert_array_equal(p.region, by_joint[top])
+        self.assertEqual(dwc.set_regions(ch, by_joint), 0)
+        self.assertEqual(len(want), len(ch.parts))
+
     def test_validate_rejects_an_index_past_the_end(self):
         ch = toy_character()
         ch.parts[0].tris = np.array([[0, 1, 5]])

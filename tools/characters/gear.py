@@ -21,11 +21,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "blender"), str(HERE.parent / "pipeline"), str(HERE.parent / "assets")]
 
+import bmesh  # noqa: E402
 import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import dwc  # noqa: E402
+import gunfit  # noqa: E402
 import paint  # noqa: E402
+from gunfit import P_Y0, P_Z0, R_Y0, R_Z0  # noqa: E402
 import recipe_survivor as him  # noqa: E402
 import recipes as r  # noqa: E402
 import sculpt as sc  # noqa: E402
@@ -213,10 +216,10 @@ class Bench:
             set_coords(ob.data, V)
         self.high.append(r.dress(ob, m))
 
-    def pair(self, name):
+    def pair(self, name, ext=0.0012):
         lo, hi = r.join(self.low, name), r.join(self.high, name + "_high")
         him.rigid(lo, 0)
-        lo["ext"] = 0.0012
+        lo["ext"] = ext
         return lo, hi
 
 
@@ -324,8 +327,6 @@ def metalwork(name, V, F, angle=32):
     return ob
 
 
-P_Y0, P_Z0 = -0.0315, -0.066      # cast_guns.cpp: where the pistol's measure sits in the wrist's space
-R_Y0, R_Z0 = -0.0947, -0.0518
 pistol_at = lambda u, v, w: np.stack(np.broadcast_arrays(np.asarray(w) * MM, P_Y0 - np.asarray(u) * MM, P_Z0 - np.asarray(v) * MM), -1)
 rifle_at = lambda u, v, w: np.stack(np.broadcast_arrays(np.asarray(w) * MM, R_Y0 - np.asarray(u) * MM, R_Z0 - np.asarray(v) * MM), -1)
 
@@ -354,7 +355,7 @@ def pistol():
     def place(V, shift=None):
         if shift is not None:   # (the spare barrel lies the other way up in the file)
             V = V * [1, -1, -1] + shift
-        return pistol_at(6 + (6.8359 - V[:, 0]) * scale, -(V[:, 1] - bore) * scale, (V[:, 2] - mid) * scale)
+        return gunfit.pistol(pistol_at(6 + (6.8359 - V[:, 0]) * scale, -(V[:, 1] - bore) * scale, (V[:, 2] - mid) * scale))
     inox = mat("inox", gunmetal, color=(0.47, 0.465, 0.45), rough=0.3)
     alloy = mat("alloy", gunmetal, color=(0.2, 0.2, 0.205), rough=0.42, bright=(0.5, 0.49, 0.47), brush=0.1)
     black = mat("black", gunmetal, color=(0.028, 0.028, 0.03), rough=0.4, bright=(0.33, 0.32, 0.3), brush=0.1, wear=0.7)
@@ -411,7 +412,7 @@ def shotgun():
     def place(V):
         V = V.copy()
         V[:, 0] += np.clip((-0.36 - V[:, 0]) / 0.17, 0, 1) * 0.038      # an 18.5-inch barrel, not 20
-        return rifle_at((back - V[:, 0]) / MM, (V[:, 2] - bore_z) / MM, (V[:, 1] - bore_y) / MM)
+        return gunfit.shotgun(rifle_at((back - V[:, 0]) / MM, (V[:, 2] - bore_z) / MM, (V[:, 1] - bore_y) / MM))
     blued = mat("blued", gunmetal, color=(0.05, 0.053, 0.06), rough=0.24, bright=(0.42, 0.4, 0.37), brush=0.35, wear=0.75)
     bright = mat("bolt", gunmetal, color=(0.42, 0.41, 0.39), rough=0.24)
     gold = mat("gold", gunmetal, color=(0.45, 0.3, 0.1), rough=0.28, bright=(0.6, 0.45, 0.2))
@@ -483,7 +484,13 @@ def flap(b, a, along, out, w, d, m, curl=0.3):
             q = i * 4
             F += [(q, q + 2, q + 6, q + 4), (q + 1, q + 5, q + 7, q + 3), (q, q + 4, q + 5, q + 1), (q + 2, q + 3, q + 7, q + 6)]
         F += [(0, 1, 3, 2), (k * 4, k * 4 + 2, k * 4 + 3, k * 4 + 1)]
-        return sc.new_object("flap", V, F)
+        o = sc.new_object("flap", V, F)
+        bm = bmesh.new()                       # (faces outward whichever way it was hinged)
+        bm.from_mesh(o.data)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(o.data)
+        bm.free()
+        return o
     b.both(make, m)
 
 
@@ -702,10 +709,10 @@ def key():
         q = V - at
         set_coords(o.data, V + Z * (0.0022 * np.sin((q @ right) * 60 + (q @ tilt) * 35) + 0.0008 * fbm(V, 60.0, 3, 3))[:, None])
         return o
-    b.both(tag, paper)
+    label = b.both(tag, paper)
     b.paint_on(r.tube("eyelet", [at + tilt * 0.0195 + right * 0.0026 * math.cos(a) + tilt * 0.0026 * math.sin(a) + Z * 0.0012 for a in np.linspace(0, 2 * math.pi, 30)], 0.0006, 10, None, False), mat("brass", brass))
-    b.paint_on(lettering("Kelder", at + tilt * 0.004 + Z * 0.0028, right, tilt, 0.0088, "EBGaramond-Italic.ttf", 0.0), inky)
-    b.paint_on(lettering("niet uitlenen!", at - tilt * 0.009 + Z * 0.0024, right, tilt, 0.0042, "EBGaramond-Italic.ttf", 0.0), inky)
+    b.paint_on(lettering("Kelder", at + tilt * 0.004 + Z * 0.0028, right, tilt, 0.0088, "EBGaramond-Italic.ttf", 0.0), inky, label, 0.00025)
+    b.paint_on(lettering("niet uitlenen!", at - tilt * 0.009 + Z * 0.0024, right, tilt, 0.0042, "EBGaramond-Italic.ttf", 0.0), inky, label, 0.00025)
     return b
 
 
@@ -719,7 +726,7 @@ def staff_pass():
     f = 0.0012
     b.paint_on(patch((0, 0, f), RIGHT, UP, 2 * w, 2 * h, 0.0001), white)
     b.paint_on(patch((0, h - 0.0095, f), RIGHT, UP, 2 * w, 0.019, 0.0002), blue)
-    b.paint_on(lettering("DE ZWERM", (0, h - 0.0085, f), RIGHT, UP, 0.0072, "Cinzel-Bold.ttf", 0.0007), white)
+    b.paint_on(lettering("DE ZWERM", (0, h - 0.0085, f), RIGHT, UP, 0.0074, "EBGaramond-SemiBold.ttf", 0.0004, spacing=1.12), white)
     b.paint_on(lettering("WARENHUIS - DAM", (0, h - 0.0158, f), RIGHT, UP, 0.0026, proud=0.0003, spacing=1.2), white)
     b.paint_on(patch((0, 0.006, f), RIGHT, UP, 0.0255, 0.031, 0.0002), mat("backdrop", flat, color=(0.16, 0.2, 0.23)))
     skin, hairy, coat = mat("face", flat, color=(0.32, 0.19, 0.13)), mat("hairy", flat, color=(0.035, 0.022, 0.015)), mat("coat", flat, color=(0.02, 0.03, 0.06))
@@ -752,6 +759,9 @@ def staff_pass():
 ITEMS = {"ammo": ammo, "shells": shells, "med_s": med_s, "med_m": med_m, "med_l": med_l, "key": key, "pass": staff_pass}
 GUNS = {"pistol": pistol, "shotgun": shotgun}
 RES = {"pistol": 2048, "shotgun": 2048, "med_l": 1024}
+# How far (m) the baker looks either side of the light mesh for the fine one: little on machined parts, which
+# lie close to one another; more on what is soft and round, where the two differ by millimetres.
+REACH = {"med_s": 0.004, "med_m": 0.01, "med_l": 0.008}
 
 
 def build(name, look="", res=0):
@@ -759,7 +769,7 @@ def build(name, look="", res=0):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MATS.clear()
     made = GUNS[name]()[0] if name in GUNS else {"all": ITEMS[name]()}
-    pairs = [b.pair(n) for n, b in made.items()]
+    pairs = [b.pair(n, REACH.get(name, 0.0012)) for n, b in made.items()]
     keep = {o.name for p in pairs for o in p}
     for o in [o for o in bpy.data.objects if o.type == "MESH" and o.name not in keep]:
         sc.drop(o)

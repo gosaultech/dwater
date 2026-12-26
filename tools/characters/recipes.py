@@ -350,7 +350,7 @@ def plastered(host, scalp, crown, count, length=(0.035, 0.085), radius=0.00075, 
     return join(made, name)
 
 
-def mouthful(base, drop=0.004, seed=1, missing=4):
+def mouthful(base, drops=(0.011, 0.005), seed=1, missing=4):
     """The teeth, gums and tongue as pieces to bake: some teeth gone, none straight. (light, dense) pairs."""
     out = []
     r = np.random.default_rng(seed)
@@ -358,7 +358,8 @@ def mouthful(base, drop=0.004, seed=1, missing=4):
     m = face_of(base)["mouth"]
     for n, up in (("teeth_up", 1), ("teeth_lo", -1)):
         T = P[n]
-        V = T.pos
+        V = T.pos - np.array([0, 0, 0.003])                       # (forward, and out past the lip: a scream shows them)
+        drop = drops[0 if up > 0 else 1]
         a = np.arctan2(V[:, 0] - V[:, 0].mean(), -(V[:, 2] - V[:, 2].max()))
         joint = int(T.joints[0, 0])
         c0, half = np.array([V[:, 0].mean(), 0, V[:, 2].max()]), np.ptp(V[:, 0]) / 2
@@ -404,7 +405,7 @@ def mouthful(base, drop=0.004, seed=1, missing=4):
         g = lo.vertex_groups.new(name=f"j{joint}")
         g.add(list(range(len(lo.data.vertices))), 1.0, "REPLACE")
         attr(lo.data, "region", np.full(len(lo.data.vertices), float(np.round(T.region[0]))))
-        lo["reach"] = 0.2
+        lo["reach"], lo["alone"] = 0.2, 1                         # (the mouth is shut in the clay: not shaded by it)
         out.append((lo, hi))
     return out
 

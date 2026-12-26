@@ -603,13 +603,13 @@ def survivor(base):
     kn = sc.hang(ob["knit"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.03, neck_y + 0.0), arm(V) * ss(V[:, 1], wrist_y + 0.05, wrist_y + 0.02)), extra=0.045, across=0.035, steps=90, bend=0.35, under=0.009)
     r.creases(kn, [(np.array([0, waist + 0.02, -0.12]), 0.2, 0.005, "ring", 2)], 4)
     front_edge = lambda V: (np.abs(V[:, 0]) < 0.1) & (V[:, 2] < 0)
-    shell = sc.hang(ob["shell"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.07, neck_y - 0.02), 0.85 * arm(V) * ss(V[:, 1], wrist_y + 0.075, wrist_y + 0.05)), extra=0.055, across=0.045, steps=110, bend=0.45, under=0.008)
+    shell = sc.hang(ob["shell"], lambda V: np.maximum(ss(V[:, 1], neck_y - 0.07, neck_y - 0.02), 0.85 * arm(V) * ss(V[:, 1], wrist_y + 0.075, wrist_y + 0.05)), extra=0.05, across=0.03, steps=110, bend=0.45, under=0.005)
     pulls = r.shirt_pulls(jt, np.array([0, jt["pelvis"][1] + 0.1, -0.12]), 1.0)
     r.creases(shell, pulls + [(np.array([s * 0.1, jt["chest"][1] - 0.13, 0.12]), 0.2, 0.006, "star", 6) for s in (-1, 1)] + [(np.array([0, jt["pelvis"][1] + 0.12, 0.13]), 0.24, 0.0045, "ring", 3)], 7)
     for s in "lr":   # sleeves: the cloth stacked from the elbow to the cuff, dragged round from the shoulder
         a, e, w = jt[f"sho_{s}"], jt[f"elb_{s}"], jt[f"wri_{s}"]
-        r.creases(shell, [(e + (w - e) * 0.55, 0.15, 0.0062, "ring", 5), (a + (e - a) * 0.62, 0.15, 0.0058, "ring", 4), (e + [0, 0, -0.045], 0.12, 0.007, "star", 8), (e + [0, 0, 0.05], 0.13, 0.0075, "star", 9)], 40 + ord(s))
-    sc.keep_clear(shell, kn, 0.006)
+        r.creases(shell, [(e + (w - e) * 0.55, 0.15, 0.0045, "ring", 5), (a + (e - a) * 0.62, 0.15, 0.0042, "ring", 4), (e + [0, 0, -0.045], 0.12, 0.0055, "star", 8), (e + [0, 0, 0.05], 0.13, 0.0055, "star", 9)], 40 + ord(s))
+    sc.keep_clear(shell, kn, 0.004)
     A = {"shell": coords(shell.data), "trousers": coords(trousers.data)}
     for n, h in (("straps", "shell"), ("collar", "shell"), ("zips", "shell"), ("pockets", "shell"), ("flaps", "shell"), ("knees", "trousers"), ("cargo", "trousers"), ("cargo_flaps", "trousers")):
         k = r.nearest(r.tree(A[h]), before[h])

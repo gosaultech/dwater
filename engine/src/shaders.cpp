@@ -248,7 +248,7 @@ void main() {
     if (!gl_FrontFacing && mat == 8) albedo *= 0.5;   // the underside of hair (lashes, a brow's edge) is just darker hair
     if (!gl_FrontFacing && (mat == 3 || mat == 4 || mat == 5 || mat == 6 || mat == 7 || mat == 27 || mat == 28 || mat == 32 ||
                             mat == 33 || mat == 34)) albedo *= 0.35;   // inside a garment
-    if (mat == 13) { finalColor = vec4(pow(vec3(0.004, 0.001, 0.001) + u_fog * fogf * 0.5, vec3(1.0 / 2.2)), 1.0); return; }   // voids: throats, wounds
+    if (mat == 13) { finalColor = vec4(pow(vec3(0.0009, 0.0002, 0.0002) + u_fog * fogf * 0.5, vec3(1.0 / 2.2)), 1.0); return; }   // voids: throats, wounds
     if (mat == 36) {   // a lit lens: brightest at its centre, facing you
         float face = max(dot(N, V), 0.0);
         finalColor = vec4(pow(albedo * (1.2 + 2.2 * face * face), vec3(1.0 / 2.2)), 1.0);

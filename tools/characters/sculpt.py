@@ -482,7 +482,7 @@ def bake(pairs, res, samples=(6, 5, 5)):   # (each surface sample already looks 
         clear_selection()
         for l, h in pairs:   # (light meshes for the neighbours: near enough, and a tenth of the wait)
             l.hide_render, h.hide_render = l is not low, h is not high
-            shades[l.name].hide_render = l is low
+            shades[l.name].hide_render = l is low or bool(low.get("alone"))
             l.visible_shadow = False
         high.select_set(True)
         low.select_set(True)
@@ -665,6 +665,7 @@ def main():
     color, facing, surface = bake(pairs, a.res or (3072 if a.who == "survivor" else 2048))
     nj = len(base.joints)
     ch = dwc.Character(base.joints, [part_of(l, nj) for l, _ in pairs] + kept, anchors)
+    dwc.set_regions(ch, dwc.regions_by_joint(base))
     out = Path(a.out)
     dwc.write(out / f"{a.who}.dwc", ch)
     save_png(out / f"{a.who}_color.png", color)
