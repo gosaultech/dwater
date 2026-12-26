@@ -60,6 +60,7 @@
 int main(int argc, char** argv) {
     std::string doors, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, shot, walk, clip, clip_out, shoot, wander;
     long max_frames = -1;
+    int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
     for (int i = 1; i + 1 < argc; ++i) {
         std::string a = argv[i];
@@ -76,6 +77,7 @@ int main(int argc, char** argv) {
         else if (a == "--clip" && i + 2 < argc) { clip = argv[++i]; clip_out = argv[++i]; }
         else if (a == "--cast") cast = argv[++i];   // (who else is in a still: "aim;drowned:x,z,yaw,who")
         else if (a == "--shot") shot = argv[++i];
+        else if (a == "--size") std::sscanf(argv[++i], "%dx%d", &win_w, &win_h);   // (the window: --size 1920x1080)
         else if (a == "--frames") max_frames = std::stol(argv[++i]);
     }
     bool flashlight = false, fit870 = false, fitgrips = false, fitpistol = false, clear = false, fitreload = false;
@@ -88,7 +90,7 @@ int main(int argc, char** argv) {
         fitreload = fitreload || std::string(argv[i]) == "--fitreload";   // a tool: fit where the pistol goes to reload, print it, exit
     }
     SetConfigFlags(FLAG_VSYNC_HINT | FLAG_WINDOW_RESIZABLE);
-    InitWindow(dw::Game::W, dw::Game::H, "Damned Waters");
+    InitWindow(std::max(win_w, 320), std::max(win_h, 180), "Damned Waters");
     SetExitKey(KEY_NULL);   // Esc pauses (the menu has Quit)
     SetTargetFPS(60);
     dw::Telemetry tel(std::string(GetApplicationDirectory()) + "damned_waters.db");

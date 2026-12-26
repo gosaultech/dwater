@@ -21,6 +21,7 @@ in vec3 vertexPosition; in vec3 vertexNormal; in vec2 vertexTexCoord; in vec4 ve
 in vec4 vertexBoneIds; in vec4 vertexBoneWeights; in vec2 vertexTexCoord2;
 uniform mat4 mvp; uniform mat4 matModel; uniform mat4 matNormal;
 uniform mat4 boneMatrices[48]; uniform int u_skin;
+uniform mat4 u_lay;   // a sculpted gun or item: how it was turned after its maps were baked
 out mat3 vTurn; out vec2 vUv;   // baked parts (material 100 and up): rest pose -> world, and where on their maps
 out vec3 vWorld; out vec3 vNormal; out vec3 vRestN; out vec3 vSurf; out vec3 vRest; out vec4 vColor; out float vAo; out float vAux; flat out int vMat;
 flat out int vRegion;
@@ -39,7 +40,7 @@ void main() {
         nrm = mat3(S) * nrm;
         turn = mat3(S);
     }
-    vTurn = mat3(matNormal) * turn;
+    vTurn = mat3(matNormal) * turn * mat3(u_lay);
     vUv = vec2(vertexTexCoord.y, vertexTexCoord2.y);
     vWorld = (matModel * pos).xyz;
     vNormal = normalize(mat3(matNormal) * nrm);
@@ -55,6 +56,7 @@ in mat3 vTurn; in vec2 vUv;
 // A sculpted part's maps (tools/characters/sculpt.py): colour (a: cut-outs), the way its surface faces
 // at rest, and occlusion, roughness, metal, flesh (how far light gets into it).
 uniform sampler2D u_tColor; uniform sampler2D u_tFacing; uniform sampler2D u_tSurface;
+uniform int u_rope;   // 1 while the strands drawn have the loc tile bound (tools/art/locs.py)
 // The room's own light ("lighting": "physical"): a small picture of all round the shot, blurred down its
 // mips, for bounce and reflections; and for the first four lamps, how much of each reaches every spot of
 // the room at four heights (the window bars' shadows, in the air), so a beam sweeps over whoever walks
@@ -233,6 +235,10 @@ void main() {
         albedo = lin(c.rgb) * vColor.rgb;
         occ = f.r; rough = clamp(f.g, 0.06, 1.0); mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
         vec3 n = texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
+        // From afar the map's finest detail averages out: the average of normals that disagree is shorter
+        // than one of them, and by how much says how rough they look together (Toksvig). No sparkle.
+        float len = clamp(length(n), 0.3, 1.0);
+        rough = clamp(sqrt(rough * rough + 0.55 * (1.0 - len) / len), 0.06, 1.0);
         N = normalize(vTurn * n);
         if (!gl_FrontFacing) { N = -N; albedo *= 0.35; }
     }
@@ -434,8 +440,27 @@ void main() {
         // The hair winds round the rope as it was rolled (a turn every 6 cm or so): locks of it as
         // streaks along that winding, single hairs finer still, and lumps where it budded. Detail
         // finer than a pixel fades to its average rather than shimmer.
+        // Hair sheen runs across the strand (Kajiya-Kay): find the strand's direction from how the
+        // "along" coordinate changes over the surface.
+        vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld), r1 = cross(dpy, N), r2 = cross(N, dpx);
+        vec3 g = (dFdx(p.y) * r1 + dFdy(p.y) * r2) * sign(dot(dpx, r1));
+        if (dot(g, g) > 1e-20) { strand = normalize(g); aniso = 0.06; }
         float ang = 6.2832 * p.x;
         vec2 rnd = vec2(cos(ang), sin(ang));
+        if (u_rope == 1) {   // his own hair, laid strand by strand (tools/art/locs.py): the tile wound round the rope
+            vec2 uv = vec2(p.x, p.y / 0.128 + p.z * 0.37);
+            float ndv = abs(dot(N, V));
+            vec4 c = texture(u_tColor, uv);
+            float aa = clamp(1.7 - fwidth(p.y) * 700.0, 0.0, 1.0);
+            // A fuzzy outline: the rope is drawn a little fat and its edge frayed, so only the hairs that
+            // stand highest reach it (more at the new growth by the scalp and at the worn tip).
+            float frizz = 0.16 * (smoothstep(0.2, 0.0, vAux) + smoothstep(0.88, 1.0, vAux)) * aa;
+            if (c.a < (1.0 - smoothstep(0.08, 0.62, ndv)) * mix(0.62, 0.95, aa) + frizz - 0.05) discard;
+            vec3 n = texture(u_tFacing, uv).rgb * 2.0 - 1.0, turnto = cross(strand, N);
+            N = normalize(turnto * n.x + strand * n.y + N * max(n.z, 0.2));
+            albedo *= c.rgb * 2.3 * mix(0.72, 1.0, ndv) * mix(0.75, 1.15, fbm(vec3(rnd * 0.8, p.y * 30.0 + p.z)));
+            spec = 0.05; gloss = 14.0; wrap = 0.35; rim = 0.1; aniso = 0.09;
+        } else {
         float wander = fbm(vec3(rnd * 0.9, p.y * 38.0 + p.z));          // no two turns of the winding alike
         float tw = ang + p.y * (70.0 + 50.0 * fract(p.z * 0.37)) + wander * 5.0;
         float aa = clamp(1.6 - fwidth(p.y) * 900.0, 0.0, 1.0);
@@ -455,11 +480,7 @@ void main() {
         albedo *= mix(0.62, 1.2, fibre) * mix(0.7, 1.2, knots) * (1.0 - 0.35 * crease);
         albedo *= mix(0.62, 1.0, ndv);    // hairs seen end-on between the fibres: the sides of each rope sink into shadow
         h = fibre * 0.45 + knots * 0.4 - crease * 0.35; bk = 0.0022 * aa + 0.0006; spec = 0.025; gloss = 9.0; wrap = 0.5; rim = 0.1;
-        // Hair sheen runs across the strand (Kajiya-Kay): find the strand's direction from how the
-        // "along" coordinate changes over the surface.
-        vec3 dpx = dFdx(vWorld), dpy = dFdy(vWorld), r1 = cross(dpy, N), r2 = cross(N, dpx);
-        vec3 g = (dFdx(p.y) * r1 + dFdy(p.y) * r2) * sign(dot(dpx, r1));
-        if (dot(g, g) > 1e-20) { strand = normalize(g); aniso = 0.06; }
+        }
     } else if (mat == 37) {   // soaked long hair: many fine hairs stuck together, dark and glossy (p: across, along, seed)
         float aa = clamp(1.4 - fwidth(p.x * 60.0) * 1.2, 0.0, 1.0);
         float fine = mix(0.5, noise(vec3(fract(p.x) * 60.0, p.y * 4.0, p.z * 3.0)), aa);   // the hairs within a clump
@@ -665,7 +686,7 @@ void main() {
         // Shadow lookups pushed out along the surface and, the more it turns away from the light,
         // toward the light: a body lying in a lamp's grazing light otherwise shadows itself in stripes.
         float graze = 1.0 - clamp(dot(Ng, L), 0.0, 1.0);
-        vec3 Ps = vWorld + Ng * 0.012 + L * (0.004 + 0.03 * graze);
+        vec3 Ps = vWorld + Ng * (baked ? 0.022 : 0.012) + L * (0.004 + 0.03 * graze);
         if (i == u_shadowLight[0]) lc *= 0.06 + 0.94 * shadowIn(texture1, u_shadowVP[0], Ps);
         else if (i == u_shadowLight[1]) lc *= 0.06 + 0.94 * shadowIn(texture2, u_shadowVP[1], Ps);
         float ndl = dot(N, L);
@@ -751,14 +772,28 @@ float castShadow(sampler2D sm, mat4 vp, vec4 L, vec3 P, vec3 N) {
     float facing = min(1.0, abs(dot(N, toL / dist)) * 1.6);   // how squarely this surface faces the light
     return occluded(sm, vp, L.xyz, P) * facing * min(1.0, 2.2 * L.w / (1.0 + dist * dist * 0.35));
 }
+// Where the painting's surface is, at a spot in it (world).
+vec3 at(vec2 uv, float d) {
+    vec2 ndc = vec2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0);
+    return (u_invView * vec4(ndc.x * d * u_tanHalf.x, ndc.y * d * u_tanHalf.y, -d, 1.0)).xyz;
+}
+float deep(vec2 uv) { return max(decode(texture(u_depth, uv).rg) * u_depthMax, u_near * 1.01); }
+// One step along the painted surface from P: the side that stays on it (the nearer in depth), measured
+// over two of the depth plate's own pixels. (Measured over the screen's, which are finer than the
+// plate's, neighbouring pixels disagreed about which way a flat floor faces: stripes in every shadow.)
+vec3 along(vec2 uv, vec2 step_, float d, vec3 P) {
+    float a = deep(uv + step_), b = deep(uv - step_);
+    return abs(a - d) < abs(b - d) ? at(uv + step_, a) - P : P - at(uv - step_, b);
+}
 void main() {
     vec3 col = texture(texture0, fragTexCoord).rgb;
-    float d = max(decode(texture(u_depth, fragTexCoord).rg) * u_depthMax, u_near * 1.01);
+    float d = deep(fragTexCoord);
     float zn = (u_far + u_near) / (u_far - u_near) - (2.0 * u_far * u_near) / ((u_far - u_near) * d);
     gl_FragDepth = zn * 0.5 + 0.5;
-    vec2 ndc = vec2(fragTexCoord.x * 2.0 - 1.0, 1.0 - fragTexCoord.y * 2.0);
-    vec3 P = (u_invView * vec4(ndc.x * d * u_tanHalf.x, ndc.y * d * u_tanHalf.y, -d, 1.0)).xyz;
-    vec3 N = normalize(cross(dFdx(P), dFdy(P)) + vec3(0.0, 1e-6, 0.0));
+    vec3 P = at(fragTexCoord, d);
+    vec2 px = 1.0 / vec2(textureSize(u_depth, 0)), mid = (floor(fragTexCoord / px) + 0.5) * px;   // (from the plate's pixel's own middle)
+    vec3 Pm = at(mid, d);
+    vec3 N = normalize(cross(along(mid, vec2(2.0 * px.x, 0.0), d, Pm), along(mid, vec2(0.0, -2.0 * px.y), d, Pm)) + vec3(0.0, 1e-9, 0.0));
     float dark = 0.0;
     if (u_shadowL[0].w > 0.0) dark += castShadow(u_shadow0, u_shadowVP[0], u_shadowL[0], P, N);
     if (u_shadowL[1].w > 0.0) dark += castShadow(u_shadow1, u_shadowVP[1], u_shadowL[1], P, N);

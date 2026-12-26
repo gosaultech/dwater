@@ -34,6 +34,7 @@ void MeshData::append(const MeshData& s, const Matrix& xf) {
     // Surface coordinates stay as they were, so procedural detail doesn't swim on the moved copy.
     uv.insert(uv.end(), s.uv.begin(), s.uv.end());
     tan.insert(tan.end(), s.tan.begin(), s.tan.end());
+    uv2.insert(uv2.end(), s.uv2.begin(), s.uv2.end());
     col.insert(col.end(), s.col.begin(), s.col.end());
 }
 
@@ -490,6 +491,7 @@ Mesh upload(const MeshData& d, bool dynamic) {
     m.vertices = copy(d.pos);
     m.normals = copy(d.nrm);
     m.texcoords = copy(d.uv);
+    if (!d.uv2.empty()) m.texcoords2 = copy(d.uv2);
     m.tangents = copy(d.tan);
     m.colors = copy(d.col);
     UploadMesh(&m, dynamic);

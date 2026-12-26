@@ -249,6 +249,8 @@ def herengracht(s):
     s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
                     light("point", [14.7, -0.25, 7.0], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08), light("point", [14.2, -0.25, 7.7], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08)]   # the car's lamps, under the water
+    # What the parlour's lit windows throw on whoever stands before them (the painter shows them glowing).
+    s["lights"] += [dict(light("area", [17.4, 1.7, 0.35], LAMP, 0.0, 0.0, 6.0, look_at=[17.4, 1.2, 6.0]), people_power=230.0)]
     o["lamp_power"], o["canal"]["far_lamp_power"] = 150.0, 0.0
     o["lamps"] = [[17.0, 8.15], [30.6, 8.15]]
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}

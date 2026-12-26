@@ -81,7 +81,7 @@ RoomSpec RoomSpec::load(const std::string& path) {
         L.kind = l["kind"];
         if (l.contains("pos")) L.pos = v3(l["pos"]);
         L.true_pos = L.pos;
-        L.watts = l.value("blender_power", 0.0f);
+        L.watts = l.value("people_power", l.value("blender_power", 0.0f));   // (people_power: a lit window, which the painter shows glowing but doesn't light with)
         if (l.contains("stand_in")) L.pos = v3(l["stand_in"]);   // (the painter's lamp is far outside: ours stands nearer, in line with it)
         if (l.contains("look_at")) L.look_at = v3(l["look_at"]);
         if (l.contains("dir_from")) L.dir_from = v3(l["dir_from"]);

@@ -1,14 +1,15 @@
 <!-- damned_waters/docs/model_credits.md: who made the licensed 3D models in the sets. Written by tools/assets/sketchfab.py credits; do not edit by hand. -->
 # Model credits
 
-The licensed models in the backgrounds come from Sketchfab under CC BY 4.0 or CC0. Each was changed for the game:
+The licensed models in the game come from Sketchfab under CC BY 4.0 or CC0. Each was changed for the game:
 scaled, weathered by the set's flood and grime, makers' badges removed, and given an invented livery where it has one.
+Of the two guns only the shapes are used: re-proportioned, refinished and re-marked with invented makers' names.
 
 | Model | Author | Licence | Used as |
 |---|---|---|---|
 | [Rettungswagen / Krankenwagen /  Ambulance](https://sketchfab.com/3d-models/rettungswagen-krankenwagen-ambulance-e6c4858d34f0440394c2aa772ebaca38) | [GRIP420](https://sketchfab.com/GRIP420) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | an ambulance |
 | [Barrier & Traffic Cone Pack](https://sketchfab.com/3d-models/barrier-traffic-cone-pack-23c4dfca76a24bf0b21894847867af2a) | [Sabri Ayeş](https://sketchfab.com/sabriayes) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | road barriers and cones |
-| [Classic Bicycle | LowPoly | Game ready](https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e) | [by__Rx](https://sketchfab.com/by__Rx) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a city bicycle |
+| [Classic Bicycle / LowPoly / Game ready](https://sketchfab.com/3d-models/classic-bicycle-lowpoly-game-ready-da6507928c0c4a5c8776008cdb9f747e) | [by__Rx](https://sketchfab.com/by__Rx) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a city bicycle |
 | [Dutch Bicycle](https://sketchfab.com/3d-models/dutch-bicycle-1967bfe65c164c589351985e7becc8b8) | [Fairyflosslord7](https://sketchfab.com/Fairyflosslord7) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a Dutch bicycle |
 | [smartinius body bag 3D asset](https://sketchfab.com/3d-models/smartinius-body-bag-3d-asset-48d33832605545828f8297b64ddf599d) | [honky](https://sketchfab.com/smartinius) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | body bags |
 | [Generic Town Bus](https://sketchfab.com/3d-models/generic-town-bus-14fe03d792914d51b6c6250b393c44fd) | [own.guest](https://sketchfab.com/own.guest) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a city bus |
@@ -19,7 +20,9 @@ scaled, weathered by the set's flood and grime, makers' badges removed, and give
 | [2001 Toyota Yaris](https://sketchfab.com/3d-models/2001-toyota-yaris-443fd49eb0844557a06854cae0b61267) | [Dave Love SketchFab](https://sketchfab.com/Tyler_Dave) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a small hatchback |
 | [Generic passenger car pack](https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5) | [Comrade1280](https://sketchfab.com/comrade1280) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | parked cars |
 | [MOPED 1978 Puch Moped Hero](https://sketchfab.com/3d-models/moped-1978-puch-moped-hero-b6c212a12d85425bb166f43cd3d70248) | [Scanamatics](https://sketchfab.com/jake.martinez) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | a moped |
+| [Beretta M9](https://sketchfab.com/3d-models/beretta-m9-348015284eca46fe8e1822508381dfd8) | [eNse7en](https://sketchfab.com/ense7en) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon |
 | [Sandbags](https://sketchfab.com/3d-models/sandbags-8cda4370170746d393aa311a7c080c50) | [Evan](https://sketchfab.com/Evanz) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | sandbags |
+| [Remington 870 Wingmaster (1978)/ DeLuxe](https://sketchfab.com/3d-models/remington-870-wingmaster-1978-deluxe-2ed20e236b9742dab476216f6d98b6a3) | [deadcomrade](https://sketchfab.com/deadcomrade) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | weapon |
 | [Street Asset Pack](https://sketchfab.com/3d-models/street-asset-pack-f3eb47d02e2e4ab290e66752fa354b48) | [vmatthew](https://sketchfab.com/vmatthew) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | crowd barriers, signs, cones |
 | [PBR Street Props Pack (Game Ready)](https://sketchfab.com/3d-models/pbr-street-props-pack-game-ready-8013d8e6af4645d1a7c3d5b24054bfc8) | [MadeByYeshe](https://sketchfab.com/MadeByYeshe) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | bins, benches, boxes |
 | [Unimog U1350l (WARNO)](https://sketchfab.com/3d-models/unimog-u1350l-warno-6348951a604144f084ae059dfd227b6b) | [KojfDiscord](https://sketchfab.com/KojfDiscord) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | an army truck |

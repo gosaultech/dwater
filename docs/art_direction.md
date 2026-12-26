@@ -34,6 +34,17 @@ ELI5: a tide mark on a bath, on a whole city.
 - **The Herengracht:** the canal come up into the street. A houseboat on the quay, an elm through a front, a
   house off its piles, another burning at the end; the bridge's lamps closing into circles in the water.
 
+## The people in it
+
+- **Him:** a charcoal storm shell with taped seams over a cable-knit jersey, canvas trousers with doubled
+  knees bloused into laced boots with rubber feet, fingerless gloves, a webbing harness with the torch on
+  it. One colour of his own, ochre: the roll-top bag on his back and the strip of cloth that ties his locs
+  half up. Soaked and silted to the waterline like everything else.
+- **The Drowned:** the canal is taking them, and each is taken differently. The office worker is opened up
+  and grown over with zebra mussels; the woman in the summer dress is a nest of eels; Pieter has swollen
+  through his jersey and the crayfish have had his arm to the bone. All of it lives in these canals.
+- **What he carries** is real, handled and wet: worn steel, crushed card, a forged key. Makers are invented.
+
 ## How it's made
 
 | What | Where |
@@ -43,6 +54,7 @@ ELI5: a tide mark on a bath, on a whole city.
 | Furniture, drapes, wreckage | `tools/blender/manor_props.py` |
 | The house's own pictures and tiles | `tools/art/dutch.py make` |
 | The slice's rooms | `tools/citygen/canal_house.py` |
+| Bodies, guns, items | `tools/characters/sculpt.py`, `gear.py` (their README) |
 | Characters reflected in the water | `engine/src/game_mirror.cpp`, the depth plate's blue channel |
 
 A composed shot says `"zoom": 1.0`, so the following view keeps the whole picture. A light far outside a

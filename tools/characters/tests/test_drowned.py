@@ -18,7 +18,8 @@ import garments as gm  # noqa: E402
 import rig  # noqa: E402
 from parts import MAT  # noqa: E402
 
-CHARACTERS = HERE.parents[2] / "engine" / "assets" / "characters"
+CHARACTERS = HERE.parents[2] / "engine" / "assets" / "characters" / "base"   # the plain bodies (build_characters.py)
+SCULPTED = CHARACTERS.parent
 CITIZENS = ("office_worker", "pieter", "woman_dress")
 
 
@@ -188,6 +189,41 @@ class ShippedCitizenTests(unittest.TestCase):
         eyes = {p.name: p for p in self.cast["pieter"].parts if p.name.startswith("eye_")}
         self.assertTrue(np.all(eyes["eye_r"].mat == MAT["void"]))
         self.assertFalse(np.any(eyes["eye_l"].mat == MAT["void"]))
+
+
+@unittest.skipUnless(all((SCULPTED / f"{c}.dwc").exists() for c in CITIZENS), "citizens not sculpted")
+class SculptedCitizenTests(unittest.TestCase):
+    """What the game draws (sculpt.py): same skeleton, everything baked but the eyes and the throat's dark."""
+    WHAT_BEFELL_THEM = {"office_worker": {"guts", "ribs", "cavity", "shells_neck"}, "woman_dress": {"eel", "ribs", "cavity"},
+                        "pieter": {"guts", "bones", "cords", "stump", "crayfish1"}}
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cast = {c: dwc.read(SCULPTED / f"{c}.dwc") for c in CITIZENS}
+
+    def test_same_skeleton_as_the_plain_body(self):
+        for name, ch in self.cast.items():
+            self.assertEqual(len(ch.joints), len(rig.ENGINE_JOINTS), name)
+            for p in ch.parts:
+                np.testing.assert_allclose(p.weights.sum(axis=1), 1.0, atol=1e-3, err_msg=f"{name}/{p.name}")
+                self.assertLess(len(p.pos), 65536, f"{name}/{p.name}")   # (16-bit indices)
+
+    def test_each_has_their_own_horrors_and_teeth(self):
+        for name, ch in self.cast.items():
+            parts = {p.name for p in ch.parts}
+            self.assertTrue(self.WHAT_BEFELL_THEM[name] | {"teeth_up", "teeth_lo", "body"} <= parts, (name, parts))
+
+    def test_baked_parts_lie_on_the_maps(self):
+        for name, ch in self.cast.items():
+            for p in ch.parts:
+                if p.name.startswith("eye") or p.name in ("tongue", "throat"):
+                    continue
+                self.assertTrue(np.all(p.mat >= 100), f"{name}/{p.name}")
+                self.assertTrue(-0.001 <= p.uv.min() and p.uv.max() <= 1.001, f"{name}/{p.name}")
+
+    def test_the_drowned_still_drip(self):
+        for name, ch in self.cast.items():
+            self.assertIn("drip_chin", [a.name for a in ch.anchors], name)
 
 
 if __name__ == "__main__":

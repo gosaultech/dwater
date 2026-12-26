@@ -741,6 +741,20 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
 Everything drawn live over the paintings goes through one shader (`CHAR_FS`). What makes it read
 as people and objects rather than smooth clay:
 
+- **Sculpted, then baked** (`tools/characters/sculpt.py`; his README says how). Him, the Drowned, the
+  guns and everything in the case are modelled dense in Blender (half a million points each: real cloth
+  dropped onto the body, pores, stitches, wounds with depth), painted there, and photographed down onto a
+  light mesh as three pictures: colour, which way the surface faces, and how it takes light.
+  - ELI5: a wax museum's method. Make one figure with every pore, then take a thin printed skin off it
+    that a puppet can wear.
+  - The shader knows a baked part by its material number (100 and up) and lights it with the same
+    formula the painter used for the room, so he and the wallpaper answer to one lamp.
+  - Seen from afar, detail finer than a pixel would sparkle. The averaged-down facing map says how much
+    its normals disagree, and the shader reads that as roughness instead (Toksvig's trick).
+  - Low latency: one draw per part as before; three textures bound per character, loaded once and shared
+    by everyone built from it (`Character::shared_maps`). Four samples a pixel, no noise functions.
+- **Drawn at twice the size, then shrunk** (`Game::RW/RH`): edges come out smooth. `DW_SCALE=1` on a slow
+  machine; `--size 1920x1080` sets the window.
 - **Detail maps** (`dw/detail.hpp`, `engine/assets/detail/`, built by
   `tools/assets/detail_maps.py`). Six small tiling images: leather, denim, cotton and walnut cut
   from CC0 Poly Haven scans (in the ledger, `tools/assets/manifest.json`); skin (furrows and pores)
@@ -760,13 +774,13 @@ as people and objects rather than smooth clay:
   - ELI5: beads on a bent wire. The wire is the curve, each bead a ring, and its size is how thick
     the rope is there: slimmer new growth at the scalp, swelling and thinning as hand-rolled hair
     does, a rounded tip.
-  - The shader winds matted hair round each rope, pinches it into creases, and frays its edge
-    into loose hairs (the rope is drawn a little fat and its outline eaten away), which catch the
-    light from behind. Locs rooted low on the head sit in the shade of those above; all of them
-    cast a half shadow on his brow and shoulders (every other texel of the shadow map).
-  - He wears them swept back: off the brow, over the top and down the back of the head, each
-    lying on the ones rooted behind it, so from the game's cameras (above) it is a head of hair
-    and not spokes round the crown.
+  - The rope's surface is a picture of real matting (`tools/art/locs.py`): thousands of hairs laid one
+    over another, wound by the palm that rolled them, strays caught by the next lock. The tile wraps
+    round every loc; its height frays the outline, so only the hairs that stand highest reach the edge.
+  - He wears them half up. The ones from the brow over the crown are drawn back and tied high behind with
+    a strip of ochre cloth (`Strands::pinned`: tied hair goes where the head goes, then swings from the
+    knot); the sides hang loose to the shoulder, two have worked free at the brow, and a few wear a brass
+    cuff (`strand::Shape::cuff`: four of the rope's own rings gathered into a band).
   - Hair holds its style only while the head is upright: on a body lying down it falls and lies
     on the floor. Sanne's long hair uses the same tubes drawn to a point: wet rat-tails.
 - **The Drowned.** Skin swollen and wrinkled (the skin stamp at twice its size, cut deep), waxy
@@ -776,17 +790,17 @@ as people and objects rather than smooth clay:
   the chin down the chest. The scream itself drags the jaw down and leaves the face above the
   mouth a face (`tools/characters/drowned.py`); the teeth are a row with gaps, brown and black. The shader knows true height on the standing body (`vRest`), which is
   also what puts the flood's mud on the survivor's legs and not on his collar.
-- **Guns.** The shader finds a hard part's edges by how sharply the surface turns there: a
-  blued finish wears through to grey steel, stainless polishes bright, walnut rubs pale. The
-  shotgun's wood is the walnut scan laid with its grain along the gun. The pistol is three
-  finishes, as the real thing is: a brushed stainless slide (light smears into a band across the
-  brushing, the same sheen hair has), a matte anodised frame a shade darker, and black grips cut
-  with checkering.
+- **Guns** (`tools/characters/gear.py`, `gear.hpp`). Their metalwork starts from two licensed models (CC
+  BY, credited in `docs/model_credits.md`; only the shapes, never their textures, which carry real makers'
+  marks), refinished here: satin stainless slide, grey alloy frame, black controls; blued steel and oiled
+  walnut with cut checkering.
+  - `cast_guns.cpp`'s own guns, built from drawings, stay the jig the castings are checked against: the
+    grips were fitted to them, the clearances use them, and a test holds the sculpted ones to their size.
   - Their makers are invented, on the roll marks and on the status screen (a test holds the
     rule): the pistol is an Armi Corvo C9, the shotgun a Halvorsen Model 79.
-- **The things in the case** (`cast_items.cpp`) have flat faces with eased edges and printed
-  lettering (`cast::print_text`, the guns' stroke font) in place of rounded pillows. Card scuffs
-  pale on its corners.
+- **The things in the case** are sculpted the same way (`engine/assets/gear`): crushed card with a tide
+  mark, a crinkled sachet, a zipped pouch, a forged key. `cast_items.cpp` still holds the plain ones and
+  draws them only where a sculpted one is missing.
 - **Looking at them:** `--view survivor@head,25,5,0.55,0,-0.03,30 out.png`, `--view drowned1,...`,
   `--view drowned0@face,0,0,0.6,0,-0.08,30 out.png` (square to the face however the head hangs),
   `--view r870/bg=dark,20,12,1.25,0,0,30 out.png`, `--view item4/bg=dark,25,25,0.45,0,0,30 out.png`

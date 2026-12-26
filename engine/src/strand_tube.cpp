@@ -27,15 +27,28 @@ float radius_at(const Shape& s, float along) {
     return s.radius * (1.0f - s.taper * k) * (1.0f + s.lump * swell) * root;
 }
 
+int cuff_ring(const Shape& s) {
+    const int R = (s.n - 1) * s.sub + 1;
+    if (s.cuff <= 0.0f || R < 8) return -1;
+    return std::clamp(int(s.cuff / (s.seg * float(s.n - 1)) * float(R - 1)), 1, R - 6);
+}
+
+float ring_along(const Shape& s, int m) {
+    const int R = (s.n - 1) * s.sub + 1, c = cuff_ring(s);
+    if (c >= 0 && m >= c && m < c + 4) return s.cuff + (m < c + 2 ? 0.0f : CUFF_LEN);
+    return s.seg * float(s.n - 1) * float(m) / float(R - 1);
+}
+
 Vector3 build(const Vector3* p, const Shape& s, Vector3 x, Ring* out) {
     const int R = (s.n - 1) * s.sub + 1, total = R + CAP;
     const float L = s.seg * float(s.n - 1);
+    const int cuff = cuff_ring(s);
     for (int m = 0; m < R; ++m) {
-        const int i = std::min(m / s.sub, s.n - 2);
-        const float t = float(m - i * s.sub) / float(s.sub);
-        out[m].c = through(p[std::max(i - 1, 0)], p[i], p[i + 1], p[std::min(i + 2, s.n - 1)], t);
-        out[m].along = L * float(m) / float(R - 1);
-        out[m].r = radius_at(s, out[m].along);
+        out[m].along = ring_along(s, m);
+        const float at = out[m].along / std::max(s.seg, 1e-6f);
+        const int i = std::clamp(int(at + 1e-4f), 0, s.n - 2);
+        out[m].c = through(p[std::max(i - 1, 0)], p[i], p[i + 1], p[std::min(i + 2, s.n - 1)], at - float(i));
+        out[m].r = radius_at(s, out[m].along) * (cuff >= 0 && (m == cuff + 1 || m == cuff + 2) ? CUFF_STANDS : 1.0f);
     }
     Vector3 dir = Vector3Subtract(out[R - 1].c, out[R - 2].c);
     dir = Vector3LengthSqr(dir) > 1e-12f ? Vector3Normalize(dir) : Vector3{0, -1, 0};
@@ -49,6 +62,7 @@ Vector3 build(const Vector3* p, const Shape& s, Vector3 x, Ring* out) {
     // transport), so the rings never twist against each other.
     for (int m = 0; m < total; ++m) {
         Vector3 t = Vector3Subtract(out[std::min(m + 1, total - 1)].c, out[std::max(m - 1, 0)].c);
+        if (Vector3LengthSqr(t) < 1e-10f) t = Vector3Subtract(out[std::min(m + 2, total - 1)].c, out[std::max(m - 2, 0)].c);
         t = Vector3LengthSqr(t) > 1e-12f ? Vector3Normalize(t) : dir;
         x = Vector3Subtract(x, Vector3Scale(t, Vector3DotProduct(x, t)));
         if (Vector3LengthSqr(x) < 1e-8f) x = Vector3CrossProduct(t, std::fabs(t.z) < 0.9f ? Vector3{0, 0, 1} : Vector3{1, 0, 0});

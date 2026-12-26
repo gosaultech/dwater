@@ -10,6 +10,7 @@
 #include <cmath>
 
 #include "cast_guns.hpp"
+#include "gear.hpp"
 
 namespace dw::cast {
 namespace {
@@ -50,7 +51,9 @@ void crate(MeshBuilder& b, Vector3 c, Vector3 h, float r) {
 const Vector3 RIGHT{1, 0, 0}, UP{0, 1, 0}, BACK{0, 0, -1};   // (print on a front face: RIGHT, UP; on a top face: RIGHT, BACK)
 
 // A gun as one mesh, side-on (muzzle to +x, top up, its right side toward the camera), centred.
-ItemModel gun(const GunParts& g, float size) {
+ItemModel gun(GunParts g, const char* name, float size) {
+    bool made = false;
+    g = gear::dressed(std::move(g), name, MatrixIdentity(), made);
     Matrix lay = MatrixIdentity();   // wrist space -> side-on (as Game::gun_view lays it)
     lay.m0 = 0; lay.m4 = -1; lay.m8 = 0;
     lay.m1 = 0; lay.m5 = 0; lay.m9 = -1;
@@ -59,17 +62,42 @@ ItemModel gun(const GunParts& g, float size) {
     ItemModel m;
     m.mesh.append(g.fixed, M);
     m.mesh.append(g.moving, M);
+    if (made) { m.mesh.append(g.load, M); m.maps = gear::maps(name); m.lay = lay; }
     m.size = size;
+    return m;
+}
+// Its middle: the middle of its bounds (the preview turns it about that).
+ItemModel centred(ItemModel m) {
+    if (m.mesh.count() == 0) return m;
+    Vector3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
+    for (size_t i = 0; i < m.mesh.count(); ++i) {
+        const Vector3 p{m.mesh.pos[i * 3], m.mesh.pos[i * 3 + 1], m.mesh.pos[i * 3 + 2]};
+        lo = Vector3Min(lo, p);
+        hi = Vector3Max(hi, p);
+    }
+    m.centre = Vector3Scale(Vector3Add(lo, hi), 0.5f);
     return m;
 }
 }  // namespace
 
 ItemModel item_model(int item) {
     ItemModel m;
+    // The sculpted ones, by name (tools/characters/gear.py), and how far back the preview stands.
+    static constexpr struct { int item; const char* name; float size; } MADE[] = {
+        {I_HANDGUN_AMMO, "ammo", 0.15f}, {I_SHELLS, "shells", 0.19f}, {I_MED_S, "med_s", 0.16f}, {I_MED_M, "med_m", 0.22f},
+        {I_MED_L, "med_l", 0.37f}, {I_CELLAR_KEY, "key", 0.17f}, {I_STAFF_PASS, "pass", 0.24f}};
+    for (const auto& k : MADE)
+        if (k.item == item) {
+            m.mesh = gear::part(k.name);
+            if (m.mesh.count() == 0) break;
+            m.maps = gear::maps(k.name);
+            m.size = k.size;
+            return centred(std::move(m));
+        }
     MeshBuilder b(m.mesh);
     switch (item) {
-        case I_HANDGUN: return gun(m92fs(), 0.22f);
-        case I_SHOTGUN: return gun(r870(MatrixIdentity()), 1.06f);
+        case I_HANDGUN: return centred(gun(m92fs(), "pistol", 0.22f));
+        case I_SHOTGUN: return centred(gun(r870(MatrixIdentity()), "shotgun", 1.06f));
         case I_HANDGUN_AMMO: {   // a 50-round carton of 9 mm, lying flat: grey card, a navy band, the lid's edge; a few rounds out beside it
             const Vector3 c{-0.014f, 0.016f, 0}, h{0.05f, 0.016f, 0.029f};
             b.material(MAT_CARD).color(Color{176, 170, 152, 255});
@@ -207,17 +235,7 @@ ItemModel item_model(int item) {
         }
         default: break;
     }
-    // Centre it on its bounds (the preview turns it about its middle).
-    if (m.mesh.count() > 0) {
-        Vector3 lo{1e9f, 1e9f, 1e9f}, hi{-1e9f, -1e9f, -1e9f};
-        for (size_t i = 0; i < m.mesh.count(); ++i) {
-            const Vector3 p{m.mesh.pos[i * 3], m.mesh.pos[i * 3 + 1], m.mesh.pos[i * 3 + 2]};
-            lo = Vector3Min(lo, p);
-            hi = Vector3Max(hi, p);
-        }
-        m.centre = Vector3Scale(Vector3Add(lo, hi), 0.5f);
-    }
-    return m;
+    return centred(std::move(m));
 }
 
 }  // namespace dw::cast

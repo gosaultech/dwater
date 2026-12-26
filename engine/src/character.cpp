@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 
 #include "dw/character_file.hpp"
 #include "dw/core.hpp"
@@ -68,11 +69,11 @@ Vector3 Character::pattern_offset() {
     return {x, y, z};
 }
 
-void Character::add_rigid(int joint, int region, MeshData& d, int tag, int drive, Vector3 travel) {
+void Character::add_rigid(int joint, int region, MeshData& d, int tag, int drive, Vector3 travel, const std::array<Texture2D, 3>& maps, const Matrix& lay) {
     if (!d.count()) return;
     const Vector3 o = pattern_offset();
     for (size_t i = 0; i < d.count(); ++i) { d.tan[i * 4] += o.x; d.tan[i * 4 + 1] += o.y; d.tan[i * 4 + 2] += o.z; }
-    rigid_.push_back({joint, region, upload(d), tag, drive, travel});
+    rigid_.push_back({joint, region, upload(d), tag, drive, travel, maps, lay});
 }
 
 void Character::add_sweep(Sweep s, std::vector<Pt> pts) {
@@ -134,6 +135,31 @@ void Character::curl(Vector3* T, bool right, int finger, float k0, float k1, flo
     }
 }
 
+// Three maps on disk, <base>_color.png, _facing.png and _surface.png: loaded once, shared by everyone
+// who wears them (for the program's life: a few dozen MB). No files: no textures (id 0).
+std::array<Texture2D, 3> Character::shared_maps(const std::string& base, bool tiles) {
+    static std::map<std::string, std::array<Texture2D, 3>> shared;
+    auto it = shared.find(base);
+    if (it == shared.end()) {
+        std::array<Texture2D, 3> t{};
+        const char* kinds[3] = {"_color.png", "_facing.png", "_surface.png"};
+        for (size_t k = 0; k < 3; ++k) {
+            if (!FileExists((base + kinds[k]).c_str())) continue;
+            t[k] = LoadTexture((base + kinds[k]).c_str());
+            GenTextureMipmaps(&t[k]);
+            SetTextureFilter(t[k], TEXTURE_FILTER_ANISOTROPIC_8X);
+            SetTextureWrap(t[k], tiles ? TEXTURE_WRAP_REPEAT : TEXTURE_WRAP_CLAMP);
+        }
+        it = shared.emplace(base, t).first;
+    }
+    return it->second;
+}
+
+// A sculpted body's baked maps are next to its file; a plain body has none.
+void Character::load_maps(const std::string& path) {
+    maps_ = shared_maps(path.substr(0, path.size() - 4), false);
+}
+
 bool Character::load_body(const std::string& path) {
     const CharacterFile f = CharacterFile::load(path);
     if (!f.ok() || f.joints.size() != size_t(J_COUNT)) {
@@ -145,6 +171,7 @@ bool Character::load_body(const std::string& path) {
         off_[j] = PARENT[j] < 0 ? rest_[j] : Vector3Subtract(rest_[j], rest_[PARENT[j]]);
     }
     find_hinges();
+    load_maps(path);
     pelvis_h_ = rest_[J_PELVIS].y;
     for (const auto& p : f.parts) add_skinned(p);
     // The torso's shape, for keeping the elbows and forearms out of it (arm_to): the body's own
@@ -210,15 +237,21 @@ void Character::add_strands(Strands s) {
         Vector3 o = pattern_offset();
         if (s.ribbon) o.x = std::floor(o.x);   // so the shader finds "across" (0..1) as the fraction
         const float shade = 0.88f + 0.24f * (o.x + 20.0f) / 40.0f;   // no two strands quite the same colour
+        strand::Shape shape;
+        shape.n = s.n; shape.sub = s.sub; shape.seg = s.seg[k];
+        shape.cuff = size_t(k) < s.cuff.size() ? s.cuff[size_t(k)] : 0.0f;
+        const int cuff = s.ribbon ? -1 : strand::cuff_ring(shape);
         const float length = float(s.n - 1) * s.seg[k], lit = size_t(k) < s.shade.size() ? s.shade[size_t(k)] : 1.0f;
         for (int v = 0; v < per; ++v) {
             const int idx = base + v, ringi = std::min(v / row, rows - 1), j = v == per - 1 ? 0 : v % row;
             // How far along (m): a ribbon's rows are its points; a tube's are spread along the curve.
             const float along = s.ribbon ? float(ringi) * s.seg[k]
                               : v == per - 1 ? length + s.radius[k]
-                                             : std::min(length * float(ringi) / float(rows - 1 - strand::CAP), length + s.radius[k]);
+                              : ringi >= rows - strand::CAP ? length + s.radius[k] * 0.5f
+                                             : strand::ring_along(shape, ringi);
+            const bool brass = cuff >= 0 && (ringi == cuff + 1 || ringi == cuff + 2);
             const float frac = std::clamp(along / std::max(length, 1e-5f), 0.0f, 1.0f);
-            m.texcoords[idx * 2] = float(s.mat);
+            m.texcoords[idx * 2] = float(brass ? MAT_METAL : s.mat);
             m.texcoords[idx * 2 + 1] = (0.6f + 0.4f * std::min(1.0f, along / 0.06f)) * lit;   // shadowed where they leave the scalp
             m.tangents[idx * 4] = o.x + float(j) / float(ring) * (s.ribbon ? 0.999f : 1.0f);
             m.tangents[idx * 4 + 1] = o.y + along;
@@ -234,6 +267,7 @@ void Character::add_strands(Strands s) {
             };
             m.colors[idx * 4] = ch(s.col.r, s.tip.r); m.colors[idx * 4 + 1] = ch(s.col.g, s.tip.g);
             m.colors[idx * 4 + 2] = ch(s.col.b, s.tip.b); m.colors[idx * 4 + 3] = 255;
+            if (brass) { m.colors[idx * 4] = 176; m.colors[idx * 4 + 1] = 134; m.colors[idx * 4 + 2] = 74; }
         }
     }
     UploadMesh(&m, true);
@@ -265,29 +299,30 @@ void Character::step_strands(float dt) {
             auto rest_at = [&](int i) { return Vector3Transform(s.rest[size_t(k) * s.n + i], W); };
             if (!s.live)
                 for (int i = 0; i < s.n; ++i) p[i] = q[i] = rest_at(i);
-            p[0] = q[0] = rest_at(0);
-            for (int i = 1; i < s.n; ++i) {
+            const int held = size_t(k) < s.pinned.size() ? std::clamp(s.pinned[size_t(k)], 1, s.n) : 1;   // (these go where the head goes)
+            for (int i = 0; i < held; ++i) p[i] = q[i] = rest_at(i);
+            for (int i = held; i < s.n; ++i) {
                 const Vector3 v = Vector3Scale(Vector3Subtract(p[i], q[i]), 0.95f);
                 q[i] = p[i];
                 p[i] = Vector3Add(p[i], Vector3Add(v, grav));
                 p[i] = Vector3Lerp(p[i], rest_at(i), hold * s.stiff[k] * (1.0f - 0.45f * float(i) / float(s.n - 1)));   // firm at the root
             }
             for (int it = 0; it < 3; ++it) {
-                for (int i = 0; i + 1 < s.n; ++i) {
+                for (int i = held - 1; i + 1 < s.n; ++i) {
                     Vector3 d = Vector3Subtract(p[i + 1], p[i]);
                     const float L = Vector3Length(d);
                     if (L < 1e-6f) continue;
                     const Vector3 corr = Vector3Scale(d, (L - s.seg[k]) / L);
-                    if (i == 0) p[1] = Vector3Subtract(p[1], corr);
+                    if (i == held - 1) p[i + 1] = Vector3Subtract(p[i + 1], corr);
                     else { p[i] = Vector3Add(p[i], Vector3Scale(corr, 0.5f)); p[i + 1] = Vector3Subtract(p[i + 1], Vector3Scale(corr, 0.5f)); }
                 }
-                for (int i = 1; i < s.n; ++i)
+                for (int i = held; i < s.n; ++i)
                     for (const auto& c : caps) {
                         const Vector3 cq = closest_on_segment(p[i], c.a, c.b), off = Vector3Subtract(p[i], cq);
                         const float l = Vector3Length(off), r = c.r + (s.ribbon ? 0.003f : s.radius[k]);
                         if (l < r && l > 1e-6f) p[i] = Vector3Add(cq, Vector3Scale(off, r / l));
                     }
-                for (int i = 1; i < s.n; ++i) p[i].y = std::max(p[i].y, floor_y + (s.ribbon ? 0.003f : s.radius[k]));
+                for (int i = held; i < s.n; ++i) p[i].y = std::max(p[i].y, floor_y + (s.ribbon ? 0.003f : s.radius[k]));
             }
         }
         s.live = true;
@@ -338,6 +373,7 @@ void Character::step_strands(float dt) {
             shape.seg = s.seg[k];
             shape.radius = s.radius[k] * s.fluff;
             shape.phase = float(k) * 1.7f;
+            shape.cuff = size_t(k) < s.cuff.size() ? s.cuff[size_t(k)] : 0.0f;
             const Vector3 tip = strand::build(&s.p[size_t(k) * s.n], shape, {W.m0, W.m1, W.m2}, rings.data());
             float* vp = &s.mesh.vertices[size_t(k) * per * 3];
             float* np = &s.mesh.normals[size_t(k) * per * 3];
@@ -400,6 +436,10 @@ void Character::add_skinned(const FilePart& p) {
         const int reg = i < int(p.region.size()) ? std::min(int(p.region[i]), int(R_COUNT) - 1) : int(R_BODY);
         m.texcoords2[i * 2] = float(reg);
         m.texcoords2[i * 2 + 1] = 0;
+        if (p.mat[i] >= 100) {   // baked: its place on the maps (its occlusion is in them)
+            m.texcoords[i * 2 + 1] = p.uv[size_t(i) * 2];
+            m.texcoords2[i * 2 + 1] = p.uv[size_t(i) * 2 + 1];
+        }
         by_region[size_t(reg)].push_back(i);
     }
     // A sleeve's cuff follows the hand a little as the wrist bends, the way cloth gathered round a
@@ -1383,12 +1423,14 @@ const Grip& Character::view_grip() const {
 
 void Character::draw(const Material& m, bool shadow_caster) const {
     static unsigned shader = 0;
-    static int skin_loc = -1, hidden_loc = -1, drowned_loc = -1;
+    static int skin_loc = -1, hidden_loc = -1, drowned_loc = -1, rope_loc = -1, lay_loc = -1;
     if (shader != m.shader.id) {
         shader = m.shader.id;
         skin_loc = GetShaderLocation(m.shader, "u_skin");
         hidden_loc = GetShaderLocation(m.shader, "u_hidden");
         drowned_loc = GetShaderLocation(m.shader, "u_drowned");
+        rope_loc = GetShaderLocation(m.shader, "u_rope");
+        lay_loc = GetShaderLocation(m.shader, "u_lay");
     }
     const int hidden = int(hidden_), none = 0;
     const float drowned = kind == Kind::Drowned ? 1.0f : 0.0f;   // everything they wear came out of the canal
@@ -1397,6 +1439,7 @@ void Character::draw(const Material& m, bool shadow_caster) const {
         const int on = 1, off = 0;
         SetShaderValue(m.shader, skin_loc, &on, SHADER_UNIFORM_INT);
         SetShaderValue(m.shader, hidden_loc, &hidden, SHADER_UNIFORM_INT);
+        for (int k = 0; k < 3; ++k) m.maps[3 + k].texture = maps_[k];   // (a sculpted body's: colour, facing, surface)
         for (const auto& s : skinned_) DrawMesh(s.mesh, m, MatrixIdentity());
         SetShaderValue(m.shader, hidden_loc, &none, SHADER_UNIFORM_INT);
         SetShaderValue(m.shader, skin_loc, &off, SHADER_UNIFORM_INT);
@@ -1407,7 +1450,13 @@ void Character::draw(const Material& m, bool shadow_caster) const {
                                                                    view_grip().hold), W_[J_WRI_L])
                                    : MatrixIdentity();
     const Matrix hold = weapon_ == 1 ? shotgun_hold() : pistol_hold();
+    bool laid = false;
     for (const auto& r : rigid_) {
+        if (r.maps[0].id != 0) {
+            for (size_t k = 0; k < 3; ++k) m.maps[3 + k].texture = r.maps[k];
+            SetShaderValueMatrix(m.shader, lay_loc, r.lay);
+            laid = true;
+        }
         if (severed(r.region) || (r.tag != 0 && r.tag != weapon_ + 1)) continue;
         if (grip_view >= 4 && r.tag != 0 && r.drive != 3) continue;   // (a magazine or a shell in the hand: just that)
         if (r.drive == 3) {   // what it's loaded with: in the gun, in the left hand, on its way in, or nowhere
@@ -1425,14 +1474,20 @@ void Character::draw(const Material& m, bool shadow_caster) const {
         const Matrix at = r.tag != 0 && on_left ? to_left : W_[r.joint];
         DrawMesh(r.mesh, m, k > 0 ? MatrixMultiply(MatrixTranslate(r.travel.x * k, r.travel.y * k, r.travel.z * k), at) : at);
     }
+    if (laid) SetShaderValueMatrix(m.shader, lay_loc, MatrixIdentity());
     for (const auto& d : dyn_) DrawMesh(d.mesh, m, MatrixIdentity());
     for (const auto& d : dangles_)
         if (!severed(d.region)) DrawMesh(d.mesh, m, MatrixIdentity());
     // Hair lets light through. Locs cast a half shadow (the shader thins them out in the shadow
     // map); long wet hair casts none: it would black out the face it hangs over.
     if (!severed(R_HEAD))
-        for (const auto& s : strands_)
-            if (!shadow_caster || s.mat == MAT_LOCS) DrawMesh(s.mesh, m, MatrixIdentity());
+        for (const auto& s : strands_) {
+            if (shadow_caster && s.mat != MAT_LOCS) continue;
+            const int rope = s.mat == MAT_LOCS && rope_[0].id != 0;
+            for (size_t k = 0; k < 3 && rope; ++k) m.maps[3 + k].texture = rope_[k];
+            SetShaderValue(m.shader, rope_loc, &rope, SHADER_UNIFORM_INT);
+            DrawMesh(s.mesh, m, MatrixIdentity());
+        }
     if (shadow_caster) return;
     for (const auto& d : drips_)   // stretched by their fall
         DrawMesh(d.blood ? blood_drip_mesh_ : drip_mesh_, m,

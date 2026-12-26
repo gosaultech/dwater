@@ -222,7 +222,7 @@ void Game::draw_loot() {
         m = MatrixMultiply(m, MatrixRotateY(yaw));
         const float lift = flat ? 0.015f : -item_base_[o.item];   // its underside on the surface
         m = MatrixMultiply(m, MatrixTranslate(o.pos.x, o.pos.y + lift, o.pos.z));
-        DrawMesh(item_mesh_[o.item], char_mat_, m);
+        draw_item_mesh(o.item, m);
     }
 }
 

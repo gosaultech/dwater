@@ -114,3 +114,25 @@ TEST(StrandTube, TheWanderLeavesTheRootWhereItGrows) {
     EXPECT_GT(most, 0.0005f);
     EXPECT_LE(most, s.wave * 1.42f);   // (both axes at once: at most sqrt 2 of it)
 }
+
+// A brass cuff clasped round a loc: four of its rings gather at the cuff's two ends, the middle pair
+// standing off the rope, and nothing else about the strand moves.
+TEST(StrandTube, ACuffIsClaspedWhereItWasAskedFor) {
+    const auto p = arc(15, 0.018f);
+    strand::Shape s = shape(15, 2);
+    s.seg = 0.018f;
+    EXPECT_EQ(strand::cuff_ring(s), -1);
+    std::vector<strand::Ring> bare(size_t(strand::rings(s.n, s.sub))), r = bare;
+    strand::build(p.data(), s, {0, 0, 1}, bare.data());
+    s.cuff = 0.13f;
+    strand::build(p.data(), s, {0, 0, 1}, r.data());
+    const int c = strand::cuff_ring(s);
+    ASSERT_GT(c, 0);
+    EXPECT_NEAR(r[size_t(c)].along, 0.13f, 1e-5f);
+    EXPECT_NEAR(r[size_t(c) + 3].along, 0.13f + strand::CUFF_LEN, 1e-5f);
+    EXPECT_GT(r[size_t(c) + 1].r, r[size_t(c)].r * 1.15f);
+    EXPECT_GT(r[size_t(c) + 2].r, r[size_t(c) + 3].r * 1.15f);
+    for (size_t m = 1; m < r.size(); ++m) EXPECT_GE(r[m].along, r[m - 1].along) << m;          // still in order along the rope
+    for (size_t m = 0; m < size_t(c); ++m) EXPECT_NEAR(Vector3Distance(r[m].c, bare[m].c), 0, 1e-6f);
+    for (const auto& g : r) EXPECT_NEAR(Vector3DotProduct(g.x, g.y), 0, 1e-4f);
+}

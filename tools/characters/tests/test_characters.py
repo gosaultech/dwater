@@ -134,6 +134,7 @@ def toy_character():
 class DwcTests(unittest.TestCase):
     def test_round_trip(self):
         ch = toy_character()
+        ch.parts[0].uv = np.random.default_rng(1).random((len(ch.parts[0].pos), 2)).astype(np.float32)
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "toy.dwc"
             dwc.write(path, ch)
@@ -141,7 +142,7 @@ class DwcTests(unittest.TestCase):
         np.testing.assert_array_equal(back.joints, ch.joints)
         a, b = ch.parts[0], back.parts[0]
         self.assertEqual(b.name, "jeans")
-        for field in ("pos", "nrm", "col", "mat", "region", "joints", "weights", "tris", "aux"):
+        for field in ("pos", "nrm", "col", "mat", "region", "joints", "weights", "tris", "aux", "uv"):
             np.testing.assert_array_equal(getattr(b, field), getattr(a, field), err_msg=field)
         self.assertEqual((back.anchors[0].name, back.anchors[0].joint), ("loc7", 4))
         np.testing.assert_array_equal(back.anchors[0].pos, ch.anchors[0].pos)
@@ -162,7 +163,7 @@ class ShippedSurvivorTests(unittest.TestCase):
     def test_rig_and_parts(self):
         self.assertEqual(len(self.ch.joints), len(rig.ENGINE_JOINTS))
         names = {p.name for p in self.ch.parts}
-        self.assertTrue({"body", "jeans", "hoodie", "jacket", "boot_l", "boot_r"} <= names, names)
+        self.assertTrue({"body", "trousers", "knit", "shell", "gloves", "boot_l", "boot_r", "bag", "torch"} <= names, names)
 
     def test_every_vertex_is_skinned_to_real_joints(self):
         for p in self.ch.parts:
@@ -180,8 +181,7 @@ class ShippedSurvivorTests(unittest.TestCase):
     def test_anchors_for_locs_and_gear(self):
         names = [a.name for a in self.ch.anchors]
         self.assertGreater(sum(n.startswith("loc") for n in names), 50)
-        for n in ("backpack", "flashlight"):
-            self.assertIn(n, names)
+        self.assertIn("lens", names)
 
 
 if __name__ == "__main__":

@@ -3,20 +3,33 @@
 
 # Where Damned Waters stands (last updated 2026-12-26)
 
-**Next: `docs/handoff/polish_session_prompt.md` (take the game to a standard people would buy).**
-- **Branches:** the cast pass is merged (PR #8). The bug pass is on `claude/bold-planck-j88j0x`, 25
-  commits and this handoff ahead of the default branch, NOT merged. The default branch still has the
-  old bugs, so a new session must start by merging that branch in.
-- **Not confirmed by the user:** the door fix of 2026-11-22. The parlour's hall door still fails
-  three approaches in `--doortest`, two of them new since the bug pass (the brief has the details).
-- **State of the tests at f4a6d91** (2026-11-22, not re-run since): `dw_tests` 219 passed;
-  `--walkthrough` 255 trials, 0 failed, 0 flips; `--shoottest` clean on the Dam and Rokin noord;
-  `--doortest` 319 tries, 8 failed (3 parlour, 3 souterrain, 2 street doors with an obstacle in line
-  with the test's start); `--wandertest` flags Drowned standing inside scenery (Beurs hall x2,
-  Rembrandtplein terrace). The tool suites and the 97-setup capture last ran before the door fixes.
-- **Containers:** the environment's setup script works (2026-12-26): Blender 4.5.9, the apt packages,
-  SciPy and Pillow are there in a fresh container. Still to do by hand: build the engine and fetch
-  the asset caches. GitHub goes through `gh api` now, not the old GitHub tools.
+**Read `docs/art_direction.md` next: the look every room and body is now held to.**
+
+## The Waterline pass (2026-12-26 on: read this first)
+Branch `claude/confident-lamport-95dbap` (not merged; the game's own rooms are untouched until the slice
+is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art direction, one vertical slice
+(hall, parlour, library, Herengracht), then roll out.
+- **The parlour door: fixed and played through with real keys** (`tools/dev/play_keys.py`; 16/16, was
+  stuck). Cause: walking into a door only leaned it ajar and braced him. Walking and running open doors now;
+  only sneaking leans.
+- **Three target frames** (parlour `a`, hall `b`, Herengracht `c`): made by `tools/citygen/canal_house.py`,
+  `tools/blender/manor*.py`. The user on them: interiors "look great"; the street needed ruin, then
+  buildings behind the bridge ("it's a tight smaller city"): the Golden Bend. Final OK on the set not yet given.
+- **ALWAYS set `DW_ROOMS=<dir>/` when running `canal_house.py`** until the slice is approved: without it the
+  new specs overwrite the game's rooms, whose plates are still the old ones.
+- **Rooms light people for real** (`"lighting": "physical"`, `engine/src/game_light.cpp`): the painter's own
+  lamps, a probe per shot and a light grid per room (`render_rooms.py --light-only`). `people_power` on a
+  lamp: it lights people but not the painting (a window that only glows in the picture).
+- **Bodies, guns and items are sculpted in Blender and baked** (`tools/characters/README.md`): `sculpt.py`,
+  `recipes.py`, `recipe_survivor.py`, `gear.py`. The user asked for his clothes to be redesigned (stylish,
+  practical for this) and his locs redone; both are.
+- **Lessons:**
+  - Blender's cloth solver stalls on clothes close to the skin; `sculpt.hang` is our own (seconds).
+  - A bake that shades with the neighbours' light meshes must draw them in first (black flakes otherwise).
+  - Skip nothing silently: a gear file the loader refused just showed the old model. It logs an error now.
+  - The painting's normals must be measured over the depth plate's own pixels, or shadows come out striped.
+  - Two bakes at a time is what four cores take; him at 3072 px is 14 minutes, a Drowned 5.
+- **State before this pass** (branch `claude/bold-planck-j88j0x`, contained in this one): the notes below.
 
 ## The bug pass (2026-11-21: read this first)
 The user's list: "controls glitch and change direction between rooms, aimed shots don't register,

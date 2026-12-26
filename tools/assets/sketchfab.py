@@ -72,13 +72,15 @@ def credit_lines(ledger: dict) -> list[str]:
     """docs/model_credits.md, line by line: every model, its author, its licence, what we changed."""
     out = ["<!-- damned_waters/docs/model_credits.md: who made the licensed 3D models in the sets. Written by tools/assets/sketchfab.py credits; do not edit by hand. -->",
            "# Model credits", "",
-           "The licensed models in the backgrounds come from Sketchfab under CC BY 4.0 or CC0. Each was changed for the game:",
-           "scaled, weathered by the set's flood and grime, makers' badges removed, and given an invented livery where it has one.", "",
+           "The licensed models in the game come from Sketchfab under CC BY 4.0 or CC0. Each was changed for the game:",
+           "scaled, weathered by the set's flood and grime, makers' badges removed, and given an invented livery where it has one.",
+           "Of the two guns only the shapes are used: re-proportioned, refinished and re-marked with invented makers' names.", "",
            "| Model | Author | Licence | Used as |", "|---|---|---|---|"]
     for key in sorted(k for k in ledger if not k.startswith("_")):
         e = ledger[key]
         author = f"[{e['author']}]({e['author_url']})" if e.get("author_url") else e["author"]
-        out.append(f"| [{e['title']}]({e['url']}) | {author} | [{e['licence']}]({LICENCE_URL[e['licence']]}) | {e.get('role') or key} |")
+        title = e["title"].replace("|", "/")   # (a bar would end the table's cell)
+        out.append(f"| [{title}]({e['url']}) | {author} | [{e['licence']}]({LICENCE_URL[e['licence']]}) | {e.get('role') or key} |")
     return out + [""]
 
 

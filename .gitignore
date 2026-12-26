@@ -10,3 +10,4 @@ tools/characters/.cache/
 tools/characters/builds.db*
 build/
 .claude/worktrees/
+engine/assets/characters/base/

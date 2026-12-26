@@ -64,10 +64,40 @@ cut cloth to fit. This pipeline works the same way:
 The engine adds what moves or is held, in C++ (`engine/src/cast_*.cpp`):
 
 - physics locs, anchored to scalp points the pipeline exports;
-- the backpack, the flashlight and the pistol, anchored the same way;
-- hoodie drawstrings;
+- the torch's lens and the guns, anchored the same way;
 - for the Drowned: guts sagging from the split belly, the swollen tongue, loose skin, the tie
   knot and staff pass, mussels, canal weed, and long wet hair.
+
+## From plain body to what the game draws (sculpt.py)
+
+`build_characters.py` makes the plain, tailored bodies (`engine/assets/characters/base/`, not in git: they
+take two seconds each). `sculpt.py` turns each into the one the game draws:
+
+1. **Hang the clothes.** Each garment is cut a little too long, pinned where it is really held (waist,
+   shoulders, cuffs) and let fall over the body (`hang`: position-based cloth, coarse folds first, then
+   finer ones in them). `creases` adds the folds a bent joint pulls; `tear` cuts holes with ragged rims.
+2. **Sculpt.** `recipes.py` (the Drowned) and `recipe_survivor.py` (him): skin, wounds, and whatever has
+   moved in. The office worker is opened up and grown over with mussels; eels nest in the woman's ribs; the
+   crayfish have had Pieter's arm.
+3. **Paint.** `paint.py`: surfaces as recipes, told by numbers on the points where the flesh is torn.
+4. **Bake** onto a light mesh (60 to 80 thousand points a character): `<id>_color.png` (alpha: cut-outs),
+   `<id>_facing.png` (the way it faces at rest), `<id>_surface.png` (occlusion, roughness, flesh or metal).
+
+ELI5: tailor, sculptor, painter, photographer, in that order; the game only gets the photograph.
+
+```bash
+python3 tools/characters/build_characters.py
+```
+
+```bash
+blender -b --factory-startup -P tools/characters/sculpt.py -- survivor --look /tmp/look   # pictures of the sculpt, 2 minutes
+```
+
+```bash
+blender -b --factory-startup -P tools/characters/sculpt.py -- survivor                    # bake it into the game, 5 to 14 minutes
+```
+
+`gear.py` does the same for the guns and the items (`-- all`, or by name).
 
 ## The Drowned citizens
 
@@ -141,6 +171,10 @@ same as the survivor's locs). They hold their fall only while her head is uprigh
 | `cast_drowned.py` | The Drowned citizens: wardrobe, gore anchors, and the per-character touches. |
 | `drowned.py` | What the canal does to any body: bloat targets, the death mask (scream expression and face distortion), wounds and their flesh walls, drowned skin paint, canal-stained and soaked cloth. |
 | `bake.py` | Baked ambient occlusion per vertex (voxel grid and hemisphere rays), stored in the colour alpha. |
+| `sculpt.py` | Blender: hangs the clothes, bakes a dense sculpt onto a light mesh, writes the game's `.dwc` and maps. |
+| `recipes.py`, `recipe_survivor.py` | Who gets what done to them: the Drowned, and him. |
+| `paint.py` | The surfaces: drowned and living skin, meat, bone, shell, eel, soaked cloth, leather, metal. |
+| `gear.py` | The guns and the case's items, the same way (into `engine/assets/gear/`). |
 | `dwc.py` | The `.dwc` binary format: `write`, `read`, and the byte layout. |
 | `build_characters.py` | Command line entry point and SQLite build log. |
 | `tests/test_characters.py` | Unit tests: macro weights sum to one, rotations, the axis change, weight folding, mesh helpers, the `.dwc` round trip, and checks on the shipped `survivor.dwc`. |
@@ -152,16 +186,17 @@ The format is little-endian throughout. The full layout is documented at the top
 and read by `engine/src/character_file.cpp`.
 
 - **Header.** The magic `DWC1`, then the version.
-- **Joints.** 24 rest-pose joint positions.
-- **Parts.** Each part is a separately drawn mesh (body, jeans, hoodie and so on). A vertex
+- **Joints.** The rest-pose joint positions (48 for a body, one for a gun or an item).
+- **Parts.** Each part is a separately drawn mesh (body, trousers, shell and so on). A vertex
   carries:
   - position, normal and sRGB colour;
   - material ID (`dw::Mat`) and body region (`dw::Region`, which drives dismemberment);
-  - four joint IDs and four weights.
+  - four joint IDs and four weights;
+  - version 3: where it is on the baked maps (read where the material is 100 or more: a sculpted part).
 
   Triangles follow as 16-bit indices, so a part has at most 65535 vertices.
-- **Anchors.** Named points in joint space: loc and hair roots, backpack, flashlight,
-  drawstrings, and for the Drowned `guts`, `tongue` (unused while they scream), `loose_skin`,
+- **Anchors.** Named points in joint space: loc and hair roots, the torch's `lens`,
+  and for the Drowned `guts`, `tongue` (unused while they scream), `loose_skin`,
   `tie`, `badge`, `drip_*`, `mussels*` and `weed*`.
 
 The C++ loader bounds-checks every read. A truncated or foreign file gives an error string,

@@ -240,9 +240,10 @@ def lift(ch: dwc.Character, dy: float):
 
 # ── The survivor ─────────────────────────────────────────────────────────────────
 def survivor(data: Path) -> dwc.Character:
-    """A young man from Amsterdam-Noord trying to get home (director's references: medium locs,
-    goatee; a boxy black leather jacket over a cream chunky-knit hoodie, dark jeans, black boots,
-    a backpack with the flashlight clipped to its left strap)."""
+    """A young man from Amsterdam-Noord trying to get home (locs, goatee), dressed by someone who has had
+    to think about water: a charcoal storm shell over a heavy knit, work trousers with doubled knees
+    tucked into tall laced boots with rubber feet, fingerless gloves, a webbing harness for the dry bag
+    on his back and the torch on his chest. The patterns only: recipes.py drapes, sews and dirties them."""
     macro = mhdata.Macro(gender=1.0, age_years=26, muscle=0.62, weight=0.45, height=0.5, proportions=0.7, african=1.0, caucasian=0.0)
     b = bm.build(data, macro)
     f = Face(b)
@@ -256,55 +257,32 @@ def survivor(data: Path) -> dwc.Character:
     legs = np.isin(dom, [J[n] for n in ("hip_l", "kne_l", "ank_l", "hip_r", "kne_r", "ank_r")])
     armhand = arm | hand
     waist_y = jp["pelvis"][1] + 0.05
-    hem_hoodie = jp["pelvis"][1] - 0.075
-    hem_jacket = jp["pelvis"][1] - 0.085
+    hem_knit, hem_shell = jp["pelvis"][1] - 0.06, jp["pelvis"][1] - 0.115
     collar_y = jp["neck"][1] + 0.035
-    cuff_hoodie, cuff_jacket = jp["wri_l"][1] + 0.02, jp["wri_l"][1] + 0.065
+    cuff_knit, cuff_shell = jp["wri_l"][1] + 0.012, jp["wri_l"][1] + 0.042
+    boot_top = 0.275
     # Upper-body garments are cut by height, not by which joint owns the skin: the skin over the
     # hips and buttocks belongs to the hip joints, and a jacket must cover it all the same.
     upper_to = lambda bb, hem, cuff: (~armhand & (bb.V[:, 1] > hem)) | (armhand & (bb.V[:, 1] > cuff))
 
-    def straight_leg(bb, ids, P):   # straight-cut jeans: the legs fall straight from thigh to ankle
+    def work_cut(bb, ids, P):   # roomy in the thigh, narrowing to go into a boot
         out = P.copy()
         for s in ("l", "r"):
             side = (bb.V[ids, 0] < 0) if s == "l" else (bb.V[ids, 0] >= 0)
             sel = side & (bb.V[ids, 1] < jp[f"hip_{s}"][1] - 0.04)
             out[sel] = gm.radial_min(bb, ids[sel], out[sel], jp[f"hip_{s}"], jp[f"ank_{s}"] + np.array([0, 0.05, 0]),
-                                     lambda t: 0.085 - 0.018 * t)
+                                     lambda t: 0.092 - 0.036 * np.clip((t - 0.3) / 0.5, 0, 1))
         return out
 
-    def jeans_tint(bb, ids, P):   # worn: paler down the front of the thighs and at the knees, darker behind them
-        V = bb.V[ids]
-        fade = np.zeros(len(ids))
-        for sd in ("l", "r"):
-            h, k = jp[f"hip_{sd}"], jp[f"kne_{sd}"]
-            front = V[:, 2] < h[2]
-            thigh = np.exp(-((V[:, 0] - h[0]) / 0.05) ** 2 - ((V[:, 1] - (h[1] + k[1]) / 2) / 0.12) ** 2)
-            knee = np.exp(-((V[:, 0] - k[0]) / 0.045) ** 2 - ((V[:, 1] - k[1]) / 0.05) ** 2)
-            fade += front * (0.8 * thigh + 0.5 * knee) - 0.35 * (V[:, 2] > k[2]) * np.exp(-((V[:, 1] - k[1]) / 0.04) ** 2)
-        return np.array([34, 40, 54.0]) * (1 + 0.55 * np.clip(fade, -0.5, 1))[:, None]
-
-    def denim_folds(bb, ids, P, N):
-        y = bb.V[ids, 1]
-        stack = np.clip((0.2 - y) / 0.12, 0, 1) * 0.0045 * np.sin(y * 95.0 + np.sin(bb.V[ids, 0] * 60) * 1.5)
-        knees = np.zeros(len(ids))
-        for s in ("l", "r"):
-            k = jp[f"kne_{s}"]
-            dk = np.abs(y - k[1])
-            back = bb.V[ids, 2] > k[2]
-            knees += back * np.clip(1 - dk / 0.06, 0, 1) * 0.003 * np.sin(y * 150.0)
-        return stack + knees
-
     torso_c = np.array([0.0, jp["chest"][2] + 0.005])
-    torso_ids = lambda bb, ids: ~armhand[ids]   # garment vertices on the body rather than on a sleeve
 
-    def open_w(y):   # half-width of the jacket's open front: narrow at the collar, wider at the hem
-        return 0.045 + 0.05 * np.clip((jp["chest"][1] + 0.06 - y) / 0.35, 0, 1)
+    def open_w(y):   # half the width the shell hangs open: narrow at the collar, wider at the hem
+        return 0.03 + 0.045 * np.clip((jp["chest"][1] + 0.08 - y) / 0.4, 0, 1)
 
-    def jacket_hang(bb, ids, P):   # boxy: falls straight from the chest, spanning every hollow of the back
+    def shell_hang(bb, ids, P):   # boxy: falls straight from the chest, spanning every hollow of the back
         out = P.copy()
-        t = torso_ids(bb, ids)
-        out[t] = gm.hang_straight(out[t], bb.V[ids][t, 1], jp["chest"][1] - 0.03, torso_c, taper=0.015)
+        t = ~armhand[ids]
+        out[t] = gm.hang_straight(out[t], bb.V[ids][t, 1], jp["chest"][1] - 0.03, torso_c, taper=0.012)
         out[t] = gm.convex_slices(out[t], bb.V[ids][t, 1], torso_c)
         return out
 
@@ -319,81 +297,60 @@ def survivor(data: Path) -> dwc.Character:
     def hem_and_cuffs(ids, P, hem, cuff):   # > 0 above the hem on the body, above the cuff on the sleeves
         return np.where(armhand[ids], P[:, 1] - cuff, P[:, 1] - hem)
 
-    def hoodie_trim(bb, ids, P):
-        return np.minimum(hem_and_cuffs(ids, P, hem_hoodie, cuff_hoodie), neck_curve(P, collar_y + 0.004, collar_y - 0.012) - P[:, 1])
+    def knit_trim(bb, ids, P):
+        return np.minimum(hem_and_cuffs(ids, P, hem_knit, cuff_knit), neck_curve(P, collar_y + 0.016, collar_y + 0.0) - P[:, 1])
 
-    def jacket_trim(bb, ids, P):
+    def shell_trim(bb, ids, P):
         front = ~armhand[ids] & (P[:, 2] < torso_c[1] - 0.04)
         opening = np.where(front, np.abs(P[:, 0]) - open_w(P[:, 1]), 1.0)
         neckline = neck_curve(P, jp["neck"][1] + 0.012, jp["neck"][1] - 0.03) - P[:, 1]   # sits at the base of the neck
-        return np.minimum(np.minimum(hem_and_cuffs(ids, P, hem_jacket, cuff_jacket), neckline), opening)
+        return np.minimum(np.minimum(hem_and_cuffs(ids, P, hem_shell, cuff_shell), neckline), opening)
 
-    # The hood lies on the back, seen from behind as a U: wide at the collar, a rounded point below.
-    # It hangs from the neckline, so its top edge curves down round the neck instead of sitting
-    # level across the shoulders.
-    hood_top, hood_bot = jp["neck"][1] + 0.045, jp["chest"][1] - 0.035
-    hood_w = lambda y: 0.09 * np.sqrt(np.clip((y - hood_bot) / (hood_top - hood_bot) * 1.7, 0, 1))
+    # The shell's hood lies on the back, seen from behind as a U: wide at the collar, a rounded point below.
+    hood_top, hood_bot = jp["neck"][1] + 0.045, jp["chest"][1] - 0.02
+    hood_w = lambda y: 0.1 * np.sqrt(np.clip((y - hood_bot) / (hood_top - hood_bot) * 1.7, 0, 1))
     hood_line = lambda x: hood_top - 3.2 * x ** 2
     hood_trim = lambda bb, ids, P: np.minimum(hood_line(P[:, 0]) + 0.004 - P[:, 1], hood_w(P[:, 1]) + 0.004 - np.abs(P[:, 0]))
-
-    def jeans_trim(bb, ids, P):   # a clean waistband and hems that break over the boots
-        return np.minimum(P[:, 1] - 0.105, np.where(legs[ids], 1.0, waist_y - P[:, 1]))
-
+    trousers_trim = lambda bb, ids, P: np.minimum(P[:, 1] - (boot_top - 0.045), np.where(legs[ids], 1.0, waist_y - P[:, 1]))
     strap_x = lambda y: 0.088 + 0.05 * np.clip((jp["chest"][1] + 0.1 - y) / 0.23, 0, 1) ** 2   # strap centre, out toward the armpit
 
     def by_arm(torso_off, arm_off):   # per-vertex offset: sleeves sit closer to the arm than the body panels
         return lambda bb, ids: torso_off + (arm_off - torso_off) * bb.weight_of("sho_l", "elb_l", "wri_l", "sho_r", "elb_r", "wri_r")[ids]
 
-    def leather_creases(bb, ids, P, N):
-        out = np.zeros(len(ids))
-        for s in ("l", "r"):
-            e = jp[f"elb_{s}"]
-            d = np.linalg.norm(bb.V[ids] - e, axis=1)
-            out += np.clip(1 - d / 0.1, 0, 1) * 0.004 * np.sin(bb.V[ids, 1] * 160.0 + bb.V[ids, 2] * 40)
-            sh = jp[f"sho_{s}"]
-            d = np.linalg.norm(bb.V[ids] - sh, axis=1)
-            out += np.clip(1 - d / 0.12, 0, 1) * 0.002 * np.sin(bb.V[ids, 0] * 120.0)
-        back = (bb.V[ids, 2] > torso_c[1]) * np.clip(1 - np.abs(bb.V[ids, 0]) / 0.16, 0, 1)   # wrinkles across the small of the back
-        out += back * np.clip(1 - np.abs(bb.V[ids, 1] - hem_jacket - 0.12) / 0.07, 0, 1) * 0.002 * np.sin(bb.V[ids, 1] * 95)
-        return out
-
-    def knit_bulk(bb, ids, P, N):
-        y = bb.V[ids, 1]
-        out = gm.knit_rib(bb.V[ids], hem_hoodie - 0.01, hem_hoodie + 0.05, 0.003)                          # ribbed hem
-        out += 0.003 * np.sin(y * 110.0) * np.clip((y - hem_hoodie - 0.06) / 0.1, 0, 1) * (bb.V[ids, 2] < torso_c[1])
-        for s in ("l", "r"):
-            w = jp[f"wri_{s}"]
-            forearm = armhand[ids] & (np.sign(bb.V[ids, 0]) == np.sign(w[0])) & (y < jp[f"elb_{s}"][1])
-            cuff = forearm & (np.abs(y - (w[1] + 0.045)) < 0.035)
-            out -= cuff * 0.005
-            out += forearm * 0.002 * np.sin(y * 140.0)                                                     # pushed-up sleeves
-        neck = np.clip(1 - np.abs(y - (jp["neck"][1] + 0.0)) / 0.05, 0, 1)
-        out += neck * 0.008
-        return out
-
     def hood_puff(bb, ids, P, N):   # the hood lies folded on the back: fullest in the middle
-        rel = bb.V[ids] - np.array([0, jp["chest"][1] + 0.1, 0])
-        return 0.022 * np.clip(1 - (rel[:, 0] / 0.13) ** 2 - (rel[:, 1] / 0.12) ** 2, 0, 1)
+        rel = bb.V[ids] - np.array([0, jp["chest"][1] + 0.11, 0])
+        return 0.024 * np.clip(1 - (rel[:, 0] / 0.13) ** 2 - (rel[:, 1] / 0.12) ** 2, 0, 1)
 
-    def boot_shape(bb, ids, P):
-        out = P.copy()
-        low = bb.V[ids, 1] < 0.02
-        out[low, 1] = -0.022                                   # flat sole, as thick as the lift
-        heel = low & (bb.V[ids, 2] > jp["ank_l"][2] + 0.02)
-        out[heel, 2] += 0.006
+    # Fingerless gloves: the hand as far as the middle of each finger's first bone, the wrist above it.
+    def glove_field(ids, P):
+        out = np.minimum(jp["wri_l"][1] + 0.034 - P[:, 1], 1.0)
+        for sd in ("l", "r"):
+            for fg in ("thumb", "index", "middle", "ring", "little"):
+                a, c = J[f"{fg}1_{sd}"], J[f"{fg}2_{sd}"]
+                d = b.joints[c] - b.joints[a]
+                L = float(np.linalg.norm(d))
+                along = (P - b.joints[a]) @ (d / L)
+                on = np.isin(dom[ids], [a, c, J[f"{fg}3_{sd}"]])
+                out = np.where(on, np.minimum(out, (0.72 if fg != "thumb" else 0.9) * L - along), out)
         return out
 
     front_open = lambda P: (P[:, 2] < torso_c[1] - 0.02) & (np.abs(P[:, 0]) < open_w(P[:, 1]) - 0.03)   # well inside the trim line
+    shins = lambda bb: np.isin(dom, [J[n] for n in ("kne_l", "ank_l", "kne_r", "ank_r")])
     garments = [
-        gm.Garment("jeans", MAT["denim"], (34, 40, 54), lambda bb: (legs | (torso & (bb.V[:, 1] < waist_y + 0.03))) & ~hand & (bb.V[:, 1] > 0.07),
-                   0.006, 3, straight_leg, denim_folds, trim=jeans_trim, tint=jeans_tint),
-        gm.Garment("hoodie", MAT["knit"], (214, 202, 176), lambda bb: upper_to(bb, hem_hoodie - 0.03, cuff_hoodie - 0.03) & (bb.V[:, 1] < collar_y + 0.03),
-                   by_arm(0.013, 0.0105), 4, None, knit_bulk, hem=0.005, tension=12, trim=hoodie_trim),
-        gm.Garment("jacket", MAT["leather"], (20, 19, 20), lambda bb: upper_to(bb, hem_jacket - 0.03, cuff_jacket - 0.03) & (bb.V[:, 1] < collar_y + 0.01)
-                   & ~front_open(bb.V), by_arm(0.034, 0.021), 6, jacket_hang, leather_creases, hem=0.007, tension=45, trim=jacket_trim),
-        gm.Garment("hood", MAT["knit"], (208, 196, 170), lambda bb: (torso | np.isin(bb.dominant, [J["neck"]])) & (bb.V[:, 2] > jp["neck"][2] + 0.025)
+        gm.Garment("trousers", MAT["cloth"], (58, 58, 50), lambda bb: (legs | (torso & (bb.V[:, 1] < waist_y + 0.03))) & ~hand & (bb.V[:, 1] > boot_top - 0.09),
+                   lambda bb, ids: 0.004 + 0.005 * np.clip((bb.V[ids, 1] - boot_top) / 0.12, 0, 1), 3, work_cut, None, trim=trousers_trim),
+        gm.Garment("knit", MAT["knit"], (196, 184, 158), lambda bb: upper_to(bb, hem_knit - 0.03, cuff_knit - 0.03) & (bb.V[:, 1] < collar_y + 0.045),
+                   by_arm(0.013, 0.0095), 4, None, None, hem=0.005, tension=12, trim=knit_trim),
+        gm.Garment("shell", MAT["cloth"], (40, 43, 47), lambda bb: upper_to(bb, hem_shell - 0.03, cuff_shell - 0.03) & (bb.V[:, 1] < collar_y + 0.01)
+                   & ~front_open(bb.V), by_arm(0.032, 0.0165), 6, shell_hang, None, hem=0.007, tension=45, trim=shell_trim),
+        gm.Garment("hood", MAT["cloth"], (40, 43, 47), lambda bb: (torso | np.isin(bb.dominant, [J["neck"]])) & (bb.V[:, 2] > jp["neck"][2] + 0.025)
                    & (bb.V[:, 1] > hood_bot - 0.02) & (bb.V[:, 1] < hood_line(bb.V[:, 0]) + 0.03) & (np.abs(bb.V[:, 0]) < hood_w(bb.V[:, 1]) + 0.03),
-                   0.047, 5, None, hood_puff, hem=0.012, hides_skin=False, trim=hood_trim),
+                   0.046, 5, None, hood_puff, hem=0.012, hides_skin=False, trim=hood_trim),
+        gm.Garment("gloves", MAT["leather"], (30, 26, 22), lambda bb: (hand | arm) & (bb.V[:, 1] < jp["wri_l"][1] + 0.06), 0.0016, 1, None, None,
+                   hem=0.002, trim=lambda bb, ids, P: glove_field(ids, P)),
+        gm.Garment("shafts", MAT["leather"], (56, 36, 24), lambda bb: shins(bb) & (bb.V[:, 1] < boot_top + 0.03) & (bb.V[:, 1] > 0.05), 0.013, 6,
+                   lambda bb, ids, P: _shaft(bb, ids, P, jp), None, hem=0.006, tension=10,
+                   trim=lambda bb, ids, P: np.minimum(boot_top + 0.012 * np.clip(-(P[:, 2] - jp["ank_l"][2]) / 0.06, -1, 1) - P[:, 1], P[:, 1] - 0.075)),
     ]
     hidden = np.zeros(len(b.body_quads), bool)
     parts = []
@@ -401,89 +358,82 @@ def survivor(data: Path) -> dwc.Character:
         p, h = gm.build(b, g)
         parts.append(p)
         hidden |= h
-    # Backpack straps, laid on the jacket itself: over the top of each shoulder and down the chest,
-    # curving out toward the armpits (where they'd run back under the arms to the pack).
-    jacket = next(p for p in parts if p.name == "jacket")
-    strap_lo, strap_w = jp["chest"][1] - 0.13, 0.024
-    strap_in = lambda P: np.minimum(strap_w - np.abs(np.abs(P[:, 0]) - strap_x(P[:, 1])), P[:, 1] - strap_lo)   # > 0 on the webbing
-    parts.append(gm.clip_overlay(b, jacket, "straps", MAT["cloth"], (66, 68, 54), strap_in, lift=0.008, hem=0.005))
-    # The jacket's details: a fold-down collar, zip tape down both front edges, slash hand pockets.
-    parts.append(gm.collar(b, jacket, "collar", MAT["leather"], (21, 20, 21), jp["neck"], above=jp["neck"][1] - 0.06))
+    shell = next(p for p in parts if p.name == "shell")
+    trousers = next(p for p in parts if p.name == "trousers")
     front = lambda P: P[:, 2] < torso_c[1] - 0.04
-    zip_in = lambda P: np.where(front(P), np.minimum.reduce([0.0065 - np.abs(np.abs(P[:, 0]) - open_w(P[:, 1]) - 0.0065),
-                                                            P[:, 1] - hem_jacket - 0.004, jp["neck"][1] - 0.045 - P[:, 1]]), -1.0)
-    parts.append(gm.clip_overlay(b, jacket, "zips", MAT["metal"], (46, 46, 48), zip_in, lift=0.0015, hem=0.002))
+    # The harness: webbing over each shoulder and down the chest, curving out under the arms to the bag.
+    strap_lo, strap_w = jp["chest"][1] - 0.15, 0.0185
+    strap_in = lambda P: np.minimum(strap_w - np.abs(np.abs(P[:, 0]) - strap_x(P[:, 1])), P[:, 1] - strap_lo)   # > 0 on the webbing
+    parts.append(gm.clip_overlay(b, shell, "straps", MAT["cloth"], (30, 30, 28), strap_in, lift=0.008, hem=0.005, detail=1))
+    parts.append(gm.collar(b, shell, "collar", MAT["cloth"], (42, 45, 49), jp["neck"], above=jp["neck"][1] - 0.06, stand=0.03, fall=0.04, point=0.045))
 
-    def slash_pockets(P):   # welts 1.6 cm by 13 cm, leaning out toward the hips as they rise
-        best = np.full(len(P), -1.0)
-        for sx in (-1.0, 1.0):
-            c = np.array([0.112 * sx, hem_jacket + 0.1])
-            d = np.array([0.38 * sx, 1.0]) / np.hypot(0.38, 1.0)
-            rel = P[:, :2] - c
-            u, v = rel @ d, rel @ np.array([d[1], -d[0]])
-            best = np.maximum(best, np.where(front(P), np.minimum(0.065 - np.abs(u), 0.008 - np.abs(v)), -1.0))
-        return best
-    parts.append(gm.clip_overlay(b, jacket, "pockets", MAT["leather"], (15, 14, 15), slash_pockets, lift=0.004, hem=0.004))
-    # Jeans: back pockets (a V at the bottom, as on five-pocket jeans).
-    jeans = next(p for p in parts if p.name == "jeans")
+    def zips(P):   # taped zips down both edges of the front
+        return np.where(front(P), np.minimum.reduce([0.0065 - np.abs(np.abs(P[:, 0]) - open_w(P[:, 1]) - 0.0065),
+                                                    P[:, 1] - hem_shell - 0.004, jp["neck"][1] - 0.045 - P[:, 1]]), -1.0)
+    parts.append(gm.clip_overlay(b, shell, "zips", MAT["metal"], (46, 46, 48), zips, lift=0.0015, hem=0.002, detail=1))
 
-    def back_pockets(P):
+    def boxes(P, spots):   # patch pockets and flaps: (x, y, half width, half height) on either side, corners nipped off
         best = np.full(len(P), -1.0)
-        for sx in (-1.0, 1.0):
-            cx, top = 0.078 * sx, jp["pelvis"][1] - 0.035
-            dx = np.abs(P[:, 0] - cx)
-            bottom = top - 0.13 - 0.025 * np.clip(1 - dx / 0.066, 0, 1)
-            s = np.minimum.reduce([0.066 - dx, top - P[:, 1], P[:, 1] - bottom])
-            best = np.maximum(best, np.where(P[:, 2] > jp["pelvis"][2] + 0.03, s, -1.0))
+        for cx, cy, hw, hh, where in spots:
+            u, v = hw - np.abs(np.abs(P[:, 0]) - cx), hh - np.abs(P[:, 1] - cy)
+            best = np.maximum(best, np.where(where(P), np.minimum.reduce([u, v, (u + v - 0.012) * 0.7071]), -1.0))
         return best
-    parts.append(gm.clip_overlay(b, jeans, "back_pockets", MAT["denim"], (30, 35, 48), back_pockets, lift=0.002, hem=0.0025))
-    for sd in ("l", "r"):   # boots, and the feet they hide
-        parts.append(gm.shoe(b, sd, f"boot_{sd}", MAT["leather"], (26, 24, 24), MAT["rubber"], (16, 15, 15)))
+    hip = hem_shell + 0.095
+    parts.append(gm.clip_overlay(b, shell, "pockets", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.128, hip, 0.056, 0.07, front)]), lift=0.007, hem=0.008, detail=1))
+    parts.append(gm.clip_overlay(b, shell, "flaps", MAT["cloth"], (38, 41, 45), lambda P: boxes(P, [(0.128, hip + 0.062, 0.06, 0.021, front)]), lift=0.011, hem=0.004, detail=1))
+    leg_front = lambda P: P[:, 2] < jp["kne_l"][2] + 0.01
+    knee_x, knee_y = abs(jp["kne_l"][0]), jp["kne_l"][1]
+    parts.append(gm.clip_overlay(b, trousers, "knees", MAT["cloth"], (44, 44, 40), lambda P: boxes(P, [(knee_x, knee_y + 0.01, 0.064, 0.125, leg_front)]), lift=0.002, hem=0.0025, detail=1))
+    out_side = lambda P: np.abs(P[:, 0]) > abs(jp["hip_l"][0]) + 0.03
+    mid_z = jp["kne_l"][2]
+
+    def thigh(P):   # a cargo pocket on the outside of each thigh
+        u, v = 0.068 - np.abs(P[:, 2] - mid_z), 0.085 - np.abs(P[:, 1] - (knee_y + 0.235))
+        return np.where(out_side(P), np.minimum.reduce([u, v, (u + v - 0.014) * 0.7071]), -1.0)
+
+    def thigh_flap(P):
+        return np.where(out_side(P), np.minimum(0.072 - np.abs(P[:, 2] - mid_z), 0.024 - np.abs(P[:, 1] - (knee_y + 0.312))), -1.0)
+    parts.append(gm.clip_overlay(b, trousers, "cargo", MAT["cloth"], (56, 56, 48), thigh, lift=0.008, hem=0.009, detail=1))
+    parts.append(gm.clip_overlay(b, trousers, "cargo_flaps", MAT["cloth"], (56, 56, 48), thigh_flap, lift=0.0125, hem=0.004, detail=1))
+    for sd in ("l", "r"):   # the boots' rubber feet, and the feet they hide
+        parts.append(gm.shoe(b, sd, f"boot_{sd}", MAT["rubber"], (26, 24, 24), MAT["rubber"], (16, 15, 15), sole=0.024, margin=0.0125, shaft_top=0.115))
         feet = np.isin(b.dominant[b.body_quads], [J[f"ank_{sd}"]]).all(axis=1) & (V[b.body_quads][:, :, 1].max(axis=1) < 0.12)
         hidden |= feet
     # The body, minus skin that clothes cover (no poke-through, less to draw).
     body_quads = b.body_quads[~hidden]
     bodyp = part_from_quads("body", b, body_quads, mat=MAT["skin"], col=skin)
     paint_face(b, bodyp, np.unique(body_quads), skin, lips, brows, palms=(140, 102, 82), face=f)
-    bid = np.unique(body_quads)   # stubble: a shadow along the jaw and chin
-    relj = V[bid] - f.mouth
-    stub = (b.weight_of("jaw")[bid] > 0.3) & (relj[:, 1] < -0.004) & (relj[:, 2] < 0.07)
-    bodyp.col[stub, :3] = (bodyp.col[stub, :3] * 0.72).astype(np.uint8)
     parts.insert(0, bodyp)
-    # Hair: a short dark cap between the locs, and a goatee, both cut along smooth lines.
     scalp = scalp_select(b, f)
     parts.append(hair_cap(b, f, "hair_cap", (20, 16, 13)))
-
-    def beard_field(P):   # > 0 on the goatee: the chin, a short moustache, joined at the corners of the mouth (m)
-        rel = P - f.mouth
-        ax, y, z = np.abs(rel[:, 0]), rel[:, 1], rel[:, 2]
-        chin = np.minimum.reduce([0.024 + 0.006 * np.clip(-y / 0.03, 0, 1) - ax, -0.009 - y, y - (f.chin[1] - f.mouth[1] - 0.022), 0.02 - z])
-        stache = np.minimum.reduce([0.024 - ax, y - 0.008, 0.016 - y, 0.004 - z])
-        sides = np.minimum.reduce([ax - 0.019, 0.028 - ax, y + 0.02, 0.012 - y, 0.012 - z])
-        return np.maximum.reduce([chin, stache, sides])
-    parts.append(hair_patch(b, "goatee", (24, 18, 15), beard_field, fade=0.007, offset=0.0022))
-    parts.append(hair_patch(b, "brows", (16, 12, 10), lambda P: brow_field(f, P), fade=0.0025))
     parts += lashes(b, f)
     parts += eyes(b, sclera=(196, 186, 172), iris=(40, 24, 16), iris_r=0.5)
     parts.append(helper(b, "teeth_up", "helper-upper-teeth", MAT["tooth"], (230, 224, 206), "head"))
     parts.append(helper(b, "teeth_lo", "helper-lower-teeth", MAT["tooth"], (230, 224, 206), "jaw"))
     parts.append(helper(b, "tongue", "helper-tongue", MAT["tongue"], (150, 80, 82), "jaw"))
-    anchors = scalp_anchors(b, scalp, 140, seed=7)   # one loc per section of scalp, about 2 cm apart
-    for sx in (-1, 1):   # hoodie drawstrings hang from the neckline
-        at = np.array([0.028 * sx, jp["neck"][1] - 0.035, 0])
-        near = b.body_ids[np.argmin(np.linalg.norm(V[b.body_ids][:, [0, 1]] - at[[0, 1]], axis=1) + (V[b.body_ids][:, 2] > 0) * 9)]
-        at[2] = V[near, 2] - 0.026   # on the outside of the knit
-        anchors.append(dwc.Anchor(f"drawstring{sx}", J["chest"], (at - jp["chest"]).astype(np.float32), np.array([0, -1, 0], np.float32)))
+    anchors = scalp_anchors(b, scalp, 196, seed=7)   # one loc per section of scalp, a thumb's width apart
     chest = b.joints[J["chest"]]
-    back = V[b.body_ids][np.argmax(V[b.body_ids, 2] * (np.abs(V[b.body_ids, 0]) < 0.03) * (np.abs(V[b.body_ids, 1] - (chest[1] + 0.03)) < 0.03))]
-    anchors.append(dwc.Anchor("backpack", J["chest"], (back - chest).astype(np.float32), np.array([0, 0, 1], np.float32)))
+    ids = b.body_ids
+    back = V[ids][np.argmax(V[ids, 2] * (np.abs(V[ids, 0]) < 0.03) * (np.abs(V[ids, 1] - (chest[1] + 0.03)) < 0.03))]
+    anchors.append(dwc.Anchor("bag", J["chest"], (back - chest).astype(np.float32), np.array([0, 0, 1], np.float32)))
     strap = np.array([-0.095, chest[1] + 0.02, 0])
-    strap[2] = V[b.body_ids][np.argmin(np.linalg.norm(V[b.body_ids][:, [0, 1]] - strap[[0, 1]], axis=1) + (V[b.body_ids][:, 2] > 0) * 9), 2]
+    strap[2] = V[ids][np.argmin(np.linalg.norm(V[ids][:, [0, 1]] - strap[[0, 1]], axis=1) + (V[ids][:, 2] > 0) * 9), 2]
     anchors.append(dwc.Anchor("flashlight", J["chest"], (strap - chest + np.array([0, 0, -0.045])).astype(np.float32),
                               np.array([0, 0, -1], np.float32)))
+    marks = {"mouth": f.mouth, "chin": f.chin, "nose": f.nose}   # (where the face is, for the sculptor)
+    anchors += [dwc.Anchor(f"mark_{k}", J["head"], (v - b.joints[J["head"]]).astype(np.float32), np.array([0, 0, -1], np.float32)) for k, v in marks.items()]
     ch = dwc.Character(b.joints.astype(np.float32), parts, anchors)
-    lift(ch, 0.022)   # boot soles
+    lift(ch, 0.024)   # boot soles
     return ch
+
+
+def _shaft(b, ids, P, jp):
+    """A boot's leg: a leather tube that stands off the shin and spans the hollow of the ankle."""
+    out = P.copy()
+    for s in ("l", "r"):
+        sel = (b.V[ids, 0] < 0) if s == "l" else (b.V[ids, 0] >= 0)
+        out[sel] = gm.radial_min(b, ids[sel], out[sel], jp[f"kne_{s}"], jp[f"ank_{s}"], lambda t: 0.074 - 0.013 * np.clip((t - 0.45) / 0.45, 0, 1))
+    return out
 
 
 CAST = {"survivor": survivor}

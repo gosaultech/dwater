@@ -98,6 +98,8 @@ void Game::init_status() {
         const cast::ItemModel m = cast::item_model(i);
         if (m.mesh.count() == 0) continue;
         item_mesh_[i] = upload(m.mesh);
+        item_maps_[i] = m.maps;
+        item_lay_[i] = m.lay;
         item_centre_[i] = m.centre;
         item_size_[i] = m.size;
         float lo = 1e9f;
@@ -240,6 +242,15 @@ void Game::render_status() {
     status_drawn_ = true;
 }
 
+// An item's mesh with its own maps, if it has them.
+void Game::draw_item_mesh(int item, const Matrix& at) {
+    const auto& maps = item_maps_[item];
+    for (size_t k = 0; k < 3 && maps[0].id != 0; ++k) char_mat_.maps[3 + k].texture = maps[k];
+    SetShaderValueMatrix(char_, l_lay_, maps[0].id != 0 ? item_lay_[item] : MatrixIdentity());
+    DrawMesh(item_mesh_[item], char_mat_, at);
+    SetShaderValueMatrix(char_, l_lay_, MatrixIdentity());
+}
+
 // One item's model, framed to fill the view it's drawn into (aspect: that view's width / height).
 void Game::draw_item(int item, float spin, float tilt, float aspect) {
     if (item <= I_NONE || item >= I_COUNT || item_mesh_[item].vertexCount == 0) return;
@@ -254,7 +265,7 @@ void Game::draw_item(int item, float spin, float tilt, float aspect) {
     SetShaderValue(char_, l_cam_, &cam.position, SHADER_UNIFORM_VEC3);
     rlDisableBackfaceCulling();
     const Vector3 c = item_centre_[item];
-    DrawMesh(item_mesh_[item], char_mat_, MatrixMultiply(MatrixMultiply(MatrixTranslate(-c.x, -c.y, -c.z), MatrixRotateY(spin)), MatrixRotateX(tilt)));
+    draw_item_mesh(item, MatrixMultiply(MatrixMultiply(MatrixTranslate(-c.x, -c.y, -c.z), MatrixRotateY(spin)), MatrixRotateX(tilt)));
     rlEnableBackfaceCulling();
     EndMode3D();
 }

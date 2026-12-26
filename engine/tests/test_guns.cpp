@@ -8,7 +8,9 @@
 
 #include <string>
 
-#include "../src/cast_guns.hpp"   // (brings raylib and raymath)
+#include "../src/cast_guns.hpp"
+#include "dw/character_file.hpp"
+#include "dw/room_spec.hpp"   // (brings raylib and raymath)
 #include "dw/character.hpp"       // Character::pitched (inline: no need to link the character)
 #include "dw/combat.hpp"
 
@@ -205,4 +207,37 @@ TEST(Guns, NoRealMakersNameIsShownToThePlayer) {
         EXPECT_TRUE(clean(item_spec(i).desc)) << item_spec(i).name;
     }
     for (int w = 0; w < int(Weapon::Count); ++w) EXPECT_TRUE(clean(weapon_spec(Weapon(w)).name)) << weapon_spec(Weapon(w)).name;
+}
+
+// The sculpted guns (engine/assets/gear, tools/characters/gear.py) are the measured ones' size and sit
+// where they sit: the grips were fitted to those.
+TEST(Guns, TheSculptedOnesFitTheHandsTheDrawingsWereFittedTo) {
+    struct Case { const char* name; cast::GunParts g; float along, up, across; };
+    for (const Case& c : {Case{"pistol", cast::m92fs(), 0.006f, 0.008f, 0.004f}, Case{"shotgun", cast::r870(MatrixIdentity()), 0.02f, 0.03f, 0.01f}}) {
+        const CharacterFile f = CharacterFile::load(repo_root() + "/engine/assets/gear/" + c.name + ".dwc");
+        ASSERT_TRUE(f.ok()) << f.error;
+        Vector3 lo{9, 9, 9}, hi{-9, -9, -9}, a{9, 9, 9}, b{-9, -9, -9};
+        for (const char* part : {"fixed", "moving"}) {
+            const auto* p = f.part(part);
+            ASSERT_NE(p, nullptr) << c.name << " " << part;
+            for (size_t v = 0; v < p->vertices(); ++v) {
+                const Vector3 q{p->pos[v * 3], p->pos[v * 3 + 1], p->pos[v * 3 + 2]};
+                lo = Vector3Min(lo, q);
+                hi = Vector3Max(hi, q);
+            }
+        }
+        ASSERT_NE(f.part("load"), nullptr) << c.name;
+        for (const MeshData* d : {&c.g.fixed, &c.g.moving})
+            for (size_t v = 0; v < d->count(); ++v) {
+                const Vector3 q{d->pos[v * 3], d->pos[v * 3 + 1], d->pos[v * 3 + 2]};
+                a = Vector3Min(a, q);
+                b = Vector3Max(b, q);
+            }
+        EXPECT_NEAR(lo.y, a.y, c.along) << c.name << " muzzle";
+        EXPECT_NEAR(hi.y, b.y, c.along) << c.name << " back";
+        EXPECT_NEAR(lo.z, a.z, c.up) << c.name << " top";
+        EXPECT_NEAR(hi.z, b.z, c.up) << c.name << " bottom";
+        EXPECT_NEAR(lo.x, a.x, c.across) << c.name;
+        EXPECT_NEAR(hi.x, b.x, c.across) << c.name;
+    }
 }

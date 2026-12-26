@@ -5,6 +5,7 @@
 //   2. characters and the fight's debris: real-time, depth-tested against the painting
 //   3. blob shadows, then post (grain + vignette) to the window, and the death screen
 #include "game.hpp"
+#include "gear.hpp"
 
 #include <rlgl.h>
 #include <algorithm>
@@ -96,6 +97,8 @@ bool Game::init(const std::string& room_id) {
     l_rWin_ = GetShaderLocation(rain_sh_, "u_win");
     l_sWin_ = GetShaderLocation(splash_sh_, "u_win");
     l_fill_ = GetShaderLocation(char_, "u_fill");
+    l_lay_ = GetShaderLocation(char_, "u_lay");
+    SetShaderValueMatrix(char_, l_lay_, MatrixIdentity());
     l_wet_ = GetShaderLocation(char_, "u_wet");
     init_fx();
     post_ = LoadShaderFromMemory(nullptr, shaders::POST_FS);
@@ -104,8 +107,14 @@ bool Game::init(const std::string& room_id) {
     l_dynPos_ = GetShaderLocation(plate_, "u_dynPos");
     l_dynCol_ = GetShaderLocation(plate_, "u_dynCol");
     l_dynDir_ = GetShaderLocation(plate_, "u_dynDir");
-    rt_ = LoadRenderTexture(W, H);
-    scene_ = LoadRenderTexture(W, H);
+    if (const char* k = std::getenv("DW_SCALE")) {
+        const float s = std::clamp(float(std::atof(k)), 0.5f, 3.0f);
+        RW = int(float(W) * s);
+        RH = int(float(H) * s);
+    }
+    rt_ = LoadRenderTexture(RW, RH);
+    scene_ = LoadRenderTexture(RW, RH);
+    SetTextureFilter(rt_.texture, TEXTURE_FILTER_BILINEAR);
     l_rScene_ = GetShaderLocation(rain_sh_, "u_scene");
     init_shadows();
     init_mirror();
@@ -329,7 +338,9 @@ void Game::bind_shadows() {
         const Vector4 p = sm.light >= 0 ? light_pos_[sm.light] : Vector4{0, 0, 0, 0};
         // A room lamp's shadow darkens the painting (the lamp is painted in); the flash's and the
         // flashlight's hold back the light they add instead.
-        const float hard = sm.light >= 0 && sm.light < int(spec_.lights.size()) ? spec_.lights[size_t(sm.light)].shadow : 1.0f;
+        float hard = 1.0f;
+        for (size_t i = 0; i < std::min(spec_.lights.size(), std::size(light_slot_)); ++i)
+            if (light_slot_[i] == sm.light && sm.light >= 0) hard = spec_.lights[i].shadow;
         pl[k] = {p.x, p.y, p.z, sm.light >= 0 && sm.dyn < 0 ? hard : 0.0f};
         if (sm.dyn >= 0) dyn_map[sm.dyn] = k;
         SetShaderValueMatrix(char_, l_shVP_[k], sm.vp);
@@ -360,7 +371,24 @@ void Game::upload_lights() {
     Vector4 pos[8]{}, col[8]{}, dir[8]{};
     int n = 0;
     const bool real = use_real_light();
-    for (size_t i = 0; i < spec_.lights.size() && n < 8; ++i, ++n) {
+    // Eight lamps fit the shader. A room lit for real keeps two places for the flash and the torch; its first
+    // four lamps have their shadows measured (reaching(), CHAR_FS) and stay put, and the places left go to
+    // whichever of the others light him most from where they are.
+    size_t order[32];
+    const size_t lamps = std::min(spec_.lights.size(), std::size(order)), most = real ? 6 : 8;
+    for (size_t i = 0; i < std::size(light_slot_); ++i) light_slot_[i] = -1;
+    for (size_t i = 0; i < lamps; ++i) order[i] = i;
+    if (real && lamps > most) {
+        auto on_him = [&](size_t i) {
+            const Light& L = spec_.lights[i];
+            const Vector3 d{L.true_pos.x - player_.x, L.true_pos.y - 1.0f, L.true_pos.z - player_.z};
+            return L.watts * (L.kind == "area" ? 3.0f : 1.0f) / (Vector3LengthSqr(d) + 0.3f);
+        };
+        std::partial_sort(order + 4, order + most, order + lamps, [&](size_t a, size_t b) { return on_him(a) > on_him(b); });
+    }
+    for (size_t k = 0; k < std::min(lamps, most); ++k, ++n) {
+        const size_t i = order[k];
+        light_slot_[i] = n;
         const Light& L = spec_.lights[i];
         float flick = L.flicker ? 0.88f + 0.08f * std::sin(time_ * 13.0f + i) + 0.04f * std::sin(time_ * 31.0f + i * 2) : 1.0f;
         if (real) { real_lamp(L, flick, pos[n], col[n], dir[n]); continue; }
@@ -432,7 +460,7 @@ void Game::upload_lights() {
         lit += lum * att;
     }
     const float k = std::clamp(lit / FILL_LIT, 0.0f, 1.0f), f = FILL * (1.0f - k * k * (3 - 2 * k));
-    const float fk = real ? 0.0f : f;   // (the probe has the room's own bounce in it)
+    const float fk = real ? f * 0.3f * std::exp2(spec_.exposure) : f;   // (the probe has the room's own bounce in it: only a breath more, so he never goes quite black)
     const float fill[3] = {0.82f * fk, 0.9f * fk, 1.0f * fk};
     SetShaderValue(char_, l_fill_, fill, SHADER_UNIFORM_VEC3);
     const float wet = spec_.rain ? 1.0f : 0.0f;   // out in the rain, whatever faces the sky is wet (CHAR_FS)
@@ -1594,7 +1622,7 @@ void Game::model_sheet(const std::string& dir, const std::string& only) {
             Image img = LoadImageFromTexture(rt_.texture);
             ImageFlipVertical(&img);
             // Crop a portrait strip from the middle of the frame (full height for bodies).
-            const Rectangle src{float(W) / 2 - 257, 0, 514, float(H)};
+            const Rectangle src{(float(W) / 2 - 257) * float(RW) / float(W), 0, 514 * float(RW) / float(W), float(RH)};
             ImageCrop(&img, src);
             ImageResize(&img, 400, 560);
             ImageDraw(&sheet, img, {0, 0, 400, 560}, {float(v % 4) * 400, float(v / 4) * 560, 400, 560}, WHITE);
@@ -1801,6 +1829,14 @@ bool Game::gun_view(const std::string& who, const std::string& opts, float orbit
         const cast::ItemModel im = cast::item_model(std::atoi(who.c_str() + 4));
         gp.fixed = im.mesh;
         gp.centre = im.centre;
+        for (size_t k = 0; k < 3; ++k) char_mat_.maps[3 + k].texture = im.maps[k];
+        SetShaderValueMatrix(char_, l_lay_, im.lay);
+    } else if (opts.find("/plain") == std::string::npos) {   // (/plain: the measured drawing, not the sculpted one)
+        bool made = false;
+        const char* name = who == "m92fs" ? "pistol" : "shotgun";
+        gp = gear::dressed(std::move(gp), name, MatrixIdentity(), made);
+        const gear::Maps gm = made ? gear::maps(name) : gear::Maps{};
+        for (size_t k = 0; k < 3 && made; ++k) char_mat_.maps[3 + k].texture = gm[k];
     }
     Mesh fixed = upload(gp.fixed), moving = upload(gp.moving);
     if (const auto k = opts.find("/obj="); k != std::string::npos) {   // the meshes as OBJ files (wrist space), for matching photos
@@ -1906,9 +1942,9 @@ void Game::render() {
     SetShaderValue(plate_, l_dmax_, &dmax, SHADER_UNIFORM_FLOAT);
     fx_plate();
     const float pw = float(plate.first.width), ph = float(plate.first.height);
-    DrawTexturePro(plate.first, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(W), float(H)}, {0, 0}, 0, WHITE);
+    DrawTexturePro(plate.first, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(RW), float(RH)}, {0, 0}, 0, WHITE);
     EndShaderMode();
-    draw_mirror(plate, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(W), float(H)});
+    draw_mirror(plate, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(RW), float(RH)});
     BeginMode3D(cam_);
     crop_frustum();
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
@@ -1959,7 +1995,7 @@ void Game::draw_rain() const {
     if (!plate) return;
     const auto sheets = rain::sheets({cam_.position.x, cam_.position.y, cam_.position.z}, {cam_.target.x, cam_.target.y, cam_.target.z},
                                      cam_.fovy, float(W) / float(H));
-    const float t = time_, screen[2] = {float(W), float(H)}, win[4] = {win_.x0(), win_.y0(), win_.h, win_.h};
+    const float t = time_, screen[2] = {float(RW), float(RH)}, win[4] = {win_.x0(), win_.y0(), win_.h, win_.h};
     rlDrawRenderBatchActive();
     rlDisableBackfaceCulling();
     {   // where it lands: the room's floor, a hair above the pavement (the painting hides it under anything nearer)
@@ -1987,7 +2023,7 @@ void Game::draw_rain() const {
     rlDrawRenderBatchActive();
     rlBindFramebuffer(RL_READ_FRAMEBUFFER, rt_.id);
     rlBindFramebuffer(RL_DRAW_FRAMEBUFFER, scene_.id);
-    rlBlitFramebuffer(0, 0, W, H, 0, 0, W, H, 0x00004000);   // (GL_COLOR_BUFFER_BIT)
+    rlBlitFramebuffer(0, 0, RW, RH, 0, 0, RW, RH, 0x00004000);   // (GL_COLOR_BUFFER_BIT)
     rlBindFramebuffer(RL_READ_FRAMEBUFFER, rt_.id);
     rlBindFramebuffer(RL_DRAW_FRAMEBUFFER, rt_.id);
     BeginShaderMode(rain_sh_);
@@ -2021,7 +2057,7 @@ void Game::present() const {
     SetShaderValue(post_, l_time_, &t, SHADER_UNIFORM_FLOAT);
     SetShaderValue(post_, l_res_, res, SHADER_UNIFORM_VEC2);
     BeginShaderMode(post_);
-    DrawTexturePro(rt_.texture, {0, 0, float(W), -float(H)}, {0, 0, float(GetScreenWidth()), float(GetScreenHeight())}, {0, 0}, 0, WHITE);
+    DrawTexturePro(rt_.texture, {0, 0, float(RW), -float(RH)}, {0, 0, float(GetScreenWidth()), float(GetScreenHeight())}, {0, 0}, 0, WHITE);
     EndShaderMode();
     if (title_) { draw_title(); return; }
     if (status_.is_open() && status_drawn_) {   // the case, over everything

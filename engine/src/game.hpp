@@ -300,6 +300,10 @@ private:
     Material char_mat_{}, blob_mat_{};
     Texture2D detail_[detail::COUNT]{};   // the tiling detail maps (dw/detail.hpp)
     Mesh blob_mesh_{};
+    // The room and everyone in it are drawn at RW x RH and shrunk to the window: twice the design size, so
+    // edges come out smooth (DW_SCALE=1 for a slow machine).
+    int RW = W * 2, RH = H * 2;
+    int light_slot_[32]{};                       // which of the shader's lights each of the room's lamps is this frame (-1: none)
     RenderTexture2D rt_{};
     RenderTexture2D scene_{};   // a copy of the frame as it stands before the rain: what each drop is lit by
     Character hero_;
@@ -372,6 +376,9 @@ private:
     float title_t_ = 0, leave_t_ = -1;           // since it came up; since New Game was chosen (-1: not yet)
     int title_sel_ = 0;                          // 0 New Game, 1 Quit (title.hpp)
     Mesh item_mesh_[I_COUNT]{};
+    std::array<Texture2D, 3> item_maps_[I_COUNT]{};   // the sculpted ones' (gear.hpp)
+    Matrix item_lay_[I_COUNT]{};
+    void draw_item_mesh(int item, const Matrix& at);
     Vector3 item_centre_[I_COUNT]{};
     float item_size_[I_COUNT]{}, item_base_[I_COUNT]{};
     RenderTexture2D preview_rt_{}, figure_rt_{}, ui_rt_{}, blur_rt_{};
@@ -398,7 +405,7 @@ private:
     bool establish_ = true;                      // (off for the capture setups, stills and the walk-through)
     float item_push_ = 1;                        // a little closer while a pickup is within reach
     int l_rScene_ = -1;
-    int l_rWin_ = -1, l_sWin_ = -1, l_fill_ = -1, l_wet_ = -1;
+    int l_rWin_ = -1, l_sWin_ = -1, l_fill_ = -1, l_lay_ = -1, l_wet_ = -1;
     // The live layer over the painting (dw/fxlive.hpp, game_fx.cpp): flames, smoke, sparks, beacons.
     Shader fire_sh_{}, smoke_sh_{}, glow_sh_{};
     int l_fire_[3]{-1, -1, -1}, l_smoke_[3]{-1, -1, -1}, l_glow_[2]{-1, -1}, l_pFxPos_ = -1, l_pFxCol_ = -1;

@@ -130,6 +130,16 @@
   "uid": "b6c212a12d85425bb166f43cd3d70248",
   "url": "https://sketchfab.com/3d-models/moped-1978-puch-moped-hero-b6c212a12d85425bb166f43cd3d70248"
  },
+ "pistol": {
+  "author": "eNse7en",
+  "author_url": "https://sketchfab.com/ense7en",
+  "faces": 28530,
+  "licence": "CC BY 4.0",
+  "role": "weapon",
+  "title": "Beretta M9",
+  "uid": "348015284eca46fe8e1822508381dfd8",
+  "url": "https://sketchfab.com/3d-models/beretta-m9-348015284eca46fe8e1822508381dfd8"
+ },
  "sandbags": {
   "author": "Evan",
   "author_url": "https://sketchfab.com/Evanz",
@@ -139,6 +149,16 @@
   "title": "Sandbags",
   "uid": "8cda4370170746d393aa311a7c080c50",
   "url": "https://sketchfab.com/3d-models/sandbags-8cda4370170746d393aa311a7c080c50"
+ },
+ "shotgun": {
+  "author": "deadcomrade",
+  "author_url": "https://sketchfab.com/deadcomrade",
+  "faces": 41510,
+  "licence": "CC BY 4.0",
+  "role": "weapon",
+  "title": "Remington 870 Wingmaster (1978)| DeLuxe",
+  "uid": "2ed20e236b9742dab476216f6d98b6a3",
+  "url": "https://sketchfab.com/3d-models/remington-870-wingmaster-1978-deluxe-2ed20e236b9742dab476216f6d98b6a3"
  },
  "street_pack": {
   "author": "vmatthew",

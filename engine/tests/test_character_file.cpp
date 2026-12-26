@@ -3,6 +3,7 @@
 // with a full rig and sane skinning, and a damaged file gives an error instead of a crash.
 #include <gtest/gtest.h>
 #include <cmath>
+#include <filesystem>
 #include <cstring>
 #include <fstream>
 #include <iterator>
@@ -31,12 +32,34 @@ TEST(CharacterFile, ShippedSurvivorLoadsWithAFullRig) {
     const CharacterFile f = CharacterFile::load(SURVIVOR);
     ASSERT_TRUE(f.ok()) << f.error;
     EXPECT_EQ(f.joints.size(), 48u);                       // dw::J_COUNT
-    for (const char* name : {"body", "jeans", "hoodie", "jacket", "boot_l", "boot_r"})
+    for (const char* name : {"body", "trousers", "knit", "shell", "gloves", "boot_l", "boot_r", "bag", "torch"})
         EXPECT_NE(f.part(name), nullptr) << name;
     EXPECT_EQ(f.part("cape"), nullptr);
-    bool backpack = false;
-    for (const auto& a : f.anchors) backpack |= a.name == "backpack";
-    EXPECT_TRUE(backpack);
+    int locs = 0, lens = 0;
+    for (const auto& a : f.anchors) { locs += a.name.rfind("loc", 0) == 0; lens += a.name == "lens"; }
+    EXPECT_GT(locs, 120);
+    EXPECT_EQ(lens, 1);
+}
+
+// A sculpted part says where every point is on its maps, and has them beside it.
+TEST(CharacterFile, SculptedPartsHaveTheirMaps) {
+    for (const char* id : {"characters/survivor", "characters/office_worker", "characters/pieter", "characters/woman_dress", "gear/pistol",
+                           "gear/shotgun", "gear/ammo", "gear/shells", "gear/med_s", "gear/med_m", "gear/med_l", "gear/key", "gear/pass"}) {
+        const std::string base = repo_root() + "/engine/assets/" + id;
+        const CharacterFile f = CharacterFile::load(base + ".dwc");
+        ASSERT_TRUE(f.ok()) << id << ": " << f.error;
+        size_t baked = 0;
+        for (const auto& p : f.parts) {
+            ASSERT_EQ(p.uv.size(), p.vertices() * 2) << id;
+            for (size_t v = 0; v < p.vertices(); ++v) {
+                if (p.mat[v] < 100) continue;
+                ++baked;
+                for (int k = 0; k < 2; ++k) ASSERT_TRUE(p.uv[v * 2 + size_t(k)] >= -0.001f && p.uv[v * 2 + size_t(k)] <= 1.001f) << id << " " << p.name;
+            }
+        }
+        EXPECT_GT(baked, 200u) << id;
+        for (const char* k : {"_color.png", "_facing.png", "_surface.png"}) EXPECT_TRUE(std::filesystem::exists(base + k)) << id << k;
+    }
 }
 
 TEST(CharacterFile, EveryVertexIsFullySkinned) {

@@ -56,6 +56,7 @@ enum Mat : int {
 
 struct MeshData {
     std::vector<float> pos, nrm, uv, tan;
+    std::vector<float> uv2;   // baked parts only (material 100 and up): the second half of where they are on their maps
     std::vector<unsigned char> col;
     size_t count() const { return pos.size() / 3; }
     // Append `src` with every position/normal/surface coordinate moved by `xf`.

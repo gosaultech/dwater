@@ -24,6 +24,7 @@ struct Shape {
     float wave = 0.0f;      // metres the rope wanders off its smooth line
     float root = 1.0f;      // thickness where it leaves the scalp, relative to the body
     float phase = 0.0f;     // per strand, so no two swell in the same places
+    float cuff = 0.0f;      // metres from the root to a metal cuff clasped round it (0: none)
 };
 
 struct Ring {
@@ -38,6 +39,13 @@ inline int rings(int n, int sub) { return (n - 1) * sub + 1 + CAP; }
 
 // The rope's radius `along` metres from the root (before the cap rounds it off).
 float radius_at(const Shape& s, float along);
+
+// A cuff: four of the rope's rings gathered at its two ends, each end's pair one inside the other, so
+// it stands off the rope with square shoulders. The first of them (its number), and where any ring sits
+// along the rope once they have moved.
+constexpr float CUFF_LEN = 0.0085f, CUFF_STANDS = 1.24f;
+int cuff_ring(const Shape& s);                 // -1: none
+float ring_along(const Shape& s, int m);       // metres from the root of ring m (before the cap)
 
 // Fill out[rings(s.n, s.sub)] from the strand's points p[s.n]. `x_hint` starts the frame (any
 // direction not along the strand); the frame is carried down the strand without twisting.

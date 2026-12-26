@@ -73,6 +73,7 @@ enum class Pose {
 
 class Character {
 public:
+    static std::array<Texture2D, 3> shared_maps(const std::string& base, bool tiles);   // <base>_color/_facing/_surface.png, loaded once
     static Character make(Kind k, int variant = 0);
     void place(Vector3 pos, float yaw) { pos_ = pos; yaw_ = yaw; }
     // Put somewhere rather than walked there (the beat between storeys, trying again): his hair and
@@ -232,7 +233,11 @@ private:
     // tag: 0 always shown; 1 + weapon: only while that gun is in hand. drive: 1 the slide, 2 the
     // fore-end: the part sits `travel` further along (joint space) when the gun is worked all the way;
     // 3 what the gun's loaded with (the magazine, a shell), wherever a reload has it (load_at_).
-    struct Rigid { int joint, region; Mesh mesh; int tag = 0; int drive = 0; Vector3 travel{}; };
+    struct Rigid {
+        int joint, region; Mesh mesh; int tag = 0; int drive = 0; Vector3 travel{};
+        std::array<Texture2D, 3> maps{};      // a sculpted thing's own (gear.hpp); id 0: none
+        Matrix lay = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};   // how it was turned after its maps were baked
+    };
     struct Pt { int joint; Vector3 off; int region; };   // sweep control point (region: the segment ENDING here)
     struct Dyn { Sweep sweep; std::vector<Pt> pts; Mesh mesh; };
     struct Dangle {
@@ -255,6 +260,8 @@ private:
         std::vector<Vector3> anchor;            // per strand root, joint space
         std::vector<Vector3> rest;              // strands x n: the hairstyle, joint space (physics swings round it)
         std::vector<float> seg, radius, stiff;  // per strand
+        std::vector<int> pinned;                // per strand, optional: how many of its points are tied down (hair drawn back into a band)
+        std::vector<float> cuff;                // per strand, optional: metres from the root to a metal cuff (0: none)
         std::vector<Vector3> p, prev;           // strands x n, world space
         Mesh mesh{};
         bool live = false;
@@ -301,6 +308,9 @@ private:
     void curl(Vector3* T, bool right, int finger, float k0, float k1, float k2, float together = 0) const;
     void find_hinges();   // the fingers' hinges, from the rest pose (load_body)
     void step_dangles(float dt);
+    void load_maps(const std::string& path);
+    std::array<Texture2D, 3> rope_{};           // the loc tile (tools/art/locs.py), while he has locs
+    std::array<Texture2D, 3> maps_{};           // a sculpted body's baked maps: colour, facing, surface (shared)
     bool load_body(const std::string& path);   // skinned body + rest joints from a .dwc file
     const Anchor* anchor(const std::string& name) const;
     void add_strands(Strands s);
@@ -312,7 +322,8 @@ private:
     void add_drip_source(int joint, Vector3 off, bool blood = false, int region = R_BODY);
     void step_drips(float dt);
     void add_skinned(const FilePart& p);
-    void add_rigid(int joint, int region, MeshData& d, int tag = 0, int drive = 0, Vector3 travel = {});
+    void add_rigid(int joint, int region, MeshData& d, int tag = 0, int drive = 0, Vector3 travel = {},
+                   const std::array<Texture2D, 3>& maps = {}, const Matrix& lay = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
     Matrix gun_frame() const;                                       // the gun in hand -> world
     Vector3 right_eye() const;                                      // the middle of the right eyeball (head space)
     Vector3 skin_point(const Skinned& s, int v) const;             // a skinned vertex where it is this frame

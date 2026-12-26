@@ -1,5 +1,6 @@
 # damned_waters/tools/characters/build_characters.py
-# Purpose: build the cast from MakeHuman's CC0 data into engine/assets/characters/*.dwc.
+# Purpose: build the cast's plain bodies from MakeHuman's CC0 data into engine/assets/characters/base/*.dwc
+# (sculpt.py then sculpts and bakes the ones the game draws, into engine/assets/characters).
 #   python3 tools/characters/build_characters.py              # every character
 #   python3 tools/characters/build_characters.py survivor     # just one
 # The first run clones the pinned MakeHuman data into tools/characters/.cache (~130 MB).
@@ -20,7 +21,7 @@ import cast_drowned
 CAST = {**cast.CAST, **cast_drowned.CAST}
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "engine" / "assets" / "characters"
+OUT = ROOT / "engine" / "assets" / "characters" / "base"   # (the plain bodies: sculpt.py makes the game's from them)
 DB = Path(__file__).resolve().parent / "builds.db"
 
 
