@@ -88,6 +88,8 @@ public:
     // A still of the room (--still): the survivor standing at (x, z) facing yaw (degrees), no
     // Drowned, seen from `shot` (empty: whichever shot covers him). Render and present after.
     void pose_still(float x, float z, float yaw_deg, const std::string& shot);
+    // Extra people for a still ("aim": him with the pistol up; "drowned:x,z,yaw[,who[,pose]]", world metres).
+    void cast_still(const std::string& cast);
     void hold_stick(Vector2 m) { staged_in_ = m; }   // (--clip: play on with the stick held, as captures do)
     std::string trace_line() const;   // one frame, for tools/dev/play_keys.py
     std::string where() const;                        // (--clip: the room, the shot and his heading, for the log)
@@ -307,6 +309,14 @@ private:
     Effects fx_;
     Shader rain_sh_{};                              // the rain's sheets over the streets (spec_.rain; dw/rain.hpp)
     int l_rTime_ = -1, l_rDist_ = -1, l_rSeed_ = -1, l_rPlate_ = -1, l_rScreen_ = -1;
+    Shader mirror_sh_{};                            // the characters reflected in standing water (game_mirror.cpp)
+    RenderTexture2D mirror_{};
+    int l_mMirror_ = -1, l_mScreen_ = -1, l_mInv_ = -1, l_mTan_ = -1, l_mMax_ = -1, l_mTime_ = -1, l_mFeet_ = -1;
+    void init_mirror();
+    void unload_mirror();
+    void render_mirror();
+    void draw_mirror(const PlateStore::Pair& plate, Rectangle src, Rectangle dst);
+    void crop_frustum() const;                      // the 3D through the following view's window (after BeginMode3D)
     Shader splash_sh_{};                            // the rain landing on the floor
     int l_sTime_ = -1, l_sCam_ = -1, l_sPlate_ = -1, l_sScreen_ = -1;
     // The survivor in a fight.

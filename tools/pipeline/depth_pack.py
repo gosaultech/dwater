@@ -1,6 +1,7 @@
 # damned_waters/tools/pipeline/depth_pack.py
 # Purpose: turn Blender's renders into game-ready plates.
 #   <shot>_depth16.png (16-bit gray) -> <shot>_depth.png (RG8: R = high byte, G = low byte)
+#   <shot>_wet.png (8-bit gray, optional: where water lies on a floor) -> the same file's B channel
 #   <shot>_color.png                 -> copied as-is
 # and write a Godot .import file next to each so the engine never VRAM-compresses
 # them (compression would blur the depth bytes into garbage).
@@ -103,7 +104,11 @@ def process_room(src_room: Path, dst_room: Path, game_root: Path) -> list[str]:
         c_size = Image.open(color).size
         if (d16.shape[1], d16.shape[0]) != c_size:
             raise ValueError(f"{shot}: color {c_size} and depth {d16.shape[::-1]} sizes differ")
-        Image.fromarray(pack_depth16(d16), "RGB").save(d_dst, optimize=False, compress_level=6)
+        rgb = pack_depth16(d16)
+        wet = src_room / f"{shot}_wet.png"
+        if wet.exists():   # (the engine mirrors the characters in it: game_mirror.cpp)
+            rgb[..., 2] = np.asarray(Image.open(wet).convert("L"))
+        Image.fromarray(rgb, "RGB").save(d_dst, optimize=False, compress_level=6)
         for f in (c_dst, d_dst):
             res = "res://" + f.relative_to(game_root).as_posix()
             Path(str(f) + ".import").write_text(import_text(res), encoding="utf-8")

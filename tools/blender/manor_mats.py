@@ -1,0 +1,460 @@
+# damned_waters/tools/blender/manor_mats.py
+# Purpose: the canal house's surfaces, each of which knows where the water stood ("The Waterline",
+# docs/art_direction.md): paint that has blistered off the oak below it, damask that drank the water
+# up past it, velvet gone dark and flat, planks still wet, and the black film left lying on the floor.
+# A RoomSpec (or manor.py) names one as {"manor": "<name>", ...}; surfaces.build() sends it here, and
+# builders.weather() then lays the city's own dirt and silt over it.
+#
+#   {"manor": "paint", "color": [r, g, b], "flake": 1.0}      old oil paint on oak panelling
+#   {"manor": "damask", "color": ..., "figure": ...}          silk wall hanging, a woven figure
+#   {"manor": "velvet", "color": ...}                         curtains, cushions
+#   {"manor": "wood", "ph": id, "tint": ..., "gloss": 0..1}   polished or bare timber
+#   {"manor": "planks"}                                       the wet floor (UVs run along each plank)
+#   {"manor": "marble", "color": ..., "vein": ...}            a polished stone, veined
+#   {"manor": "delft"}                                        tiles 13 cm square, drawn by tools/art/dutch.py
+#   {"manor": "picture", "image": "breach"}                   an oil painting (UVs 0..1)
+#   {"manor": "film"}                                         standing water, a few millimetres deep
+#   {"manor": "pane"}, {"manor": "letter"}                    old window glass in the rain; a written sheet
+#   {"manor": "shade", "color": ..., "strength": s}           a pleated lampshade, lit from inside
+#
+# ELI5: a tide mark on a bath, on everything in the house: each cloth, paint and plank remembers how
+# high the water came, and shows it in its own way.
+from pathlib import Path
+
+import bpy
+
+import surfaces
+
+REPO = Path(__file__).resolve().parents[2]
+ART = REPO / "pipeline_out" / "assets" / "dutch"
+
+
+class Net:
+    """A few words for wiring shader nodes, so a material reads like its recipe."""
+
+    def __init__(self, nt):
+        self.nt = nt
+        geo = nt.nodes.new("ShaderNodeNewGeometry")
+        self.P, self.N = geo.outputs["Position"], geo.outputs["Normal"]
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        nt.links.new(self.P, sep.inputs[0])
+        self.z = sep.outputs["Z"]
+
+    def node(self, kind, **props):
+        n = self.nt.nodes.new(kind)
+        for a, v in props.items():
+            setattr(n, a, v)
+        return n
+
+    def put(self, v, sock):
+        if hasattr(v, "is_output"):
+            self.nt.links.new(v, sock)
+        elif isinstance(v, (tuple, list)) and len(v) == 3 and sock.type == "RGBA":
+            sock.default_value = (*v, 1.0)
+        else:
+            sock.default_value = v
+
+    def math(self, op, a, b=0.0, clamp=False):
+        n = self.node("ShaderNodeMath", operation=op, use_clamp=clamp)
+        self.put(a, n.inputs[0])
+        self.put(b, n.inputs[1])
+        return n.outputs[0]
+
+    def add(self, a, b): return self.math("ADD", a, b)
+    def sub(self, a, b): return self.math("SUBTRACT", a, b)
+    def mul(self, a, b): return self.math("MULTIPLY", a, b)
+
+    def ss(self, x, a, b):
+        """Smoothstep from a to b (a > b runs it the other way)."""
+        n = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP", clamp=True)
+        self.put(x, n.inputs["Value"])
+        lo, hi = min(a, b), max(a, b)
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = lo, hi
+        out = n.outputs["Result"]
+        return out if a <= b else self.sub(1.0, out)
+
+    def noise(self, scale, detail=6.0, vec=None, stretch=None, rough=0.55):
+        v = vec if vec is not None else self.P
+        if stretch:
+            m = self.node("ShaderNodeVectorMath", operation="MULTIPLY")
+            self.nt.links.new(v, m.inputs[0])
+            m.inputs[1].default_value = stretch
+            v = m.outputs["Vector"]
+        n = self.node("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = scale, detail
+        n.inputs["Roughness"].default_value = rough
+        self.nt.links.new(v, n.inputs["Vector"])
+        return n.outputs["Fac"]
+
+    def mix(self, a, b, fac, blend="MIX"):
+        n = self.node("ShaderNodeMix", data_type="RGBA", blend_type=blend, clamp_factor=True)
+        self.put(fac, n.inputs["Factor"])
+        self.put(a, n.inputs["A"])
+        self.put(b, n.inputs["B"])
+        return n.outputs["Result"]
+
+    def uv(self, sx=1.0, sy=None, rot=0.0, loc=(0, 0)):
+        tc = self.node("ShaderNodeTexCoord")
+        mp = self.node("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (sx, sx if sy is None else sy, 1.0)
+        mp.inputs["Rotation"].default_value = (0, 0, rot)
+        mp.inputs["Location"].default_value = (*loc, 0)
+        self.nt.links.new(tc.outputs["UV"], mp.inputs["Vector"])
+        return mp.outputs["Vector"]
+
+    def image(self, path, vec, colour=True, interp="Smart", ext="REPEAT"):
+        t = self.node("ShaderNodeTexImage", interpolation=interp, extension=ext)
+        img = bpy.data.images.load(str(path), check_existing=True)
+        img.colorspace_settings.name = "sRGB" if colour else "Non-Color"
+        t.image = img
+        self.nt.links.new(vec, t.inputs["Vector"])
+        return t.outputs["Color"]
+
+    def scan(self, pid, scale=1.0, rot=0.0):
+        """A Poly Haven scan at its real size: (colour, roughness, normal colour)."""
+        a = surfaces.asset(pid)
+        d, dims = Path(a["_dir"]), a.get("dimensions_mm") or [1000, 1000]
+        v = self.uv(1000 / dims[0] / scale, 1000 / dims[1] / scale, rot)
+        m = a["maps"]
+        rough = None
+        if "rough" in m:
+            rough = self.image(d / m["rough"], v, False)
+        elif "arm" in m:
+            sep = self.node("ShaderNodeSeparateColor")
+            self.nt.links.new(self.image(d / m["arm"], v, False), sep.inputs["Color"])
+            rough = sep.outputs["Green"]
+        return self.image(d / m["diff"], v), rough, self.image(d / m["nor_gl"], v, False) if "nor_gl" in m else None
+
+    def grey(self, c):
+        n = self.node("ShaderNodeRGBToBW")
+        self.nt.links.new(c, n.inputs[0])
+        return n.outputs[0]
+
+    def normal(self, colour, strength):
+        n = self.node("ShaderNodeNormalMap")
+        n.inputs["Strength"].default_value = strength
+        self.nt.links.new(colour, n.inputs["Color"])
+        return n.outputs["Normal"]
+
+    def bump(self, height, strength, dist=0.01, normal=None):
+        n = self.node("ShaderNodeBump")
+        n.inputs["Strength"].default_value, n.inputs["Distance"].default_value = strength, dist
+        self.nt.links.new(height, n.inputs["Height"])
+        if normal is not None:
+            self.nt.links.new(normal, n.inputs["Normal"])
+        return n.outputs["Normal"]
+
+    def edges(self, radius=0.006):
+        """Bright where the surface turns a corner (what hands and dusters wear first)."""
+        b = self.node("ShaderNodeBevel", samples=4)
+        b.inputs["Radius"].default_value = radius
+        dot = self.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        self.nt.links.new(b.outputs["Normal"], dot.inputs[0])
+        self.nt.links.new(self.N, dot.inputs[1])
+        return self.ss(self.sub(1.0, dot.outputs["Value"]), 0.02, 0.2)
+
+    def flooded(self, top, waver=0.05, soft=0.02):
+        """1 below a waterline at height `top` (m), its edge wavering."""
+        z = self.add(self.z, self.mul(self.sub(self.noise(1.7, 3.0), 0.5), waver))
+        return self.ss(z, top + soft, top - soft)
+
+    def shader(self, out, color, rough, normal=None, metal=0.0, **more):
+        b = self.node("ShaderNodeBsdfPrincipled")
+        self.put(color, b.inputs["Base Color"])
+        self.put(rough, b.inputs["Roughness"])
+        self.put(metal, b.inputs["Metallic"])
+        if normal is not None:
+            self.nt.links.new(normal, b.inputs["Normal"])
+        for k, v in more.items():
+            self.put(v, b.inputs[k])
+        self.nt.links.new(b.outputs[0], out.inputs["Surface"])
+        return b
+
+
+def _flood():
+    import builders
+    return builders.FLOOD
+
+
+def paint(n, out, k):
+    """Oil paint over oak: brushed, yellowed in the hollows, worn off the edges; below the line it has
+    lifted and flaked down to the grey wood."""
+    c = k.get("color", [0.2, 0.24, 0.2])
+    f = _flood()
+    brush = n.noise(26.0, 4.0, stretch=(1, 1, 0.12))
+    col = n.mix([x * 0.9 for x in c], [min(1, x * 1.1) for x in c], brush)
+    col = n.mix(col, [c[0] * 0.8 + 0.02, c[1] * 0.74 + 0.012, c[2] * 0.56], n.ss(n.noise(0.9, 4.0), 0.45, 0.8))
+    wood, _, wn = n.scan("wood_peeling_paint_weathered", 0.8, 1.5708)
+    sep = n.node("ShaderNodeSeparateColor")
+    n.nt.links.new(wood, sep.inputs["Color"])
+    bare = n.ss(n.sub(sep.outputs["Red"], sep.outputs["Blue"]), 0.015, 0.07)      # (the scan's bare-wood patches)
+    timber = n.mix((0.115, 0.092, 0.07), (0.24, 0.19, 0.14), n.noise(9.0, 8.0, stretch=(1, 1, 0.08)))
+    worn = n.mul(n.edges(), n.ss(n.noise(7.0, 5.0), 0.42, 0.62))
+    zone = 0.0
+    if f > 0:
+        low = n.flooded(f + 0.02, 0.12, 0.07)
+        zone = n.mul(low, n.ss(n.noise(3.2, 5.0), 0.36, 0.6))
+        worn = n.math("MAXIMUM", worn, n.mul(n.mul(bare, zone), k.get("flake", 1.0)), True)
+    chips = n.mul(bare, n.ss(n.noise(1.6, 4.0), 0.66, 0.72))                      # (and here and there above it)
+    worn = n.math("MAXIMUM", worn, chips, True)
+    col = n.mix(col, timber, worn)
+    rough = n.add(k.get("rough", 0.38), n.mul(worn, 0.4))
+    if f > 0:
+        # what the water did to it: a dark scummy line where it stood longest, brown below, fainter lines
+        # where it stopped on its way down, and a damp stain that crept up above it
+        damp = n.flooded(f + 0.13, 0.16, 0.06)
+        col = n.mix(col, (0.78, 0.74, 0.64), n.mul(damp, 0.8), "MULTIPLY")
+        under = n.flooded(f, 0.018, 0.008)
+        streaky = n.add(0.45, n.mul(n.noise(5.0, 6.0, stretch=(1, 1, 0.2)), 0.5))
+        col = n.mix(col, n.mix(col, (0.36, 0.29, 0.2), 1.0, "MULTIPLY"), n.mul(under, streaky))
+        for top, thick, dark in ((f, 0.035, 0.85), (f - 0.15, 0.014, 0.45), (f - 0.27, 0.02, 0.4), (f - 0.41, 0.012, 0.35)):
+            band = n.sub(n.flooded(top, 0.018, 0.004), n.flooded(top - thick, 0.05, 0.012))
+            col = n.mix(col, (0.045, 0.036, 0.024), n.mul(n.math("MAXIMUM", band, 0.0), n.mul(dark, n.ss(n.noise(9.0, 4.0), 0.25, 0.6))))
+        rough = n.sub(rough, n.mul(damp, 0.08))
+    h = n.sub(n.mul(brush, 0.12), n.mul(worn, 0.8))
+    return n.shader(out, col, rough, n.bump(h, 0.45, 0.003))
+
+
+def damask(n, out, k):
+    """A silk hanging: a woven figure that only shows as a change of sheen; the water wicked up it, and
+    left a brown scalloped edge at each height it stood."""
+    a, b = k.get("color", [0.062, 0.122, 0.1]), k.get("figure", [0.15, 0.235, 0.18])
+    weave, _, wn = n.scan("floral_jacquard", k.get("scale", 2.6))
+    fig = n.ss(n.grey(weave), 0.05, 0.105)
+    col = n.mix(a, b, fig)
+    fade = n.ss(n.noise(0.7, 3.0), 0.4, 0.75)
+    col = n.mix(col, [x * 1.35 + 0.012 for x in b], n.mul(fade, 0.35))
+    rough = n.sub(0.62, n.mul(fig, 0.24))
+    f = _flood()
+    if f > 0:
+        wick = n.add(n.z, n.mul(n.sub(n.noise(2.1, 2.0, stretch=(1, 1, 0.25)), 0.5), 0.75))
+        for top, dark in ((f + 1.0, 0.6), (f + 0.66, 0.45)):
+            wet = n.ss(wick, top + 0.012, top - 0.03)
+            col = n.mix(col, (dark, dark * 0.93, dark * 0.8), wet, "MULTIPLY")
+            rim = n.mul(n.ss(wick, top - 0.09, top - 0.012), n.ss(wick, top + 0.014, top))
+            col = n.mix(col, (0.055, 0.04, 0.02), n.mul(rim, 0.8))
+            rough = n.sub(rough, n.mul(wet, 0.05))
+        mould = n.mul(n.ss(n.noise(24.0, 8.0), 0.6, 0.72), n.mul(n.ss(wick, f + 0.9, f + 0.45), n.ss(n.noise(2.3, 3.0), 0.45, 0.65)))
+        col = n.mix(col, (0.012, 0.014, 0.011), mould)
+    return n.shader(out, col, rough, n.normal(wn, 0.5), **{"Sheen Weight": 0.25, "Sheen Roughness": 0.4})
+
+
+def velvet(n, out, k):
+    c = k.get("color", [0.3, 0.16, 0.035])
+    pile, _, wn = n.scan("velour_velvet", 1.0)
+    nap = n.noise(5.0, 5.0)
+    col = n.mix([x * 0.62 for x in c], [min(1, x * 1.2) for x in c], nap)
+    sheen, rough = 0.8, 0.9
+    f = _flood()
+    if f > 0:
+        wet = n.flooded(f + k.get("wick", 0.28), 0.22, 0.05)
+        col = n.mix(col, (0.3, 0.28, 0.25), wet, "MULTIPLY")
+        rim = n.mul(wet, n.flooded(f + k.get("wick", 0.28) - 0.1, 0.22, 0.05))
+        col = n.mix(col, (0.1, 0.085, 0.06), n.mul(n.sub(wet, rim), 0.6))
+        sheen = n.sub(0.8, n.mul(wet, 0.7))
+        rough = n.sub(0.9, n.mul(wet, 0.32))
+    return n.shader(out, col, rough, n.normal(wn, 0.35), **{"Sheen Weight": sheen, "Sheen Roughness": 0.35, "Sheen Tint": (*[min(1, x * 2.2) for x in c],)})
+
+
+def wood(n, out, k):
+    """Timber from a scan, waxed ("gloss" 1) or bare (0), its grain along the UVs' x."""
+    diff, _, wn = n.scan(k.get("ph", "old_wood_floor"), k.get("scale", 1.0), k.get("rot", 0.0))
+    t = k.get("tint", [1, 1, 1])
+    col = n.mix(diff, t, 1.0, "MULTIPLY") if max(t) <= 1 else n.mix(diff, t, 1.0, "MULTIPLY")
+    if k.get("contrast"):
+        g = n.node("ShaderNodeGamma")
+        n.nt.links.new(col, g.inputs["Color"])
+        g.inputs["Gamma"].default_value = k["contrast"]
+        col = g.outputs["Color"]
+    gl = k.get("gloss", 0.5)
+    hand = n.noise(3.5, 5.0)
+    rough = n.add(0.62 - 0.42 * gl, n.mul(hand, 0.22))
+    worn = n.mul(n.edges(0.005), n.ss(n.noise(6.0, 5.0), 0.4, 0.65))
+    col = n.mix(col, (0.3, 0.2, 0.12), n.mul(worn, 0.5))
+    f = _flood()
+    if f > 0 and not k.get("dry"):
+        low = n.flooded(f + 0.03, 0.1, 0.05)                      # the wax gone white, the veneer grey and swollen
+        bloom = n.mul(low, n.ss(n.noise(5.0, 7.0), 0.4, 0.68))
+        col = n.mix(col, (0.24, 0.22, 0.19), n.mul(bloom, 0.65))
+        rough = n.add(rough, n.mul(bloom, 0.35))
+        col = n.mix(col, (0.62, 0.6, 0.56), n.mul(low, 0.7), "MULTIPLY")
+    return n.shader(out, col, rough, n.normal(wn, k.get("bump", 0.5)), **{"Coat Weight": 0.25 * gl, "Coat Roughness": 0.18})
+
+
+def planks(n, out, k):
+    """The floor the water lay on: oak gone nearly black, still wet, silt in the joints and the low spots."""
+    diff, _, wn = n.scan("old_wood_floor", 1.0)
+    vc = n.node("ShaderNodeVertexColor", layer_name="tone")      # (each plank its own shade: manor.floor)
+    sep = n.node("ShaderNodeSeparateColor")
+    n.nt.links.new(vc.outputs["Color"], sep.inputs["Color"])
+    col = n.mix(diff, k.get("tint", [4.6, 3.5, 2.5]), 1.0, "MULTIPLY")
+    col = n.mix(n.mix(col, (0.5, 0.47, 0.44), 1.0, "MULTIPLY"), n.mix(col, (1.5, 1.42, 1.3), 1.0, "MULTIPLY"), sep.outputs["Red"])
+    dry = n.ss(n.noise(0.55, 4.0), 0.5, 0.68)                      # where it has begun to dry, it goes pale and matt
+    col = n.mix(col, n.mix(col, (1.7, 1.66, 1.6), 1.0, "MULTIPLY"), dry)
+    silt = n.mul(n.ss(n.noise(1.1, 7.0, rough=0.65), 0.52, 0.72), n.ss(n.noise(38.0, 5.0), 0.3, 0.62))
+    col = n.mix(col, (0.17, 0.145, 0.105), n.mul(silt, 0.8))
+    rough = n.add(n.add(0.2, n.mul(n.noise(14.0, 6.0), 0.16)), n.add(n.mul(dry, 0.32), n.mul(silt, 0.4)))
+    grit = n.bump(silt, 0.35, 0.002, n.normal(wn, 0.55))
+    return n.shader(out, col, rough, grit)
+
+
+def marble(n, out, k):
+    """A polished stone: two sets of veins, warped, one broad and one fine."""
+    c, v = k.get("color", [0.1, 0.02, 0.018]), k.get("vein", [0.62, 0.55, 0.48])
+    warp = n.node("ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value, warp.inputs["Detail"].default_value = k.get("scale", 2.6), 7.0
+    tc = n.node("ShaderNodeTexCoord")
+    n.nt.links.new(tc.outputs["Object"] if k.get("local") else n.P, warp.inputs["Vector"])
+    f1 = n.math("ABSOLUTE", n.sub(warp.outputs["Fac"], 0.5))
+    f2 = n.math("ABSOLUTE", n.sub(n.noise(k.get("scale", 2.6) * 3.1, 8.0), 0.5))
+    veins = n.math("MAXIMUM", n.mul(n.ss(f1, 0.022, 0.0), 0.85), n.mul(n.ss(f2, 0.012, 0.0), 0.45))
+    cloud = n.noise(1.3, 5.0)
+    col = n.mix([x * 0.55 for x in c], [min(1, x * 1.45) for x in c], cloud)
+    col = n.mix(col, v, n.mul(veins, k.get("veins", 0.8)))
+    rough = n.add(k.get("rough", 0.12), n.mul(n.noise(18.0, 6.0), 0.14))
+    return n.shader(out, col, rough)
+
+
+def delft(n, out, k):
+    """Tiles 13 cm square, sixteen drawings laid at random (each tile picks its own from the sheet), the
+    joints lime mortar gone grey."""
+    size = k.get("size", 0.13)
+    tc = n.node("ShaderNodeTexCoord")
+    vm = n.node("ShaderNodeVectorMath", operation="SCALE")
+    n.nt.links.new(tc.outputs["UV"], vm.inputs[0])
+    vm.inputs["Scale"].default_value = 1 / size
+    fl = n.node("ShaderNodeVectorMath", operation="FLOOR")
+    fr = n.node("ShaderNodeVectorMath", operation="FRACTION")
+    n.nt.links.new(vm.outputs["Vector"], fl.inputs[0])
+    n.nt.links.new(vm.outputs["Vector"], fr.inputs[0])
+    wn = n.node("ShaderNodeTexWhiteNoise", noise_dimensions="3D")
+    n.nt.links.new(fl.outputs["Vector"], wn.inputs["Vector"])
+    pick = n.math("FLOOR", n.mul(wn.outputs["Value"], 15.999))
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(fr.outputs["Vector"], sep.inputs[0])
+    joint = 0.018
+    def inner(s): return n.math("DIVIDE", n.sub(s, joint), 1 - 2 * joint, True)
+    comb = n.node("ShaderNodeCombineXYZ")
+    n.nt.links.new(n.mul(n.add(n.math("MODULO", pick, 4.0), n.mul(n.add(inner(sep.outputs["X"]), 0.004), 0.992)), 0.25), comb.inputs["X"])
+    n.nt.links.new(n.mul(n.add(n.math("FLOOR", n.math("DIVIDE", pick, 4.0)), n.mul(n.add(inner(sep.outputs["Y"]), 0.004), 0.992)), 0.25), comb.inputs["Y"])
+    col = n.image(ART / "delft.png", comb.outputs["Vector"], True, "Linear")
+    edge = n.math("MINIMUM", n.math("MINIMUM", sep.outputs["X"], n.sub(1.0, sep.outputs["X"])),
+                  n.math("MINIMUM", sep.outputs["Y"], n.sub(1.0, sep.outputs["Y"])))
+    mort = n.ss(edge, joint + 0.006, joint - 0.006)
+    chip = n.ss(n.add(n.mul(n.noise(40.0, 4.0), 0.06), n.mul(edge, -1.0)), 0.004, 0.014)
+    col = n.mix(col, (0.93, 0.92, 0.88), n.mul(wn.outputs["Value"], 0.25), "MULTIPLY")
+    col = n.mix(col, (0.32, 0.22, 0.15), n.mul(chip, 0.75))
+    col = n.mix(col, (0.2, 0.185, 0.16), mort)
+    rough = n.add(n.add(0.1, n.mul(mort, 0.7)), n.mul(n.noise(9.0, 5.0), 0.1))
+    tilt = n.mul(n.sub(wn.outputs["Value"], 0.5), 0.0)
+    return n.shader(out, col, rough, n.bump(n.add(n.mul(mort, -1.0), tilt), 0.5, 0.003), **{"Coat Weight": 0.3, "Coat Roughness": 0.05})
+
+
+def picture(n, out, k):
+    col = n.image(ART / f"{k['image']}.png", n.uv(), ext="EXTEND")
+    h = n.grey(col)
+    return n.shader(out, n.mix(col, [k.get("value", 1.0)] * 3, 1.0, "MULTIPLY"), 0.3, n.bump(h, 0.25, 0.002), **{"Coat Weight": 0.35, "Coat Roughness": 0.12})
+
+
+def film(n, out, k):
+    """Standing water a few millimetres deep: you see the floor through it from above and the room in it
+    from low down. (Fresnel by hand over a tinted clear layer, so light still reaches the boards.)"""
+    nt = n.nt
+    rip = n.add(n.mul(n.noise(2.6, 3.0), 1.0), n.mul(n.noise(11.0, 3.0), 0.22))
+    nrm = n.bump(rip, k.get("ripple", 0.05), 0.02)
+    fr = n.node("ShaderNodeFresnel")
+    fr.inputs["IOR"].default_value = 1.36
+    nt.links.new(nrm, fr.inputs["Normal"])
+    gl = n.node("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.012
+    nt.links.new(nrm, gl.inputs["Normal"])
+    scum = n.ss(n.noise(1.7, 8.0, rough=0.7), 0.6, 0.78)           # an oily skin and floating dust, in rafts
+    tr = n.node("ShaderNodeBsdfTransparent")
+    n.put(k.get("tint", [0.86, 0.82, 0.7]), tr.inputs["Color"])
+    df = n.node("ShaderNodeBsdfDiffuse")
+    df.inputs["Color"].default_value = (0.13, 0.12, 0.095, 1)
+    m0, m1 = n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
+    nt.links.new(n.mul(scum, 0.3), m0.inputs[0])
+    nt.links.new(tr.outputs[0], m0.inputs[1])
+    nt.links.new(df.outputs[0], m0.inputs[2])
+    nt.links.new(fr.outputs[0], m1.inputs[0])
+    nt.links.new(m0.outputs[0], m1.inputs[1])
+    nt.links.new(gl.outputs[0], m1.inputs[2])
+    nt.links.new(m1.outputs[0], out.inputs["Surface"])
+    return m1
+
+
+def shade(n, out, k):
+    """Silk over a bulb: brightest at the bulb's height, the pleats a little darker, going dim to the rims."""
+    c, s = k.get("color", [1.0, 0.62, 0.3]), k.get("strength", 6.0)
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    mid = n.math("ABSOLUTE", n.sub(sep.outputs["Z"], 0.45))
+    fall = n.add(0.35, n.mul(n.ss(mid, 0.55, 0.0), 0.65))
+    e = n.node("ShaderNodeEmission")
+    n.put(c, e.inputs["Color"])
+    n.nt.links.new(n.mul(fall, s), e.inputs["Strength"])
+    d = n.node("ShaderNodeBsdfDiffuse")
+    d.inputs["Color"].default_value = (0.6, 0.5, 0.36, 1)
+    a = n.node("ShaderNodeAddShader")
+    n.nt.links.new(e.outputs[0], a.inputs[0])
+    n.nt.links.new(d.outputs[0], a.inputs[1])
+    n.nt.links.new(a.outputs[0], out.inputs["Surface"])
+    return a
+
+
+def pane(n, out, k):
+    """Old window glass: clear, a little wavy, rain running down the outside, dirt in the corners. (A
+    clear layer and a mirror by Fresnel: light comes through it, which refracting glass wouldn't let it.)"""
+    nt = n.nt
+    drops = n.ss(n.noise(95.0, 2.0, stretch=(1, 1, 0.45)), 0.6, 0.72)
+    runs = n.mul(n.ss(n.noise(60.0, 2.0, stretch=(1, 1, 0.03)), 0.6, 0.68), n.ss(n.noise(3.0, 2.0), 0.45, 0.6))
+    wet = n.math("MAXIMUM", drops, runs)
+    nrm = n.bump(n.add(n.mul(n.noise(3.0, 2.0), 1.2), n.mul(wet, 0.25)), 0.35, 0.004)
+    fr = n.node("ShaderNodeFresnel")
+    fr.inputs["IOR"].default_value = 1.5
+    nt.links.new(nrm, fr.inputs["Normal"])
+    gl = n.node("ShaderNodeBsdfGlossy")
+    gl.inputs["Roughness"].default_value = 0.02
+    nt.links.new(nrm, gl.inputs["Normal"])
+    tr = n.node("ShaderNodeBsdfTransparent")
+    tr.inputs["Color"].default_value = (0.86, 0.9, 0.9, 1)
+    bend = n.node("ShaderNodeBsdfRefraction")   # a drop is a little lens
+    bend.inputs["IOR"].default_value = 1.2
+    nt.links.new(nrm, bend.inputs["Normal"])
+    lp = n.node("ShaderNodeLightPath")
+    m0, m1 = n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
+    nt.links.new(n.mul(n.mul(wet, 0.8), lp.outputs["Is Camera Ray"]), m0.inputs[0])
+    nt.links.new(tr.outputs[0], m0.inputs[1])
+    nt.links.new(bend.outputs[0], m0.inputs[2])
+    nt.links.new(fr.outputs[0], m1.inputs[0])
+    nt.links.new(m0.outputs[0], m1.inputs[1])
+    nt.links.new(gl.outputs[0], m1.inputs[2])
+    nt.links.new(m1.outputs[0], out.inputs["Surface"])
+    return m1
+
+
+def letter(n, out, k):
+    """A written or printed sheet, the ink run: lines of "words", stained (UVs 0..1 on the sheet)."""
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["UV"], sep.inputs[0])
+    u, v = sep.outputs["X"], sep.outputs["Y"]
+    row = n.math("FRACT", n.mul(u, 26.0))
+    line = n.mul(n.ss(row, 0.3, 0.42), n.ss(row, 0.78, 0.66))
+    word = n.ss(n.noise(34.0, 1.0, vec=tc.outputs["UV"], stretch=(26 / 34, 1, 1)), 0.42, 0.5)
+    edge = n.mul(n.mul(n.ss(v, 0.1, 0.12), n.ss(v, 0.92, 0.88)), n.mul(n.ss(u, 0.1, 0.11), n.ss(u, 0.86, 0.85)))
+    ink = n.mul(n.mul(line, word), n.mul(edge, n.ss(n.noise(4.0, 4.0), 0.62, 0.42)))
+    base = n.mix((0.3, 0.27, 0.2), (0.15, 0.12, 0.075), n.ss(n.noise(5.0, 6.0), 0.42, 0.7))
+    return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
+
+
+RECIPES = {f.__name__: f for f in (paint, damask, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter)}
+# How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
+WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "velvet": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
+        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}}
+
+
+def build(nt, out, key):
+    return RECIPES[key["manor"]](Net(nt), out, key)

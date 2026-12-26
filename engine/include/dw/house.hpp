@@ -28,6 +28,7 @@ struct Doorway {
     float height = 2.1f;
     bool hinge_at_a = true;             // the leaf turns on the (ax, az) end
     bool live = false;                  // the game hangs and swings its leaf (else the picture shows it shut)
+    bool manor = false;                 // the canal house's painted, panelled leaf
     bool grate = false;                 // an iron gate: bars, not boards (sight and shots pass through it shut)
     bool glass = false;                 // a shop's glass door: a frame round one pane (seen through shut)
     bool passage = false;               // an open way through (a street running on into the next): no leaf at all

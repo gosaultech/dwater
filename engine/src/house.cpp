@@ -83,6 +83,7 @@ std::vector<Doorway> doorways(const std::vector<RoomSpec>& rooms) {
             d.live = d.b >= 0 || (da && !da->target_room.empty());
             auto styled = [&](const char* s) { return o.style == s || (d.b >= 0 && rooms[size_t(d.b)].openings[size_t(d.open_b)].style == s); };
             d.grate = styled("grate");
+            d.manor = styled("manor");
             d.glass = styled("glass");
             d.passage = o.kind == "passage";
             d.live = d.live || (d.passage && d.b >= 0);

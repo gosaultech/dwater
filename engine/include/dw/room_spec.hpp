@@ -16,7 +16,8 @@ namespace dw {
 struct V3 { float x = 0, y = 0, z = 0; };
 struct Shot { std::string id; V3 pos, look_at; float fov = 55; Rect2 zone{}; int priority = 0; };
 struct Spawn { V3 pos; float yaw = 0; };
-struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false; };
+struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false;
+    float shadow = 1; };   // how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1)
 // Something alive over the painting (dw/fxlive.hpp): "fire", "smoke", "sparks", "strobe" (a beacon),
 // "flicker" (a failing light). size: a fire's or smoke's width (m); radius: how far its light reaches;
 // amount: how much a flicker dims; rate: a beacon's turns a second; every: seconds between bursts.
@@ -41,7 +42,7 @@ struct Interactable {
 struct Opening {
     std::string side, kind, hinge;   // hinge: "left" / "right" as seen from inside this room (doors)
     float center = 0, width = 1, height = 2, sill = 0;
-    std::string style;               // a door's leaf: "" wood, "grate" iron bars (you see through it)
+    std::string style;               // a door's leaf: "" wood, "grate" iron bars (you see through it), "glass" a shop's, "manor" painted panels
 };
 
 struct RoomSpec {
@@ -59,6 +60,8 @@ struct RoomSpec {
     int floor = 0;                 // which storey it's on ("storey": 0 the ground floor, -1 a cellar): for the map
     float origin_x = 0, origin_z = 0;   // where the room's corner lies in the house ("origin": [x, z])
     bool has_origin = false;
+    float flood = 0;               // m: how high the water stood on everything (0: never)
+    float film = -1;               // m: water lying on the floor ("manor": {"water": level}), mirrored (game_mirror.cpp); below 0: none
     bool rain = false;             // out under the sky ("outdoor", unless its "rain": false)
     std::vector<Opening> openings;
     std::vector<Obb2> colliders;   // walls (with gaps at the doors) + solid props, on the floor plane

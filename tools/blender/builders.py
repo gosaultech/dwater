@@ -195,6 +195,9 @@ RUST = (0.28, 0.12, 0.05)
 def weather(m, key):
     """Rounded edges (a render-time bevel) and the city's wear (_wear)."""
     k = key if isinstance(key, dict) else {}
+    if "manor" in k:
+        import manor_mats
+        k = {**manor_mats.WEAR.get(k["manor"], {}), **k}
     if (isinstance(key, str) and key in _DRY) or "emit" in k or "room" in k:
         return
     nt = m.node_tree
@@ -485,6 +488,10 @@ def build_shell(spec):
                 if (side, k) in spec.get("_stairs", set()) and op.get("kind") == "door":
                     kit.stair_stub(spec, side, op)
         return
+    if spec.get("style") == "manor":   # the canal house: panelled, sashed and planked (manor.py)
+        import manor
+        manor.shell(spec)
+        return
     mats = spec["materials"]
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
     h, t = spec["height"], WALL_T
@@ -699,6 +706,7 @@ def build_prop(p, room_h):
     import ruin  # noqa: F401  (the catastrophe's: paint on the walls, boards, the dead, the silt)
     import vehicles  # noqa: F401  (cars, vans and trams lofted and smoothed: replaces aftermath's and city's boxes)
     import licensed  # noqa: F401  (licensed models from the ledger: cars, vans, bins, barriers; the "licensed" prop)
+    import manor_props  # noqa: F401  (the canal house's furniture)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     if t in kit.PROPS:   # the detailed kit: sofas, kasten, the marble mantel, models...
         return kit.build_prop(p, room_h)

@@ -12,6 +12,7 @@ extern const char* GLOW_FS;    // and a lamp's halo
 extern const char* BLOB_FS;
 extern const char* POST_FS;
 extern const char* RAIN_FS;
+extern const char* MIRROR_FS;
 extern const char* SPLASH_FS;
 }  // namespace dw::shaders
 #endif

@@ -653,7 +653,7 @@ float castShadow(sampler2D sm, mat4 vp, vec4 L, vec3 P, vec3 N) {
     vec3 toL = L.xyz - P;
     float dist = length(toL);
     float facing = min(1.0, abs(dot(N, toL / dist)) * 1.6);   // how squarely this surface faces the light
-    return occluded(sm, vp, L.xyz, P) * facing * min(1.0, 2.2 / (1.0 + dist * dist * 0.35)) * L.w;
+    return occluded(sm, vp, L.xyz, P) * facing * min(1.0, 2.2 * L.w / (1.0 + dist * dist * 0.35));
 }
 void main() {
     vec3 col = texture(texture0, fragTexCoord).rgb;
@@ -786,6 +786,45 @@ void main() {
     c *= 1.0 - v * 0.6;                                           // vignette
     c += (h(floor(fragTexCoord * u_res) + floor(u_time * 24.0) * vec2(17.0, 31.0)) - 0.5) * 0.028;   // grain
     finalColor = vec4(c, 1.0);
+})";
+
+// The characters' reflections in standing water (game_mirror.cpp): texture0 is the depth plate, whose
+// blue channel is the water; u_mirror the characters drawn upside down below it.
+const char* MIRROR_FS = R"(#version 330
+in vec2 fragTexCoord; out vec4 finalColor;
+uniform sampler2D texture0; uniform sampler2D u_mirror;
+uniform vec2 u_screen; uniform mat4 u_invView; uniform vec2 u_tanHalf; uniform float u_depthMax; uniform float u_time;
+uniform vec4 u_feet[4];   // x, z on the floor, m/s, 1 (there is one)
+float n1(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1, 0), vec2(127.1, 311.7)), dot(i + vec2(0, 1), vec2(127.1, 311.7)), dot(i + vec2(1, 1), vec2(127.1, 311.7)))) * 43758.5453);
+    return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y);
+}
+void main() {
+    vec4 pl = texture(texture0, fragTexCoord);
+    if (pl.b < 0.1) discard;
+    float d = (floor(pl.r * 255.0 + 0.5) * 256.0 + floor(pl.g * 255.0 + 0.5)) / 65535.0 * u_depthMax;
+    vec2 ndc = vec2(fragTexCoord.x * 2.0 - 1.0, 1.0 - fragTexCoord.y * 2.0);
+    vec3 P = (u_invView * vec4(ndc.x * d * u_tanHalf.x, ndc.y * d * u_tanHalf.y, -d, 1.0)).xyz;
+    vec3 cam = (u_invView * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 V = normalize(cam - P);
+    vec2 slope = vec2(n1(P.xz * 7.0 + u_time * vec2(0.13, 0.07)), n1(P.zx * 7.0 - u_time * vec2(0.09, 0.12))) - 0.5;   // never quite still
+    slope *= 0.022;
+    for (int i = 0; i < 4; i++) {   // the rings each of them sends out, stronger the faster they wade
+        if (u_feet[i].w < 0.5) continue;
+        vec2 r = P.xz - u_feet[i].xy;
+        float l = length(r);
+        float k = (0.006 + 0.03 * min(u_feet[i].z, 3.0)) * exp(-l * 2.2);
+        slope += r / max(l, 0.05) * sin(l * 34.0 - u_time * 9.0) * k;
+    }
+    vec2 uv = gl_FragCoord.xy / u_screen + slope * vec2(1.0, 2.2) / max(d * 0.35, 0.4);
+    vec4 c = vec4(0.0);   // softer up and down than across, as water smears a reflection
+    for (int k = -2; k <= 2; k++) c += texture(u_mirror, uv + vec2(0.0, float(k) * 0.0022));
+    c /= 5.0;
+    if (c.a <= 0.003) discard;
+    float F = 0.02 + 0.98 * pow(1.0 - clamp(V.y, 0.0, 1.0), 5.0);
+    float k = clamp(0.3 + 1.5 * F, 0.0, 0.85) * c.a * pl.b;
+    finalColor = vec4(c.rgb / max(c.a, 1e-3) * vec3(0.78, 0.8, 0.76), k);
 })";
 
 // Rain: one sheet of falling streaks (dw/rain.hpp), its texture coordinates in metres (across the

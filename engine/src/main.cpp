@@ -58,7 +58,7 @@
 #include "game.hpp"
 
 int main(int argc, char** argv) {
-    std::string doors, capture, sheet, only, view, view_png, room = "gang", still, still_png, shot, walk, clip, clip_out, shoot, wander;
+    std::string doors, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, shot, walk, clip, clip_out, shoot, wander;
     long max_frames = -1;
     bool chose_room = false;
     for (int i = 1; i + 1 < argc; ++i) {
@@ -74,6 +74,7 @@ int main(int argc, char** argv) {
         else if (a == "--room") { room = argv[++i]; chose_room = true; }
         else if (a == "--still" && i + 2 < argc) { still = argv[++i]; still_png = argv[++i]; }
         else if (a == "--clip" && i + 2 < argc) { clip = argv[++i]; clip_out = argv[++i]; }
+        else if (a == "--cast") cast = argv[++i];   // (who else is in a still: "aim;drowned:x,z,yaw,who")
         else if (a == "--shot") shot = argv[++i];
         else if (a == "--frames") max_frames = std::stol(argv[++i]);
     }
@@ -214,6 +215,7 @@ int main(int argc, char** argv) {
         float x = 0, z = 0, yaw = 0;
         if (std::sscanf(still.c_str(), "%f,%f,%f", &x, &z, &yaw) == 3) {
             game.pose_still(x, z, yaw, shot);
+            if (!cast.empty()) game.cast_still(cast);
             for (int warm = 0; warm < 2; ++warm) {
                 game.render();
                 BeginDrawing();

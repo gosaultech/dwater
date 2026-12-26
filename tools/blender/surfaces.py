@@ -433,6 +433,9 @@ def stripes(nt, out, ref):
 
 
 def build(nt, out, key):
+    if isinstance(key, dict) and "manor" in key:   # the canal house's own (paint, damask, wet planks...)
+        import manor_mats
+        return manor_mats.build(nt, out, key)
     if isinstance(key, str) or "ph" in key:
         return pbr(nt, out, key)
     if "room" in key:

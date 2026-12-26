@@ -9,6 +9,7 @@
 #include <rlgl.h>
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include <vector>
 #include <cstdio>
 #include <cstdlib>
@@ -107,6 +108,7 @@ bool Game::init(const std::string& room_id) {
     scene_ = LoadRenderTexture(W, H);
     l_rScene_ = GetShaderLocation(rain_sh_, "u_scene");
     init_shadows();
+    init_mirror();
     near_ = float(rlGetCullDistanceNear());
     far_ = float(rlGetCullDistanceFar());
     sfx_.init(root + "/game/assets/audio");   // quietly does nothing without an audio device
@@ -144,6 +146,7 @@ void Game::shutdown() {
     UnloadShader(plate_); UnloadShader(char_); UnloadShader(blob_); UnloadShader(post_); UnloadShader(rain_sh_); UnloadShader(splash_sh_);
     UnloadRenderTexture(rt_);
     UnloadRenderTexture(scene_);
+    unload_mirror();
     for (auto& sm : shadows_) {
         rlUnloadTexture(sm.rt.depth.id);
         rlUnloadTexture(sm.rt.texture.id);
@@ -323,7 +326,8 @@ void Game::bind_shadows() {
         const Vector4 p = sm.light >= 0 ? light_pos_[sm.light] : Vector4{0, 0, 0, 0};
         // A room lamp's shadow darkens the painting (the lamp is painted in); the flash's and the
         // flashlight's hold back the light they add instead.
-        pl[k] = {p.x, p.y, p.z, sm.light >= 0 && sm.dyn < 0 ? 1.0f : 0.0f};
+        const float hard = sm.light >= 0 && sm.light < int(spec_.lights.size()) ? spec_.lights[size_t(sm.light)].shadow : 1.0f;
+        pl[k] = {p.x, p.y, p.z, sm.light >= 0 && sm.dyn < 0 ? hard : 0.0f};
         if (sm.dyn >= 0) dyn_map[sm.dyn] = k;
         SetShaderValueMatrix(char_, l_shVP_[k], sm.vp);
         SetShaderValueMatrix(plate_, l_pShVP_[k], sm.vp);
@@ -1459,6 +1463,35 @@ void Game::pose_still(float x, float z, float yaw_deg, const std::string& shot) 
     update_view(0);
 }
 
+void Game::cast_still(const std::string& cast) {
+    constexpr float DT = 1.0f / 60;
+    size_t next = 0;
+    std::stringstream list(cast);
+    for (std::string who; std::getline(list, who, ';');) {
+        if (who == "aim") { player_.pose = Pose::Aim; continue; }
+        float x = 0, z = 0, yaw = 0;
+        int variant = 0, pose = int(Pose::Shamble);
+        if (std::sscanf(who.c_str(), "drowned:%f,%f,%f,%d,%d", &x, &z, &yaw, &variant, &pose) < 3 || next >= enemies_.size()) {
+            TraceLog(LOG_ERROR, "still: nobody for '%s'", who.c_str());
+            continue;
+        }
+        Enemy& e = enemies_[next++];
+        if (e.variant != variant) {
+            e.body.unload();
+            e.variant = variant;
+            e.body = Character::make(Kind::Drowned, variant);
+        }
+        e.active = true;
+        e.submerged = e.lying = false;
+        e.a = {x, z, yaw * DEG2RAD};
+        e.a.pose = Pose(pose);
+        e.a.speed = 0.6f;
+    }
+    for (int f = 0; f < 90; ++f) { time_ += DT; animate(DT); }
+    upload_lights();
+    update_view(0);
+}
+
 std::string Game::where() const {
     return spec_.id + " shot " + shot_ + " at " + std::to_string(player_.x) + "," + std::to_string(player_.z) + " heading " +
            std::to_string(int(std::lround(player_.yaw * RAD2DEG)));
@@ -1815,6 +1848,17 @@ bool Game::gun_view(const std::string& who, const std::string& opts, float orbit
     return ok;
 }
 
+// The room's 3D through the same window as the painting: the camera's frustum, cropped to it.
+void Game::crop_frustum() const {
+    const framing::Frustum fr = framing::frustum(lens(), win_);
+    const double n = rlGetCullDistanceNear();
+    rlDrawRenderBatchActive();
+    rlMatrixMode(RL_PROJECTION);
+    rlLoadIdentity();
+    rlFrustum(fr.l * n, fr.r * n, fr.b * n, fr.t * n, n, rlGetCullDistanceFar());
+    rlMatrixMode(RL_MODELVIEW);
+}
+
 void Game::render() {
     const PlateStore::Pair* cur = current_plate();
     if (title_ || !cur) {   // the title screen's black (or, never expected, his room's plate not loaded)
@@ -1838,6 +1882,7 @@ void Game::render() {
     }
     render_shadows(casters_, gun_lit_);
     bind_shadows();
+    render_mirror();
     SetShaderValueMatrix(plate_, l_pInvView_, MatrixInvert(MatrixLookAt(cam_.position, cam_.target, cam_.up)));
     const float th = std::tan(cam_.fovy * 0.5f * DEG2RAD), tan_half[2] = {th * float(W) / float(H), th};
     SetShaderValue(plate_, l_pTan_, tan_half, SHADER_UNIFORM_VEC2);
@@ -1857,16 +1902,9 @@ void Game::render() {
     const float pw = float(plate.first.width), ph = float(plate.first.height);
     DrawTexturePro(plate.first, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(W), float(H)}, {0, 0}, 0, WHITE);
     EndShaderMode();
+    draw_mirror(plate, {win_.x0() * pw, win_.y0() * ph, win_.h * pw, win_.h * ph}, {0, 0, float(W), float(H)});
     BeginMode3D(cam_);
-    {   // ... and the room's 3D through the same window: the camera's frustum, cropped to it
-        const framing::Frustum fr = framing::frustum(lens(), win_);
-        const double n = rlGetCullDistanceNear();
-        rlDrawRenderBatchActive();
-        rlMatrixMode(RL_PROJECTION);
-        rlLoadIdentity();
-        rlFrustum(fr.l * n, fr.r * n, fr.b * n, fr.t * n, n, rlGetCullDistanceFar());
-        rlMatrixMode(RL_MODELVIEW);
-    }
+    crop_frustum();
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
     rlDisableBackfaceCulling();
     if (peek_ < 0) hero_.draw(char_mat_);   // (peeking, the camera is his eye at the crack)

@@ -194,6 +194,7 @@ def add_light(spec_light, i):
     if kind == "area":
         ld.size = spec_light.get("size", 1.0)
     if kind == "spot":
+        ld.shadow_soft_size = spec_light.get("radius", ld.shadow_soft_size)
         ld.spot_size = math.radians(spec_light.get("spot_angle", 60))
         ld.spot_blend = 0.4
     if "look_at" in spec_light:
@@ -261,8 +262,10 @@ def render_beauty(s, q, path, exposure=0.6, glow=None):
     bpy.ops.render.render(write_still=True)
 
 
-def render_depth(s, path, depth_mat, world_white):
+def render_depth(s, path, depth_mat, world_white, hide=(), bits="16"):
     bloom(s, None)
+    for ob in hide:
+        ob.hide_render = True
     keep_world = s.world
     s.world = world_white
     s.view_layers[0].material_override = depth_mat
@@ -275,19 +278,61 @@ def render_depth(s, path, depth_mat, world_white):
     s.render.dither_intensity = 0.0
     s.render.image_settings.file_format = "PNG"
     s.render.image_settings.color_mode = "BW"
-    s.render.image_settings.color_depth = "16"
+    s.render.image_settings.color_depth = bits
     s.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     s.world = keep_world
     s.view_layers[0].material_override = None
+    for ob in hide:
+        ob.hide_render = False
 
 
-def white_world():
+def air(spec):
+    """The room's own air ("render": {"air": density}): dust and damp that a beam shows up in. A box of
+    it just inside the walls (the whole world's would fog the street too); kept out of the depth pass."""
+    d = spec.get("render", {}).get("air", 0.0)
+    if d <= 0:
+        return None
+    (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
+    ox, oz = house.origin(spec)
+    m = bpy.data.materials.new("air")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    vs = nt.nodes.new("ShaderNodeVolumeScatter")
+    vs.inputs["Density"].default_value, vs.inputs["Anisotropy"].default_value = d, 0.68
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    nt.links.new(vs.outputs[0], out.inputs["Volume"])
+    e = 0.02
+    ob = builders.box_aabb("air", (x0 + ox + e, 0.03, z0 + oz + e), (x1 + ox - e, spec["height"] - e, z1 + oz - e), m)
+    coll = bpy.data.collections.get("room_" + spec["id"])   # (the room's lamps light only what's in its collection)
+    if coll:
+        coll.objects.link(ob)
+    return ob
+
+
+def wet_material():
+    """White where a pixel shows standing water (manor.film marks it by its pass index), black elsewhere."""
+    m = bpy.data.materials.new("wet_override")
+    m.cycles.emission_sampling = "NONE"
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    info, eq, em, out = (nt.nodes.new(k) for k in ("ShaderNodeObjectInfo", "ShaderNodeMath", "ShaderNodeEmission", "ShaderNodeOutputMaterial"))
+    eq.operation = "COMPARE"
+    eq.inputs[1].default_value, eq.inputs[2].default_value = 7.0, 0.1   # (manor.WET_INDEX)
+    nt.links.new(info.outputs["Object Index"], eq.inputs[0])
+    nt.links.new(eq.outputs[0], em.inputs["Color"])
+    nt.links.new(em.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def white_world(level=1.0):
     w = bpy.data.worlds.new("depth_world")
     if w.node_tree is None:
         w.use_nodes = True
     bg = w.node_tree.nodes.get("Background") or w.node_tree.nodes.new("ShaderNodeBackground")
-    bg.inputs["Color"].default_value = (1, 1, 1, 1)
+    bg.inputs["Color"].default_value = (level, level, level, 1)
     bg.inputs["Strength"].default_value = 1.0
     out = w.node_tree.nodes.get("World Output") or w.node_tree.nodes.new("ShaderNodeOutputWorld")
     w.node_tree.links.new(bg.outputs[0], out.inputs["Surface"])
@@ -347,7 +392,11 @@ def build_house(specs, room_id):
     show shut. Shared walls are built half by each room; doorways the game swings are left open.
     In the city, the next districts' streets are built too, to be seen down the street ("_far": their
     shops show a room behind the glass, not the room itself)."""
-    for rid in house.storey_rooms(specs, room_id):
+    import kit
+    skip = {r for r in os.environ.get("DW_SKIP", "").split(",") if r}   # (look development: leave these rooms out)
+    storey = [r for r in house.storey_rooms(specs, room_id) if r == room_id or r not in skip]
+    kit.preload([specs[r] for r in storey])
+    for rid in storey:
         spec = dict(specs[rid])
         spec["_shared"] = house.shared_sides(specs, rid)
         spec["_live"] = house.live_openings(specs, rid)
@@ -396,6 +445,7 @@ def main():
             s.cycles.device = "GPU"
         build_house(specs, room_id)
         dmat, wworld = depth_material(), white_world()
+        haze = air(spec)
         out_dir = Path(a.out) / room_id
         out_dir.mkdir(parents=True, exist_ok=True)
         for shot in shots_of(spec):
@@ -407,7 +457,9 @@ def main():
             if spec.get("outdoor") and glow is not None and "haze" not in glow:   # every street's night air
                 glow = dict(glow, haze=HAZE)
             render_beauty(s, q, out_dir / f"{shot['id']}_color.png", spec.get("render", {}).get("exposure", 0.6), glow)
-            render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld)
+            render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, [haze] if haze else [])
+            if spec.get("manor", {}).get("water") is not None:
+                render_depth(s, out_dir / f"{shot['id']}_wet.png", wet_material(), white_world(0.0), [haze] if haze else [], "8")
             print(f"[render] {room_id}/{shot['id']} {a.quality} {res[0]}x{res[1]} in {time.time() - t0:.1f}s")
 
 

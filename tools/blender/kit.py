@@ -319,15 +319,58 @@ def fireplace_classic(root, p, w, h, d):
     builders.part(root, "embers", (0, 0.145, 0.0), (r * 1.4, 0.02, 0.2), emb)
 
 
+_STOCK = {}    # models imported ahead of the build (preload), never placed themselves
 _MODELS = {}   # a model already imported, by asset and look: its objects, to copy
 _BOUNDS = {}   # and its measured size
 _GROUPS = {}   # and its separate pieces (_pieces), for knocking it over
+
+
+def preload(specs):
+    """Import every scanned model these rooms name while the scene is still empty, and put them by
+    (_import copies from here). An import makes Blender work the whole scene out again: one at a time
+    into a half-built house, that was most of the build."""
+    ids = {p["model"][3:] for s in specs for p in s.get("props", []) if isinstance(p.get("model"), str) and p["model"].startswith("ph:")}
+    for i in sorted(ids - set(_STOCK)):
+        try:
+            a = surfaces.asset(i)
+        except FileNotFoundError:
+            continue   # (it says so when it's placed)
+        if "gltf" not in a:
+            continue
+        before = set(bpy.data.objects)
+        bpy.ops.import_scene.gltf(filepath=str(surfaces.Path(a["_dir"]) / a["gltf"]))
+        objs = [o for o in bpy.data.objects if o not in before]
+        for o in objs:
+            for c in list(o.users_collection):
+                c.objects.unlink(o)
+        _STOCK[i] = objs
+
+
+def _from_stock(objs):
+    """A fresh set of a preloaded model's objects, with meshes and materials of its own (to tint, wet,
+    light up) and its images shared."""
+    mats, copies = {}, {}
+    for o in objs:
+        c = o.copy()
+        if o.data is not None:
+            c.data = o.data.copy()
+            for k, m in enumerate(o.data.materials if hasattr(o.data, "materials") else []):
+                if m is not None:
+                    c.data.materials[k] = mats.setdefault(m, m.copy())
+        bpy.context.scene.collection.objects.link(c)
+        copies[o] = c
+    for o, c in copies.items():
+        c.parent = copies.get(o.parent)
+    return list(copies.values())
 
 
 def _import(a, look):
     """The model's objects: imported once per asset and look, then linked copies (they share the
     meshes and materials: a street of forty café chairs is one chair, forty times)."""
     first = _MODELS.get(look)
+    if first is None and a["id"] in _STOCK:
+        _MODELS[look] = _from_stock(_STOCK[a["id"]])
+        return _MODELS[look], True
     if first is None:
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(surfaces.Path(a["_dir"]) / a["gltf"]))
@@ -346,7 +389,18 @@ def _import(a, look):
     return list(copies.values()), False
 
 
+def _place_of(o):
+    """An object's place in the scene worked out from its parents, without a scene update (which costs
+    a second in a full street)."""
+    m = o.matrix_basis.copy()
+    while o.parent is not None:
+        m = o.parent.matrix_basis @ o.matrix_parent_inverse @ m
+        o = o.parent
+    return m
+
+
 def reset_models():
+    _STOCK.clear()
     _MODELS.clear()
     _BOUNDS.clear()
     _GROUPS.clear()
@@ -401,7 +455,7 @@ def model(root, p, w, h, d):
         return licensed.prop(root, p)
     a = surfaces.asset(ref[3:] if isinstance(ref, str) else ref["ph"])
     import json as _json
-    look = a["id"] + _json.dumps([p.get("tint"), p.get("emit")], sort_keys=True)
+    look = a["id"] + _json.dumps([p.get("tint"), p.get("emit"), p.get("weather")], sort_keys=True)
     new, fresh = _import(a, look)
     for o in new:   # (a copy's parent is still the first one's holder until it's put on its own)
         if o.parent is not None and o.parent not in new:
@@ -417,12 +471,12 @@ def model(root, p, w, h, d):
     else:
         lo = [1e9, 1e9, 1e9]
         hi = [-1e9, -1e9, -1e9]
-        bpy.context.view_layer.update()
         for o in new:
             if o.type != "MESH":
                 continue
+            m = _place_of(o)
             for c in o.bound_box:
-                wc = o.matrix_world @ surfaces_vec(c)
+                wc = m @ surfaces_vec(c)
                 for i in range(3):
                     lo[i], hi[i] = min(lo[i], wc[i]), max(hi[i], wc[i])
         _BOUNDS[look] = (lo, hi)
@@ -475,6 +529,10 @@ def model(root, p, w, h, d):
             for slot in getattr(o, "material_slots", []):
                 if slot.material and glow["match"] in slot.material.name:
                     slot.material = em
+    if p.get("weather") is not None and fresh:   # the water stood round this one too: its own materials get the room's wear
+        for m in {slot.material for o in new for slot in getattr(o, "material_slots", []) if slot.material and slot.material.node_tree}:
+            for b in [n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"]:
+                builders._wear(m.node_tree, b, 0.7 * builders.WEAR, p["weather"])
     tint = p.get("tint")
     if tint and fresh:   # (copies share the first one's materials, already tinted)
         for o in new:
