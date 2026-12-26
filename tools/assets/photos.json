@@ -245,7 +245,7 @@
     ]
   },
   "candy_jars": {
-    "title": "Puestos t\u00edpicos",
+    "title": "Puestos típicos",
     "creator": "gobierno.edomex",
     "license": "by",
     "license_version": "2.0",
@@ -280,6 +280,24 @@
         1.0,
         0.95
       ]
+    ]
+  },
+  "storm_galilee": {
+    "title": "Christ in the Storm on the Sea of Galilee (1633; stolen from the Isabella Stewart Gardner Museum, Boston, in 1990)",
+    "creator": "Rembrandt van Rijn",
+    "license": "pdm",
+    "license_version": "1.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f3/Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg/1920px-Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg",
+    "landing": "https://commons.wikimedia.org/wiki/File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg",
+    "size": [
+      1920,
+      2386
+    ],
+    "panel": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
     ]
   }
 }

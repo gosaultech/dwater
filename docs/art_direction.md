@@ -37,6 +37,11 @@ mud to the waterline.
 - **No maker's badge:** taken off (`strip`) or under a slap of mud (`MUD_ON`).
 - **Look at each one alone first**, under the street's own light: `tools/blender/hero_studio.py`.
 - **Cloth is hung, not modelled:** `tools/art/coats.py` lets a real garment fall.
+- **What floats is mostly leaves** (`tools/blender/wrack.py`): brown, curled, leaf-shaped, with twigs, snapped
+  boards and a few soaked sheets. Bright flat chips read as confetti.
+- **One body, not parts pushed together:** a tree's trunk and limbs are melted into one skin (`street.one_skin`).
+- **The tide mark is dark and broken off in places.** A pale, even stripe at one height glows like a lamp.
+- **A picture people will look at is a real one**, out of copyright, in the photo ledger (the library's Rembrandt).
 - Still to be done when their rooms come up: the older cars, vans, buses, trams, body bags in rows, luggage,
   barriers, stalls and tents.
 

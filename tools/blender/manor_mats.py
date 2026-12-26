@@ -13,7 +13,7 @@
 #   {"manor": "planks"}                                       the wet floor (UVs run along each plank)
 #   {"manor": "marble", "color": ..., "vein": ...}            a polished stone, veined
 #   {"manor": "delft"}                                        tiles 13 cm square, drawn by tools/art/dutch.py
-#   {"manor": "picture", "image": "breach"}                   an oil painting (UVs 0..1)
+#   {"manor": "picture", "image": "breach"}                   an oil painting (UVs 0..1): ours, or a photo's id
 #   {"manor": "film"}                                         standing water, a few millimetres deep
 #   {"manor": "pane"}, {"manor": "letter"}                    old window glass in the rain; a written sheet
 #   {"manor": "shade", "color": ..., "strength": s}           a pleated lampshade, lit from inside
@@ -28,6 +28,7 @@ import surfaces
 
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "pipeline_out" / "assets" / "dutch"
+PHOTOS = REPO / "pipeline_out" / "assets" / "photos"
 
 
 class Net:
@@ -379,7 +380,8 @@ def delft(n, out, k):
 
 
 def picture(n, out, k):
-    col = n.image(ART / f"{k['image']}.png", n.uv(), ext="EXTEND")
+    own = ART / f"{k['image']}.png"        # (painted here, or a real one out of copyright: tools/assets/photos.json)
+    col = n.image(own if own.exists() else PHOTOS / f"{k['image']}.jpg", n.uv(), ext="EXTEND")
     h = n.grey(col)
     return n.shader(out, n.mix(col, [k.get("value", 1.0)] * 3, 1.0, "MULTIPLY"), 0.3, n.bump(h, 0.25, 0.002), **{"Coat Weight": 0.35, "Coat Roughness": 0.12})
 

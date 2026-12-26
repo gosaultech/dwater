@@ -188,7 +188,8 @@ OUTDOOR = False  # under the sky: rain has run down the walls from every ledge
 WEAR = 1.0       # how worn and dirty it all is (the room's "wear")
 DIRT = (0.32, 0.27, 0.21)    # what grime darkens toward
 MUD = (0.24, 0.21, 0.16)     # the flood's silt, wet
-CRUST = (0.52, 0.49, 0.42)   # the dried line the water left at its height
+CRUST = (0.21, 0.19, 0.15)   # silt that dried just under the line
+SCUM = (0.05, 0.043, 0.032)  # the line itself, where the water stood longest
 RUST = (0.28, 0.12, 0.05)
 
 
@@ -284,7 +285,7 @@ def _wear(nt, b, g, k):
         c = rgb.outputs[0]
     c = mix(c, DIRT, _wmath(nt, "MINIMUM", dark, 0.85), "MULTIPLY")
     if FLOOD > 0 and not k.get("dry"):
-        # Below the line, the silt (its edge wavers a little); at the line, a pale crust.
+        # Below the line, the silt (its edge wavers a little).
         wav = _wmath(nt, "ADD", z, _wmath(nt, "MULTIPLY", _wmath(nt, "SUBTRACT", noise(P, 1.3, 3.0), 0.5), 0.09))
         below = _wmath(nt, "SUBTRACT", 1.0, ss(wav, FLOOD - 0.04, FLOOD + 0.01))
         mud = _wmath(nt, "MULTIPLY", below, _wmath(nt, "ADD", 0.45, _wmath(nt, "MULTIPLY", noise(P, 5.0, 8.0), 0.45)))
@@ -301,9 +302,17 @@ def _wear(nt, b, g, k):
             keep = _wmath(nt, "MULTIPLY", base if base is not None else rgh.default_value, _wmath(nt, "SUBTRACT", 1.0, held))
             nt.links.new(_wmath(nt, "ADD", keep, _wmath(nt, "MULTIPLY", held, 0.9)), rgh)
         c = mix(c, MUD, _wmath(nt, "MULTIPLY", mud, min(1.0, 0.92 * WEAR) * k.get("silt", 1.0)))   # ("silt": how much of it a surface holds; gloss paint sheds most)
-        line = _wmath(nt, "SUBTRACT", ss(wav, FLOOD - 0.07, FLOOD - 0.015), ss(wav, FLOOD - 0.015, FLOOD + 0.03))
-        crust = _wmath(nt, "MULTIPLY", _wmath(nt, "MAXIMUM", line, 0.0), wall)
-        c = mix(c, CRUST, _wmath(nt, "MULTIPLY", crust, 0.9 * min(1.0, k.get("silt", 1.0) + 0.35) * k.get("crust", 1.0)))
+        # Where it stood longest: a scummy line, darker than the wall, drawn by an unsteady hand and broken off in
+        # places, with a little dried silt just under it. (A pale even stripe here glowed like a lamp round the room.)
+        wob = _wmath(nt, "ADD", wav, _wmath(nt, "MULTIPLY", _wmath(nt, "SUBTRACT", noise(P, 7.0, 6.0), 0.5), 0.03))
+        broken = ss(noise(P, 2.3, 5.0), 0.4, 0.62)
+        scum = _wmath(nt, "SUBTRACT", ss(wob, FLOOD - 0.03, FLOOD - 0.014), ss(wob, FLOOD - 0.01, FLOOD + 0.006))
+        scum = _wmath(nt, "MULTIPLY", _wmath(nt, "MULTIPLY", _wmath(nt, "MAXIMUM", scum, 0.0), wall), broken)
+        crust = _wmath(nt, "SUBTRACT", ss(wob, FLOOD - 0.1, FLOOD - 0.04), ss(wob, FLOOD - 0.035, FLOOD - 0.015))
+        crust = _wmath(nt, "MULTIPLY", _wmath(nt, "MULTIPLY", _wmath(nt, "MAXIMUM", crust, 0.0), wall), ss(noise(P, 11.0, 8.0), 0.5, 0.75))
+        held = min(1.0, k.get("silt", 1.0) + 0.35) * k.get("crust", 1.0)
+        c = mix(c, CRUST, _wmath(nt, "MULTIPLY", crust, 0.3 * held))
+        c = mix(c, SCUM, _wmath(nt, "MULTIPLY", scum, 0.8 * held))
         # The ground: silt in patches, thickest against whatever stands (a wide ambient occlusion).
         near = node("ShaderNodeAmbientOcclusion", samples=4)
         near.inputs["Distance"].default_value = 1.4
@@ -350,6 +359,9 @@ def material(key):
         if ck not in _MATS:
             m, nt, out = _new_mat(ck[:60])
             surfaces.build(nt, out, key)
+            if isinstance(key, dict) and "spec" in key:     # (how much of a lamp shows on it, edge on: dead leaves and rotten wood hardly any)
+                for b in (n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"):
+                    b.inputs["Specular IOR Level"].default_value = key["spec"]
             weather(m, key)
             _MATS[ck] = m
         return _MATS[ck]
@@ -710,6 +722,8 @@ def build_prop(p, room_h):
     import library_props  # noqa: F401  (its library: the wall of books, the map, the aviary)
     import hero_props  # noqa: F401  (what stands close to the lens: scanned wrecks, sandbags, the city's posts)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
+    import wrack  # noqa: F401  (what floats)
+    kit.PROPS.update(wrack.PROPS)
     kit.PROPS.update(hero_props.PROPS)   # (whatever was imported first, these replace the older kits' by the same names)
     if t in kit.PROPS:   # the detailed kit: sofas, kasten, the marble mantel, models...
         return kit.build_prop(p, room_h)

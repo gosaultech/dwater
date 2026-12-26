@@ -286,23 +286,27 @@ def peel_off(at, p, m, plaster):
     top = [(u0 + w * i / n + 0.012 * noise.noise((i * 0.7, p["u"], 1)), v + h * (0.86 + 0.2 * noise.noise((i * 0.23, p["u"], 5))) * (1 - 0.25 * abs(2 * i / n - 1) ** 3)) for i in range(n + 1)]
     verts = [at(u, v - 0.02, 0.0135) for u, _ in top] + [at(u, t, 0.0135) for u, t in top]
     fab("bare_plaster", verts, [(i, i + 1, n + 2 + i, n + 1 + i) for i in range(n)], plaster)
-    L, k = p["h"] * 0.95, 30
+    L, k, n = p["h"] * 0.95, 40, 48
     vs = []
-    for j in range(k + 1):   # out from the fold, over, and down, curling back toward the wall at its end
+    for j in range(k + 1):   # up off the wall, over the fold, and straight down: wet silk hangs, it doesn't curl
         s = j / k
-        a = math.radians(70) - s ** 0.7 * math.radians(195)
-        if j == 0:
-            y, o = v, 0.016
-        else:
-            y, o = y + math.sin(a) * L / k, o + math.cos(a) * L / k * (1 if s < 0.6 else 0.75)
         for i in range(n + 1):
-            u = u0 + w * i / n
-            ripple = 0.02 * s * math.sin(i * 0.9 + 3 * s) + 0.03 * s * noise.noise((i * 0.3, s * 2, p["u"]))
-            vs.append(at(u + 0.02 * s * noise.noise((s * 3, i * 0.2, 9)), y + 0.05 * s * noise.noise((i * 0.17, 3, p["u"])), max(0.018, o + ripple)))
+            q = i / n - 0.5
+            rag = 1.0 - 0.16 * abs(noise.noise((q * 4, p["u"], 1))) - 0.05 * abs(noise.noise((q * 21, p["u"], 2)))
+            t = s * L * rag
+            over = 0.05 + 0.02 * noise.noise((q * 2.5, p["u"], 4))                # (how far it stands off at the fold)
+            if t < 0.12:
+                y, o = v + 0.045 * math.sin(t / 0.12 * math.pi), 0.016 + over * (1 - math.cos(t / 0.12 * math.pi)) / 2
+            else:
+                y, o = v - (t - 0.12), 0.016 + over
+            slack = min(1.0, t / 0.35)
+            fold = math.sin(q * math.tau * (w / 0.13) + 1.6 * noise.noise((q * 2, t * 1.5, p["u"])))
+            o += slack * (0.014 * fold + 0.022 * noise.noise((q * 3, t * 2.2, p["u"] + 7)))
+            u = p["u"] + q * w * (1 - 0.16 * slack) + 0.05 * slack * t * noise.noise((p["u"], 1, 2)) * 2 + 0.006 * math.cos(q * math.tau * (w / 0.065))
+            vs.append(at(u, y, max(0.018, o)))
     c = n + 1
-    ob = fab("peeled", vs, [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(k) for i in range(n)], p.get("back", {"manor": "velvet", "color": [0.11, 0.095, 0.07]}), None, 80)
-    sol = ob.modifiers.new("thick", "SOLIDIFY")
-    sol.thickness = 0.0015
+    fab("peeled", vs, [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(k) for i in range(n)],
+        p.get("back", {"ph": "rough_linen", "mono": 1.0, "tint": [0.13, 0.11, 0.08], "bevel": 0.0, "grime": 0.7, "dry": True}), None, 180)
 
 
 def sash(at, a, b, lo, hi, deep, cfg, op):

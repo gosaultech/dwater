@@ -383,18 +383,8 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
             z = d0 - 0.03
             teeth += [(x - 0.07, y, z), (x + 0.07, y, z), (x + t.uniform(-0.05, 0.05), y + k * t.uniform(0.1, 0.38), z)]
         kit.mesh("shards", teeth, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(9)], glass, root)
-        if wreck < RUIN * 0.45:
-            import manor
-            c0, L = u0 + 0.1, t.uniform(1.0, 1.9)
-            vs = []
-            for j in range(15):
-                q = j / 14
-                for i in range(13):
-                    a = i / 12
-                    vs.append((c0 + a * (u1 - u0) * 0.45 + 0.25 * q * q * math.sin(L * 9) + 0.03 * math.sin(a * 19 + q * 4), v0 + 0.35 * (1 - q * 6) if q < 1 / 6 else v0 + 0.02 - (q - 1 / 6) * L,
-                               (-0.12 + 0.2 * q * 6) if q < 1 / 6 else 0.1 + 0.05 * math.sin(a * 22 + q * 3)))
-            manor.fab("blown_curtain", vs, [(j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, (j + 1) * 13 + i) for j in range(14) for i in range(12)],
-                      {"ph": "rough_linen", "mono": 1.0, "tint": [0.42, 0.4, 0.36], "bevel": 0.0}, root, 180)
+        if wreck < RUIN * 0.28:
+            lost_curtain(root, u0, u1, v0, t)
         lit = 0.0
     else:
         lbox(root, "glass", (u0, v0, d0 - 0.032), (u1, v1, d0 - 0.028), glass)
@@ -413,6 +403,37 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
         sw = (u1 - u0) / 2
         for a in (u0 - sw - 0.03, u1 + 0.03):
             lbox(root, "shutter", (a, v0, 0.0), (a + sw, v1, 0.04), sm)
+
+
+def lost_curtain(root, u0, u1, v0, r):
+    """A curtain the wind took out through the broken window: gathered where it drags over the sill, then
+    hanging soaked against the brick in deep folds, its hem in rags."""
+    import manor
+    from mathutils import noise
+    n, k, L = 72, 44, r.uniform(0.9, 1.8)
+    mid, W, folds, ph, lean = u0 + (u1 - u0) * r.uniform(0.3, 0.7), (u1 - u0) * r.uniform(0.3, 0.42), r.randint(6, 9), r.random() * 60, r.uniform(-0.22, 0.22)
+    vs, hole = [], set()
+    for j in range(k + 1):
+        q = j / k
+        for i in range(n + 1):
+            a = i / n - 0.5
+            rag = 1.0 - 0.3 * abs(noise.noise((a * 5, ph, 1))) - 0.12 * abs(noise.noise((a * 23, ph, 2)))
+            s = q * (L * rag + 0.5)                                          # how far down the cloth, from inside the room
+            if s < 0.42:                                                     # up from inside, to the sill
+                y, z = v0 + 0.3 * (1 - s / 0.42) ** 1.6 + 0.015, -0.2 + 0.3 * (s / 0.42)
+            else:
+                y, z = v0 + 0.015 - (s - 0.42), 0.1 + 0.03 * math.exp(-(s - 0.42) * 6)
+            pinch = 0.42 + 0.58 * min(1.0, abs(s - 0.42) / 0.75) ** 0.8      # drawn together on the sill, opening below
+            fold = math.sin(a * math.tau * folds + 1.3 * noise.noise((a * 3, s * 1.2, ph)))
+            z += (0.016 + 0.03 * min(1.0, max(0.0, s - 0.3))) * fold + 0.02 * noise.noise((a * 4, s * 2.5, ph + 5))
+            x = mid + a * W * pinch + 0.012 * math.cos(a * math.tau * folds * 2) + lean * max(0.0, s - 0.42) ** 1.4 + 0.03 * noise.noise((s * 1.6, ph, 3))
+            vs.append((x, y, max(z, 0.022) if s > 0.42 else z))
+            if q > 0.5 and noise.noise((a * 9, s * 3.4, ph + 20)) > 0.5:     # torn through here and there
+                hole.add((j, i))
+    c = n + 1
+    faces = [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(k) for i in range(n) if (j, i) not in hole]
+    tone = r.choice([[0.2, 0.18, 0.145], [0.13, 0.05, 0.035], [0.07, 0.085, 0.06], [0.16, 0.13, 0.09]])
+    manor.fab("lost_curtain", vs, faces, {"ph": "rough_linen", "mono": 1.0, "tint": tone, "bevel": 0.0, "grime": 0.8, "dry": True}, root, 180)
 
 
 def front_door(root, door, stoop, trim, stone, glass, rng, lit):
@@ -839,28 +860,106 @@ def bike(root, p, w, h, d):
         lbox(root, "crate", (0.42, 0.88, -0.18), (0.78, 1.15, 0.18), M({"ph": "dark_wood", "tint": [0.6, 0.5, 0.4]}))
 
 
+def trunk(acc, pts, r, seed):
+    """A tree's trunk through pts as one body: swelling into its roots at the foot, ribbed, never quite round."""
+    seg, rings = 28, 36
+    verts, faces = [], []
+    for j in range(rings + 1):
+        t = j / rings * (len(pts) - 1)
+        i = min(int(t), len(pts) - 2)
+        q = t - i
+        a, b, c, e = pts[max(0, i - 1)], pts[i], pts[i + 1], pts[min(len(pts) - 1, i + 2)]   # (a Catmull-Rom curve: no elbows)
+        x, y, z = (0.5 * (2 * b[k] + (c[k] - a[k]) * q + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * q * q + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * q ** 3) for k in range(3))
+        foot = math.exp(-max(0.0, y) / 0.32)
+        for k in range(seg):
+            ang = 2 * math.pi * k / seg
+            lobe = 0.5 + 0.5 * math.sin(ang * 5 + seed + 0.6 * math.sin(ang * 2 + seed))
+            R = r * (1 - 0.36 * j / rings) * (1 + foot * (0.16 + 0.55 * lobe) + 0.05 * math.sin(ang * 3 + seed + y * 0.7) + 0.025 * math.sin(ang * 7 + y * 1.9))
+            verts.append((x + R * math.cos(ang), y, z + R * math.sin(ang)))
+    n = len(acc.v)
+    faces = [(j * seg + k, j * seg + (k + 1) % seg, (j + 1) * seg + (k + 1) % seg, (j + 1) * seg + k) for j in range(rings) for k in range(seg)]
+    faces += [tuple(range(seg))[::-1], tuple(range(rings * seg, (rings + 1) * seg))]
+    acc.v += verts
+    acc.f += [tuple(i + n for i in f) for f in faces]
+
+
+def one_skin(ob, bones, voxel=0.03):
+    """Trunk and limbs melted into one skin, so a fork is a crotch and not pipes through each other; the bark
+    wrapped round whichever limb is nearest, its grain along it."""
+    import numpy as np
+    for kind, name, k in (("REMESH", "melt", {"mode": "VOXEL", "voxel_size": voxel}), ("SMOOTH", "grown", {"factor": 0.5, "iterations": 7})):
+        mod = ob.modifiers.new(name, kind)
+        for a, v in k.items():
+            setattr(mod, a, v)
+    dg = bpy.context.evaluated_depsgraph_get()
+    dg.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+    ob.modifiers.clear()
+    ob.data = me
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    A, B, R = (np.array([g2b(q[i]) if i < 2 else (q[2],) * 3 for q in bones], dtype=np.float64) for i in range(3))
+    D = B - A
+    ln = np.linalg.norm(D, axis=1)
+    D /= ln[:, None]
+    side = np.cross(D, np.where(np.abs(D[:, 1:2]) < 0.9, [[0.0, 1.0, 0.0]], [[1.0, 0.0, 0.0]]))
+    side /= np.linalg.norm(side, axis=1)[:, None]
+    up = np.cross(D, side)
+    co = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3)
+    n = len(me.polygons)
+    mid = np.empty(n * 3)
+    me.polygons.foreach_get("center", mid)
+    mid = mid.reshape(-1, 3)
+    best, near = np.zeros(n, int), np.full(n, 1e9)
+    for i in range(len(bones)):
+        t = np.clip((mid - A[i]) @ D[i], 0, ln[i])
+        far = np.linalg.norm(mid - A[i] - t[:, None] * D[i], axis=1) - R[i, 0]
+        hit = far < near
+        best[hit], near[hit] = i, far[hit]
+    loops, start, total = np.empty(len(me.loops), int), np.empty(n, int), np.empty(n, int)
+    me.loops.foreach_get("vertex_index", loops)
+    me.polygons.foreach_get("loop_start", start)
+    me.polygons.foreach_get("loop_total", total)
+    face = np.repeat(np.arange(n), total)          # (faces own their loops in order)
+    b = best[face]
+    def around(q, b):
+        v = q - A[b]
+        return np.arctan2((v * up[b]).sum(1), (v * side[b]).sum(1)), (v * D[b]).sum(1)
+    a0, _ = around(mid[face], b)
+    a1, along = around(co[loops], b)
+    a1 = a0 + (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+    uv = (me.uv_layers.active or me.uv_layers.new(name="UVMap")).data
+    girth = np.maximum(1, np.round(2 * math.pi * R[b, 0] / 0.9)) * 0.9 / (2 * math.pi)   # (a whole number of repeats round: no seam)
+    uv.foreach_set("uv", np.stack([a1 * girth, along + b * 0.37], 1).ravel())
+
+
 def plane_tree(root, p, w, h, d):
     """A canal tree (elm or plane): a leaning trunk in mottled plane-tree bark forking into limbs,
     the limbs into branches, thinning to fine twigs against the sky; with "leaves" a scatter of
     October's last leaves near the tips (lamplight shines through them)."""
     rng = random.Random(p.get("seed", 7))
-    bark = M(p.get("material", {"ph": "bark_platanus", "tint": [0.7, 0.68, 0.64], "scale": 0.6}))
-    wood, twigs = Acc(), Acc()
+    bark = M(p.get("material", {"ph": "bark_willow", "tint": [0.5, 0.5, 0.5], "scale": 1.0}))
+    wood, twigs, bole = Acc(), Acc(), Acc()
     trunk_h = h * rng.uniform(0.32, 0.4)
     pts = [(0.0, -0.05, 0.0)]
     for i in range(1, 4):   # the trunk in three slightly crooked lengths
         t = i / 3
         pts.append((rng.uniform(-0.2, 0.2) * t, trunk_h * t, rng.uniform(-0.2, 0.2) * t))
-    for i in range(3):
-        wood.rod(pts[i], pts[i + 1], w / 2 * (1 - 0.12 * i), w / 2 * (1 - 0.12 * (i + 1)), 12)
+    trunk(bole, pts, w / 2, p.get("seed", 7))
+    bones = [(pts[i], pts[i + 1], w / 2) for i in range(3)]
     tips = []
 
     def grow(a, direction, length, r, depth):
         mid = tuple(a[i] + direction[i] * length * 0.5 + rng.uniform(-0.08, 0.08) * length for i in range(3))
         b = tuple(a[i] + direction[i] * length for i in range(3))
-        acc = wood if r > 0.012 else twigs
-        acc.rod(a, mid, r, r * 0.85, 6 if r > 0.03 else 4)
-        acc.rod(mid, b, r * 0.85, r * 0.7, 6 if r > 0.03 else 4)
+        acc = bole if r > 0.065 else wood if r > 0.012 else twigs
+        seg = 14 if r > 0.065 else 6 if r > 0.03 else 4
+        in_ = tuple(a[i] - direction[i] * (0.3 if r > w * 0.28 else 0.0) for i in range(3))   # (a limb starts inside the trunk, so it grows out of it)
+        acc.rod(in_, mid, r, r * 0.85, seg)
+        acc.rod(mid, b, r * 0.85, r * 0.7, seg)
+        if acc is bole:
+            bones.extend([(a, mid, r), (mid, b, r)])
         if depth == 0:
             tips.append(b)
             for _ in range(3):   # the last twigs
@@ -880,6 +979,7 @@ def plane_tree(root, p, w, h, d):
         dn = [math.cos(yaw) * 0.5, 1.0, math.sin(yaw) * 0.5]
         nl = math.sqrt(sum(c * c for c in dn))
         grow(pts[-1], [c / nl for c in dn], h * 0.2, w / 2 * 0.6, p.get("depth", 6))
+    one_skin(bole.build("bole", bark, root), bones)
     wood.build("tree", bark, root)
     twigs.build("twigs", M({"color": [0.03, 0.026, 0.022], "rough": 0.8, "noise": 0.2}), root)
     if p.get("leaves"):   # small cards near the tips, autumn colours, lit through

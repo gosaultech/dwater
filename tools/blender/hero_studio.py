@@ -25,6 +25,8 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "dead": ([{"type": "hero", "name": "corpse_bag", "pos": [0, 0, -0.5], "yaw": 8}, {"type": "hero", "name": "corpse_bag", "pos": [0.1, 0, 0.35], "yaw": 176}], (0, 0.15, 0), 3.4, 40, 1.3),
     "sandbags": ([{"type": "sandbags", "pos": [0, 0, 0], "size": [2.6, 0.56, 0.35]}], (0, 0.25, 0), 3.6, 60, 1.2),
     "posts": ([{"type": "bollard", "pos": [x, 0, 0.1 * x], "size": [0.2, 0.9, 0.2], "yaw": 40} for x in (-0.6, 0.0, 0.6)], (0, 0.5, 0), 2.6, 60, 1.0),
+    "flotsam": ([{"type": "flotsam", "pos": [0, 0.004, 0], "size": [4.0, 0, 2.6], "seed": 16}], (0, 0, 0), 4.2, 60, 1.7),
+    "elm": ([{"type": "elm", "pos": [0, 0, 0], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 4}], (0, 3.0, 0), 11.0, 60, 1.6),
     "tower": ([{"type": "light_tower", "pos": [0, 0, 0], "yaw": 0, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]}], (0, 1.4, 0), 8.0, 38, 1.7),
     "barge": ([{"type": "hero", "name": "barge", "pos": [0, -1.0, 0], "yaw": 0}], (0, 1.4, 0), 27.0, 38, 4.0),
 }

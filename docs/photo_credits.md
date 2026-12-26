@@ -11,6 +11,7 @@ used as published, cropped and lit within the scene.
 - **health_wall**: "mbk drugstore stand" by goodiesfirst, CC BY 2.0, <https://www.flickr.com/photos/49215102@N00/4430525627>
 - **pharmacy_drawers**: "untitled" by g_firkser, CC BY 2.0, <https://www.flickr.com/photos/38902313@N04/5671191923>
 - **souvenir_window**: "Seaside Souvenir Shop Window" by Nick Page Photos, CC BY 2.0, <https://www.flickr.com/photos/27506472@N04/6924730458>
+- **storm_galilee**: "Christ in the Storm on the Sea of Galilee (1633; stolen from the Isabella Stewart Gardner Museum, Boston, in 1990)" by Rembrandt van Rijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg>
 - **tshirts_rack**: "T Shirt" by oatsy40, CC BY 2.0, <https://www.flickr.com/photos/68089229@N06/9475504359>
 - **wine_rows**: "wine" by gfairchild, CC BY 2.0, <https://www.flickr.com/photos/36770908@N08/4144527067>
 - **wine_shelf**: "Wine" by Tobyotter, CC BY 2.0, <https://www.flickr.com/photos/78428166@N00/4433318139>

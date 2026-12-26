@@ -5,7 +5,6 @@
   with an ox-head in its corners, drawn with a shaky brush;
 * breach.png: an oil of the night the St Anthony's dike broke east of Amsterdam (5 March 1651), the
   picture over the parlour's mantel: the last time the water came;
-* schipbreuk.png: the library's, over the black marble: a ship going down on the Haaks, a wave standing over her;
 * ambulance.png: the side of a Dutch ambulance, flat (hero_props.livery wraps it round the van);
 * wandkaart.png: the library's wall map, the city as its engravers drew it about 1675, and over it in
   red crayon what somebody marked that night: how far the water had come, and at what hour.
@@ -268,52 +267,6 @@ def breach_plan(h=560, w=880):
         img[body] = (0.04, 0.035, 0.035)
         img[head] = (0.4, 0.28, 0.2)
     vig = 1 - 0.45 * ((u - 0.45) ** 2 * 1.6 + (v - 0.5) ** 2 * 1.4)
-    return np.clip(img * vig[..., None], 0, 1), flow
-
-
-def storm_plan(h=640, w=560):
-    """A ship on her beam ends under a wave as high as her masts, the one light a tear in the cloud."""
-    y, x = np.mgrid[0:h, 0:w]
-    u, v = x / w, y / h
-    mixed = lambda a, b, t: np.array(a) * (1 - np.clip(t, 0, 1)[..., None]) + np.array(b) * np.clip(t, 0, 1)[..., None]
-    cl = fbm(h, w, 4, 31) + 0.5 * (fbm(h, w, 11, 32) - 0.5)
-    img = mixed((0.05, 0.06, 0.075), (0.3, 0.3, 0.29), (cl - 0.42) * 2.6)
-    tear = np.exp(-(((u - 0.34 - 0.25 * (v - 0.2)) / 0.17) ** 2 + ((v - 0.2) / 0.11) ** 2)) * (0.55 + cl)
-    img = img + tear[..., None] * np.array([0.72, 0.6, 0.36])
-    flow = 0.5 + 1.5 * (cl - 0.5)
-    # the sea: hills of it, each darker below and torn white along its crest; the great one from the right
-    for k, (base, amp, f, ph, dark) in enumerate(((0.5, 0.03, 9, 0.4, 0.12), (0.6, 0.05, 6, 2.0, 0.1), (0.76, 0.07, 4.2, 4.4, 0.07), (0.9, 0.05, 5, 1.0, 0.05))):
-        crest = base + amp * np.sin(u * f + ph) + 0.03 * (fbm(h, w, 13, 40 + k) - 0.5)
-        if k == 2:
-            crest = crest - 0.46 * np.clip((u - 0.5) / 0.5, 0, 1) ** 1.4
-        sea = v > crest
-        t = np.clip((v - crest) * (4 if k != 2 else 2.2), 0, 1)
-        water = mixed((0.2, 0.26, 0.24), (dark * 0.6, dark, dark * 1.05), t + 0.5 * (fbm(h, w, 18, 50 + k) - 0.5))
-        foam = np.exp(-np.clip(v - crest, 0, 1) / 0.018) * (fbm(h, w, 30, 60 + k) > 0.42) + (fbm(h, w, 26, 70 + k) > 0.66) * np.exp(-np.clip(v - crest, 0, 1) / 0.12) * 0.6
-        water = water + np.clip(foam, 0, 1)[..., None] * np.array([0.55, 0.56, 0.5]) * (0.55 + 0.9 * np.exp(-((u - 0.4) / 0.3) ** 2))[..., None]
-        img = np.where(sea[..., None], water, img)
-        flow = np.where(sea, np.arctan2(np.gradient(crest, axis=1) * w, 1.0) * 0.8 + 0.5 * (cl - 0.5), flow)
-        if k == 1:   # the ship, between the second hill and the third, laid over to the left
-            a = math.radians(-27)
-            p, q = (u - 0.4) * w / h, v - 0.63
-            sx, sy = p * math.cos(a) + q * math.sin(a), -p * math.sin(a) + q * math.cos(a)
-            hull = (sy > -0.045 - 1.1 * sx * sx - 0.05 * (sx < -0.1)) & (sy < 0.055 - 0.9 * sx * sx) & (np.abs(sx) < 0.2)
-            img[hull] = (0.055, 0.035, 0.022)
-            wale = hull & (np.abs(sy + 0.012 + 0.9 * sx * sx) < 0.006)
-            img[wale] = (0.34, 0.22, 0.09)
-            for m, tall in ((-0.12, 0.27), (0.0, 0.37), (0.11, 0.3)):
-                img[(np.abs(sx - m) < 0.0045) & (sy < -0.04) & (sy > -tall)] = (0.04, 0.03, 0.022)
-                for lo, hi, wide in ((0.1, 0.2, 0.062), (0.215, 0.29, 0.047)):
-                    if hi > tall:
-                        continue
-                    belly = 0.02 * np.sin(np.pi * np.clip((-sy - lo) / (hi - lo), 0, 1))
-                    sail = (np.abs(sx - m - belly) < wide * (1 - 0.18 * (-sy - lo) / (hi - lo))) & (-sy > lo) & (-sy < hi)
-                    rag = fbm(h, w, 24, 80 + int(m * 100)) > (0.33 if m else 0.5)
-                    img[sail & rag] = (np.array([0.56, 0.48, 0.32]) * (0.72 + 0.5 * cl[..., None]))[sail & rag]
-                    flow = np.where(sail, a + math.pi / 2, flow)
-            flag = (sx - 0.11 > 0) & (sx - 0.11 < 0.07) & (np.abs(sy + 0.29 + 0.012 * np.sin(sx * 70)) < 0.012)
-            img[flag] = (0.42, 0.05, 0.03)
-    vig = 1 - 0.75 * ((u - 0.42) ** 2 * 1.5 + (v - 0.45) ** 2 * 1.2)
     return np.clip(img * vig[..., None], 0, 1), flow
 
 
@@ -587,7 +540,7 @@ def wandkaart(w=2300, h=1610, seed=5) -> Image.Image:
 def make(out: Path = OUT) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     done = []
-    for name, fn in (("delft", delft), ("breach", lambda: paint(*breach_plan())), ("schipbreuk", lambda: paint(*storm_plan(), seed=9)), ("wandkaart", wandkaart), ("ambulance", ambulance_side)):
+    for name, fn in (("delft", delft), ("breach", lambda: paint(*breach_plan())), ("wandkaart", wandkaart), ("ambulance", ambulance_side)):
         p = out / f"{name}.png"
         if not p.exists():
             fn().save(p)

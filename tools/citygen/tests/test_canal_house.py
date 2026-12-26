@@ -52,6 +52,15 @@ class CanalHouseTests(unittest.TestCase):
             self.assertIn(name, things)
             self.assertTrue(ledger[things[name]].get("full"), name)
 
+    def test_every_picture_on_a_wall_exists(self):
+        # A mantel's picture is one we paint (tools/art/dutch.py) or one in the photo ledger, never a missing file.
+        ours = set(re.findall(r'\("(\w+)", ', (HERE.parents[2] / "art" / "dutch.py").read_text(encoding="utf-8")))
+        ledger = set(json.loads((HERE.parents[2] / "assets" / "photos.json").read_text(encoding="utf-8")))
+        for r, s in MADE.items():
+            for p in s["props"]:
+                if p["type"] == "chimneypiece":
+                    self.assertIn(p.get("image", "breach"), ours | ledger, r)
+
     def test_one_waterline(self):
         self.assertEqual({s["flood"] for s in MADE.values()}, {canal_house.FLOOD})
 

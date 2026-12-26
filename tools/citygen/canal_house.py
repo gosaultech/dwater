@@ -218,7 +218,7 @@ def bibliotheek(s):
         s.pop(k, None)
     p = [
         {"type": "boekenwand", "pos": [0.24, 0, 3.35], "yaw": 90, "size": [6.5, 4.88, 0.48], "bays": 6, "fallen": [3, 3], "ladder": 1.35, "seed": 4},
-        {"type": "chimneypiece", "pos": [6.4, 0, 3.0], "yaw": -90, "size": [2.3, H, 0.56], "crown": 4.9, "picture": [1.3, 1.5], "picture_value": 1.7, "image": "schipbreuk",
+        {"type": "chimneypiece", "pos": [6.4, 0, 3.0], "yaw": -90, "size": [2.3, H, 0.56], "crown": 4.9, "picture": [1.28, 1.59], "picture_value": 1.5, "image": "storm_galilee",
          "mantel": [1.7, 1.26], "stone": {"manor": "marble", "color": [0.022, 0.022, 0.024], "vein": [0.5, 0.46, 0.38], "bevel": 0.004, "silt": 0.6}, "paint": joinery},
         {"type": "bolpoot", "pos": [3.3, 0, 1.5], "yaw": 0, "size": [2.1, 0.79, 0.98]},
         # what the reader had out
@@ -269,6 +269,9 @@ def bibliotheek(s):
     interactable(s, "ammo_table", pos=[3.55, 0.79, 1.22])
     interactable(s, "ehbo_shelf", pos=[0.38, 1.04, 4.9])
     interactable(s, "birdcage", pos=[1.2, 1.4, 5.72])
+    if not any(i["id"] == "mantel_storm" for i in s["interactables"]):   # (it hung in Boston until 1990 and has not been seen since)
+        s["interactables"].append({"id": "mantel_storm", "kind": "examine", "pos": [5.75, 1.5, 3.0], "radius": 1.0,
+                                   "text": "A small boat, a very large wave. The only sea Rembrandt ever painted. Cut out of its frame in Boston in 1990 and never seen again. Along the edge, the canvas has been cut."})
     if not any(i["id"] == "wall_map" for i in s["interactables"]):
         s["interactables"].append({"id": "wall_map", "kind": "examine", "pos": [3.35, 1.5, 6.3], "radius": 1.1,
                                    "text": "The city, about 1675. Over it, in red crayon: three lines closing in, each with its hour. This house has a ring round it. An arrow runs to the Dam, and one word: dry, with a question mark."})

@@ -113,6 +113,34 @@
     523
    ]
   },
+  "GothicCommode_01": {
+   "kind": "model",
+   "name": "Gothic Commode 01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/GothicCommode_01",
+   "dimensions_mm": [
+    1201,
+    581,
+    1212
+   ]
+  },
+  "GreenChair_01": {
+   "kind": "model",
+   "name": "Green Chair 01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/GreenChair_01",
+   "dimensions_mm": [
+    673,
+    664,
+    1059
+   ]
+  },
   "Megaphone_01": {
    "kind": "model",
    "name": "Megaphone 01",
@@ -125,6 +153,20 @@
     371,
     228,
     300
+   ]
+  },
+  "Rockingchair_01": {
+   "kind": "model",
+   "name": "Rockingchair 01",
+   "authors": [
+    "Jorge Camacho"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/Rockingchair_01",
+   "dimensions_mm": [
+    708,
+    833,
+    995
    ]
   },
   "Sofa_01": {
@@ -216,6 +258,16 @@
    "license": "CC0",
    "source": "https://polyhaven.com/a/bark_platanus"
   },
+  "bark_willow": {
+   "kind": "texture",
+   "name": "Bark Willow",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/bark_willow"
+  },
   "beige_wall_001": {
    "kind": "texture",
    "name": "Beige Wall 001",
@@ -252,6 +304,20 @@
     1231,
     67,
     205
+   ]
+  },
+  "brass_goblets": {
+   "kind": "model",
+   "name": "Brass Goblets",
+   "authors": [
+    "Tina"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/brass_goblets",
+   "dimensions_mm": [
+    453,
+    298,
+    273
    ]
   },
   "brass_vase_01": {
@@ -389,6 +455,20 @@
     401
    ]
   },
+  "ceramic_vase_02": {
+   "kind": "model",
+   "name": "Ceramic Vase 02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/ceramic_vase_02",
+   "dimensions_mm": [
+    220,
+    221,
+    309
+   ]
+  },
   "christmas_photo_studio_04": {
    "kind": "hdri",
    "name": "Christmas Photo Studio 04",
@@ -519,6 +599,15 @@
     1411
    ]
   },
+  "damaged_plaster": {
+   "kind": "texture",
+   "name": "Damaged Plaster",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/damaged_plaster"
+  },
   "dark_brick_wall": {
    "kind": "texture",
    "name": "Dark Brick Wall",
@@ -620,6 +709,22 @@
     341
    ]
   },
+  "dutch_ship_medium": {
+   "kind": "model",
+   "name": "Dutch Ship Medium",
+   "authors": [
+    "James Ray Cock",
+    "Nicol\u00f2 Zubbini",
+    "Rico Cilliers"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/dutch_ship_medium",
+   "dimensions_mm": [
+    6809,
+    24070,
+    24657
+   ]
+  },
   "fancy_picture_frame_01": {
    "kind": "model",
    "name": "Fancy Picture Frame 01",
@@ -681,6 +786,30 @@
    ],
    "license": "CC0",
    "source": "https://polyhaven.com/a/floor_pebbles_01"
+  },
+  "floral_jacquard": {
+   "kind": "texture",
+   "name": "Floral Jacquard",
+   "authors": [
+    "Rico Cilliers",
+    "colormass"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/floral_jacquard"
+  },
+  "gallinera_chair": {
+   "kind": "model",
+   "name": "Gallinera Chair",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/gallinera_chair",
+   "dimensions_mm": [
+    581,
+    604,
+    1034
+   ]
   },
   "garden_gnome": {
    "kind": "model",
@@ -865,6 +994,15 @@
     211
    ]
   },
+  "kloofendal_overcast_puresky": {
+   "kind": "sky",
+   "name": "Kloofendal Overcast (Pure Sky)",
+   "authors": [
+    "Greg Zaal"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/kloofendal_overcast_puresky"
+  },
   "kloppenheim_07_puresky": {
    "kind": "sky",
    "name": "Kloppenheim 07 (Pure Sky)",
@@ -984,6 +1122,21 @@
     67,
     65,
     165
+   ]
+  },
+  "mantel_clock_01": {
+   "kind": "model",
+   "name": "Mantel Clock 01",
+   "authors": [
+    "Rico Cilliers",
+    "Yann Kervran"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/mantel_clock_01",
+   "dimensions_mm": [
+    484,
+    251,
+    161
    ]
   },
   "marble_01": {
@@ -1176,6 +1329,15 @@
     600
    ]
   },
+  "old_wood_floor": {
+   "kind": "texture",
+   "name": "Old Wood Floor",
+   "authors": [
+    "Guillaume Monsergent"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/old_wood_floor"
+  },
   "ornate_mirror_01": {
    "kind": "model",
    "name": "Ornate Mirror 01",
@@ -1214,6 +1376,20 @@
    ],
    "license": "CC0",
    "source": "https://polyhaven.com/a/painted_metal_shutter"
+  },
+  "painted_wooden_cabinet_02": {
+   "kind": "model",
+   "name": "Painted Wooden Cabinet 02",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+   "dimensions_mm": [
+    997,
+    729,
+    2569
+   ]
   },
   "planter_box_01": {
    "kind": "model",
@@ -1582,6 +1758,23 @@
     61
    ]
   },
+  "ship_pinnace": {
+   "kind": "model",
+   "name": "Ship Pinnace",
+   "authors": [
+    "James Ray Cock",
+    "Nicol\u00f2 Zubbini",
+    "Rico Cilliers",
+    "Yann Kervran"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/ship_pinnace",
+   "dimensions_mm": [
+    9606,
+    39789,
+    32575
+   ]
+  },
   "side_table_01": {
    "kind": "model",
    "name": "Side Table 01",
@@ -1594,6 +1787,20 @@
     550,
     450,
     551
+   ]
+  },
+  "side_table_tall_01": {
+   "kind": "model",
+   "name": "Side Table Tall 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/side_table_tall_01",
+   "dimensions_mm": [
+    384,
+    384,
+    761
    ]
   },
   "small_empty_room_2": {
@@ -1640,6 +1847,34 @@
     920,
     759,
     1509
+   ]
+  },
+  "standing_picture_frame_01": {
+   "kind": "model",
+   "name": "Standing Picture Frame 01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/standing_picture_frame_01",
+   "dimensions_mm": [
+    201,
+    100,
+    250
+   ]
+  },
+  "standing_picture_frame_02": {
+   "kind": "model",
+   "name": "Standing Picture Frame 02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/standing_picture_frame_02",
+   "dimensions_mm": [
+    217,
+    102,
+    266
    ]
   },
   "steel_frame_shelves_01": {
@@ -1712,6 +1947,20 @@
    "license": "CC0",
    "source": "https://polyhaven.com/a/terrazzo_tiles"
   },
+  "throw_pillows_01": {
+   "kind": "model",
+   "name": "Throw Pillows 01",
+   "authors": [
+    "Serhii Khromov"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/throw_pillows_01",
+   "dimensions_mm": [
+    1022,
+    627,
+    450
+   ]
+  },
   "trashbag": {
    "kind": "model",
    "name": "Trashbag",
@@ -1735,6 +1984,16 @@
    "license": "CC0",
    "source": "https://polyhaven.com/a/unfinished_office_night"
   },
+  "velour_velvet": {
+   "kind": "texture",
+   "name": "Velour Velvet",
+   "authors": [
+    "Rico Cilliers",
+    "colormass"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/velour_velvet"
+  },
   "vintage_crutches_01": {
    "kind": "model",
    "name": "Vintage Crutches 01",
@@ -1747,6 +2006,21 @@
     399,
     217,
     1615
+   ]
+  },
+  "vintage_grandfather_clock_01": {
+   "kind": "model",
+   "name": "Vintage Grandfather Clock 01",
+   "authors": [
+    "James Ray Cock",
+    "Yann Kervran"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+   "dimensions_mm": [
+    997,
+    795,
+    2191
    ]
   },
   "vintage_oil_lamp": {
