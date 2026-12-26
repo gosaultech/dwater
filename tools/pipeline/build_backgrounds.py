@@ -47,6 +47,7 @@ def main():
     a = ap.parse_args()
     out = REPO / "pipeline_out" / "renders"
     if not a.skip_render:
+        subprocess.run([sys.executable, str(REPO / "tools" / "art" / "dutch.py"), "make"], check=True)   # (the canal house's tiles and pictures)
         cmd = [find_blender(a.blender), "-b", "--factory-startup", "-P",
                str(REPO / "tools" / "blender" / "render_rooms.py"), "--",
                "--quality", a.quality, "--res", a.res, "--out", str(out)]

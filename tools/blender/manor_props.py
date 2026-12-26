@@ -417,6 +417,7 @@ def staircase(root, p, w, h, d):
     x = s * (w / 2 - 0.02)
     rail = 0.86
     prof = [(0.016, 0.0), (0.016, 0.05), (0.022, 0.06), (0.012, 0.08), (0.013, 0.12), (0.024, 0.24), (0.019, 0.36), (0.011, 0.44), (0.02, 0.46), (0.011, 0.48), (0.015, 0.6), (0.011, rail - 0.1), (0.017, rail - 0.06), (0.012, rail)]
+    prof = [(a, b * 1.13) for a, b in prof]   # (into the string below and the rail above)
     broken = p.get("missing", [])
     for i in range(n * 2):
         z = d / 2 - (i + 0.5) * go / 2 - 0.03
@@ -449,7 +450,7 @@ def coats(root, p, w, h, d):
     oak = builders.material(TABLE_OAK)
     kit.soft(root, "peg_board", (0, h, 0.012), (w, 0.12, 0.024), oak, 0.006)
     kit.soft(root, "hat_shelf", (0, h + 0.13, 0.11), (w, 0.022, 0.22), oak, 0.005)
-    cols = p.get("colors", [[0.05, 0.053, 0.058], [0.095, 0.07, 0.046], [0.045, 0.052, 0.045], [0.1, 0.045, 0.036], [0.06, 0.058, 0.055]])
+    cols = p.get("colors", [[0.06, 0.052, 0.042], [0.095, 0.07, 0.046], [0.05, 0.05, 0.038], [0.1, 0.045, 0.036], [0.06, 0.058, 0.055]])
     n = p.get("count", 4)
     for k in range(n):
         x = -w / 2 + w * (k + 0.5) / n + r.gauss(0, 0.01)
@@ -520,9 +521,9 @@ def flotsam(root, p, w, h, d):
     """A raft of what floats, w by d, on water at the prop's height: planks, leaves, paper, foam and
     plastic, thick in the middle where the eddy holds it."""
     r = seeded(p)
-    kinds = [({"manor": "wood", "ph": "old_wood_floor", "tint": [0.62, 0.52, 0.42], "gloss": 0.5, "dry": True, "bevel": 0.0}, 0.05, (0.25, 1.5), (0.04, 0.12), 0.02),
+    kinds = [({"manor": "wood", "ph": "old_wood_floor", "tint": [0.3, 0.25, 0.2], "gloss": 0.5, "dry": True, "bevel": 0.0}, 0.03, (0.25, 1.5), (0.04, 0.12), 0.02),
              ({"color": [0.075, 0.045, 0.018], "rough": 0.5, "noise": 0.6, "bevel": 0.0}, 0.68, (0.035, 0.08), (0.025, 0.05), 0.002),
-             (dict(PAPER), 0.05, (0.1, 0.28), (0.08, 0.2), 0.002),
+             (dict(PAPER, color=[0.17, 0.155, 0.12]), 0.03, (0.1, 0.28), (0.08, 0.2), 0.002),
              ({"color": [0.13, 0.12, 0.1], "rough": 0.7, "noise": 0.5, "bevel": 0.0}, 0.2, (0.03, 0.12), (0.02, 0.08), 0.006),
              ({"color": [0.05, 0.12, 0.2], "rough": 0.3, "noise": 0.2, "bevel": 0.0}, 0.012, (0.06, 0.22), (0.05, 0.09), 0.05),
              ({"color": [0.3, 0.04, 0.03], "rough": 0.35, "noise": 0.2, "bevel": 0.0}, 0.01, (0.06, 0.2), (0.05, 0.09), 0.05)]

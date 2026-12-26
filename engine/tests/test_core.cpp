@@ -1,6 +1,9 @@
 // damned_waters/engine/tests/test_core.cpp
 // Purpose: GoogleTest suite for the pure core and data (no window needed).
 #include <gtest/gtest.h>
+
+#include <filesystem>
+#include <fstream>
 #include <cmath>
 
 #include "dw/core.hpp"
@@ -89,4 +92,35 @@ TEST(ShotSelector, AStepBackAndForthAcrossAZoneLineNeverCutsToAndFro) {
     }
     EXPECT_EQ(cuts, 0);
     EXPECT_EQ(select_shot(z, "a", 5.5f, 2.5f, 0.35f), "b");   // a real step over: the cut
+}
+
+// ── The canal house's own room fields ("The Waterline", docs/art_direction.md) ──
+TEST(RoomSpec, ReadsTheWaterlineItsLampsStandInsAndAComposedShot) {
+    const std::filesystem::path f = std::filesystem::temp_directory_path() / "dw_waterline_room.json";
+    std::ofstream(f) << R"({"id": "t", "display_name": "T", "bounds": {"min": [0, 0], "max": [4, 4]}, "height": 3,
+        "flood": 0.6, "manor": {"water": 0.0025},
+        "walls": {"east": {"openings": [{"kind": "door", "center": 2, "width": 0.9, "height": 2.4, "style": "manor"}]}},
+        "lights": [{"kind": "spot", "pos": [1, 7, 20], "look_at": [2, 0, 2], "stand_in": [1.5, 4, 9], "shadow": 6, "color": [1, 1, 1], "godot_energy": 30, "range": 14},
+                   {"kind": "point", "pos": [1, 2, 1], "color": [1, 1, 1]}],
+        "shots": [{"id": "a", "pos": [0, 2, 0], "look_at": [2, 1, 2], "fov": 50, "zone": {"min": [0, 0], "max": [4, 4]}, "zoom": 1.0}],
+        "spawns": {"s": {"pos": [2, 0, 2], "yaw": 0}}, "interactables": []})";
+    const RoomSpec r = RoomSpec::load(f.string());
+    std::filesystem::remove(f);
+    ASSERT_TRUE(r.ok());
+    EXPECT_FLOAT_EQ(r.flood, 0.6f);
+    EXPECT_FLOAT_EQ(r.film, 0.0025f);
+    ASSERT_EQ(r.lights.size(), 2u);
+    EXPECT_FLOAT_EQ(r.lights[0].pos.z, 9.0f);      // the engine's lamp stands in for the painter's far one
+    EXPECT_FLOAT_EQ(r.lights[0].shadow, 6.0f);
+    EXPECT_FLOAT_EQ(r.lights[1].shadow, 1.0f);
+    ASSERT_EQ(r.shots.size(), 1u);
+    EXPECT_FLOAT_EQ(r.shots[0].zoom, 1.0f);
+    ASSERT_EQ(r.openings.size(), 1u);
+    EXPECT_EQ(r.openings[0].style, "manor");
+}
+
+TEST(RoomSpec, ADryRoomHasNoWaterToMirror) {
+    const RoomSpec r = RoomSpec::load(repo_root() + "/game/data/rooms/nieuwe_kerk.json");
+    EXPECT_LT(r.film, -0.5f);
+    for (const auto& s : r.shots) EXPECT_FLOAT_EQ(s.zoom, 0.0f);   // framed by rule
 }

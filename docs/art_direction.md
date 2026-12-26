@@ -1,0 +1,49 @@
+<!-- damned_waters/docs/art_direction.md -->
+<!-- Purpose: what the game looks like and why, so every room is built to the same idea. The standard for a finished room is in handoff/polish_session_prompt.md; this is the picture it should make. -->
+
+# The Waterline
+
+One idea carries every room: **the water came in the night, stood at one height, and went.** Below that
+height the city is a drowned thing. Above it, it's still the evening before: lamps burning, pictures
+straight, a clock on the mantel. Two worlds in every picture, with a line between them.
+
+ELI5: a tide mark on a bath, on a whole city.
+
+## The rules
+
+1. **The line.** 0.6 m, the same in every room and on every street front (`"flood"`). Paint blisters off
+   the oak below it, silk drinks the water up past it in brown scallops, velvet goes dark, tiles keep it.
+2. **The mirror.** Water still lies on the floors and all over the streets, black and still, and doubles
+   every light. He and the Drowned are in it too (`game_mirror.cpp`). It's this game's signature.
+3. **Two lights, each with a reason.** One warm and small (a lamp someone left on, candles, a fire), one
+   cold and hard (the army's floodlight outside). They meet on the person in the picture.
+4. **The way on is lit.** The next door, the stairs, the street: the eye goes there first. The Dutch
+   painters called the view through a lit doorway a *doorkijkje*; every room has one.
+5. **Amsterdam's own things**, modelled, not implied: a kussenkast, Delft tiles drawn by hand, a
+   levensboom over the front door, sash windows with their shutters in the reveal, beams with joists.
+6. **Someone was here.** One thing per room says who, and what they tried: the sofa stood on bricks, the
+   books and the good chairs on the table, sandbags at a door that held.
+7. **Black is a choice.** Where he can walk, you can see the floor.
+
+## The three frames it was set by (2026-12)
+
+- **The parlour:** what they saved, on the table under a lamp; the 1651 dike breach over the mantel; the
+  floodlight through three tall windows; the hall door between the two lights.
+- **The hall:** marble and Delft to the front door, coats still on their pegs, the tree of life thrown down
+  the corridor by the light behind it.
+- **The Herengracht:** the canal come up into the street. A houseboat on the quay, an elm through a front, a
+  house off its piles, another burning at the end; the bridge's lamps closing into circles in the water.
+
+## How it's made
+
+| What | Where |
+| --- | --- |
+| Joinery: mouldings, panelling, sashes, doors, beams, floors, the water film | `tools/blender/manor.py` (`"style": "manor"`) |
+| Surfaces that know the waterline | `tools/blender/manor_mats.py` (`{"manor": "paint"}`...) |
+| Furniture, drapes, wreckage | `tools/blender/manor_props.py` |
+| The house's own pictures and tiles | `tools/art/dutch.py make` |
+| The slice's rooms | `tools/citygen/canal_house.py` |
+| Characters reflected in the water | `engine/src/game_mirror.cpp`, the depth plate's blue channel |
+
+A composed shot says `"zoom": 1.0`, so the following view keeps the whole picture. A light far outside a
+window says where the engine should stand its own (`"stand_in"`) and how hard its shadows are (`"shadow"`).

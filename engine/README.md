@@ -65,6 +65,13 @@ dark, and a press goes back to the title screen. (Like a play's last scene: the 
   lines today, so a 2x window is soft; plates rendered bigger (step 2) make it sharp. Like a
   photographer standing still on a balcony with a zoom lens: zoomed in on you as you cross the
   square, wide for a moment when you first arrive.
+- **The mirror** (`src/game_mirror.cpp`; a room's `"manor": {"water": level}`). Where the painting has
+  water lying on a floor, he and the Drowned are drawn a second time, upside down below its surface,
+  and laid over the painting before anything stands on it: rippling, with rings running out from
+  whoever wades, stronger the lower the camera looks. The set builder's wet pass says where the water
+  is (the blue channel of the depth plate). A quarter of the pixels of the picture, one more draw of
+  each character, and nothing at all in a dry room. ELI5: the painter already painted the lamp posts
+  in his puddles; this adds the people, who weren't there when he painted.
 - **The live layer** (`dw/fxlive.hpp`, `src/game_fx.cpp`; a room's `"fx"`). The painting lives:
   fires burn on upright cards facing the camera (procedural flames in churning air, their tops torn
   into licks and wisps, white-hot at the root, embers carried up out of them) and breathe their
@@ -158,6 +165,7 @@ the shaders are GLSL 3.30 core, which both platforms support.
 ../build/macos/damned_waters --view m92fs,0,0,2.0,0,0,8.3 pistol.png              # a gun, catalogue-lit
 ../build/macos/damned_waters --view r870,30,14,1.6,0.05,0,14 shotgun.png           # the 870
 ../build/macos/damned_waters --room voorkamer --still 3.2,4.5,163 still.png --shot a   # him standing in a room (x, z, yaw degrees), one frame
+../build/macos/damned_waters --room voorkamer --still -4.5,6.4,-128 still.png --shot a --cast "aim;drowned:-2.1,8.5,52,1"   # ... with the pistol up, and a Drowned (x, z, yaw, who)
 ../build/macos/damned_waters --walkthrough /tmp/walk.txt   # hold the stick through every doorway and staircase, both ways (exit 2 if he ever turned back)
 DW_ROOT=/path/to/tree ../build/macos/damned_waters ...   # read rooms, plates and audio from another tree (a test room)
 ../build/macos/damned_waters --fitgrips  # fit his hands to both guns as people hold them, write src/grips_fitted.inc, exit

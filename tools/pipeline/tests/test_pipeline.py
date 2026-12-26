@@ -25,6 +25,22 @@ class DepthPackTests(unittest.TestCase):
             v = np.array([[round(metres / roomspec.DEPTH_MAX_M * 65535)]], dtype=np.uint16)
             self.assertEqual(tuple(depth_pack.pack_depth16(v)[0, 0, :2]), (hi, lo))
 
+    def test_the_wet_pass_rides_in_the_blue_channel(self):
+        import tempfile
+        from PIL import Image
+        with tempfile.TemporaryDirectory() as t:
+            src, game = Path(t) / "src" / "hall", Path(t) / "game"
+            src.mkdir(parents=True)
+            Image.new("RGB", (4, 2)).save(src / "a_color.png")
+            Image.fromarray(np.full((2, 4), 513, np.uint16)).save(src / "a_depth16.png")
+            wet = np.zeros((2, 4), np.uint8)
+            wet[1] = 255
+            Image.fromarray(wet).save(src / "a_wet.png")
+            depth_pack.process_room(src, game / "assets" / "rooms" / "hall", game)
+            out = np.asarray(Image.open(game / "assets" / "rooms" / "hall" / "a_depth.png"))
+            np.testing.assert_array_equal(out[..., 2], wet)
+            np.testing.assert_array_equal(depth_pack.unpack_rg8(out), np.full((2, 4), 513))   # (the depth itself untouched)
+
     def test_import_file_disables_compression(self):
         t = depth_pack.import_text("res://x.png")
         self.assertIn("compress/mode=0", t)

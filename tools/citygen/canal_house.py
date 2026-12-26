@@ -250,8 +250,9 @@ def herengracht(s):
     s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
     s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.055, 0.034, 0.028], "start": 14.0, "depth": 75.0, "strength": 0.6}},
                    "air": 0.009, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
-    s["fx"] = [{"kind": "fire", "pos": [x, y, 0.35], "size": 1.7, "seed": 1 + i} for i, (x, y) in enumerate(((-12.6, 4.6), (-10.0, 4.6), (-7.4, 4.6), (-10.0, 7.8)))] + \
-              [{"kind": "smoke", "pos": [-10.0, 12.0, 0.5], "size": 5.0, "seed": 9}]
+    s["fx"] = [{"kind": "fire", "pos": [x, y, 0.35], "size": 1.7, "seed": 1 + i} for i, (x, y) in enumerate(((-12.6, 4.6), (-7.4, 4.6)))] + \
+              [{"kind": "fire", "pos": [-11.6, 13.2, -0.6], "size": 4.2, "seed": 7}, {"kind": "fire", "pos": [-8.2, 13.6, -0.6], "size": 3.4, "seed": 8},
+               {"kind": "smoke", "pos": [-10.0, 15.5, -0.5], "size": 9.0, "seed": 9}]
     c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [8.5, 0.0], "max": [24.0, 8.7]}, "priority": 1, "zoom": 1.0}
     s["shots"] = [c if x["id"] == "c" else x for x in s["shots"]]
     return s
