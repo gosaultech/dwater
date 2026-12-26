@@ -192,6 +192,24 @@ class ShippedSurvivorTests(unittest.TestCase):
         self.assertLess(lo, 0.03)
         self.assertTrue(1.7 < hi - lo < 1.95, hi - lo)
 
+    def test_no_skin_shows_through_his_hair(self):
+        # Over the crown, well inside the hairline, the baked colour is hair everywhere: also between the points.
+        body = next(p for p in self.ch.parts if p.name == "body")
+        head = self.ch.joints[rig.ENGINE_JOINTS.index("head")]
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow not installed")
+        col = np.asarray(Image.open(SURVIVOR.with_name("survivor_color.png")).convert("RGB")).astype(int).sum(-1)
+        side = col.shape[0]
+        at = body.pos[body.tris].mean(1) - head
+        crown = (at[:, 1] > 0.1) & (at[:, 2] > -0.05)
+        self.assertGreater(crown.sum(), 60)
+        for w in ((0.34, 0.33, 0.33), (0.6, 0.2, 0.2), (0.2, 0.6, 0.2), (0.2, 0.2, 0.6)):
+            uv = (body.uv[body.tris[crown]] * np.array(w)[None, :, None]).sum(1)
+            px = col[np.clip((uv[:, 1] * side).astype(int), 0, side - 1), np.clip((uv[:, 0] * side).astype(int), 0, side - 1)]
+            self.assertLess(int(px.max()), 130, w)      # (skin is 190 and up, hair about 60)
+
     def test_anchors_for_locs_and_gear(self):
         names = [a.name for a in self.ch.anchors]
         self.assertGreater(sum(n.startswith("loc") for n in names), 50)

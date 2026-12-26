@@ -23,6 +23,13 @@ is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art di
 - **Bodies, guns and items are sculpted in Blender and baked** (`tools/characters/README.md`): `sculpt.py`,
   `recipes.py`, `recipe_survivor.py`, `gear.py`. The user asked for his clothes to be redesigned (stylish,
   practical for this) and his locs redone; both are.
+- **The user on him (2026-12-26):** the Drowned and the items "look great". His first new hair was "HORRIBLE"
+  (looked bald, unhealthy), the bag dull and yellow, the trousers too tight at the crotch, the rolled neck
+  goofy at his chin. Now: about two hundred full black locs at the ORIGINAL length (jaw to collar), a
+  forest-green military pack with bungee facing the camera, trousers with room, a slim plain cream roll-neck
+  ending mid-neck. The locs are his signature look: judge every change to them first.
+- **Reference photos are direction, not something to copy** (the user's words: "don't take my reference
+  photos so literally"). Change what they ask for; leave the colour and the rest alone.
 - **Lessons:**
   - Blender's cloth solver stalls on clothes close to the skin; `sculpt.hang` is our own (seconds).
   - A bake that shades with the neighbours' light meshes must draw them in first (black flakes otherwise).
@@ -31,10 +38,12 @@ is approved). The brief is `docs/handoff/polish_session_prompt.md`: door, art di
   - Two bakes at a time is what four cores take; him at 3072 px is 14 minutes, a Drowned 5.
   - A body region is a name: never interpolate it (`dwc.set_regions`). A licensed gun is never quite the
     size of the one the grips were fitted to: overlay the outlines first (`gunfit.py`).
-- **Tests at this point:** `dw_tests` 228 passed; `--walkthrough` 255 trials, 0 failed; `--shoottest` 432 of
+  - Measure distance to a surface, not to its corners: his bald crown was a hairline test against a coarse
+    patch's points. A shadow baked under a hanging arm stays when the arm lifts (`paint.finish(shade=)`).
+- **Tests at this point:** `dw_tests` 231 passed; `--walkthrough` 255 trials, 0 failed; `--shoottest` 432 of
   432 hit (it needs `--room dam --shoottest <report file>`: in the hall it fires nothing and still "passes"); tool suites
   pass. `--doortest`, `--wandertest` and the 97-setup `--capture` not re-run since the cast was rebuilt.
-- **Known flaws:** a little skin shows through his left glove; a thin gap in the locs by the knot; the pistol
+- **Known flaws:** the pistol
   reload's left arm goes 8 mm deeper into the coat than the old body's; the hall's hanging coats look like
   robes; the live fire effect needs a rebuild; the `waterpoort` tunnel would be under water at this level.
 - **Next:** the user's OK on the three frames, then the rest of the slice: the library, the other cameras and

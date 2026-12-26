@@ -251,6 +251,7 @@ def loc_rows(b, face, start, part_x=-0.012, gap=0.0115):
     for a in np.arange(-1.45, 1.46, gap / 0.085):       # round from one ear, over the brow, to the other
         y = np.interp(abs(a), [0, 0.7, 1.2, 1.6, 2.2, np.pi], SCALP_LEVELS) + 0.004
         want.append(head + np.array([np.sin(a) * 0.085, y, -0.02 - np.cos(a) * 0.085]))
+    want += [head + np.array([part_x + 0.013 * np.cos(q), 0.15, 0.05 + 0.013 * np.sin(q)]) for q in np.linspace(0, 2 * np.pi, 7)[:-1]]   # and round the crown
     out = []
     for p in want:
         q, n = on_skin(p)

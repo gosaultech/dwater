@@ -142,7 +142,7 @@ def living_skin(n, tone=(0.125, 0.06, 0.036)):
     col = n.mix(col, (0.008, 0.006, 0.005), n.mul(stub, 0.8))
     scalp = n.attr("scalp")
     col = n.mix(col, (0.01, 0.0075, 0.006), n.mul(scalp, n.add(0.93, n.mul(n.ss(n.noise(900.0, 3.0), 0.35, 0.6), 0.07))))
-    col = n.mix(col, (0.013, 0.0095, 0.008), n.mul(n.attr("beard"), 0.72))                 # (under the hairs of brow and beard, their shade)
+    col = n.mix(col, (0.013, 0.0095, 0.008), n.mul(n.attr("beard"), 0.8))                 # (under the hairs of brow and beard, their shade)
     cut = n.attr("wound")
     col = n.mix(col, (0.15, 0.018, 0.012), n.ss(cut, 0.1, 0.5))
     col = n.mix(col, (0.035, 0.006, 0.005), n.mul(n.attr("blood"), 0.88))
@@ -155,7 +155,9 @@ def living_skin(n, tone=(0.125, 0.06, 0.036)):
     rough = n.sub(rough, n.mul(n.attr("lip"), 0.08))
     d, _ = n.cell(720.0, vec=n.warp(300.0, 0.0012))
     pores = n.add(n.mul(n.ss(d, 0.0, 0.42), 0.9), n.mul(n.noise(420.0, 5.0), 0.6))
-    return dict(color=col, rough=rough, flesh=0.5, normal=n.bump(pores, 0.42, 0.0007))
+    under = n.ss(scalp, 0.15, 0.5)      # beneath his locs it is hair, not skin: matt, black, no light coming through it
+    col = n.mix(col, (0.0085, 0.0068, 0.006), under)
+    return dict(color=col, rough=n.add(n.mul(rough, n.sub(1.0, under)), n.mul(under, 0.86)), flesh=n.mul(0.5, n.sub(1.0, under)), normal=n.bump(pores, 0.42, 0.0007))
 
 
 def hair(n, color=(0.012, 0.009, 0.007)):
@@ -661,10 +663,13 @@ def living_flesh(ob, base, detail, seed=2):
         blood = np.maximum(blood, np.maximum(ss(d, 0.003, 0.0014), ss(x, 0.0021, 0.0011) * ss(V[:, 1], b[1] - 0.034, b[1] - 0.018) * (V[:, 1] < b[1]) * (np.abs(V[:, 2] - b[2]) < 0.03)) * 0.9)
     h += -0.0011 * cut
     # the scalp: hair everywhere under it, parted between the roots of the locs
-    cap = next(p for p in base.parts if p.name == "hair_cap").pos
-    t = r.tree(cap)
-    near = np.array([t.find(p)[2] if p[1] > m[1] - 0.05 else 9.0 for p in V])
-    scalp = ss(near, 0.0125, 0.008)
+    # (Measured to the cap's surface. To its corners, which are far apart up there, the middle of every face
+    # came out as bare skin: a bald patch on the crown.)
+    from mathutils.bvhtree import BVHTree
+    cap = next(p for p in base.parts if p.name == "hair_cap")
+    sheet = BVHTree.FromPolygons([tuple(map(float, p)) for p in cap.pos], [tuple(map(int, t)) for t in cap.tris])
+    near = np.array([sheet.find_nearest(tuple(map(float, p)))[3] if p[1] > m[1] - 0.05 else 9.0 for p in V])
+    scalp = ss(near, 0.0072, 0.0046)
     roots = np.array([a.pos + head for a in base.anchors if a.name.startswith("loc")])
     rt = r.tree(roots)
     where = np.nonzero(scalp > 0)[0]
