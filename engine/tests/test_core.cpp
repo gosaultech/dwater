@@ -119,6 +119,21 @@ TEST(RoomSpec, ReadsTheWaterlineItsLampsStandInsAndAComposedShot) {
     EXPECT_EQ(r.openings[0].style, "manor");
 }
 
+TEST(RoomSpec, AStreetsLampsLightHimAsThePainterLitThem) {
+    // They used to have no wattage in a street lit for real: painted alight, and he stood black beneath them.
+    const std::filesystem::path f = std::filesystem::temp_directory_path() / "dw_lamp_room.json";
+    std::ofstream(f) << R"({"id": "t", "display_name": "T", "bounds": {"min": [0, 0], "max": [9, 9]}, "height": 6, "lighting": "physical",
+        "walls": {}, "lights": [], "outdoor": {"lamps": [[4, 7]], "lamp_power": 150}, "shots": [],
+        "spawns": {"s": {"pos": [2, 0, 2], "yaw": 0}}, "interactables": []})";
+    const RoomSpec r = RoomSpec::load(f.string());
+    std::filesystem::remove(f);
+    ASSERT_EQ(r.lights.size(), 1u);
+    EXPECT_FLOAT_EQ(r.lights[0].watts, 150.0f);
+    EXPECT_FLOAT_EQ(r.lights[0].true_pos.x, 4.0f);
+    EXPECT_GT(r.lights[0].true_pos.y, 3.0f);
+    EXPECT_FLOAT_EQ(r.lights[0].true_pos.z, 7.0f);
+}
+
 TEST(RoomSpec, ADryRoomHasNoWaterToMirror) {
     const RoomSpec r = RoomSpec::load(repo_root() + "/game/data/rooms/nieuwe_kerk.json");
     EXPECT_LT(r.film, -0.5f);

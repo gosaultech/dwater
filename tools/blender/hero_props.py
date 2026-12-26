@@ -28,7 +28,7 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
 MUD_ON = {"wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
-          "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.0, 0.7, 0.34)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
+          "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
 _LIB = {}
 
 
@@ -62,7 +62,10 @@ def finish(m, name):
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        col = n.mix(g.outputs["Color"], (0.8, 0.8, 0.82), 1.0, "MULTIPLY")
+        dim = 0.27 if name == "wreck_white" else 0.78
+        col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
+        film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.55)        # canal mud dried and wetted again
+        col = n.mix(col, (0.055, 0.043, 0.029), film)
         lum = n.grey(col)
         rough = n.add(0.26, n.mul(n.ss(lum, 0.06, 0.3), 0.2))
         n.put(0.45, b.inputs["Coat Weight"])
@@ -90,7 +93,7 @@ def finish(m, name):
     elif name == "sandbags_burlap":
         g = n.grey(col)
         jute = n.node("ShaderNodeCombineColor")
-        for i, v in enumerate((0.92, 0.8, 0.6)):
+        for i, v in enumerate((1.75, 1.55, 1.18)):
             n.put(n.mul(g, v), jute.inputs[i])
         col = n.mix(jute.outputs[0], col, 0.35)          # (sun-bleached jute, not terracotta)
         col = n.mix(col, (0.62, 0.6, 0.56), n.mul(n.ss(n.noise(2.6, 4.0), 0.4, 0.62), 0.8), "MULTIPLY")      # soaked in patches
@@ -137,7 +140,7 @@ def livery(n):
     n.nt.links.new(tc.outputs["Normal"], q.inputs[0])
     x, y, z, side = p.outputs["X"], p.outputs["Y"], p.outputs["Z"], n.math("SIGN", q.outputs["Y"])
     across = n.ss(n.math("ABSOLUTE", q.outputs["Y"]), 0.45, 0.6)
-    yellow = n.mix((0.62, 0.42, 0.012), (0.72, 0.5, 0.018), n.noise(1.4, 4.0))
+    yellow = n.mix((0.5, 0.335, 0.014), (0.6, 0.41, 0.02), n.noise(1.4, 4.0))
     c = n.node("ShaderNodeCombineXYZ")       # the side drawn flat (u to the reader's right, whichever side he's on)
     n.put(n.add(0.5, n.mul(n.mul(n.add(x, 0.62), -1.0 / L), side)), c.inputs[0])
     n.put(n.mul(z, 1.0 / H), c.inputs[1])
@@ -158,6 +161,7 @@ def library(name):
         with bpy.data.libraries.load(str(f)) as (src, dst):
             dst.objects = [name]
         ob = dst.objects[0]
+        ob.hide_render = ob.hide_viewport = True      # (the source; what stands in the picture are its copies)
         import combino
         glass = combino._glass("hero_glass", (0.1, 0.115, 0.12), 0.35)
         for s in ob.material_slots:
@@ -193,6 +197,7 @@ def pieces(name, words=None):
     if key not in _LIB:
         ob = library(name).copy()
         ob.data = ob.data.copy()
+        ob.hide_render = ob.hide_viewport = False
         bpy.context.scene.collection.objects.link(ob)
         bpy.ops.object.select_all(action="DESELECT")
         ob.select_set(True)
@@ -249,6 +254,7 @@ def light_tower(root, p, w, h, d):
     for me, lo, hi in pieces("light_tower_site"):
         ob = place(root, "light_tower_site", me)
         top = lo[2] > head_z
+        ob.visible_shadow = not top      # (the spec's light stands among them)
         if top:
             heads.append((lo, hi))
         ob.matrix_basis = turn @ Matrix.Translation((0, 0, up if top else 0.0))
@@ -259,7 +265,7 @@ def light_tower(root, p, w, h, d):
     for i in range(4):   # each stage slides in the last
         a, b = y0 + (y1 - y0) * i / 4 - (0.12 if i else 0), y0 + (y1 - y0) * (i + 1) / 4
         s = 0.105 - 0.019 * i
-        kit.soft(root, "mast", (mx, (a + b) / 2, mz), (s, b - a, s), steel, 0.008)
+        kit.soft(root, "mast", (mx, (a + b) / 2, mz), (s, b - a, s), steel, 0.008).visible_shadow = i < 3
         kit.soft(root, "collar", (mx, b - 0.03, mz), (s + 0.03, 0.06, s + 0.03), steel, 0.008)
     coil = [(mx + 0.1 * math.cos(t * 0.5), y0 + 0.1 + (y1 - y0 - 0.3) * t / 420, mz + 0.1 * math.sin(t * 0.5)) for t in range(421)]
     manor.tube(coil, 0.0075, builders.material({"color": [0.012, 0.012, 0.013], "rough": 0.4, "noise": 0.2, "bevel": 0.0}), 6, "cable").parent = root

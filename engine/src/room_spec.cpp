@@ -105,6 +105,9 @@ RoomSpec RoomSpec::load(const std::string& path) {
         L.kind = "point";
         L.pos = {l[0].get<float>(), LAMP_HEAD, l[1].get<float>()};
         L.color = {1.0f, 0.66f, 0.36f};
+        if (r.physical) L.color = {1.0f, 0.8f, 0.58f};   // (the painter's own lantern: street.py)
+        L.true_pos = L.pos;
+        L.watts = outdoor.value("lamp_power", 380.0f);
         L.energy = outdoor.value("lamp_energy", 1.1f);
         L.range = 11.0f;
         r.lights.push_back(L);

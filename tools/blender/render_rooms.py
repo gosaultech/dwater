@@ -184,6 +184,7 @@ def add_light(spec_light, i):
     bpy.context.scene.collection.objects.link(ob)
     ob.visible_camera = bool(spec_light.get("visible", False))   # a lamp lights the set; its panel isn't in the picture,
     ob.visible_transmission = ob.visible_camera                    # not even through a window
+    ob.visible_glossy = not spec_light.get("unseen", False)         # ("unseen": nor does it show as a ball of light in the water)
     if kind == "sun":
         d = Vector(g2b(spec_light["dir_from"])).normalized()
         ob.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()

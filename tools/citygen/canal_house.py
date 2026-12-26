@@ -168,8 +168,8 @@ def gang(s):
         ph("side_table_tall_01", [1.86, 0, 7.55], 0, 1.05, [0.38, 0.8, 0.38]),
         ph("antique_ceramic_vase_01", [1.86, 0.8, 7.55], 0, 0.62),
         ph("ClassicConsole_01", [0.24, 0, 3.6], 90, 0.8, [1.23, 0.76, 0.47]),
-        ph("vintage_oil_lamp", [0.24, 0.755, 3.3], 40, 1.0, shadow=False),          # (somebody meant to come back for it)
-        loose("bulb", [0.24, 0.93, 3.3], [0.022, 0.05, 0.022], color=[1.0, 0.52, 0.18], strength=70.0),
+        ph("vintage_oil_lamp", [0.24, 0.755, 3.86], 40, 1.0, shadow=False),          # (somebody meant to come back for it)
+        loose("bulb", [0.24, 0.93, 3.86], [0.022, 0.05, 0.022], color=[1.0, 0.52, 0.18], strength=70.0),
         ph("fancy_picture_frame_01", [0.014, 1.62, 3.15], 90, 0.8, roll=11),
         ph("lantern_chandelier_01", [1.05, 2.66, 7.2], 20, 0.8, shadow=False),
         loose("bulb", [1.05, 2.83, 7.2], [0.06, 0.1, 0.06], color=[1.0, 0.6, 0.28], strength=60.0),
@@ -183,7 +183,7 @@ def gang(s):
         light("point", [1.05, 2.86, 7.2], [1.0, 0.58, 0.27], 48, 1.8, 6.0, radius=0.05, flicker=True),
         light("spot", [0.1, 7.0, 18.6], TOWER, 60000, 34, 14.0, look_at=[1.05, 1.2, 7.6], spot_angle=26, radius=0.08, stand_in=[0.6, 4.4, 13.6], shadow=6.0),
         light("area", [1.0, 3.2, 3.4], [0.62, 0.74, 1.0], 70, 1.2, 7.0, look_at=[0.9, 0.4, 7.0], size=1.2),
-        light("point", [0.24, 0.97, 3.3], FLAME, 11, 0.7, 4.0, radius=0.02, flicker=True),
+        light("point", [0.24, 0.97, 3.86], FLAME, 13, 0.7, 4.0, radius=0.02, flicker=True),
         light("spot", [0.55, 3.3, 1.5], [0.55, 0.68, 1.0], 120, 0.4, 5.0, look_at=[0.6, 0.0, 0.05], spot_angle=80),
     ]
     s["world"] = {"color": [0.018, 0.022, 0.032], "strength": 1.4}
@@ -323,19 +323,20 @@ def herengracht(s):
         loose("hero", [39.0, 0.0, 2.6], [1.9, 0.3, 0.6], 28, name="corpse_bag"),
         {"type": "hero", "name": "wreck_blue", "pos": [26.0, -0.06, 3.5], "yaw": 197, "size": [3.75, 1.5, 1.75]},
         loose("bulb", [36.9, 0.7, 1.86], [0.13, 0.13, 0.13], color=TOWER, strength=40.0), loose("bulb", [36.77, 0.7, 3.28], [0.13, 0.13, 0.13], color=TOWER, strength=40.0),
-        ph("outdoor_table_chair_set_01", [36.6, -0.35, 6.6], 30, 1.0, roll=78), ph("planter_box_01", [38.9, -0.1, 7.6], 24, 1.0, roll=-14),
-        ph("life_jacket", [36.9, 0.05, 4.4], 60, 1.0), ph("trashbag", [30.4, -0.05, 2.6], 200, 1.0),
+        ph("outdoor_table_chair_set_01", [36.6, -0.35, 6.6], 30, 1.0, roll=78), 
+        ph("trashbag", [30.4, -0.05, 2.6], 200, 1.0),
         loose("sandbags", [26.2, 0, 0.6], [4.2, 0.42, 0.35], 0),
         loose("flotsam", [27.0, WATER, 3.4], [4.6, 0, 2.2], 12, seed=11), loose("flotsam", [31.6, WATER, 7.0], [5.4, 0, 2.0], -5, seed=12),
         loose("flotsam", [36.8, WATER, 5.2], [4.0, 0, 2.6], 30, seed=13), loose("flotsam", [31.0, CANAL, 10.6], [7.0, 0, 2.4], 6, seed=14), loose("flotsam", [38.0, CANAL, 10.0], [4.0, 0, 1.8], 0, seed=15),
+        loose("flotsam", [39.6, WATER, 5.6], [6.0, 0, 3.0], -14, seed=16), loose("flotsam", [35.6, WATER, 7.3], [4.6, 0, 1.8], 8, seed=17),
         loose("spill", [30.2, WATER, 8.72], [9.4, 0.4, 0.1], 0), loose("spill", [38.0, WATER, 8.72], [5.0, 0.4, 0.1], 0),
         {"type": "elm", "pos": [27.2, 0.0, 7.75], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 7},
         {"type": "elm", "pos": [8.9, 0.1, 6.9], "yaw": 14, "pitch": -57, "size": [0.6, 13.0, 0.6], "seed": 22, "depth": 7, "collide": False},   # gone over into number 14
         {"type": "elm", "pos": [-9.0, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 21, "depth": 6},
         {"type": "hero", "name": "barge", "pos": [-5.0, -1.15, 8.4], "yaw": 17, "roll": 6, "size": [21.0, 5.8, 5.7], "collide": False},
         {"type": "light_tower", "pos": [12.4, 0.0, 7.6], "yaw": 118, "size": [1.6, 7.4, 1.2]},
-        {"type": "hero", "name": "wreck_white", "pos": [15.6, -0.72, 9.0], "yaw": 38, "roll": 13, "size": [3.95, 1.4, 1.9], "collide": False},
-        ph("vintage_suitcase", [13.3, -0.08, 4.2], 60, 1.0, roll=78), ph("vintage_suitcase", [14.7, -0.1, 5.1], 205, 1.0, roll=70),
+        {"type": "hero", "name": "wreck_white", "pos": [14.3, -1.0, 10.9], "yaw": 24, "roll": 11, "size": [3.95, 1.4, 1.9], "collide": False},
+        ph("vintage_suitcase", [13.3, -0.08, 4.2], 60, 0.8, roll=78, tint=[0.4, 0.36, 0.3]), ph("vintage_suitcase", [14.7, -0.1, 5.1], 205, 0.75, roll=70, tint=[0.45, 0.4, 0.34]),
         loose("church_tower", [-185.0, 0, 34.0], [26.0, 60.0, 26.0], 80, style="spires"), loose("church_tower", [-330.0, 0, 62.0], [15.0, 88.0, 15.0], 84, style="crown"),
         loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0), loose("sandbags", [14.4, 0, 0.5], [3.6, 0.42, 0.35], 0),
         loose("rubble", [7.4, 0, 1.0], [4.6, 0.95, 2.6], 0, seed=3), loose("rubble", [-1.0, 0, 1.6], [6.0, 1.2, 3.6], 0, seed=8, beams=11),
@@ -350,12 +351,20 @@ def herengracht(s):
     s["lights"] = [l for l in s["lights"] if l["kind"] != "spot"]
     s["lights"][0]["blender_power"] = 0.08
     s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
-    s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True))        # the fire's light down the street
+    s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True, unseen=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
-                    ]
+                    light("point", [44.6, 4.3, 9.9], [1.0, 0.78, 0.52], 420, 3.0, 14.0, radius=0.12)]     # the lamp at the bridge's foot, behind the lens
     # What the parlour's lit windows throw on whoever stands before them (the painter shows them glowing).
     s["lights"] += [dict(light("area", [17.4, 1.7, 0.35], LAMP, 0.0, 0.0, 6.0, look_at=[17.4, 1.2, 6.0]), people_power=230.0)]
-    s["lights"] += [light("spot", [37.45, 0.8, 2.6], TOWER, 700, 7.0, 9.0, look_at=[43.0, 0.15, 3.6], spot_angle=70, radius=0.06, shadow=2.0)]     # the ambulance's headlamps, still on
+    s["lights"] += [light("spot", [37.45, 0.8, 2.6], TOWER, 900, 7.0, 9.0, look_at=[43.0, 0.1, 2.2], spot_angle=70, radius=0.06, shadow=2.0)]     # the ambulance's headlamps, still on
+    # The cafés' own light, on him alone: the painter has it from the rooms behind the glass.
+    for l in s["lights"]:
+        if l["kind"] == "point" and l["pos"][0] == 26.2:
+            l.update(people_power=150.0, color=[1.0, 0.6, 0.28])
+    s["lights"] += [dict(light("area", [41.5, 1.7, 0.35], [1.0, 0.6, 0.28], 0.0, 0.0, 6.0, look_at=[41.0, 1.0, 6.0]), people_power=260.0)]
+    # And what a film crew would do: a soft light on him from over the lens, which the set never sees.
+    for x, power in ((42.0, 700.0), (33.5, 620.0), (23.0, 280.0)):
+        s["lights"] += [dict(light("area", [x, 4.6, 12.0], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[x - 6.5, 1.0, 4.0]), people_power=power)]
     o["lamp_power"], o["canal"]["far_lamp_power"] = 150.0, 0.0
     o["lamps"] = [[17.0, 8.15], [29.4, 8.15]]
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
