@@ -15,7 +15,7 @@ namespace dw {
 using namespace cast;
 namespace {
 const Color GUTS{150, 116, 112, 255}, GUTS_DARK{124, 92, 92, 255}, TONGUE{56, 32, 48, 255}, SLOUGH{160, 158, 140, 255},
-    WEED{44, 60, 26, 255}, TIE{80, 20, 30, 255}, CARD{214, 214, 206, 255}, CARD_BAND{36, 62, 128, 255}, INK{60, 60, 64, 255};
+    WEED{25, 32, 15, 255}, TIE{80, 20, 30, 255}, CARD{214, 214, 206, 255}, CARD_BAND{36, 62, 128, 255}, INK{60, 60, 64, 255};
 
 // Lie flat on a surface: local x across, y up it, -z out along `normal` (a card on a shirt).
 Matrix lying_on(Vector3 at, Vector3 normal) {
