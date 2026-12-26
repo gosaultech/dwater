@@ -17,6 +17,7 @@ set(GLFW_BUILD_WAYLAND OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(raylib GIT_REPOSITORY https://github.com/raysan5/raylib.git GIT_TAG 5.5 GIT_SHALLOW TRUE)
 FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
 FetchContent_MakeAvailable(raylib json)
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)   # the paintings: a fifth of a PNG's size, and quicker to open
 
 find_package(SQLite3 QUIET)
 if(NOT SQLite3_FOUND)

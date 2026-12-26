@@ -1,0 +1,81 @@
+# damned_waters/tools/blender/hero_studio.py
+# Purpose: look hard at the street's close-up props before they go into a picture: each on the wet clinker in
+# the street's own light (a cold lamp behind, a warm one in front), one image a prop.
+#   blender -b --factory-startup -P tools/blender/hero_studio.py -- <out dir> [name ...]
+# ELI5: the lay-by where the props truck is unloaded and everything is looked over under the real lamps.
+import math
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+HERE = Path(__file__).resolve()
+sys.path[:0] = [str(HERE.parent), str(HERE.parents[1] / "pipeline"), str(HERE.parents[1] / "assets")]
+import builders  # noqa: E402
+import kit  # noqa: E402
+import manor  # noqa: E402
+
+SHOTS = {   # name: (props, what to look at, how far off, which way round, how high)
+    "ambulance": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 0}], (0.2, 1.05, 0), 9.2, 38, 1.7),
+    "ambulance_back": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 180}], (0.2, 1.05, 0), 9.2, 38, 1.7),
+    "wreck_blue": ([{"type": "hero", "name": "wreck_blue", "pos": [0, 0, 0], "yaw": 0}], (0, 0.6, 0), 6.6, 38, 1.5),
+    "wreck_wagon": ([{"type": "hero", "name": "wreck_wagon", "pos": [0, 0, 0], "yaw": 0}], (0, 0.6, 0), 7.0, 38, 1.5),
+    "wreck_white": ([{"type": "hero", "name": "wreck_white", "pos": [0, 0, 0], "yaw": 0}], (0, 0.6, 0), 7.0, 38, 1.5),
+    "dead": ([{"type": "hero", "name": "corpse_bag", "pos": [0, 0, -0.5], "yaw": 8}, {"type": "hero", "name": "corpse_bag", "pos": [0.1, 0, 0.35], "yaw": 176}], (0, 0.15, 0), 3.4, 40, 1.3),
+    "sandbags": ([{"type": "sandbags", "pos": [0, 0, 0], "size": [2.6, 0.56, 0.35]}], (0, 0.25, 0), 3.6, 60, 1.2),
+    "posts": ([{"type": "bollard", "pos": [x, 0, 0.1 * x], "size": [0.2, 0.9, 0.2], "yaw": 40} for x in (-0.6, 0.0, 0.6)], (0, 0.5, 0), 2.6, 60, 1.0),
+    "tower": ([{"type": "light_tower", "pos": [0, 0, 0], "yaw": 0, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]}], (0, 1.4, 0), 8.0, 38, 1.7),
+    "barge": ([{"type": "hero", "name": "barge", "pos": [0, -1.0, 0], "yaw": 0}], (0, 1.4, 0), 27.0, 38, 4.0),
+}
+
+
+def shoot(name, out):
+    props, at, far, az, high = SHOTS[name]
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    for cache in (builders, kit):
+        for v in vars(cache).values():
+            if isinstance(v, dict) and v and all(isinstance(q, bpy.types.ID) for q in v.values() if q is not None) and any(v.values()):
+                v.clear()
+    import hero_props
+    hero_props._LIB.clear()
+    builders.FLOOD, builders.OUTDOOR = 0.35, True
+    manor.sunk("road", [-14, -14], [14, 14], -0.016, 0.014, builders.material({"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}))
+    builders.box_aabb("film", (-14, -0.02, -14), (14, 0.0, 14), builders.material({"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}))
+    for p in props:
+        builders.build_prop(dict(p), 8.0)
+    sc = bpy.context.scene
+    w = bpy.data.worlds.new("night")
+    w.use_nodes = True
+    w.node_tree.nodes["Background"].inputs[0].default_value = (0.02, 0.024, 0.034, 1)
+    sc.world = w
+    R = far / 7.0
+    for pos, col, power, size in (((-5 * R, -5.5 * R, 5 * R), (0.72, 0.86, 1.0), 1500 * R * R, 0.5 * R), ((5 * R, 5 * R, 2.6 * R), (1.0, 0.62, 0.32), 420 * R * R, 0.6 * R), ((-6 * R, 6 * R, 6 * R), (0.5, 0.6, 0.9), 160 * R * R, 4 * R)):
+        L = bpy.data.lights.new("lamp", "AREA")
+        L.energy, L.color, L.size = power, col, size
+        o = bpy.data.objects.new("lamp", L)
+        sc.collection.objects.link(o)
+        o.location = (pos[0], -pos[1], pos[2])
+        o.rotation_euler = (Vector((at[0], -at[2], at[1])) - o.location).to_track_quat("-Z", "Y").to_euler()
+    cam = bpy.data.cameras.new("lens")
+    cam.angle = math.radians(38)
+    co = bpy.data.objects.new("lens", cam)
+    sc.collection.objects.link(co)
+    a = math.radians(az)
+    co.location = (at[0] + far * math.cos(a), -(at[2] + far * math.sin(a)), high)
+    co.rotation_euler = (Vector((at[0], -at[2], at[1])) - co.location).to_track_quat("-Z", "Y").to_euler()
+    sc.camera = co
+    sc.render.engine = "CYCLES"
+    sc.cycles.samples, sc.cycles.use_denoising = 20, True
+    sc.render.resolution_x, sc.render.resolution_y = 960, 600
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.exposure = 0.7
+    sc.render.filepath = str(Path(out) / f"{name}.png")
+    bpy.ops.render.render(write_still=True)
+    print(f"[studio] {name}")
+
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:]
+    for nm in args[1:] or SHOTS:
+        shoot(nm, args[0])

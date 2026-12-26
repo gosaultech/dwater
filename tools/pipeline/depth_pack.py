@@ -2,7 +2,8 @@
 # Purpose: turn Blender's renders into game-ready plates.
 #   <shot>_depth16.png (16-bit gray) -> <shot>_depth.png (RG8: R = high byte, G = low byte)
 #   <shot>_wet.png (8-bit gray, optional: where water lies on a floor) -> the same file's B channel
-#   <shot>_color.png                 -> copied as-is
+#   <shot>_color.png                 -> <shot>_color.jpg (quality 95, full colour: a quarter the size of the PNG and
+#                                       quicker to open; no eye tells them apart) or, with --png, copied as it is
 # and write a Godot .import file next to each so the engine never VRAM-compresses
 # them (compression would blur the depth bytes into garbage).
 #
@@ -89,7 +90,7 @@ def import_text(res_path: str) -> str:
     return IMPORT_TEMPLATE.format(res_path=res_path)
 
 
-def process_room(src_room: Path, dst_room: Path, game_root: Path) -> list[str]:
+def process_room(src_room: Path, dst_room: Path, game_root: Path, png: bool = False) -> list[str]:
     dst_room.mkdir(parents=True, exist_ok=True)
     written = []
     for f in [src_room / "lights.png", *sorted(src_room.glob("*_probe.png"))]:   # (what the engine lights people by: as they are)
@@ -100,9 +101,15 @@ def process_room(src_room: Path, dst_room: Path, game_root: Path) -> list[str]:
         depth = src_room / f"{shot}_depth16.png"
         if not depth.exists():
             raise FileNotFoundError(f"missing depth for {color}")
-        c_dst = dst_room / f"{shot}_color.png"
+        c_dst = dst_room / f"{shot}_color.{'png' if png else 'jpg'}"
         d_dst = dst_room / f"{shot}_depth.png"
-        shutil.copyfile(color, c_dst)
+        for old in (dst_room / f"{shot}_color.{'jpg' if png else 'png'}",):   # (the same plate in the other format)
+            old.unlink(missing_ok=True)
+            Path(str(old) + ".import").unlink(missing_ok=True)
+        if png:
+            shutil.copyfile(color, c_dst)
+        else:
+            Image.open(color).convert("RGB").save(c_dst, "JPEG", quality=95, subsampling=0, optimize=True)
         d16 = read_depth16(depth)
         c_size = Image.open(color).size
         if (d16.shape[1], d16.shape[0]) != c_size:
@@ -124,11 +131,11 @@ def prune(dst_room: Path, spec: dict) -> list[str]:
     .import files. Its shots and its doors' views through the crack ("peek_<door>") stay."""
     keep = {s["id"] for s in spec.get("shots", [])} | {"peek_" + i["id"] for i in spec.get("interactables", []) if "peek" in i}
     gone = []
-    for color in sorted(dst_room.glob("*_color.png")):
-        shot = color.name.removesuffix("_color.png")
+    for color in sorted([*dst_room.glob("*_color.png"), *dst_room.glob("*_color.jpg")]):
+        shot = color.stem.removesuffix("_color")
         if shot in keep:
             continue
-        for f in (color, dst_room / f"{shot}_depth.png"):
+        for f in (color, dst_room / f"{shot}_depth.png", dst_room / f"{shot}_probe.png"):
             for g in (f, Path(str(f) + ".import")):
                 if g.exists():
                     g.unlink()
@@ -141,11 +148,12 @@ def main(argv=None):
     ap.add_argument("--src", default=str(REPO / "pipeline_out" / "renders"))
     ap.add_argument("--game", default=str(REPO / "game"))
     ap.add_argument("--prune", action="store_true", help="remove the plates of shots a packed room no longer has")
+    ap.add_argument("--png", action="store_true", help="keep the paintings lossless")
     a = ap.parse_args(argv)
     game = Path(a.game)
     for room in sorted(p for p in Path(a.src).iterdir() if p.is_dir()):
         dst = game / "assets" / "rooms" / room.name
-        files = process_room(room, dst, game)
+        files = process_room(room, dst, game, a.png)
         print(f"[pack] {room.name}: {len(files)} plates")
         spec_file = game / "data" / "rooms" / f"{room.name}.json"
         if a.prune and spec_file.exists():

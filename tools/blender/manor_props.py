@@ -10,6 +10,7 @@
 # ELI5: kit.py furnishes a flat; this one furnishes a house somebody loved, then lets the canal in.
 import math
 import random
+from pathlib import Path
 
 import bpy
 from mathutils import Vector, noise
@@ -443,37 +444,43 @@ def staircase(root, p, w, h, d):
         o.rotation_euler = (0, math.radians(90), 0)
 
 
+# (what each is made of; how it takes the light)
+CLOTHS = {"overcoat": {"color": [0.034, 0.03, 0.029], "rough": 0.94}, "parka": {"color": [0.036, 0.045, 0.027], "rough": 0.62},
+          "cardigan": {"color": [0.15, 0.036, 0.024], "rough": 0.96}, "raincoat": {"color": [0.5, 0.26, 0.014], "rough": 0.3}}
+
+
 def coats(root, p, w, h, d):
-    """A row of coats on pegs, w wide, hung at h: heavy with water to the hem. In bad light they are
-    people."""
+    """The family's coats on their pegs, w wide, hung at h: real garments let fall (tools/art/coats.py). The
+    child's hangs on a peg of its own, lower. "row": which, left to right."""
+    import numpy as np
     r = seeded(p)
-    oak = builders.material(TABLE_OAK)
+    oak, brass = builders.material(TABLE_OAK), builders.material(kit.BRASS)
+    row = p.get("row", ["parka", "raincoat", "cardigan", "overcoat"])
     kit.soft(root, "peg_board", (0, h, 0.012), (w, 0.12, 0.024), oak, 0.006)
-    kit.soft(root, "hat_shelf", (0, h + 0.13, 0.11), (w, 0.022, 0.22), oak, 0.005)
-    cols = p.get("colors", [[0.06, 0.052, 0.042], [0.095, 0.07, 0.046], [0.05, 0.05, 0.038], [0.1, 0.045, 0.036], [0.06, 0.058, 0.055]])
-    n = p.get("count", 4)
-    for k in range(n):
-        x = -w / 2 + w * (k + 0.5) / n + r.gauss(0, 0.01)
-        kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], builders.material(kit.BRASS), (0, 0, 0), 12)
+    kit.soft(root, "hat_shelf", (0, h + 0.16, 0.11), (w, 0.022, 0.22), oak, 0.005)
+    for s in (-1, 1):
+        kit.soft(root, "shelf_bracket", (s * (w / 2 - 0.08), h + 0.1, 0.07), (0.022, 0.1, 0.12), oak, 0.005)
+    for k, name in enumerate(row):
+        x, low = -w / 2 + w * (k + 0.5) / len(row), p.get("low", 0.52) if name == "raincoat" else 0.0
+        if low:
+            kit.soft(root, "peg_block", (x, h - low, 0.01), (0.1, 0.1, 0.02), oak, 0.006)
+        kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], brass, (0, 0, 0), 12)
         pg = bpy.context.scene.collection.objects[-1]
-        pg.rotation_euler, pg.location = (math.radians(90), 0, 0), (x, -0.024, h)
-        length, wide, seed = r.uniform(0.85, 1.12), r.uniform(0.19, 0.24), r.random() * 30
-        nu, nv = 36, 40
-        for part, (ox, scale, top, L) in enumerate(((0.0, 1.0, 0.0, length), (-0.17, 0.42, 0.13, length * 0.62), (0.17, 0.42, 0.13, length * 0.6))):   # the body, two sleeves
-            vs = []
-            for j in range(nv + 1):
-                t = j / nv
-                sh = min(1.0, (t / 0.13) ** 0.55) if part == 0 else min(1.0, 0.55 + t * 2.5)     # out from the peg to the shoulders
-                a_ = wide * scale * sh * (0.92 + 0.22 * t)
-                b_ = 0.085 * (0.55 if part else 1.0) * (0.4 + 0.6 * sh)
-                y = h - 0.02 - top * 1.05 - L * t
-                for i in range(nu):
-                    a = 2 * math.pi * i / nu
-                    fold = 1 + (0.13 * math.sin(5 * a + seed) + 0.1 * math.sin(9 * a + 2 * seed)) * min(1, t * 1.8) + 0.16 * noise.noise((math.cos(a) * 1.5, t * 3.5, seed + math.sin(a) * 1.5))
-                    vs.append((x + ox * (0.75 + 0.35 * t) + a_ * fold * math.cos(a), y + 0.02 * noise.noise((a, 7, seed)) * t, 0.1 + b_ * fold * math.sin(a) * (1 if math.sin(a) > 0 else 0.7)))
-            fs = [(j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i) for j in range(nv) for i in range(nu)] + [tuple(range(nu))]
-            c = cols[(k + p.get("seed", 0)) % len(cols)]
-            manor.fab("coat", vs, fs, {"ph": "rough_linen", "mono": 1.0, "tint": c, "value": 1.5, "scale": 0.8, "bump": 2.0, "rough": 1.0, "bevel": 0.0}, root, 180)
+        pg.rotation_euler, pg.location = (math.radians(68), 0, 0), (x, -0.02, h - low)
+        f = Path(builders.__file__).resolve().parents[2] / "pipeline_out" / "assets" / "coats" / f"{name}.npz"
+        if not f.exists():
+            raise FileNotFoundError(f"{f}: hang the coats first (blender -b --factory-startup -P tools/art/coats.py)")
+        q = np.load(f)
+        flip = -1 if p.get("seed", 0) + k & 1 else 1
+        V = q["pos"] * [flip, 1, 1] + [x, h - low + 0.012, 0.012]
+        F = q["quads"][:, ::flip]
+        c = CLOTHS[name]
+        cloth = {"ph": "rough_linen", "mono": 1.0, "tint": c["color"], "value": 1.5, "scale": 0.5, "bump": 1.4, "rough": c["rough"], "bevel": 0.0} if c["rough"] > 0.5 else dict(c, noise=0.25, noise_scale=9.0, bevel=0.0)
+        ob = manor.fab("coat", V.tolist(), F.tolist(), cloth, root, 180)
+        ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.0035
+    felt = builders.material({"color": [0.045, 0.034, 0.025], "rough": 0.95, "noise": 0.3, "noise_scale": 40.0, "bevel": 0.0})
+    kit.lathe(root, "hat", [(0.155, 0.02), (0.158, 0.026), (0.13, 0.014), (0.092, 0.012), (0.09, 0.04), (0.084, 0.09), (0.07, 0.112), (0.04, 0.108), (0.0, 0.092)], felt, (w * 0.2, h + 0.171, 0.115), 40)
+    kit.lathe(root, "hat_band", [(0.0915, 0.014), (0.0925, 0.042), (0.0905, 0.044)], builders.material({"color": [0.012, 0.01, 0.01], "rough": 0.6, "noise": 0.2, "bevel": 0.0}), (w * 0.2, h + 0.171, 0.115), 40)
 
 
 def bulb(root, p, w, h, d):

@@ -5,6 +5,7 @@
 import copy
 import json
 import math
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -15,7 +16,7 @@ import canal_house  # noqa: E402
 import roomspec  # noqa: E402
 
 BASE = {r: json.loads((canal_house.ROOMS / f"{r}.json").read_text(encoding="utf-8")) for r in canal_house.MAKERS}
-MADE = {r: canal_house.MAKERS[r](copy.deepcopy(BASE[r])) for r in BASE}
+MADE = {r: canal_house.make(copy.deepcopy(BASE[r])) for r in BASE}
 
 
 def inside(p, x, z, grow=0.0):
@@ -35,9 +36,21 @@ class CanalHouseTests(unittest.TestCase):
 
     def test_the_story_is_kept(self):
         for r in BASE:
-            strip = lambda s: [{k: v for k, v in i.items() if k not in ("pos", "peek")} for i in s["interactables"]]
-            self.assertEqual(strip(MADE[r]), strip(BASE[r]), r)
+            strip = lambda s: {i["id"]: {k: v for k, v in i.items() if k not in ("pos", "peek", "radius")} for i in s["interactables"]}
+            made, base = strip(MADE[r]), strip(BASE[r])
+            self.assertEqual({k: made.get(k) for k in base}, base, r)      # (it may add something to look at: the wall map)
             self.assertEqual(MADE[r]["spawns"], BASE[r]["spawns"], r)
+
+    def test_the_things_close_to_the_lens_are_in_the_ledger(self):
+        # Each "hero" prop is something hero_slim.py unpacks, from a model in the ledger fetched with its full textures.
+        src = (HERE.parents[2] / "blender" / "hero_slim.py").read_text(encoding="utf-8")
+        things = dict(re.findall(r'"(\w+)": dict\(key="(\w+)"', src))
+        ledger = json.loads((HERE.parents[2] / "assets" / "models.json").read_text(encoding="utf-8"))
+        used = {p["name"] for s in MADE.values() for p in s["props"] if p["type"] == "hero"}
+        self.assertTrue(used)
+        for name in used:
+            self.assertIn(name, things)
+            self.assertTrue(ledger[things[name]].get("full"), name)
 
     def test_one_waterline(self):
         self.assertEqual({s["flood"] for s in MADE.values()}, {canal_house.FLOOD})
@@ -47,6 +60,9 @@ class CanalHouseTests(unittest.TestCase):
             for name, sp in s["spawns"].items():
                 hit = [p["type"] for p in s["props"] if p["pos"][1] < 1.0 and inside(p, sp["pos"][0], sp["pos"][2], 0.25)]
                 self.assertEqual(hit, [], f"{r}/{name}")
+            for e in s.get("enemies", []):
+                hit = [p["type"] for p in s["props"] if p["pos"][1] < 1.0 and inside(p, e["pos"][0], e["pos"][2], 0.2)]
+                self.assertEqual(hit, [], f"{r}/{e['id']}")
 
     def test_the_doorways_line_up(self):
         w = {r: MADE[r]["walls"] for r in ("voorkamer", "gang")}
@@ -61,8 +77,8 @@ class CanalHouseTests(unittest.TestCase):
             self.assertAlmostEqual(MADE["voorkamer"]["origin"][0] + op["center"], street + (hole["u0"] + hole["u1"]) / 2, places=2)
 
     def test_twice_is_the_same_as_once(self):
-        for r in ("voorkamer", "gang"):
-            self.assertEqual(canal_house.MAKERS[r](copy.deepcopy(MADE[r])), MADE[r], r)
+        for r in MADE:
+            self.assertEqual(canal_house.make(copy.deepcopy(MADE[r])), MADE[r], r)
 
 
 if __name__ == "__main__":

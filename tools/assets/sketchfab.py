@@ -48,10 +48,12 @@ def licence_of(model: dict) -> str | None:
     return ALLOWED.get(label)
 
 
-def pick_archive(download: dict) -> tuple[str, str]:
+def pick_archive(download: dict, full: bool = False) -> tuple[str, str]:
     """Which of a model's download formats to take: (kind, url). A single binary glTF if there is
-    one, else the zipped glTF; never the author's source file (any format, any size)."""
-    for kind in ("glb", "gltf"):
+    one, else the zipped glTF; never the author's source file (any format, any size). The binary one has its
+    pictures shrunk to 1024 px (close up that's what makes a model look like clay): full=True takes the
+    zipped one first, with the author's own (a ledger entry says "full": true)."""
+    for kind in ("gltf", "glb") if full else ("glb", "gltf"):
         if (download.get(kind) or {}).get("url"):
             return kind, download[kind]["url"]
     raise ValueError("no glTF download offered")
@@ -165,7 +167,7 @@ def fetch(key: str, e: dict, cache: Path = CACHE) -> Path:
         return have
     if licence_of(_get_json(f"{API}/models/{e['uid']}")) is None:   # (a licence can change after a model was added)
         raise ValueError(f"{key}: no longer CC0 or CC BY on Sketchfab")
-    kind, url = pick_archive(_get_json(f"{API}/models/{e['uid']}/download"))
+    kind, url = pick_archive(_get_json(f"{API}/models/{e['uid']}/download"), e.get("full", False))
     d = cache / key
     if kind == "glb":
         _download(url, d / f"{e['uid']}.glb")

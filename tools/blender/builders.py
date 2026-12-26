@@ -303,7 +303,7 @@ def _wear(nt, b, g, k):
         c = mix(c, MUD, _wmath(nt, "MULTIPLY", mud, min(1.0, 0.92 * WEAR) * k.get("silt", 1.0)))   # ("silt": how much of it a surface holds; gloss paint sheds most)
         line = _wmath(nt, "SUBTRACT", ss(wav, FLOOD - 0.07, FLOOD - 0.015), ss(wav, FLOOD - 0.015, FLOOD + 0.03))
         crust = _wmath(nt, "MULTIPLY", _wmath(nt, "MAXIMUM", line, 0.0), wall)
-        c = mix(c, CRUST, _wmath(nt, "MULTIPLY", crust, 0.9 * min(1.0, k.get("silt", 1.0) + 0.35)))
+        c = mix(c, CRUST, _wmath(nt, "MULTIPLY", crust, 0.9 * min(1.0, k.get("silt", 1.0) + 0.35) * k.get("crust", 1.0)))
         # The ground: silt in patches, thickest against whatever stands (a wide ambient occlusion).
         near = node("ShaderNodeAmbientOcclusion", samples=4)
         near.inputs["Distance"].default_value = 1.4
@@ -707,7 +707,10 @@ def build_prop(p, room_h):
     import vehicles  # noqa: F401  (cars, vans and trams lofted and smoothed: replaces aftermath's and city's boxes)
     import licensed  # noqa: F401  (licensed models from the ledger: cars, vans, bins, barriers; the "licensed" prop)
     import manor_props  # noqa: F401  (the canal house's furniture)
+    import library_props  # noqa: F401  (its library: the wall of books, the map, the aviary)
+    import hero_props  # noqa: F401  (what stands close to the lens: scanned wrecks, sandbags, the city's posts)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
+    kit.PROPS.update(hero_props.PROPS)   # (whatever was imported first, these replace the older kits' by the same names)
     if t in kit.PROPS:   # the detailed kit: sofas, kasten, the marble mantel, models...
         return kit.build_prop(p, room_h)
     size = p.get("size", [0.45, 0.95, 0.45])

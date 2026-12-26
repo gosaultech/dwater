@@ -4,7 +4,11 @@
 * delft.png: sixteen Delft tiles in cobalt on tin glaze (ships, mills, fishermen, fish, tulips), each
   with an ox-head in its corners, drawn with a shaky brush;
 * breach.png: an oil of the night the St Anthony's dike broke east of Amsterdam (5 March 1651), the
-  picture over the parlour's mantel: the last time the water came.
+  picture over the parlour's mantel: the last time the water came;
+* schipbreuk.png: the library's, over the black marble: a ship going down on the Haaks, a wave standing over her;
+* ambulance.png: the side of a Dutch ambulance, flat (hero_props.livery wraps it round the van);
+* wandkaart.png: the library's wall map, the city as its engravers drew it about 1675, and over it in
+  red crayon what somebody marked that night: how far the water had come, and at what hour.
 
 Cached outside git (pipeline_out/assets/dutch), made in seconds:  python3 tools/art/dutch.py make
 Libraries: numpy (arrays), Pillow (drawing), scipy (blurs).
@@ -267,6 +271,52 @@ def breach_plan(h=560, w=880):
     return np.clip(img * vig[..., None], 0, 1), flow
 
 
+def storm_plan(h=640, w=560):
+    """A ship on her beam ends under a wave as high as her masts, the one light a tear in the cloud."""
+    y, x = np.mgrid[0:h, 0:w]
+    u, v = x / w, y / h
+    mixed = lambda a, b, t: np.array(a) * (1 - np.clip(t, 0, 1)[..., None]) + np.array(b) * np.clip(t, 0, 1)[..., None]
+    cl = fbm(h, w, 4, 31) + 0.5 * (fbm(h, w, 11, 32) - 0.5)
+    img = mixed((0.05, 0.06, 0.075), (0.3, 0.3, 0.29), (cl - 0.42) * 2.6)
+    tear = np.exp(-(((u - 0.34 - 0.25 * (v - 0.2)) / 0.17) ** 2 + ((v - 0.2) / 0.11) ** 2)) * (0.55 + cl)
+    img = img + tear[..., None] * np.array([0.72, 0.6, 0.36])
+    flow = 0.5 + 1.5 * (cl - 0.5)
+    # the sea: hills of it, each darker below and torn white along its crest; the great one from the right
+    for k, (base, amp, f, ph, dark) in enumerate(((0.5, 0.03, 9, 0.4, 0.12), (0.6, 0.05, 6, 2.0, 0.1), (0.76, 0.07, 4.2, 4.4, 0.07), (0.9, 0.05, 5, 1.0, 0.05))):
+        crest = base + amp * np.sin(u * f + ph) + 0.03 * (fbm(h, w, 13, 40 + k) - 0.5)
+        if k == 2:
+            crest = crest - 0.46 * np.clip((u - 0.5) / 0.5, 0, 1) ** 1.4
+        sea = v > crest
+        t = np.clip((v - crest) * (4 if k != 2 else 2.2), 0, 1)
+        water = mixed((0.2, 0.26, 0.24), (dark * 0.6, dark, dark * 1.05), t + 0.5 * (fbm(h, w, 18, 50 + k) - 0.5))
+        foam = np.exp(-np.clip(v - crest, 0, 1) / 0.018) * (fbm(h, w, 30, 60 + k) > 0.42) + (fbm(h, w, 26, 70 + k) > 0.66) * np.exp(-np.clip(v - crest, 0, 1) / 0.12) * 0.6
+        water = water + np.clip(foam, 0, 1)[..., None] * np.array([0.55, 0.56, 0.5]) * (0.55 + 0.9 * np.exp(-((u - 0.4) / 0.3) ** 2))[..., None]
+        img = np.where(sea[..., None], water, img)
+        flow = np.where(sea, np.arctan2(np.gradient(crest, axis=1) * w, 1.0) * 0.8 + 0.5 * (cl - 0.5), flow)
+        if k == 1:   # the ship, between the second hill and the third, laid over to the left
+            a = math.radians(-27)
+            p, q = (u - 0.4) * w / h, v - 0.63
+            sx, sy = p * math.cos(a) + q * math.sin(a), -p * math.sin(a) + q * math.cos(a)
+            hull = (sy > -0.045 - 1.1 * sx * sx - 0.05 * (sx < -0.1)) & (sy < 0.055 - 0.9 * sx * sx) & (np.abs(sx) < 0.2)
+            img[hull] = (0.055, 0.035, 0.022)
+            wale = hull & (np.abs(sy + 0.012 + 0.9 * sx * sx) < 0.006)
+            img[wale] = (0.34, 0.22, 0.09)
+            for m, tall in ((-0.12, 0.27), (0.0, 0.37), (0.11, 0.3)):
+                img[(np.abs(sx - m) < 0.0045) & (sy < -0.04) & (sy > -tall)] = (0.04, 0.03, 0.022)
+                for lo, hi, wide in ((0.1, 0.2, 0.062), (0.215, 0.29, 0.047)):
+                    if hi > tall:
+                        continue
+                    belly = 0.02 * np.sin(np.pi * np.clip((-sy - lo) / (hi - lo), 0, 1))
+                    sail = (np.abs(sx - m - belly) < wide * (1 - 0.18 * (-sy - lo) / (hi - lo))) & (-sy > lo) & (-sy < hi)
+                    rag = fbm(h, w, 24, 80 + int(m * 100)) > (0.33 if m else 0.5)
+                    img[sail & rag] = (np.array([0.56, 0.48, 0.32]) * (0.72 + 0.5 * cl[..., None]))[sail & rag]
+                    flow = np.where(sail, a + math.pi / 2, flow)
+            flag = (sx - 0.11 > 0) & (sx - 0.11 < 0.07) & (np.abs(sy + 0.29 + 0.012 * np.sin(sx * 70)) < 0.012)
+            img[flag] = (0.42, 0.05, 0.03)
+    vig = 1 - 0.75 * ((u - 0.42) ** 2 * 1.5 + (v - 0.45) ** 2 * 1.2)
+    return np.clip(img * vig[..., None], 0, 1), flow
+
+
 def paint(plan, flow, scale=2, seed=4) -> Image.Image:
     """Lay the plan down as brush strokes, broad to fine, then an old varnish and its crackle."""
     h, w = plan.shape[:2]
@@ -299,10 +349,245 @@ def paint(plan, flow, scale=2, seed=4) -> Image.Image:
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
+def ambulance_side(w=2140, h=1004) -> Image.Image:
+    """Yellow, a band of slanted red and blue at the waist, a thin blue line at the roof, the one word."""
+    from PIL import ImageFont
+    K = 2
+    im = Image.new("RGB", (w * K, h * K), (207, 175, 32))
+    d = ImageDraw.Draw(im)
+    top, foot, lean, step = int(0.5 * h * K), int(0.655 * h * K), int(0.075 * h * K), int(0.135 * h * K)
+    for i, x in enumerate(range(-step, w * K + step, step)):
+        d.polygon([(x + lean, top), (x + lean + int(step * 0.8), top), (x + int(step * 0.8), foot), (x, foot)], fill=(178, 24, 22) if i % 2 else (20, 52, 138))
+    d.rectangle([0, int(0.485 * h * K), w * K, int(0.492 * h * K)], fill=(20, 52, 138))
+    d.rectangle([0, int(0.663 * h * K), w * K, int(0.67 * h * K)], fill=(20, 52, 138))
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", int(0.105 * h * K))
+    t = "AMBULANCE"
+    b = d.textbbox((0, 0), t, font=f)
+    d.text((w * K * 0.5 - (b[2] - b[0]) / 2, 0.095 * h * K), t, font=f, fill=(20, 52, 138))
+    return im.resize((w, h), Image.LANCZOS)
+
+
+# ── The wall map ─────────────────────────────────────────────────────────────────
+BENDS = (180, 152, 121, 90, 59, 28, 0)          # where the ring canals turn (degrees round from the west, south being 90)
+RINGS = {"Singel": 0.98, "Heere Graft": 1.2, "Keysers Graft": 1.41, "Prince Graft": 1.63}
+WALL = 2.42                                      # the bastioned moat round it all
+AMSTEL = ((2.05, 3.2), (1.75, 2.5), (1.12, 1.9), (0.72, 1.42), (0.36, 1.02), (0.12, 0.72), (0.04, 0.42), (0.02, 0.0))
+FONTS = REPO / "engine" / "assets" / "fonts"
+
+
+def ring(r, a, squash=0.92):
+    """A point on a ring canal of radius r at angle a: straight between its bends, as they were dug."""
+    for hi, lo in zip(BENDS, BENDS[1:]):
+        if lo <= a <= hi:
+            f = (hi - a) / (hi - lo)
+            p, q = ((r * math.cos(math.radians(k)), r * squash * math.sin(math.radians(k))) for k in (hi, lo))
+            return p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f
+    raise ValueError(a)
+
+
+def wandkaart(w=2300, h=1610, seed=5) -> Image.Image:
+    """The city from the IJ to the polders: an engraving, washed by hand, varnished, hung for three centuries."""
+    from PIL import ImageFont
+    K = 2
+    W, H = w * K, h * K
+    r = random.Random(seed)
+    im = Image.new("RGB", (W, H), (222, 204, 160))
+    d = ImageDraw.Draw(im)
+    unit, cx, cy = W * 0.158, W * 0.5, H * 0.3
+    at = lambda p: (cx + p[0] * unit, cy + p[1] * unit)
+    INK, WASH, SEA, BLOCK, GREEN = (52, 40, 28), (150, 170, 160), (176, 186, 160), (205, 142, 108), (172, 178, 112)
+    font = lambda size: ImageFont.truetype(str(FONTS / "IMFellEnglish-Regular.ttf"), int(size * K))
+    pen = lambda pts, width=1.5, col=INK: d.line([(x + r.gauss(0, 0.7), y + r.gauss(0, 0.7)) for x, y in pts], fill=col, width=max(1, int(width * K)), joint="curve")
+
+    def label(text, x, y, size, turn=0.0, col=INK):
+        f = font(size)
+        b = f.getbbox(text)
+        t = Image.new("L", (b[2] + 8, b[3] + 8), 0)
+        ImageDraw.Draw(t).text((4, 4), text, font=f, fill=255)
+        t = t.rotate(turn, expand=True, resample=Image.BICUBIC)
+        im.paste(Image.new("RGB", t.size, col), (int(x - t.width / 2), int(y - t.height / 2)), t)
+
+    # the polders: long strips between ditches, each its own green; the IJ above, combed with little waves
+    for i in range(-46, 47):
+        x0, x1 = i * 0.115, i * 0.115 + 0.115
+        top = 0.05
+        for y0 in (top, 1.1, 2.1, 3.1, 4.1):
+            g = r.uniform(0.9, 1.06)
+            s = 0.35
+            d.polygon([at((x0 + s * y0 * i / 46, y0)), at((x1 + s * y0 * i / 46, y0)), at((x1 + s * (y0 + 1) * i / 46, y0 + 1)), at((x0 + s * (y0 + 1) * i / 46, y0 + 1))],
+                      fill=tuple(int(c * g) for c in (r.choice((GREEN, (190, 186, 124), (198, 184, 132))))), outline=(120, 118, 84))
+    shore = [(-4, 0.16), (-2.9, 0.1), (-2.45, -0.02), (-1.2, -0.05), (0, -0.09), (1.2, -0.05), (2.45, -0.02), (3, 0.12), (4, 0.3)]
+    d.polygon([(0, 0)] + [at(p) for p in shore] + [(W, 0)], fill=SEA)
+    for _ in range(2600):
+        x, y = r.uniform(0, W), r.uniform(0, cy - 0.12 * unit)
+        L = r.uniform(5, 16) * K
+        d.arc([x, y, x + L, y + L * 0.35], 200, 340, fill=(112, 126, 112), width=K)
+    pen([at(p) for p in shore], 2.4)
+
+    # the moat with its bastions, then the town: rings of blocks between canals, cut by the cross streets
+    outer = [ring(WALL, a) for a in np.linspace(180, 0, 27)]
+    star = []
+    for i, p in enumerate(outer):
+        k = 1.075 if i % 2 else 1.0
+        nxt = 0.012
+        star += [(p[0] * k - nxt, p[1] * k), (p[0] * k + nxt, p[1] * k)] if i % 2 else [p]
+    d.polygon([at((p[0] * 1.06, p[1] * 1.06)) for p in star], fill=WASH, outline=INK)
+    d.polygon([at(p) for p in star], fill=(214, 194, 146), outline=INK)
+    pen([at(p) for p in star], 2.2)
+    radii = [0.98] + [v for v in list(RINGS.values())[1:]] + [2.02, 2.3]
+    gap = 0.028
+    for r0, r1 in zip(radii, radii[1:]):
+        cuts = [0.6]
+        while cuts[-1] < 179:
+            cuts.append(min(179.4, cuts[-1] + r.uniform(5.5, 9.5) / (r1 / 1.4)))
+        for a0, a1 in zip(cuts, cuts[1:]):
+            q0, q1 = r0 + gap, r1 - gap
+            pad = 0.7 / q1
+            c = [ring(q0, a0 + pad), ring(q0, a1 - pad), ring(q1, a1 - pad), ring(q1, a0 + pad)]
+            f = r.uniform(0.88, 1.08)
+            d.polygon([at(p) for p in c], fill=tuple(int(v * f) for v in BLOCK), outline=INK)
+            inner = [((p[0] * 0.62 + sum(q[0] for q in c) / 4 * 0.38), (p[1] * 0.62 + sum(q[1] for q in c) / 4 * 0.38)) for p in c]
+            d.polygon([at(p) for p in inner], fill=(176, 172, 112), outline=(110, 92, 64))      # the gardens behind
+            for s in range(4):                                                                 # party walls
+                p, q, u, v = c[s], c[(s + 1) % 4], inner[s], inner[(s + 1) % 4]
+                n = max(2, int(math.dist(p, q) / 0.018))
+                for i in range(1, n):
+                    t = i / n
+                    d.line([at((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)), at((u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t))], fill=(96, 62, 42), width=K)
+    # the old town inside the Singel: long blocks between its five straight canals
+    core = [ring(0.94, a) for a in np.linspace(180, 0, 60)]
+    def inside(x, y):
+        a = math.degrees(math.atan2(y / 0.92, x))
+        return 1.0 < a < 179.0 and math.hypot(x, y) < math.hypot(*ring(0.93, a))
+    d.polygon([at(p) for p in core], fill=(214, 194, 146))
+    x = -0.93
+    while x < 0.92:
+        bw = r.uniform(0.055, 0.085)
+        y = 0.0
+        while y < 0.9:
+            bh = r.uniform(0.07, 0.16)
+            c = [(x + 0.006, y + 0.006), (x + bw - 0.006, y + 0.006), (x + bw - 0.006, y + bh - 0.006), (x + 0.006, y + bh - 0.006)]
+            if all(inside(*p) for p in c):
+                f = r.uniform(0.86, 1.08)
+                d.polygon([at(p) for p in c], fill=tuple(int(v * f) for v in BLOCK), outline=INK)
+                for i in range(1, int(bh / 0.016)):
+                    d.line([at((c[0][0], y + i * 0.016)), at((c[1][0], y + i * 0.016))], fill=(110, 72, 50), width=K)
+            y += bh
+        x += bw
+    def canal(pts, wide):
+        q = [at(p) for p in pts]
+        d.line(q, fill=INK, width=int((wide + 2.6) * K), joint="curve")
+        d.line(q, fill=WASH, width=int(wide * K), joint="curve")
+    for v in RINGS.values():
+        canal([ring(v, a) for a in np.linspace(180, 0, 90)], 9)
+    for a in (166, 137, 107, 74, 44, 14):
+        canal([ring(1.63, a), ring(WALL, a)], 6)
+    for x, y1 in ((-0.42, 0.72), (-0.2, 0.8), (0.24, 0.78), (0.36, 0.76), (0.52, 0.66)):
+        canal([(x, -0.02), (x * 0.96, y1 * 0.5), (x * 0.8, y1)], 6)
+    canal(AMSTEL, 26)
+    for t in range(5):   # bridges over the river, and the Dam across its mouth
+        p, q = AMSTEL[2 + t], AMSTEL[3 + t] if 3 + t < len(AMSTEL) else AMSTEL[-1]
+        m = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+        n = (q[1] - p[1], p[0] - q[0])
+        k = 0.05 / math.hypot(*n)
+        pen([at((m[0] - n[0] * k, m[1] - n[1] * k)), at((m[0] + n[0] * k, m[1] + n[1] * k))], 5, (188, 166, 120))
+    for x, y in ((-0.12, 0.33), (0.17, 0.2), (-1.5, 0.52), (0.5, 0.93), (-0.3, 0.12)):   # the churches, drawn standing up
+        px, py = at((x, y))
+        s = 30 * K
+        d.polygon([(px - s, py), (px - s, py - s * 0.6), (px + s * 0.5, py - s * 0.6), (px + s * 0.5, py)], fill=(224, 206, 168), outline=INK)
+        d.polygon([(px + s * 0.5, py), (px + s * 0.5, py - s), (px + s * 0.75, py - s * 2.1), (px + s, py - s), (px + s, py)], fill=(120, 130, 132), outline=INK)
+
+    # ships on the IJ, a compass rose and its lines, the arms of the city, the title, a border
+    for _ in range(26):
+        x, y, s = r.uniform(0.05, 0.95) * W, r.uniform(0.05, 0.235) * H, r.uniform(16, 34) * K
+        if abs(x - cx) < W * 0.17 and y < H * 0.17:
+            continue
+        f = r.choice((-1, 1))
+        d.polygon([(x - s * f, y), (x + s * 1.1 * f, y - s * 0.12), (x + s * 0.8 * f, y + s * 0.28), (x - s * 0.8 * f, y + s * 0.28)], fill=(112, 82, 54), outline=INK)
+        for m, t in ((-0.5, 1.0), (0.05, 1.35), (0.55, 1.05)):
+            mx = x + m * s * f
+            d.line([(mx, y), (mx, y - s * t)], fill=INK, width=K)
+            for lv in (0.3, 0.68):
+                yy = y - s * t * lv
+                d.polygon([(mx - s * 0.2, yy), (mx + s * 0.2, yy), (mx + s * 0.27, yy + s * 0.27), (mx - s * 0.27, yy + s * 0.27)], fill=(232, 220, 188), outline=INK)
+    ox, oy = W * 0.13, H * 0.73
+    for k in range(32):
+        a = math.pi * k / 16
+        d.line([(ox, oy), (ox + W * 0.2 * math.cos(a), oy + W * 0.2 * math.sin(a))], fill=(150, 120, 84), width=K)
+    for k in range(16):
+        a, L = math.pi * k / 8, (70 if k % 4 == 0 else 50 if k % 2 == 0 else 32) * K
+        for s, c in ((-1, (150, 48, 36)), (1, (232, 216, 176))):
+            b = a + s * math.pi / 8
+            d.polygon([(ox, oy), (ox + L * math.cos(a), oy + L * math.sin(a)), (ox + L * 0.28 * math.cos(b), oy + L * 0.28 * math.sin(b))], fill=c, outline=INK)
+    tx, ty, tw, th = W * 0.5, H * 0.105, W * 0.16, H * 0.055
+    d.rounded_rectangle([tx - tw, ty - th, tx + tw, ty + th], 26 * K, fill=(228, 208, 160), outline=INK, width=4 * K)
+    d.rounded_rectangle([tx - tw + 12 * K, ty - th + 12 * K, tx + tw - 12 * K, ty + th - 12 * K], 18 * K, outline=(150, 48, 36), width=3 * K)
+    label("AMSTELODAMUM", tx, ty - th * 0.24, 62)
+    label("de stadt van het water, nae 't leven", tx, ty + th * 0.52, 26)
+    sx, sy, sw = W * 0.875, H * 0.68, W * 0.034
+    d.polygon([(sx - sw, sy), (sx + sw, sy), (sx + sw, sy + sw * 1.7), (sx, sy + sw * 2.6), (sx - sw, sy + sw * 1.7)], fill=(150, 44, 34), outline=INK)
+    d.polygon([(sx - sw * 0.36, sy), (sx + sw * 0.36, sy), (sx + sw * 0.36, sy + sw * 2.36), (sx, sy + sw * 2.6), (sx - sw * 0.36, sy + sw * 2.36)], fill=(36, 30, 26))
+    for k in range(3):
+        y, q = sy + sw * (0.4 + 0.66 * k), sw * 0.23
+        for s in (-1, 1):
+            d.line([(sx - q, y - q * s), (sx + q, y + q * s)], fill=(230, 218, 188), width=int(sw * 0.13))
+    label("HET YE", W * 0.24, H * 0.16, 66)
+    label("HET YE", W * 0.77, H * 0.16, 66)
+    label("De Rivier den Amstel", *at((1.98, 2.62)), 30, -62)
+    for name, v in RINGS.items():
+        x, y = at(ring(v - 0.045, 105))
+        label(name, x, y, 21, 7 if name != "Singel" else 5)
+
+    # the crayon: three lines, each with its hour; this house; the way he should go
+    a = np.asarray(im, float)
+    marks = Image.new("L", (W, H), 0)
+    m = ImageDraw.Draw(marks)
+    def crayon(pts, width=9):
+        q = []
+        for p, n in zip(pts, pts[1:]):
+            for i in range(14):
+                t = i / 14
+                q.append((p[0] + (n[0] - p[0]) * t + r.gauss(0, 1.6 * K), p[1] + (n[1] - p[1]) * t + r.gauss(0, 1.6 * K)))
+        m.line(q + [pts[-1]], fill=255, width=width * K, joint="curve")
+    def hand(text, x, y, size):
+        f = ImageFont.truetype(str(FONTS / "EBGaramond-Italic.ttf"), int(size * K))
+        m.text((x, y), text, font=f, fill=255, stroke_width=2 * K, stroke_fill=255)
+    for v, hour, a0 in ((2.12, "22.10", 158), (1.5, "23.25", 164), (1.07, "0.40", 40)):
+        crayon([at(tuple(c * (1 + 0.03 * math.sin(k * 1.7)) for c in ring(v, k_a))) for k, k_a in enumerate(np.linspace(172, 8, 22))])
+        x, y = at(ring(v + 0.05, a0))
+        hand(hour, x, y, 58)
+    hx, hy = at(ring(1.2, 97))
+    m.ellipse([hx - 46 * K, hy - 40 * K, hx + 46 * K, hy + 40 * K], outline=255, width=9 * K)
+    dam = at((-0.06, 0.36))
+    crayon([(hx + 14 * K, hy - 40 * K), at((0.06, 0.8)), (dam[0] + 6 * K, dam[1] + 30 * K)], 8)
+    crayon([(dam[0] - 24 * K, dam[1] + 66 * K), (dam[0] + 6 * K, dam[1] + 26 * K), (dam[0] + 40 * K, dam[1] + 60 * K)], 8)
+    hand("droog?", dam[0] - 190 * K, dam[1] - 26 * K, 62)
+    wax = np.asarray(marks, float) / 255 * (0.62 + 0.38 * (np.asarray(Image.effect_noise((W, H), 90), float) / 255 > 0.44))
+    a = a * (1 - wax[..., None]) + np.array([168, 26, 20.0]) * wax[..., None]
+
+    # paper on linen, varnish gone brown, folds and cracks, damp coming up it
+    im = Image.fromarray(a.astype(np.uint8)).resize((w, h), Image.LANCZOS)
+    a = np.asarray(im, float) / 255
+    age = fbm(h, w, 5, 21)[..., None]
+    a = a * (0.78 + 0.3 * age) * np.array([1.0, 0.92, 0.74])
+    y = np.linspace(0, 1, h)[:, None] + 0.13 * (fbm(h, w, 6, 23) - 0.5)
+    damp = np.clip((y - 0.74) / 0.02, 0, 1)
+    rim = np.exp(-(((y - 0.745) / 0.008) ** 2))
+    a = a * (1 - 0.34 * damp[..., None]) * (1 - 0.45 * rim[..., None])
+    crack = np.abs(fbm(h, w, 34, 25, 3) - 0.5) < 0.006
+    a = np.where(crack[..., None], a * 0.66 + 0.08, a)
+    b = 26
+    frame = np.zeros((h, w), bool)
+    frame[:b] = frame[-b:] = True
+    frame[:, :b] = frame[:, -b:] = True
+    a = np.where(frame[..., None], a * 0.35, a)
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 def make(out: Path = OUT) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     done = []
-    for name, fn in (("delft", delft), ("breach", lambda: paint(*breach_plan()))):
+    for name, fn in (("delft", delft), ("breach", lambda: paint(*breach_plan())), ("schipbreuk", lambda: paint(*storm_plan(), seed=9)), ("wandkaart", wandkaart), ("ambulance", ambulance_side)):
         p = out / f"{name}.png"
         if not p.exists():
             fn().save(p)

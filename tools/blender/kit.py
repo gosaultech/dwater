@@ -1036,6 +1036,9 @@ def build_exterior(spec, rng):
         return _lightwell(spec, rng, ext, side)
     if side not in ("north", "south"):
         raise NotImplementedError("exterior side " + side)
+    if ext.get("garden") == "drowned":
+        import library_props
+        return library_props.garden(spec, rng, ext, side)
     if ext.get("garden"):
         return _garden(spec, rng, ext, side)
     sgn = -1.0 if side == "north" else 1.0   # away from the house

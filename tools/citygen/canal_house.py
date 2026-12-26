@@ -134,7 +134,10 @@ def voorkamer(s):
     s["world"] = {"color": [0.016, 0.02, 0.032], "strength": 2.2}
     s["render"] = {"exposure": 1.2, "air": 0.009, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     s["shots"] = [{"id": "a", "pos": [1.05, 1.8, 0.5], "look_at": [4.4, 0.98, 5.1], "fov": 48, "zone": {"min": [0.0, 1.55], "max": [6.68, 7.43]}, "priority": 1, "zoom": 1.0}] + \
-                 [x for x in s["shots"] if x["id"] != "a"]
+                 [x for x in s["shots"] if x["id"] not in ("a", "b", "c")] + \
+                 [{"id": "b", "pos": [4.75, 2.35, 7.0], "look_at": [2.2, 0.8, 0.7], "fov": 56, "zone": {"min": [0.0, 0.0], "max": [6.68, 1.95]}, "priority": 2, "zoom": 1.0},
+                  {"id": "c", "pos": [1.25, 2.45, 6.95], "look_at": [6.2, 0.9, 4.4], "fov": 56, "zone": {"min": [5.45, 4.2], "max": [6.68, 7.43]}, "priority": 2, "zoom": 1.0}]
+    interactable(s, "door_gang", peek={"pos": [6.23, 1.62, 5.95], "look_at": [8.84, 1.15, 3.9], "fov": 44})
     interactable(s, "note_marit", pos=[3.62, 0.83, 2.6])
     interactable(s, "cellar_key", pos=[5.76, 1.27, 2.32])
     return s
@@ -159,12 +162,15 @@ def gang(s):
         {"type": "staircase", "pos": [1.655, 0, 3.55], "yaw": 0, "size": [0.85, H, 3.3], "rail_side": -1, "missing": [9, 10, 11, 13]},
         ph("painted_wooden_cabinet_02", [1.62, 3.05, 2.55], 180, 0.78, pitch=-128, roll=6),
         ph("vintage_grandfather_clock_01", [1.86, 0, 6.3], -90, 1.0, [0.5, 2.2, 0.4]),
-        loose("coats", [0.0, 0, 6.5], [1.5, 1.78, 0.2], 90, count=4, seed=2),
+        loose("coats", [0.0, 0, 6.5], [1.5, 1.78, 0.2], 90, seed=2),
         ph("rubber_boots", [0.2, 0, 5.75], 70, 1.0), ph("rubber_boots", [0.22, 0, 6.2], 100, 0.72),
         ph("ornate_mirror_01", [2.075, 1.35, 7.55], -90, 1.25),
         ph("side_table_tall_01", [1.86, 0, 7.55], 0, 1.05, [0.38, 0.8, 0.38]),
         ph("antique_ceramic_vase_01", [1.86, 0.8, 7.55], 0, 0.62),
         ph("ClassicConsole_01", [0.24, 0, 3.6], 90, 0.8, [1.23, 0.76, 0.47]),
+        ph("vintage_oil_lamp", [0.24, 0.755, 3.3], 40, 1.0, shadow=False),          # (somebody meant to come back for it)
+        loose("bulb", [0.24, 0.93, 3.3], [0.022, 0.05, 0.022], color=[1.0, 0.52, 0.18], strength=70.0),
+        ph("fancy_picture_frame_01", [0.014, 1.62, 3.15], 90, 0.8, roll=11),
         ph("lantern_chandelier_01", [1.05, 2.66, 7.2], 20, 0.8, shadow=False),
         loose("bulb", [1.05, 2.83, 7.2], [0.06, 0.1, 0.06], color=[1.0, 0.6, 0.28], strength=60.0),
         loose("sandbags", [1.05, 0, 9.72], [1.5, 0.42, 0.3], 180),
@@ -177,12 +183,95 @@ def gang(s):
         light("point", [1.05, 2.86, 7.2], [1.0, 0.58, 0.27], 48, 1.8, 6.0, radius=0.05, flicker=True),
         light("spot", [0.1, 7.0, 18.6], TOWER, 60000, 34, 14.0, look_at=[1.05, 1.2, 7.6], spot_angle=26, radius=0.08, stand_in=[0.6, 4.4, 13.6], shadow=6.0),
         light("area", [1.0, 3.2, 3.4], [0.62, 0.74, 1.0], 70, 1.2, 7.0, look_at=[0.9, 0.4, 7.0], size=1.2),
+        light("point", [0.24, 0.97, 3.3], FLAME, 11, 0.7, 4.0, radius=0.02, flicker=True),
         light("spot", [0.55, 3.3, 1.5], [0.55, 0.68, 1.0], 120, 0.4, 5.0, look_at=[0.6, 0.0, 0.05], spot_angle=80),
     ]
     s["world"] = {"color": [0.018, 0.022, 0.032], "strength": 1.4}
     s["render"] = {"exposure": 1.0, "air": 0.011, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     b = {"id": "b", "pos": [0.46, 1.52, 4.05], "look_at": [1.1, 1.08, 9.6], "fov": 52, "zone": {"min": [0.0, 5.8], "max": [2.1, 10.0]}, "zoom": 1.0}
-    s["shots"] = [b if x["id"] == "b" else x for x in s["shots"]]
+    s["shots"] = [
+        {"id": "a", "pos": [0.74, 1.3, 8.7], "look_at": [1.08, 1.2, 1.5], "fov": 45, "zone": {"min": [0.0, 1.9], "max": [2.1, 6.1]}, "priority": 1, "zoom": 1.0}, b,
+        {"id": "c", "pos": [0.66, 2.0, 4.0], "look_at": [0.7, 0.74, 0.2], "fov": 56, "zone": {"min": [0.0, 0.0], "max": [2.1, 2.2]}, "priority": 2, "zoom": 1.0}]
+    for e in s["enemies"]:
+        if e["id"] == "buurman":
+            e["pos"] = [1.3, 0.0, 7.0]     # (clear of the side table)
+    return s
+
+
+# ── The library ──────────────────────────────────────────────────────────────────
+def bibliotheek(s):
+    """The library at the back: a wall of books to the ceiling with its lowest shelves drowned, three windows
+    on the garden, a green lamp left on over an open atlas, and on the wall the map somebody drew the water on."""
+    W, D, H = 6.68, 6.7, 5.4
+    velvet = {"manor": "velvet", "color": [0.045, 0.085, 0.05]}
+    joinery = {"manor": "wood", "ph": "dark_wood", "tint": [0.36, 0.25, 0.165], "gloss": 0.5, "scale": 0.9, "rot": 1.5708, "bevel": 0.003}
+    s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
+             manor={"wainscot": 1.12, "crown": 4.9, "water": 0.0052, "paint": joinery, "beams": {"count": 4},
+                    "hanging": {"manor": "damask", "color": [0.07, 0.026, 0.02], "figure": [0.17, 0.075, 0.05]},
+                    "peel": [{"side": "south", "u": 5.25, "v": 2.9, "w": 0.55, "h": 0.8}],
+                    "floor": {"kind": "parquet", "ridge": [3.1, 4.5, 24, 3.2], "holes": [[1.5, 4.4, 0.32], [5.0, 5.0, 0.24], [2.3, 2.6, 0.2]]}})
+    win = dict(kind="window", width=1.25, sill=0.42, height=4.1)
+    s["walls"] = {"north": {"openings": [dict(win, center=1.55, shutter=[80, 70]), dict(win, center=3.34, missing=[[1, 1, True]]), dict(win, center=5.13, tape=True, shutter=[62, 82])]},
+                  "east": {"openings": [{"kind": "door", "center": 5.63, "width": 0.9, "height": 2.3, "hinge": "right", "style": "manor"}]}}
+    s["exterior"] = {"side": "north", "garden": "drowned", "depth": 12.0, "lit": 0.14}
+    for k in ("ceiling_beams",):
+        s.pop(k, None)
+    p = [
+        {"type": "boekenwand", "pos": [0.24, 0, 3.35], "yaw": 90, "size": [6.5, 4.88, 0.48], "bays": 6, "fallen": [3, 3], "ladder": 1.35, "seed": 4},
+        {"type": "chimneypiece", "pos": [6.4, 0, 3.0], "yaw": -90, "size": [2.3, H, 0.56], "crown": 4.9, "picture": [1.3, 1.5], "picture_value": 1.7, "image": "schipbreuk",
+         "mantel": [1.7, 1.26], "stone": {"manor": "marble", "color": [0.022, 0.022, 0.024], "vein": [0.5, 0.46, 0.38], "bevel": 0.004, "silt": 0.6}, "paint": joinery},
+        {"type": "bolpoot", "pos": [3.3, 0, 1.5], "yaw": 0, "size": [2.1, 0.79, 0.98]},
+        # what the reader had out
+        loose("notary_lamp", [2.72, 0.79, 1.42], [0.3, 0.42, 0.2], 14),
+        loose("book_stack", [3.98, 0.79, 1.72], [0.2, 0.4, 0.28], 20, count=6, seed=12, grow=1.15), loose("book_stack", [4.12, 0.79, 1.3], [0.2, 0.3, 0.28], -12, count=3, seed=15, grow=1.2),
+        loose("book_heap", [3.2, 0.79, 1.55], [0.5, 0.01, 0.3], 0, count=3, seed=9, grow=1.35, sheets=5),
+        ph("brass_goblets", [2.45, 0.79, 1.75], 30, 1.0),
+        ph("GreenChair_01", [2.55, 0, 2.55], 196, 1.0, [0.62, 1.05, 0.62]),
+        # the sofa, floated round and let down askew
+        dict(ph("sofa_02", [3.75, 0.0, 3.95], 64, 1.0, [1.85, 0.8, 0.85]), weather={"silt": 0.35}),
+        ph("side_table_tall_01", [5.95, 0, 1.05], 0, 1.1, [0.38, 0.85, 0.38]), ph("marble_bust_01", [5.95, 0.83, 1.05], -40, 0.75),
+        # the mantel
+        ph("ship_pinnace", [5.98, 1.26, 3.0], -90, fit=[0.62, 0.62, 0.24]), {"type": "candlestick", "pos": [5.98, 1.26, 2.42], "size": [0.11, 0.46, 0.11], "collide": False},
+        {"type": "candlestick", "pos": [5.96, 1.26, 3.6], "size": [0.11, 0.5, 0.11], "collide": False},
+        # the south wall: the map over its chest, the birds
+        loose("wandkaart", [3.35, 1.42, D - 0.03], [2.75, 1.93, 0.05], 180),
+        ph("GothicCommode_01", [3.35, 0, 6.38], 180, 1.0, [1.2, 0.95, 0.52]),
+        ph("mantel_clock_01", [3.0, 0.97, 6.4], 180, 1.0),
+        {"type": "aviary", "pos": [1.2, 0, 5.72], "yaw": 0, "size": [0.84, 2.42, 0.84], "birds": 8, "face": 90, "seed": 3},
+        ph("vintage_suitcase", [5.55, 0, 6.35], 172, 1.0, [0.7, 0.5, 0.25]),
+        ph("Rockingchair_01", [2.1, 0, 6.05], 150, 0.95, [0.6, 1.0, 0.7]),
+        {"type": "kroonluchter", "pos": [3.5, 3.2, 2.3], "yaw": 11, "roll": 7, "size": [1.2, 0.95, 1.2], "chain": 0.75, "collide": False},
+        # what came off the shelves, and what the water carried
+        loose("book_heap", [0.98, 0, 2.95], [0.95, 0.2, 2.3], 0, count=64, seed=21, sheets=10), loose("book_heap", [1.35, 0, 4.7], [1.5, 0.05, 1.0], 0, count=22, seed=5, sheets=8),
+        loose("book_heap", [3.0, 0, 5.2], [2.6, 0.012, 1.2], 0, count=12, seed=31, sheets=10), loose("papers", [4.6, 0, 3.2], [2.0, 0.02, 2.4], 0, count=12, seed=14),
+        ph("dry_branches_medium_01", [4.9, 0, 0.75], 200, 0.7), ph("bark_debris_01", [2.0, 0, 0.8], 20, 0.6), ph("bark_debris_01", [5.4, 0, 4.4], 120, 0.5),
+    ]
+    rod = 4.62
+    for c in (1.55, 3.34, 5.13):
+        for k, side in ((-1, "left"), (1, "right")):
+            q = loose("drape", [round(c + k * 0.72, 3), 0, 0.17], [0.54, rod, 0.17], 0, side=side, tie=1.2, material=velvet)
+            if k < 0:
+                q.update(rod=2.1, rod_x=0.72)
+            p.append(q)
+    s["props"] = p
+    s["lights"] = [
+        light("spot", [6.9, 9.4, -14.0], TOWER, 90000, 46, 16.0, look_at=[2.5, 0.4, 3.9], spot_angle=40, radius=0.1, stand_in=[4.6, 5.0, -4.2], shadow=9.0),
+        light("point", [2.74, 1.1, 1.5], LAMP, 38, 2.0, 6.0, radius=0.05),
+        light("point", [5.98, 1.79, 2.42], FLAME, 2.4, 0.3, 4.0, radius=0.012, flicker=True),
+        light("point", [5.96, 1.83, 3.6], FLAME, 2.4, 0.3, 4.0, radius=0.012, flicker=True),
+        light("area", [5.6, 4.4, 5.6], [0.8, 0.86, 1.0], 80, 1.1, 8.0, look_at=[1.4, 1.4, 1.8], size=2.4),
+        light("area", [3.34, 4.4, 0.3], [0.5, 0.62, 0.9], 60, 0.0, 6.0, look_at=[3.34, 0.4, 4.0], size=3.0),
+    ]
+    s["world"] = {"color": [0.016, 0.02, 0.032], "strength": 2.2}
+    s["render"] = {"exposure": 1.2, "air": 0.0075, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
+    s["shots"] = [{"id": "a", "pos": [5.75, 1.35, 6.25], "look_at": [2.35, 2.05, 1.0], "fov": 66, "zone": {"min": [0.0, 0.0], "max": [W, 4.7]}, "priority": 1, "zoom": 1.0},
+                  {"id": "b", "pos": [0.95, 3.25, 0.7], "look_at": [4.35, 1.1, 5.8], "fov": 58, "zone": {"min": [0.0, 4.4], "max": [W, D]}, "priority": 2, "zoom": 1.0}]
+    interactable(s, "ammo_table", pos=[3.55, 0.79, 1.22])
+    interactable(s, "ehbo_shelf", pos=[0.38, 1.04, 4.9])
+    interactable(s, "birdcage", pos=[1.2, 1.4, 5.72])
+    if not any(i["id"] == "wall_map" for i in s["interactables"]):
+        s["interactables"].append({"id": "wall_map", "kind": "examine", "pos": [3.35, 1.5, 6.3], "radius": 1.1,
+                                   "text": "The city, about 1675. Over it, in red crayon: three lines closing in, each with its hour. This house has a ring round it. An arrow runs to the Dam, and one word: dry, with a question mark."})
     return s
 
 
@@ -212,26 +301,41 @@ def herengracht(s):
     o["bends"] = [{"path": [[-52.0, 52.0], [-66.0, 41.0], [-77.0, 26.0], [-82.0, 8.0], [-82.0, -6.0]], "lit": 0.55, "behind": [[24.0, 17.0], [55.0, 22.0], [95.0, 27.0]]}]
     arches = [[14.7, 5.0, 1.5], [21.2, 6.0, 1.9], [27.7, 5.0, 1.5]]
     far = {"x0": -47.0, "x1": -40.0, "z0": 8.7, "z1": 33.7, "hump": 1.3, "water": CANAL, "deck": {"ph": "cobblestone_02", "tint": [0.4, 0.4, 0.42]}, "arches": arches}
-    o["bridges"] = [dict(b, water=CANAL) for b in o["bridges"] if b["x0"] > 0] + [far]
+    o["bridges"] = [dict(b, water=CANAL, dark=[[round(b["x0"] + 0.3, 1), round(b["z0"] + 1.0, 1)]]) for b in o["bridges"] if b["x0"] > 0] + [far]
     o["rows"] = [{"from": -80.0, "to": -14.2, "line": 0.0, "facing": "south", "lit": 0.22}]
     for g in o["ground"]:
         if g["name"] == "road":   # level with where the game stands him
             g.update(y=-0.016, swell=0.014, material={"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0})
     s["manor"] = {"water": WATER, "water_box": [[-80.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
-    gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01"}
-    s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat") and p.get("model") not in gone
-                  and not (p["type"] == "bollard" and p["pos"][0] in (8.8, 10.4))]
+    front[22.45]["shop"].update(awning_fallen=1.35, glow=0.42)
+    gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01", "ph:standing_chalkboard_01", "ph:planter_box_01"}
+    s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat", "heater", "luggage") and p.get("model") not in gone
+                  and not (p["type"] == "bollard" and (p["pos"][0] in (8.8, 10.4) or 32.0 < p["pos"][0] < 40.0))]
     for p in s["props"]:
         if p["type"] == "bike" and 21.0 < p["pos"][0] < 24.0:   # (chained up along the quay, clear of the light)
             p["pos"][0] += 3.1
     s["props"] += [
+        # the street ends at the fallen elm: everything the canal carried has jammed against it
+        {"type": "rubble", "pos": [7.9, 0, 4.6], "yaw": 86, "size": [7.6, 1.0, 2.4], "seed": 17, "beams": 12},
+        # east of the house: an ambulance that got this far, its back doors open, who it came for still on the pavement
+        {"type": "hero", "name": "ambulance", "pos": [34.4, -0.03, 2.75], "yaw": 5, "size": [5.4, 2.5, 2.1]},
+        loose("hero", [38.5, 0.0, 0.75], [1.9, 0.3, 0.6], 4, name="corpse_bag"), loose("hero", [38.7, 0.0, 1.5], [1.9, 0.3, 0.6], 172, name="corpse_bag"),
+        loose("hero", [39.0, 0.0, 2.6], [1.9, 0.3, 0.6], 28, name="corpse_bag"),
+        {"type": "hero", "name": "wreck_blue", "pos": [26.0, -0.06, 3.5], "yaw": 197, "size": [3.75, 1.5, 1.75]},
+        loose("bulb", [36.9, 0.7, 1.86], [0.13, 0.13, 0.13], color=TOWER, strength=40.0), loose("bulb", [36.77, 0.7, 3.28], [0.13, 0.13, 0.13], color=TOWER, strength=40.0),
+        ph("outdoor_table_chair_set_01", [36.6, -0.35, 6.6], 30, 1.0, roll=78), ph("planter_box_01", [38.9, -0.1, 7.6], 24, 1.0, roll=-14),
+        ph("life_jacket", [36.9, 0.05, 4.4], 60, 1.0), ph("trashbag", [30.4, -0.05, 2.6], 200, 1.0),
+        loose("sandbags", [26.2, 0, 0.6], [4.2, 0.42, 0.35], 0),
+        loose("flotsam", [27.0, WATER, 3.4], [4.6, 0, 2.2], 12, seed=11), loose("flotsam", [31.6, WATER, 7.0], [5.4, 0, 2.0], -5, seed=12),
+        loose("flotsam", [36.8, WATER, 5.2], [4.0, 0, 2.6], 30, seed=13), loose("flotsam", [31.0, CANAL, 10.6], [7.0, 0, 2.4], 6, seed=14), loose("flotsam", [38.0, CANAL, 10.0], [4.0, 0, 1.8], 0, seed=15),
+        loose("spill", [30.2, WATER, 8.72], [9.4, 0.4, 0.1], 0), loose("spill", [38.0, WATER, 8.72], [5.0, 0.4, 0.1], 0),
         {"type": "elm", "pos": [27.2, 0.0, 7.75], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 7},
-        {"type": "elm", "pos": [33.5, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 24, "depth": 7},
         {"type": "elm", "pos": [8.9, 0.1, 6.9], "yaw": 14, "pitch": -57, "size": [0.6, 13.0, 0.6], "seed": 22, "depth": 7, "collide": False},   # gone over into number 14
         {"type": "elm", "pos": [-9.0, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 21, "depth": 6},
-        {"type": "houseboat", "pos": [-1.5, -0.78, 7.4], "yaw": 207, "roll": 8, "pitch": 3, "size": [15.0, 2.9, 4.2], "seed": 4, "collide": False, "lit_windows": [1, 2]},
-        {"type": "light_tower", "pos": [12.4, 0.0, 7.75], "yaw": 150, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]},
-        {"type": "vehicle", "pos": [15.9, -0.62, 8.3], "yaw": -62, "roll": 17, "size": [1.8, 1.45, 4.2], "model": "car_v70", "collide": False},
+        {"type": "hero", "name": "barge", "pos": [-5.0, -1.15, 8.4], "yaw": 17, "roll": 6, "size": [21.0, 5.8, 5.7], "collide": False},
+        {"type": "light_tower", "pos": [12.4, 0.0, 7.6], "yaw": 118, "size": [1.6, 7.4, 1.2]},
+        {"type": "hero", "name": "wreck_white", "pos": [15.6, -0.72, 9.0], "yaw": 38, "roll": 13, "size": [3.95, 1.4, 1.9], "collide": False},
+        ph("vintage_suitcase", [13.3, -0.08, 4.2], 60, 1.0, roll=78), ph("vintage_suitcase", [14.7, -0.1, 5.1], 205, 1.0, roll=70),
         loose("church_tower", [-185.0, 0, 34.0], [26.0, 60.0, 26.0], 80, style="spires"), loose("church_tower", [-330.0, 0, 62.0], [15.0, 88.0, 15.0], 84, style="crown"),
         loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0), loose("sandbags", [14.4, 0, 0.5], [3.6, 0.42, 0.35], 0),
         loose("rubble", [7.4, 0, 1.0], [4.6, 0.95, 2.6], 0, seed=3), loose("rubble", [-1.0, 0, 1.6], [6.0, 1.2, 3.6], 0, seed=8, beams=11),
@@ -248,11 +352,12 @@ def herengracht(s):
     s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
     s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
-                    light("point", [14.7, -0.25, 7.0], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08), light("point", [14.2, -0.25, 7.7], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08)]   # the car's lamps, under the water
+                    ]
     # What the parlour's lit windows throw on whoever stands before them (the painter shows them glowing).
     s["lights"] += [dict(light("area", [17.4, 1.7, 0.35], LAMP, 0.0, 0.0, 6.0, look_at=[17.4, 1.2, 6.0]), people_power=230.0)]
+    s["lights"] += [light("spot", [37.45, 0.8, 2.6], TOWER, 700, 7.0, 9.0, look_at=[43.0, 0.15, 3.6], spot_angle=70, radius=0.06, shadow=2.0)]     # the ambulance's headlamps, still on
     o["lamp_power"], o["canal"]["far_lamp_power"] = 150.0, 0.0
-    o["lamps"] = [[17.0, 8.15], [30.6, 8.15]]
+    o["lamps"] = [[17.0, 8.15], [29.4, 8.15]]
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
     s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
     s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.045, 0.034, 0.034], "start": 18.0, "depth": 230.0, "strength": 0.66}},
@@ -262,13 +367,36 @@ def herengracht(s):
     eye, k = (24.8, 1.75, 10.9), 0.74
     near = lambda q: [round(e + (v - e) * k, 2) for e, v in zip(eye, q)]
     s["fx"] = [{"kind": "blaze", "pos": near(q), "radius": 9.0, "seed": i} for i, q in enumerate(((-11.0, 5.0, 1.0), (-11.0, 10.0, 1.0)))] + \
-              [{"kind": "smoke", "pos": near((-12.5, 14.0, 0.0)), "size": 4.5, "seed": 9}]
-    c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [8.5, 0.0], "max": [24.0, 8.7]}, "priority": 1, "zoom": 1.0}
-    s["shots"] = [c if x["id"] == "c" else x for x in s["shots"]]
+              [{"kind": "smoke", "pos": near((-12.5, 14.0, 0.0)), "size": 4.5, "seed": 9}] + \
+              [{"kind": "strobe", "pos": [34.9 + 0.5 * k, 2.55, 2.35 + 0.7 * k], "color": [0.15, 0.35, 1.0], "rate": 1.3, "seed": 3 + k} for k in (0, 1)]
+    c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [0.0, 0.0], "max": [23.6, 8.7]}, "priority": 1, "zoom": 1.0}
+    # Every camera stands out over the canal and looks back toward the floodlight, so left stays left all the way.
+    b = {"id": "b", "pos": [36.2, 1.7, 11.4], "look_at": [25.4, 2.25, 5.3], "fov": 44, "zone": {"min": [22.9, 0.0], "max": [31.2, 8.7]}, "priority": 1, "zoom": 1.0}
+    a = {"id": "a", "pos": [43.4, 3.2, 12.0], "look_at": [32.6, 1.35, 4.2], "fov": 46, "zone": {"min": [30.5, 0.0], "max": [40.0, 8.7]}, "priority": 1, "zoom": 1.0}
+    s["shots"] = [a, b, c]
+    interactable(s, "houseboat", pos=[11.0, 1.0, 7.4], radius=1.7)
+    for e in s["enemies"]:
+        if e["id"] == "bij_de_boot":
+            e["pos"] = [11.4, 0.0, 4.6]
     return s
 
 
-MAKERS = {"voorkamer": voorkamer, "gang": gang, "herengracht": herengracht}
+MAKERS = {"voorkamer": voorkamer, "gang": gang, "bibliotheek": bibliotheek, "herengracht": herengracht}
+
+
+def make(spec):
+    """A room's spec dressed for the slice. What this adds to a list it signs ("by"), so that run on its own
+    work it takes that away first and nothing doubles."""
+    for k in ("props", "lights"):
+        spec[k] = [x for x in spec.get(k, []) if x.get("by") != "house"]
+    kept = [x for k in ("props", "lights") for x in spec[k]]   # (held on to: a freed one's id would be used again)
+    had = {id(x) for x in kept}
+    spec = MAKERS[spec["id"]](spec)
+    for k in ("props", "lights"):
+        for x in spec[k]:
+            if id(x) not in had:
+                x["by"] = "house"
+    return spec
 
 
 def write(spec, out=None):
@@ -279,10 +407,10 @@ def write(spec, out=None):
     return f
 
 
-def main(argv=None):
+def main(argv=None, src=ROOMS):
     for rid in (argv if argv is not None else sys.argv[1:]) or MAKERS:
-        spec = json.loads((ROOMS / f"{rid}.json").read_text(encoding="utf-8"))
-        print("[house]", write(MAKERS[rid](spec)))
+        spec = json.loads((Path(src) / f"{rid}.json").read_text(encoding="utf-8"))
+        print("[house]", write(make(spec)))
 
 
 if __name__ == "__main__":

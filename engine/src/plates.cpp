@@ -63,6 +63,14 @@ void PlateStore::stop() {
     queued_.clear();
 }
 
+namespace {
+// A shot's painting: a JPEG since the big plates (tools/pipeline/depth_pack.py), a PNG before.
+Image painting(const std::string& base) {
+    const std::string jpg = base + "_color.jpg";
+    return LoadImage(FileExists(jpg.c_str()) ? jpg.c_str() : (base + "_color.png").c_str());
+}
+}  // namespace
+
 void PlateStore::work() {
     for (;;) {
         Job j;
@@ -74,7 +82,7 @@ void PlateStore::work() {
             jobs_.pop_front();
         }
         const std::string base = dir_ + "/" + j.room + "/" + j.shot;
-        Done d{j.room, j.shot, LoadImage((base + "_color.png").c_str()), LoadImage((base + "_depth.png").c_str()), {}};
+        Done d{j.room, j.shot, painting(base), LoadImage((base + "_depth.png").c_str()), {}};
         d.small = shrink(d.depth);   // (here, off the main thread)
         std::lock_guard<std::mutex> lk(m_);
         if (quit_) { UnloadImage(d.color); UnloadImage(d.depth); return; }
@@ -130,7 +138,7 @@ bool PlateStore::need(const std::string& room, const std::vector<std::string>& s
                 if (it->room == room && it->shot == s) { jobs_.erase(it); break; }
         }
         const std::string base = dir_ + "/" + room + "/" + s;
-        Image c = LoadImage((base + "_color.png").c_str()), d = LoadImage((base + "_depth.png").c_str());
+        Image c = painting(base), d = LoadImage((base + "_depth.png").c_str());
         ok = upload(room, s, c, d, shrink(d)) && ok;
     }
     return ok;

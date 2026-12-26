@@ -186,7 +186,8 @@ def shell(spec):
         at, length = wall_at(spec, side)
         tw = t / 2 if side in shared else t
         ops = sorted(enumerate(wall["openings"]), key=lambda kv: kv[1]["center"])
-        cursor = -t
+        ext = t - 0.004   # (past the corner, but short of the next room's own wall face)
+        cursor = -ext
         for k, op in ops:   # the bare wall round the openings
             a, b, lo, hi = builders._opening_span(op)
             slab(at, cursor, a, 0, h, -tw, 0, plaster, "wall_" + side)
@@ -194,7 +195,7 @@ def shell(spec):
             if lo > 0:
                 slab(at, a, b, 0, lo, -tw, 0, plaster, "sill_" + side)
             cursor = b
-        slab(at, cursor, length + t, 0, h, -tw, 0, plaster, "wall_" + side)
+        slab(at, cursor, length + ext, 0, h, -tw, 0, plaster, "wall_" + side)
         holes = []
         for k, op in ops:
             a, b, lo, hi = builders._opening_span(op)
@@ -538,6 +539,8 @@ def floor(spec, cfg):
     f = cfg.get("floor", {})
     if f.get("kind", "planks") == "marble":
         return marble_floor(spec, cfg)
+    if f.get("kind") == "parquet":
+        return parquet(spec, cfg, r)
     x0, x1, z0, z1 = x0 - 0.16, x1 + 0.16, z0 - 0.16, z1 + 0.16
     verts, faces, uvs, tones = [], [], [], []
     def swell(x, z):   # the whole floor has moved: hollows a few millimetres deep and a metre or two across
@@ -584,6 +587,63 @@ def floor(spec, cfg):
     me.materials.append(builders.material(f.get("material", {"manor": "planks"})))
     bpy.context.scene.collection.objects.link(bpy.data.objects.new("planks", me))
     builders.box_aabb("subfloor", (x0, -0.2, z0), (x1, -0.021, z1), builders.material("soot"))
+    film(spec, cfg)
+
+
+def parquet(spec, cfg, r):
+    """Oak blocks laid herringbone in a border, which the water got under: most lie a hair proud or tipped,
+    some have floated off, and where the wood swelled with nowhere to go it stands up in a ridge.
+    "ridge": [x, z, degrees, length]; "holes": [[x, z, radius]]."""
+    (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
+    f = cfg["floor"]
+    L, W = 0.49, 0.07
+    holes = f.get("holes", [])
+    rx, rz, ra, rl = f.get("ridge", [0, 0, 0, 0])
+    ca, sa = math.cos(math.radians(ra)), math.sin(math.radians(ra))
+    verts, faces, uvs, tones = [], [], [], []
+    def lift(x, z):
+        y = 0.007 * noise.noise((x * 0.6, z * 0.5, 3.0)) + 0.003 * noise.noise((x * 1.9, z * 1.4, 8.0))
+        if rl:
+            u, v = (x - rx) * ca + (z - rz) * sa, -(x - rx) * sa + (z - rz) * ca
+            y += 0.075 * max(0.0, 1 - abs(v + 0.04 * math.sin(u * 3)) / 0.26) * max(0.0, 1 - (u / (rl / 2)) ** 2) ** 0.7
+        return y
+    def block(cx, cz, ang, L, W, border=False):
+        gone = min((math.hypot(cx - hx, cz - hz) - hr for hx, hz, hr in holes), default=9)
+        if gone < 0 and r.random() < 0.86:
+            return
+        loose = 1.0 if gone < 0.25 else 0.35
+        c, s = math.cos(ang), math.sin(ang)
+        tu, tv, tone = r.random() * 3, r.random() * 3, r.random()
+        tip, roll, y = r.gauss(0, 0.004 * loose), r.gauss(0, 0.011 * loose), abs(r.gauss(0, 0.0018 * loose))
+        base, g, e = len(verts), 0.0008, 0.002
+        for u, v, dy in [(su * (L / 2 - g - k), sv * (W / 2 - g - k), -0.018 * (k == 0) * 1.0 if k == 0 else 0.0) for k in (0, e) for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]:
+            x, z = cx + u * c - v * s, cz + u * s + v * c
+            verts.append((min(max(x, x0 - 0.1), x1 + 0.1), lift(x, z) + y + dy + tip * u / L * 4 + roll * v / W * 0.3, min(max(z, z0 - 0.1), z1 + 0.1)))
+        for q in ((4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+            faces.append(tuple(base + i for i in q))
+            loc = {0: (0, 0), 1: (L, 0), 2: (L, W), 3: (0, W)}
+            uvs.append([(tu + loc[i % 4][0], tv + loc[i % 4][1]) for i in q])
+            tones.append(tone)
+    step = W * math.sqrt(2)
+    a = math.pi / 4
+    run_, off = L / math.sqrt(2), (L - W) / 2 / math.sqrt(2)
+    m = int((z1 - z0) / step) + 8
+    for col in range(-1, int((x1 - x0) / (2 * run_)) + 2):
+        for i in range(-6, m):
+            x, z = x0 + col * 2 * run_, z0 + i * step
+            block(x + run_ / 2, z, a, L, W)
+            block(x + run_ * 1.5 - W / math.sqrt(2) / 2, z + W / math.sqrt(2) / 2, -a, L, W)
+    me = bpy.data.meshes.new("parquet")
+    from roomspec import g2b
+    me.from_pydata([g2b(v) for v in verts], [], faces)
+    uv, tone = me.uv_layers.new(name="UVMap"), me.color_attributes.new("tone", "FLOAT_COLOR", "CORNER")
+    for poly, puv, t in zip(me.polygons, uvs, tones):
+        for li, c in zip(poly.loop_indices, puv):
+            uv.data[li].uv = c
+            tone.data[li].color = (t, t, t, 1)
+    me.materials.append(builders.material(f.get("material", {"manor": "planks"})))
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("parquet", me))
+    builders.box_aabb("subfloor", (x0 - 0.16, -0.2, z0 - 0.16), (x1 + 0.16, -0.016, z1 + 0.16), builders.material({"color": [0.05, 0.04, 0.03], "rough": 0.9, "noise": 0.5, "bevel": 0.0}))
     film(spec, cfg)
 
 

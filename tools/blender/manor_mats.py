@@ -476,6 +476,55 @@ def shade(n, out, k):
     return a
 
 
+def spines(n, out, k):
+    """The backs of books (UVs 0..1 across and up each; the "tone" attribute its colour, and in its alpha how
+    it is bound): calf with raised bands and gold, cloth with a label, vellum with a name inked on."""
+    vc = n.node("ShaderNodeVertexColor", layer_name="tone")
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["UV"], sep.inputs[0])
+    u, v, bound = sep.outputs["X"], sep.outputs["Y"], vc.outputs["Alpha"]
+    face = n.mul(n.ss(u, 0.0, 0.08), n.ss(u, 1.0, 0.92))
+    rub = n.noise(9.0, 7.0)
+    col = n.mix(n.mix(vc.outputs["Color"], (0.62, 0.6, 0.58), 1.0, "MULTIPLY"), n.mix(vc.outputs["Color"], (1.3, 1.24, 1.16), 1.0, "MULTIPLY"), n.ss(rub, 0.32, 0.68))
+    rows = n.math("FRACT", n.add(n.mul(v, 5.6), 0.2))                         # five raised bands, a gold rule either side
+    band = n.mul(n.ss(rows, 0.0, 0.05), n.ss(rows, 0.13, 0.08))
+    rule = n.add(n.mul(n.ss(rows, 0.15, 0.165), n.ss(rows, 0.195, 0.18)), n.mul(n.ss(rows, 0.93, 0.945), n.ss(rows, 0.975, 0.96)))
+    label = n.mul(n.mul(n.ss(v, 0.655, 0.665), n.ss(v, 0.79, 0.78)), n.ss(bound, 0.3, 0.4))
+    word = n.mul(n.ss(n.noise(150.0, 1.0, vec=tc.outputs["UV"], stretch=(0.18, 1, 1)), 0.5, 0.54), n.mul(n.ss(v, 0.68, 0.69), n.ss(v, 0.765, 0.755)))
+    word = n.mul(word, n.mul(n.ss(u, 0.18, 0.24), n.ss(u, 0.82, 0.76)))
+    rich = n.ss(bound, 0.75, 0.9)
+    worn = n.ss(n.noise(60.0, 5.0), 0.3, 0.5)
+    gilt = n.mul(n.mul(face, worn), n.math("MAXIMUM", n.mul(rule, rich), n.mul(word, n.ss(bound, 0.3, 0.4)), True))
+    col = n.mix(col, n.mix((0.09, 0.012, 0.01), (0.012, 0.03, 0.022), n.ss(n.noise(0.9, 0.0), 0.45, 0.55)), n.mul(n.mul(label, face), 0.85))
+    col = n.mix(col, (0.24, 0.16, 0.09), n.mul(n.mul(n.edges(0.004), worn), 0.5))   # rubbed at the joints
+    col = n.mix(col, (0.5, 0.34, 0.11), gilt)
+    dust = n.mul(n.ss(n.z, 2.0, 4.0), 0.12)
+    col = n.mix(col, (0.12, 0.11, 0.095), dust)
+    rough, f = n.add(0.42, n.mul(rub, 0.24)), _flood()
+    if f > 0:
+        low = n.flooded(f, 0.03, 0.02)
+        col = n.mix(col, n.mix(col, (0.52, 0.47, 0.4), 1.0, "MULTIPLY"), low)
+        col = n.mix(col, (0.1, 0.085, 0.06), n.mul(low, n.mul(n.ss(n.noise(7.0, 7.0), 0.45, 0.66), 0.75)))   # silt, mould
+        rough = n.add(rough, n.mul(low, 0.1))
+        gilt = n.mul(gilt, n.sub(1.0, n.mul(low, 0.8)))
+    h = n.add(n.mul(n.mul(band, rich), 1.0), n.mul(n.noise(260.0, 3.0), 0.08))
+    return n.shader(out, col, n.sub(rough, n.mul(gilt, 0.2)), n.bump(h, 0.6, 0.0022), gilt)
+
+
+def greenglass(n, out, k):
+    """Green cased glass over a lit tube: glowing where the light is behind it, a hard shine on its back."""
+    s = k.get("strength", 2.4)
+    b = n.shader(out, (0.006, 0.12, 0.045), 0.08, None, 0.0, **{"Coat Weight": 1.0, "Coat Roughness": 0.03})
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    x = n.math("ABSOLUTE", n.sub(sep.outputs["X"], 0.5))
+    b.inputs["Emission Color"].default_value = (0.03, 0.75, 0.25, 1)
+    n.put(n.mul(n.add(0.35, n.mul(n.ss(x, 0.5, 0.05), 0.65)), s), b.inputs["Emission Strength"])
+    return b
+
+
 def pane(n, out, k):
     """Old window glass: clear, a little wavy, rain running down the outside, dirt in the corners. (A
     clear layer and a mirror by Fresnel: light comes through it, which refracting glass wouldn't let it.)"""
@@ -522,10 +571,10 @@ def letter(n, out, k):
     return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter, falling, blaze, sooted)}
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
 WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
-        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
+        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "spines": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "greenglass": {"bevel": 0.0, "grime": 0.2, "silt": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
 
 
 def build(nt, out, key):

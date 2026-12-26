@@ -299,6 +299,12 @@ int Game::doortest(const std::string& report) {
                 bool clear = true;
                 { float x = sx, z = sz; collide(x, z, 0.28f); clear = std::hypot(x - sx, z - sz) < 1e-3f; }
                 if (!clear) continue;   // (that start is inside the furniture)
+                for (float t = 0; clear && t < back - 0.9f; t += 0.1f) {   // (a sofa stands across the way: anyone would go round it)
+                    float x = sx + ax * t, z = sz + az * t;
+                    collide(x, z, 0.28f);
+                    clear = std::hypot(x - sx - ax * t, z - sz - az * t) < 0.12f;
+                }
+                if (!clear) continue;
                 player_ = {sx, sz, yaw_towards(sx, sz, it.pos.x, it.pos.z)};
                 vel_ = {};
                 frame_ = {};

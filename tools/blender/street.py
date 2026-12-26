@@ -586,25 +586,28 @@ def shopfront(root, f, W, s0, rng):
         a = Acc()
         out, drop = sh.get("awning_out", 1.4), 0.55
         sag = 0.05 + 0.03 * rng.random()
+        fell = sh.get("awning_fallen", 0.0)   # (m: its far arm has let go, and that end hangs down the front)
 
         def pt(t, s_):   # t across the shop (0..1), s_ down the slope (0..1)
-            return (u0 + (u1 - u0) * t, top_v + 0.05 - drop * s_ - sag * math.sin(math.pi * t) * math.sin(math.pi * s_), 0.02 + (out - 0.02) * s_)
+            low = fell * t ** 1.7 * s_
+            return (u0 + (u1 - u0) * t, top_v + 0.05 - drop * s_ - low - (sag + 0.12 * fell * t) * math.sin(math.pi * t) * math.sin(math.pi * s_), 0.02 + (out - 0.02) * s_ * (1 - 0.55 * min(1.0, fell) * t ** 1.7))
         nu, nv = 14, 6
         for i in range(nu):
             for j in range(nv):
                 a.quad(pt(i / nu, j / nv), pt((i + 1) / nu, j / nv), pt((i + 1) / nu, (j + 1) / nv), pt(i / nu, (j + 1) / nv))
-        yv = top_v + 0.05 - drop
         nsc = max(3, int((u1 - u0) / 0.32))
         for k in range(nsc):   # the valance: a scallop to each stripe pair, hanging at the front
             ua, ub = u0 + (u1 - u0) * k / nsc, u0 + (u1 - u0) * (k + 1) / nsc
             for m in range(6):
                 t0, t1 = m / 6, (m + 1) / 6
                 xa, xb = ua + (ub - ua) * t0, ua + (ub - ua) * t1
-                a.quad((xa, yv, out), (xb, yv, out), (xb, yv - 0.13 - 0.07 * math.sin(math.pi * t1), out),
-                       (xa, yv - 0.13 - 0.07 * math.sin(math.pi * t0), out))
+                (_, ya, za), (_, yb, zb) = (pt((q - u0) / (u1 - u0), 1.0) for q in (xa, xb))
+                a.quad((xa, ya, za), (xb, yb, zb), (xb, yb - 0.13 - 0.07 * math.sin(math.pi * t1), zb),
+                       (xa, ya - 0.13 - 0.07 * math.sin(math.pi * t0), za))
         a.build("awning", cloth, root, smooth=True)
         for uu in (u0 + 0.05, u1 - 0.05):
-            rod(root, "awning_arm", (uu, top_v - 0.6, 0.0), (uu, top_v + 0.05 - drop, out - 0.05), 0.012, 0.012, M(IRON))
+            _, ye, ze = pt((uu - u0) / (u1 - u0), 1.0)
+            rod(root, "awning_arm", (uu, top_v - 0.6, 0.0), (uu, ye, ze - 0.05), 0.012, 0.012, M(IRON))
 
 
 def deco(root, f, W, s0, rng):
@@ -1071,7 +1074,8 @@ def hump_bridge(spec, b):
     rail.build("bridge_rail", M(IRON), None)
     for zz in (z0 + 1.0, z1 - 1.0):   # lamps at the bridge's four corners
         for xe in (x0 + 0.3, x1 - 0.3):
-            lamp(xe, zz, top(zz) + 0.12, power=300.0)
+            if [round(xe, 1), round(zz, 1)] not in b.get("dark", []):   # ("dark": corners whose lamp has gone)
+                lamp(xe, zz, top(zz) + 0.12, power=300.0)
 
 
 # ── The ground, the quay, the canal, the far bank ─────────────────────────────────────

@@ -1,0 +1,329 @@
+# damned_waters/tools/blender/hero_props.py
+# Purpose: the things that stand close to the lens in a street, at the standard of the rooms: scanned
+# wrecks, an ambulance in Dutch colours, the dead wrapped and roped, burlap sandbags with their seams, a site
+# light tower, a barge, and Amsterdam's own cast-iron posts; every one of them wet from the rain, muddy to
+# the waterline, and with any maker's badge under a slap of mud.
+#   {"type": "hero", "name": "wreck_blue", "pos": .., "yaw": .., "roll": .., "pitch": .., "size": [w, h, d]}
+# The models are the ledger's (tools/assets/models.json, "full": true), unpacked by hero_slim.py. Also here:
+# "bollard", "sandbags" and "light_tower" made afresh (they replace the older kits' by the same names).
+#
+# ELI5: a clay toy and a real car have the same outline. What tells them apart is everything that happened
+# to the real one, so that's what this file is about.
+import math
+import random
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+import builders
+import kit
+import manor
+import manor_props
+from manor_mats import Net
+
+REPO = Path(__file__).resolve().parents[2]
+CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
+KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
+# where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
+MUD_ON = {"wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
+          "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.0, 0.7, 0.34)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
+_LIB = {}
+
+
+# ── What the rain and the canal did to them ──────────────────────────────────────
+def beads(n, base=None, strength=0.16):
+    """Rain on it: beads standing on the flats, runs down the sides, as a bump; and how wet it is (0..1)."""
+    up = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(n.N, up.inputs[0])
+    flat = n.ss(up.outputs["Z"], 0.25, 0.8)
+    drops = n.ss(n.noise(230.0, 1.0), 0.6, 0.7)
+    runs = n.mul(n.ss(n.noise(90.0, 2.0, stretch=(1, 1, 0.05)), 0.58, 0.7), n.sub(1.0, flat))
+    h = n.add(n.mul(drops, n.add(0.35, n.mul(flat, 0.65))), n.mul(runs, 0.6))
+    wet = n.add(0.35, n.add(n.mul(flat, 0.4), n.mul(n.ss(n.noise(2.2, 4.0), 0.4, 0.65), 0.35)))
+    return n.bump(h, strength, 0.0012, base), wet
+
+
+def finish(m, name):
+    """One of its own materials, given the night: the scan's daylight taken down, rain, mud on the badges."""
+    nt = m.node_tree
+    b = next((q for q in nt.nodes if q.type == "BSDF_PRINCIPLED"), None)
+    if b is None:
+        return
+    n = Net(nt)
+    low = m.name.lower()
+    src = lambda s: (b.inputs[s].links[0].from_socket if b.inputs[s].is_linked else None)
+    col = src("Base Color") or tuple(b.inputs["Base Color"].default_value[:3])
+    normal = src("Normal")
+    scan = name.startswith("wreck")
+    wear = {"grime": 0.5, "streaks": 0.3, "silt": 0.45, "rust": 0.0, "bevel": 0.0, "crust": 0.35}
+    if scan:   # (a scan has its daylight baked in: take the lit side down, keep the dirt)
+        g = n.node("ShaderNodeGamma")
+        n.put(col, g.inputs["Color"])
+        g.inputs["Gamma"].default_value = 1.18
+        col = n.mix(g.outputs["Color"], (0.8, 0.8, 0.82), 1.0, "MULTIPLY")
+        lum = n.grey(col)
+        rough = n.add(0.26, n.mul(n.ss(lum, 0.06, 0.3), 0.2))
+        n.put(0.45, b.inputs["Coat Weight"])
+    elif name == "corpse_bag":
+        if "rope" in low:
+            col = n.mix(col, (0.62, 0.55, 0.42), 1.0, "MULTIPLY")
+            rough = 0.75
+        else:   # builder's film, pulled tight: thin, creased, shining where it's stretched
+            crease = n.math("ABSOLUTE", n.sub(n.noise(9.0, 6.0, rough=0.62), 0.5))
+            fine = n.math("ABSOLUTE", n.sub(n.noise(34.0, 5.0, rough=0.6), 0.5))
+            normal = n.bump(n.add(n.mul(n.ss(crease, 0.09, 0.0), 1.0), n.mul(n.ss(fine, 0.07, 0.0), 0.4)), 0.8, 0.006, normal)
+            col = n.mix((0.008, 0.008, 0.009), (0.03, 0.031, 0.034), n.ss(n.noise(3.0, 5.0), 0.4, 0.7))
+            mud = n.mul(n.ss(n.noise(4.5, 7.0, rough=0.66), 0.52, 0.66), n.ss(n.noise(40.0, 5.0), 0.3, 0.6))
+            col = n.mix(col, (0.075, 0.058, 0.038), n.mul(mud, 0.8))
+            rough = n.add(n.add(0.16, n.mul(n.noise(12.0, 5.0), 0.16)), n.mul(mud, 0.45))
+            n.put(0.0, b.inputs["Metallic"])
+            n.put(0.5, b.inputs["Coat Weight"])
+        wear.update(silt=0.0, grime=0.0)
+    elif name == "ambulance" and low.startswith("body"):
+        col, rough = livery(n), 0.24
+        n.put(0.0, b.inputs["Metallic"])
+        n.put(0.8, b.inputs["Coat Weight"])
+        n.put(0.05, b.inputs["Coat Roughness"])
+        wear.update(grime=1.1, streaks=0.7)
+    elif name == "sandbags_burlap":
+        g = n.grey(col)
+        jute = n.node("ShaderNodeCombineColor")
+        for i, v in enumerate((0.92, 0.8, 0.6)):
+            n.put(n.mul(g, v), jute.inputs[i])
+        col = n.mix(jute.outputs[0], col, 0.35)          # (sun-bleached jute, not terracotta)
+        col = n.mix(col, (0.62, 0.6, 0.56), n.mul(n.ss(n.noise(2.6, 4.0), 0.4, 0.62), 0.8), "MULTIPLY")      # soaked in patches
+        rough = 0.9
+        wear.update(silt=0.7, grime=0.8)
+    else:
+        if name == "light_tower_site":
+            n.put(n.mix(col, (0.66, 0.6, 0.5), 1.0, "MULTIPLY"), b.inputs["Base Color"])
+            col = src("Base Color")
+            b.inputs["Emission Strength"].default_value = 45.0
+        rough = src("Roughness") or b.inputs["Roughness"].default_value
+        rough = n.mul(rough, 0.75)
+        wear.update(grime=0.9, streaks=0.5)
+    marks = MUD_ON.get(name, [])
+    if marks:
+        tc = n.node("ShaderNodeTexCoord")
+        mud = 0.0
+        for x, y, z, r in marks:
+            d = n.node("ShaderNodeVectorMath", operation="DISTANCE")
+            n.nt.links.new(tc.outputs["Object"], d.inputs[0])
+            d.inputs[1].default_value = (x, y, z)
+            q = n.add(d.outputs["Value"], n.mul(n.sub(n.noise(13.0, 6.0), 0.5), r * 1.1))
+            mud = n.math("MAXIMUM", n.ss(q, r, r * 0.78), mud, True)
+        col = n.mix(col, (0.07, 0.054, 0.036), n.mul(mud, 0.97))
+        rough = n.add(n.mul(rough, n.sub(1.0, mud)), n.mul(mud, 0.55))
+    cloth = name == "sandbags_burlap" or "rope" in low or "interior" in low
+    if not cloth:
+        normal, wet = beads(n, normal)
+        rough = n.mul(rough, n.sub(1.0, n.mul(wet, 0.45)))
+    n.put(col, b.inputs["Base Color"])
+    n.put(rough, b.inputs["Roughness"])
+    if normal is not None:
+        n.nt.links.new(normal, b.inputs["Normal"])
+    builders.weather(m, wear)
+
+
+def livery(n):
+    """A Dutch ambulance: signal yellow, a band of slanted red and blue along its sides, chevrons at the back,
+    its one word in blue."""
+    L, H = 5.35, 2.51
+    tc = n.node("ShaderNodeTexCoord")
+    p, q = n.node("ShaderNodeSeparateXYZ"), n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["Object"], p.inputs[0])
+    n.nt.links.new(tc.outputs["Normal"], q.inputs[0])
+    x, y, z, side = p.outputs["X"], p.outputs["Y"], p.outputs["Z"], n.math("SIGN", q.outputs["Y"])
+    across = n.ss(n.math("ABSOLUTE", q.outputs["Y"]), 0.45, 0.6)
+    yellow = n.mix((0.62, 0.42, 0.012), (0.72, 0.5, 0.018), n.noise(1.4, 4.0))
+    c = n.node("ShaderNodeCombineXYZ")       # the side drawn flat (u to the reader's right, whichever side he's on)
+    n.put(n.add(0.5, n.mul(n.mul(n.add(x, 0.62), -1.0 / L), side)), c.inputs[0])
+    n.put(n.mul(z, 1.0 / H), c.inputs[1])
+    side_art = n.image(REPO / "pipeline_out" / "assets" / "dutch" / "ambulance.png", c.outputs[0], ext="EXTEND")
+    col = n.mix(yellow, side_art, across)
+    bars = n.math("FRACT", n.mul(n.add(n.math("ABSOLUTE", y), z), 2.4))
+    rear = n.ss(q.outputs["X"], -0.55, -0.7)
+    col = n.mix(col, n.mix((0.5, 0.012, 0.01), (0.62, 0.42, 0.012), n.ss(bars, 0.48, 0.52)), n.mul(rear, n.mul(n.ss(z, 0.55, 0.57), n.ss(z, 1.5, 1.48))))
+    return col
+
+
+# ── Placing them ─────────────────────────────────────────────────────────────────
+def library(name):
+    if name not in _LIB:
+        f = CACHE / KEYS.get(name, name) / f"{name}.blend"
+        if not f.exists():
+            raise FileNotFoundError(f"{f}: fetch it (tools/assets/sketchfab.py fetch {KEYS.get(name, name)}), then unpack it (tools/blender/hero_slim.py)")
+        with bpy.data.libraries.load(str(f)) as (src, dst):
+            dst.objects = [name]
+        ob = dst.objects[0]
+        import combino
+        glass = combino._glass("hero_glass", (0.1, 0.115, 0.12), 0.35)
+        for s in ob.material_slots:
+            if s.material is None:
+                continue
+            if name == "ambulance" and s.material.name.lower().startswith("glass") and "girofar" not in s.material.name.lower() and "top" not in s.material.name.lower():
+                s.material = glass
+            else:
+                finish(s.material, name)
+        _LIB[name] = ob
+    return _LIB[name]
+
+
+def place(root, name, data=None, at=(0, 0, 0), yaw=0.0, roll=0.0, pitch=0.0, scale=1.0):
+    """The thing under root, its nose along the root's +x, standing on the root's floor."""
+    src = library(name)
+    ob = bpy.data.objects.new(name, data or src.data)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent = root
+    ob.location = (at[0], -at[2], at[1])
+    ob.rotation_euler = (math.radians(roll), math.radians(pitch), math.radians(yaw))
+    ob.scale = (scale,) * 3
+    return ob
+
+
+def hero(root, p, w, h, d):
+    place(root, p["name"], scale=p.get("scale", 1.0))
+
+
+def pieces(name, words=None):
+    """A thing's loose parts, each its own mesh: [(mesh, lo, hi)] in the thing's own space."""
+    key = name + "/pieces"
+    if key not in _LIB:
+        ob = library(name).copy()
+        ob.data = ob.data.copy()
+        bpy.context.scene.collection.objects.link(ob)
+        bpy.ops.object.select_all(action="DESELECT")
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        before = set(bpy.data.objects)
+        bpy.ops.mesh.separate(type="LOOSE")
+        out = []
+        for o in [ob] + [o for o in bpy.data.objects if o not in before]:
+            v = np.empty(len(o.data.vertices) * 3, np.float32)
+            o.data.vertices.foreach_get("co", v)
+            v = v.reshape(-1, 3)
+            out.append((o.data, v.min(0), v.max(0)))
+            bpy.data.objects.remove(o)
+        _LIB[key] = out
+    return _LIB[key]
+
+
+def sandbags(root, p, w, h, d):
+    """A wall of burlap bags along local x, h high, laid by people in a hurry: headers and stretchers, sagging
+    into each other, a few slid off the top."""
+    r = random.Random(p.get("seed", 23) + int(p["pos"][0] * 10))
+    bags = []
+    for me, lo, hi in pieces("sandbags_burlap"):
+        s = hi - lo
+        if s[0] * s[1] > 0.1 and s[2] < 0.42:
+            bags.append((me, lo, hi))
+    y, row = 0.0, 0
+    course = 0.118
+    while y < h - 0.04:
+        x = -w / 2 + (0.31 if row % 2 else 0.0) + r.uniform(-0.05, 0.05)
+        while x < w / 2 - 0.25:
+            me, lo, hi = r.choice(bags)
+            L, D, T = hi - lo
+            k = r.uniform(0.92, 1.02) * 0.62 / max(L, D)
+            turn = (0 if L >= D else 90) + r.choice((0, 180)) + r.gauss(0, 6)
+            ob = place(root, "sandbags_burlap", me)
+            c = (lo + hi) / 2
+            squash = course * 1.62 / (T * k)
+            ob.matrix_basis = Matrix.Translation((x + 0.3, -r.gauss(0, 0.03), y - 0.03)) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(r.gauss(0, 0.05), 4, "X") @ \
+                Matrix.Diagonal((k, k, k * min(1.15, squash), 1)) @ Matrix.Translation((-c[0], -c[1], -lo[2]))
+            x += 0.58 + r.uniform(-0.03, 0.02)
+        y += course
+        row += 1
+
+
+def light_tower(root, p, w, h, d):
+    """A site light tower on its trailer, the mast wound up to h: four lamps on a bar, a telescopic mast, the
+    cable coiled round it. Its lamps face local +z (the light itself is the spec's)."""
+    k = p.get("scale", 1.55)
+    turn = Matrix.Rotation(math.pi, 4, "Z") @ Matrix.Scale(k, 4)
+    head_z, up = 1.2, h / k - 1.99
+    steel = builders.material({"color": [0.42, 0.43, 0.44], "rough": 0.38, "metal": 1.0, "noise": 0.3, "rust": 0.15, "grime": 0.9, "silt": 0.3, "bevel": 0.0})
+    heads = []
+    for me, lo, hi in pieces("light_tower_site"):
+        ob = place(root, "light_tower_site", me)
+        top = lo[2] > head_z
+        if top:
+            heads.append((lo, hi))
+        ob.matrix_basis = turn @ Matrix.Translation((0, 0, up if top else 0.0))
+    c = (np.min([a for a, _ in heads], 0) + np.max([b for _, b in heads], 0)) / 2
+    mx, mz = -c[0] * k, c[1] * k * 1.0                       # (the mast's foot, in the prop's own x and z)
+    y0, y1 = 1.05 * k, (np.min([a[2] for a, _ in heads]) + up + 0.06) * k
+    mz -= 0.12
+    for i in range(4):   # each stage slides in the last
+        a, b = y0 + (y1 - y0) * i / 4 - (0.12 if i else 0), y0 + (y1 - y0) * (i + 1) / 4
+        s = 0.105 - 0.019 * i
+        kit.soft(root, "mast", (mx, (a + b) / 2, mz), (s, b - a, s), steel, 0.008)
+        kit.soft(root, "collar", (mx, b - 0.03, mz), (s + 0.03, 0.06, s + 0.03), steel, 0.008)
+    coil = [(mx + 0.1 * math.cos(t * 0.5), y0 + 0.1 + (y1 - y0 - 0.3) * t / 420, mz + 0.1 * math.sin(t * 0.5)) for t in range(421)]
+    manor.tube(coil, 0.0075, builders.material({"color": [0.012, 0.012, 0.013], "rough": 0.4, "noise": 0.2, "bevel": 0.0}), 6, "cable").parent = root
+
+
+def bollard(root, p, w, h, d):
+    """An Amsterdammertje: cast iron, tapering to a collar and a round cap, the city's three crosses standing
+    out of the casting; painted oxblood every ten years for a century, knocked by every van since."""
+    r = random.Random("%s post" % p["pos"])
+    iron = builders.material({"manor": "castpaint", "color": p.get("color", [0.072, 0.0125, 0.0105])})
+    R = w / 2 * 1.06
+    body = lambda t: R * (1.0 - 0.3 * t)                     # (t up the shaft, 0..1)
+    top = h * 0.83
+    prof = [(R * 1.16, 0.0), (R * 1.16, 0.018), (R * 1.1, 0.03), (R * 1.03, 0.05)] + [(body(i / 14), 0.05 + (top - 0.05) * i / 14) for i in range(15)]
+    e = body(1.0)
+    prof += [(e * 1.02, top + 0.006), (e * 1.17, top + 0.014), (e * 1.2, top + 0.024), (e * 1.17, top + 0.034), (e * 1.0, top + 0.042), (e * 0.95, top + 0.055), (e * 1.08, top + 0.068), (e * 1.12, top + 0.078)]
+    k = h - top - 0.078
+    prof += [(e * 1.12 * math.cos(a), top + 0.078 + k * math.sin(a)) for a in [math.pi / 2 * i / 9 for i in range(1, 10)]]
+    kit.lathe(root, "post", prof, iron, segments=56)
+    def on(u, y, out):   # u metres round the shaft from its front, y up it
+        q = body((y - 0.05) / (top - 0.05)) + out
+        a = u / q
+        return (q * math.sin(a), y, q * math.cos(a))
+    for i in range(3):
+        y0, s = top - 0.085 - i * 0.098, 0.034
+        for g in (-1, 1):   # a bar of the cross: raised 6 mm, its edges soft with paint
+            vs, m = [], 10
+            for j in range(m + 1):
+                t = 2 * j / m - 1
+                cx, cy = s * t, y0 + g * s * t
+                nx, ny = -g * 0.707, 0.707
+                f = min(1.0, (1 - abs(t)) * 6 + 0.35)
+                for off, up in ((-0.0125, -0.001), (-0.0105, 0.0045 * f), (-0.006, 0.0066 * f), (0.006, 0.0066 * f), (0.0105, 0.0045 * f), (0.0125, -0.001)):
+                    vs.append(on(cx + nx * off, cy + ny * off, up))
+            manor.fab("cross", vs, [(j * 6 + c, j * 6 + c + 1, j * 6 + c + 7, j * 6 + c + 6) for j in range(m) for c in range(5)] + [tuple(range(6)), tuple(range(m * 6 + 5, m * 6 - 1, -1))], iron, root, 60)
+    if not p.get("true"):
+        root.rotation_euler = (root.rotation_euler[0] + r.gauss(0, 0.022), root.rotation_euler[1] + r.gauss(0, 0.022), root.rotation_euler[2] + r.uniform(-0.25, 0.25))
+
+
+def castpaint(n, out, k):
+    """Many coats of paint on cast iron: orange-peel and drips, chipped to the primer and the rust, polished by
+    hands at the top, bruised at bumper height, wet."""
+    c = k.get("color", [0.13, 0.021, 0.016])
+    old = n.noise(1.9, 5.0)
+    col = n.mix([v * 0.62 for v in c], [min(1, v * 1.32) for v in c], n.ss(old, 0.3, 0.7))
+    col = n.mix(col, [c[0] * 0.9 + 0.03, c[1] + 0.028, c[2] + 0.02], n.mul(n.ss(n.noise(5.0, 7.0), 0.5, 0.75), 0.4))        # chalked by the sun
+    cast = n.add(n.mul(n.noise(95.0, 4.0), 0.5), n.mul(n.noise(24.0, 5.0), 0.8))
+    knock = n.mul(n.ss(n.z, 0.12, 0.3), n.ss(n.z, 0.72, 0.5))
+    field = n.add(n.noise(11.0, 9.0, rough=0.68), n.add(n.mul(knock, 0.075), n.mul(n.edges(0.004), 0.1)))
+    chip = n.ss(field, 0.635, 0.65)
+    primer = n.sub(n.ss(field, 0.63, 0.635), chip)
+    rust = n.mix((0.05, 0.018, 0.008), (0.2, 0.072, 0.02), n.noise(46.0, 7.0))
+    weep = n.mul(n.ss(n.noise(26.0, 4.0, stretch=(1, 1, 0.07)), 0.55, 0.72), n.ss(n.noise(3.0, 3.0), 0.45, 0.65))
+    col = n.mix(col, (0.12, 0.045, 0.016), n.mul(weep, 0.55))
+    col = n.mix(col, (0.12, 0.11, 0.1), n.mul(n.math("MAXIMUM", primer, 0.0), 0.6))
+    col = n.mix(col, rust, chip)
+    rough = n.add(n.mul(n.sub(1.0, chip), 0.3), n.mul(chip, 0.8))
+    h = n.sub(n.mul(cast, 0.35), n.mul(chip, 0.9))
+    normal, wet = beads(n, n.bump(h, 0.55, 0.0016))
+    return n.shader(out, col, n.mul(rough, n.sub(1.0, n.mul(wet, 0.4))), normal, n.mul(chip, 0.3), **{"Coat Weight": 0.3, "Coat Roughness": 0.12})
+
+
+import manor_mats  # noqa: E402
+manor_mats.RECIPES["castpaint"] = castpaint
+manor_mats.WEAR["castpaint"] = {"bevel": 0.0, "silt": 0.06, "grime": 0.9, "streaks": 0.3, "rust": 0.0, "crust": 0.22}
+PROPS = {"hero": hero, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower}
+kit.PROPS.update(PROPS)

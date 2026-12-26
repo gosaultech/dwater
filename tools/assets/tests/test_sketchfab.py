@@ -30,6 +30,7 @@ class SketchfabTests(unittest.TestCase):
     def test_the_gltf_is_taken_never_the_source(self):
         both = {"source": {"url": "s"}, "gltf": {"url": "g"}, "glb": {"url": "b"}, "usdz": {"url": "u"}}
         self.assertEqual(sf.pick_archive(both), ("glb", "b"))
+        self.assertEqual(sf.pick_archive(both, full=True), ("gltf", both["gltf"]["url"]))   # (the author's own textures, not 1024 px ones)
         self.assertEqual(sf.pick_archive({"source": {"url": "s"}, "gltf": {"url": "g"}}), ("gltf", "g"))
         with self.assertRaises(ValueError):
             sf.pick_archive({"source": {"url": "s"}})
