@@ -80,6 +80,8 @@ RoomSpec RoomSpec::load(const std::string& path) {
         Light L;
         L.kind = l["kind"];
         if (l.contains("pos")) L.pos = v3(l["pos"]);
+        L.true_pos = L.pos;
+        L.watts = l.value("blender_power", 0.0f);
         if (l.contains("stand_in")) L.pos = v3(l["stand_in"]);   // (the painter's lamp is far outside: ours stands nearer, in line with it)
         if (l.contains("look_at")) L.look_at = v3(l["look_at"]);
         if (l.contains("dir_from")) L.dir_from = v3(l["dir_from"]);
@@ -93,6 +95,8 @@ RoomSpec RoomSpec::load(const std::string& path) {
     }
     // A street's lamps (the set builder plants the lamp posts; the game lights him by them).
     const json outdoor = d.value("outdoor", json::object());
+    r.physical = d.value("lighting", "") == "physical";
+    if (d.contains("render")) r.exposure = d["render"].value("exposure", 0.6f);
     r.flood = d.value("flood", 0.0f);
     if (d.contains("manor") && d["manor"].is_object()) r.film = d["manor"].value("water", -1.0f);
     r.rain = d.contains("outdoor") && outdoor.value("rain", true);
@@ -252,7 +256,7 @@ void RoomSpec::translate(float dx, float dz) {
     mr(bounds);
     for (auto& s : shots) { mv(s.pos); mv(s.look_at); mr(s.zone); }
     for (auto& [k, s] : spawns) mv(s.pos);
-    for (auto& l : lights) { mv(l.pos); mv(l.look_at); }
+    for (auto& l : lights) { mv(l.pos); mv(l.true_pos); mv(l.look_at); }
     for (auto& f : fx) mv(f.pos);
     for (auto& b : dead) mv(b.pos);
     for (auto& e : enemies) mv(e.pos);

@@ -227,6 +227,8 @@ def facade_frame(f):
     root is at its left-hand end as you face it, so u (along it) runs to the right."""
     facing = f.get("facing", "south")
     y = f.get("y", 0.0)
+    if "at" in f:   # anywhere, turned any way ("width", "at": [x, z] of its left-hand end, "yaw"): a canal's bend
+        return f["width"], (f["at"][0], y, f["at"][1]), f["yaw"]
     if facing in ("south", "north"):
         return f["x1"] - f["x0"], ((f["x0"] if facing == "south" else f["x1"]), y, f["z"]), FACING[facing]
     return f["z1"] - f["z0"], (f["x"], y, (f["z1"] if facing == "east" else f["z0"])), FACING[facing]
@@ -683,6 +685,75 @@ SHOP_LOOK = {   # sign colour, frame colour, font, awning
 }
 
 
+def bend(b, rng):
+    """Where a canal curves and its far bank closes the view: grand houses shoulder to shoulder along
+    "path" (points [x, z], left to right as you face them), on a quay "quay" metres deep with its lamps
+    and trees, and behind their roofs the rest of the city: more rows ("behind": [[metres back, height],
+    ...]), each a street further off. "lit": how many windows are."""
+    path, quay = b["path"], b.get("quay", 6.0)
+    legs = [(p, q, math.dist(p, q)) for p, q in zip(path, path[1:])]
+    total = sum(l for _, _, l in legs)
+    def on(s):   # (the point s metres along, the way along it, the way out toward the water)
+        for p, q, l in legs:
+            if s <= l or (p, q) == (legs[-1][0], legs[-1][1]):
+                d = ((q[0] - p[0]) / l, (q[1] - p[1]) / l)
+                return (p[0] + d[0] * s, p[1] + d[1] * s), d, (-d[1], d[0])
+            s -= l
+    stone = M(b.get("ground", {"ph": "herringbone_brick", "tint": [0.6, 0.57, 0.55], "wet": 0.8}))
+    wall = M({"ph": "mossy_brick"})
+    n = max(2, int(total / 4))
+    edge, back = [], []
+    for i in range(n + 1):
+        p, d, o = on(total * i / n)
+        edge.append((p[0] + o[0] * quay, p[1] + o[1] * quay))
+        back.append((p[0] - o[0] * 2, p[1] - o[1] * 2))
+    vs = [(x, 0.0, z) for x, z in edge] + [(x, 0.0, z) for x, z in back] + [(x, -3.0, z) for x, z in edge]
+    k = n + 1
+    kit.mesh("bend_quay", vs, [(i, i + 1, k + i + 1, k + i) for i in range(n)], stone, None)
+    kit.mesh("bend_wall", vs, [(i, i + 1, 2 * k + i + 1, 2 * k + i) for i in range(n)], wall, None)
+    s = 0.0
+    while s < total - 3:
+        grand = rng.random() < b.get("grand", 0.45)          # the double-width houses the Golden Bend is named for
+        w = rng.uniform(10.5, 13.5) if grand else rng.uniform(5.6, 8.0)
+        p, d, o = on(s)
+        kind = "cornice" if grand else rng.choice(["neck", "bell", "step", "neck", "spout", "cornice"])
+        st = [rng.uniform(3.8, 4.3)] + [rng.uniform(3.0, 3.7) for _ in range(3 if grand else rng.choice([3, 3, 4]))]
+        facade({"at": p, "yaw": math.degrees(math.atan2(-d[1], d[0])), "width": w - 0.05, "storeys": st, "bays": 5 if grand else 3, "gable": kind, "gable_h": rng.uniform(3.2, 4.2),
+                "door_bay": 2 if grand else rng.choice([0, 2]), "stoop": 0.75, "lit": b.get("lit", 0.4), "seed": int(s * 13), "lean": rng.uniform(0.3, 1.4), "tilt": rng.uniform(-0.7, 0.7)}, rng)
+        s += w
+    s = 5.0
+    while s < total - 2:
+        p, d, o = on(s)
+        lamp(p[0] + o[0] * (quay - 0.8), p[1] + o[1] * (quay - 0.8), power=b.get("lamp_power", 300.0))
+        q, _, o2 = on(min(total, s + 6.5))
+        builders.build_prop({"type": "plane_tree", "pos": [q[0] + o2[0] * (quay - 1.2), 0.0, q[1] + o2[1] * (quay - 1.2)], "size": [0.45, 11.5, 0.45], "seed": int(s * 7) % 997, "depth": 5}, 12.0)
+        s += 13.0
+    # the city behind: rows of roofs, dark brick with a window lit here and there
+    dark = [M({"color": c, "rough": 0.9, "noise": 0.3, "bevel": 0.0}) for c in ([0.05, 0.035, 0.03], [0.06, 0.05, 0.042], [0.035, 0.036, 0.04])]
+    tile = M({"color": [0.03, 0.026, 0.026], "rough": 0.8, "noise": 0.3, "bevel": 0.0})
+    glow = builders.emissive("far_window", (1.0, 0.6, 0.28), 2.2)
+    for off, top in b.get("behind", [[22.0, 17.0], [48.0, 21.0]]):
+        s = -off * 0.6
+        while s < total + off * 0.6:
+            w = rng.uniform(6, 11)
+            p, d, o = on(max(0.0, min(total, s)))
+            extra = s - max(0.0, min(total, s))
+            x, z = p[0] + d[0] * extra - o[0] * off, p[1] + d[1] * extra - o[1] * off
+            h = top * rng.uniform(0.8, 1.15)
+            r = builders.empty_at("far_house", (x, 0.0, z), math.degrees(math.atan2(-d[1], d[0])))
+            m = rng.choice(dark)
+            lbox(r, "far_wall", (0, 0, -9), (w, h, 0), m)
+            rid = rng.uniform(2.2, 4.2)
+            kit.mesh("far_roof", [(0, h, 0.2), (w, h, 0.2), (w / 2, h + rid, 0.2), (0, h, -9), (w, h, -9), (w / 2, h + rid, -9)],
+                     [(0, 1, 2), (3, 5, 4), (0, 2, 5, 3), (1, 4, 5, 2)], tile, r)
+            lbox(r, "chimney", (w * 0.7, h, -3), (w * 0.7 + 0.7, h + rid + 0.8, -2.2), m)
+            for fl in range(2, int(h / 3.2)):
+                for c in range(3):
+                    if rng.random() < b.get("lit", 0.4) * 0.55:
+                        lbox(r, "far_lit", (w * (0.2 + 0.27 * c), fl * 3.2 + 0.7, 0.02), (w * (0.2 + 0.27 * c) + 0.9, fl * 3.2 + 2.3, 0.05), glow)
+            s += w + 0.1
+
+
 def shop_for(rng, kinds=None):
     """A made-up shop for a ground floor: its name, the room inside, its colours."""
     kind = rng.choice(kinds or list(SHOPS))
@@ -1086,6 +1157,9 @@ def outdoor(spec):
         facade(f, random.Random(f.get("seed", 1)))
     for i, row in enumerate(o.get("rows", [])):   # streets running on out of the set: rows of houses (some shops)
         facade_row(row["from"], row["to"], row["line"], row["facing"], random.Random(f"{spec['id']}{i}"), row)
+    for b in o.get("bends", []):
+        if not FAR:
+            bend(b, random.Random(f"{spec['id']} bend"))
     for lx, lz in o.get("lamps", []):
         lamp(lx, lz, power=o.get("lamp_power", 380.0))
     for b in o.get("bridges", []):

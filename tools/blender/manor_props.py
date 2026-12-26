@@ -555,6 +555,42 @@ def spill(root, p, w, h, d):
     manor.fab("spill", vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)], {"manor": "falling"}, root, 180)
 
 
+def church_tower(root, p, w, h, d):
+    """A church on the skyline, h high: "spires" (a neo-Gothic pair, slate needles over louvred belfries) or
+    "crown" (a square brick shaft, stone tiers with columns, and an emperor's crown on top)."""
+    brick = builders.material({"color": [0.075, 0.05, 0.042], "rough": 0.9, "noise": 0.3, "bevel": 0.0})
+    stone = builders.material({"color": [0.2, 0.19, 0.16], "rough": 0.8, "noise": 0.25, "bevel": 0.0})
+    slate = builders.material({"color": [0.05, 0.06, 0.062], "rough": 0.6, "noise": 0.3, "bevel": 0.0})
+    clock = builders.emissive("church_clock", (1.0, 0.86, 0.55), 4.0)
+    def tier(x, y0, y1, s0, s1, m):
+        vs = [(x + sx * s / 2, y, sz * s / 2) for y, s in ((y0, s0), (y1, s1)) for sx, sz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        kit.mesh("tier", vs, [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7), (4, 5, 6, 7)], m, root)
+    if p.get("style", "spires") == "spires":
+        for s in (-1, 1):
+            x = s * w * 0.33
+            tier(x, 0, h * 0.42, w * 0.24, w * 0.23, brick)
+            tier(x, h * 0.42, h * 0.45, w * 0.27, w * 0.27, stone)
+            tier(x, h * 0.45, h * 0.6, w * 0.21, w * 0.2, brick)
+            for z in (-1, 1):
+                for k in (-1, 1):   # louvred openings
+                    builders.part(root, "louvre", (x + k * w * 0.05, h * 0.52, z * w * 0.106), (w * 0.05, h * 0.09, 0.1), slate)
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    kit.lathe(root, "pinnacle", [(w * 0.022, h * 0.58), (w * 0.022, h * 0.63), (0.02, h * 0.71)], stone, (x + sx * w * 0.1, 0, sz * w * 0.1), 6, False)
+            kit.lathe(root, "needle", [(w * 0.105, h * 0.6), (w * 0.06, h * 0.78), (0.05, h * 0.985)], slate, (x, 0, 0), 8, False)
+            kit.lathe(root, "cross", [(0.09, h * 0.97), (0.09, h * 1.01)], stone, (x, 0, 0), 6, False)
+        kit.mesh("gable", [(-w * 0.22, 0, 0), (w * 0.22, 0, 0), (w * 0.22, h * 0.36, 0), (0, h * 0.52, 0), (-w * 0.22, h * 0.36, 0)], [(0, 1, 2, 3, 4)], brick, root)
+        return
+    tier(0, 0, h * 0.5, w, w * 0.97, brick)
+    for y0, y1, s0, m in ((0.5, 0.53, 1.12, stone), (0.53, 0.66, 0.84, stone), (0.66, 0.685, 0.98, stone), (0.685, 0.79, 0.64, stone), (0.79, 0.81, 0.76, slate), (0.81, 0.89, 0.46, stone), (0.89, 0.905, 0.54, slate)):
+        tier(0, h * y0, h * y1, w * s0, w * s0 * 0.98, m)
+    for s in (-1, 1):
+        for z in (-1, 1):
+            kit.lathe(root, "column", [(w * 0.045, h * 0.53), (w * 0.04, h * 0.66)], stone, (s * w * 0.41, 0, z * w * 0.41), 8, True)
+        builders.part(root, "clock", (0, h * 0.6, s * w * 0.43), (w * 0.34, w * 0.34, 0.15), clock)
+    kit.lathe(root, "crown", [(w * 0.2, h * 0.905), (w * 0.27, h * 0.925), (w * 0.24, h * 0.95), (w * 0.08, h * 0.968), (w * 0.05, h * 0.975), (w * 0.06, h * 0.985), (0.05, h * 1.0)], stone, (0, 0, 0), 16)
+
+
 # ── Light ────────────────────────────────────────────────────────────────────────
 def pleated_lamp(root, p, w, h, d):
     """A turned brass lamp under a pleated silk shade, still burning (the light itself is the spec's).
@@ -580,5 +616,5 @@ def pleated_lamp(root, p, w, h, d):
         kit.lathe(root, "shade_rim", [(R - 0.004, -0.004), (R + 0.003, -0.004), (R + 0.003, 0.006), (R - 0.004, 0.006)], builders.material({"manor": "velvet", "color": [0.2, 0.11, 0.03]}), (0, y, 0), 72).visible_shadow = False
 
 
-PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb, rubble, flotsam, spill)}
+PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb, rubble, flotsam, spill, church_tower)}
 kit.PROPS.update(PROPS)

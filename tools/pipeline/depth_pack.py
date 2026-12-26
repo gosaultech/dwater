@@ -92,6 +92,9 @@ def import_text(res_path: str) -> str:
 def process_room(src_room: Path, dst_room: Path, game_root: Path) -> list[str]:
     dst_room.mkdir(parents=True, exist_ok=True)
     written = []
+    for f in [src_room / "lights.png", *sorted(src_room.glob("*_probe.png"))]:   # (what the engine lights people by: as they are)
+        if f.exists():
+            shutil.copyfile(f, dst_room / f.name)
     for color in sorted(src_room.glob("*_color.png")):
         shot = color.name.removesuffix("_color.png")
         depth = src_room / f"{shot}_depth16.png"

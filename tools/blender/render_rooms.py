@@ -46,6 +46,7 @@ def parse_args():
     ap.add_argument("--res", default="1280x720", help="must be 16:9")
     ap.add_argument("--out", default=str(REPO / "pipeline_out" / "renders"))
     ap.add_argument("--specs", default=str(REPO / "game" / "data" / "rooms"))
+    ap.add_argument("--light-only", action="store_true", help="only what the engine lights people by (probes, light grid)")
     ap.add_argument("--gpu", action="store_true", help="try Metal/OptiX/CUDA/HIP")
     ap.add_argument("--samples", type=int, default=0, help="override the quality's samples (look development)")
     ap.add_argument("--filter", type=float, default=0.0, help="override the pixel filter's width in pixels (1.5 is soft, 1.0 crisp)")
@@ -209,7 +210,7 @@ def add_camera(shot):
     cd.sensor_fit = "VERTICAL"
     cd.sensor_height = 24.0
     cd.lens = cd.sensor_height / (2.0 * math.tan(math.radians(shot["fov"]) / 2.0))
-    cd.clip_start, cd.clip_end = 0.05, 200.0
+    cd.clip_start, cd.clip_end = 0.05, 900.0   # (a city's skyline; the depth plates stop at DEPTH_MAX_M anyway)
     ob = bpy.data.objects.new(f"cam_{shot['id']}", cd)
     bpy.context.scene.collection.objects.link(ob)
     ob.location = g2b(shot["pos"])
@@ -310,6 +311,146 @@ def air(spec):
     if coll:
         coll.objects.link(ob)
     return ob
+
+
+# ── What the engine needs to light people by (engine/src/game_light.cpp) ──────────
+def save_png(path, rgba):
+    """An 8-bit PNG straight from numbers (H, W, 3 or 4), no colour management in the way."""
+    import struct
+    import zlib
+    h, w, c = rgba.shape
+    raw = b"".join(b"\0" + rgba[y].tobytes() for y in range(h))
+    chunk = lambda k, d: struct.pack(">I", len(d)) + k + d + struct.pack(">I", zlib.crc32(k + d))
+    Path(path).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6 if c == 4 else 2, 0, 0, 0)) +
+                           chunk(b"IDAT", zlib.compress(raw, 6)) + chunk(b"IEND", b""))
+
+
+def render_probe(s, spec, shot, path, hide=()):
+    """All round the middle of the shot's floor at chest height, 256 x 128: bounce light and reflections for
+    whoever stands there. Stored as the square root of a sixteenth of the light, before exposure."""
+    import numpy as np
+    ox, oz = house.origin(spec)
+    (x0, z0), (x1, z1) = shot["zone"]["min"], shot["zone"]["max"]
+    at = shot.get("probe") or [(x0 + x1) / 2, 1.25, (z0 + z1) / 2]
+    cd = bpy.data.cameras.new("probe")
+    cd.type = "PANO"
+    cd.panorama_type = "EQUIRECTANGULAR"
+    cd.clip_start, cd.clip_end = 0.05, 900.0
+    ob = bpy.data.objects.new("probe", cd)
+    s.collection.objects.link(ob)
+    ob.location = g2b((at[0] + ox, at[1], at[2] + oz))
+    ob.rotation_euler = (math.radians(90), 0, 0)
+    keep = (s.camera, s.render.resolution_x, s.render.resolution_y, s.cycles.samples, s.cycles.use_denoising)
+    bloom(s, None)
+    for o in hide:
+        o.hide_render = True
+    s.camera, s.render.resolution_x, s.render.resolution_y, s.cycles.samples, s.cycles.use_denoising = ob, 256, 128, 40, True
+    s.render.image_settings.file_format = "OPEN_EXR"
+    s.render.image_settings.color_mode, s.render.image_settings.color_depth = "RGB", "32"
+    tmp = str(path) + ".exr"
+    s.render.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    img = bpy.data.images.load(tmp)
+    px = np.empty(256 * 128 * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    os.remove(tmp)
+    lin = px.reshape(128, 256, 4)[::-1, :, :3]
+    save_png(path, np.ascontiguousarray((np.sqrt(np.clip(lin / 16.0, 0, 1)) * 255 + 0.5).astype(np.uint8)))
+    s.camera, s.render.resolution_x, s.render.resolution_y, s.cycles.samples, s.cycles.use_denoising = keep
+    for o in hide:
+        o.hide_render = False
+
+
+GRID_H = (0.15, 0.7, 1.25, 1.8)
+
+
+def light_grid(s, spec, path, room_id, cell=0.05):
+    """For the first four lamps, how much of each reaches every spot of the room (0 none .. 255 all of it):
+    a sheet of paper that light shines through, held level at each of four heights and photographed from
+    above with only those lamps on, one in red, one in green, one in blue; then again with nothing
+    allowed to cast a shadow, and the one divided by the other. RGBA = lamps 0 to 3, heights stacked."""
+    import numpy as np
+    (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
+    ox, oz = house.origin(spec)
+    W, D = x1 - x0, z1 - z0
+    cell = max(cell, math.sqrt(W * D / 30000.0))
+    nx, nz = int(W / cell) + 1, int(D / cell) + 1
+    lamps = [o for o in bpy.data.objects if o.type == "LIGHT"]
+    coll = bpy.data.collections.get("room_" + room_id)
+    mine = [o for o in lamps if coll and o.name in coll.objects and o.name.split(".")[0].startswith("light_")]
+    mine = sorted(mine, key=lambda o: int(o.name.split(".")[0].split("_")[1]))[:4]
+    m = bpy.data.materials.new("paper")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    df, tr, add, out = (nt.nodes.new(k) for k in ("ShaderNodeBsdfDiffuse", "ShaderNodeBsdfTranslucent", "ShaderNodeAddShader", "ShaderNodeOutputMaterial"))
+    for n in (df, tr):
+        n.inputs["Color"].default_value = (1, 1, 1, 1)
+    nt.links.new(df.outputs[0], add.inputs[0])
+    nt.links.new(tr.outputs[0], add.inputs[1])
+    nt.links.new(add.outputs[0], out.inputs["Surface"])
+    sheet = builders.box_b("paper", (0, 0, 0), (W, D, 0.0), m)
+    sheet.data = sheet.data.copy()
+    sheet.data.clear_geometry()
+    sheet.data.from_pydata([(-W / 2, -D / 2, 0), (W / 2, -D / 2, 0), (W / 2, D / 2, 0), (-W / 2, D / 2, 0)], [], [(0, 1, 2, 3)])
+    if coll:
+        coll.objects.link(sheet)
+    cd = bpy.data.cameras.new("grid")
+    cd.type, cd.ortho_scale, cd.clip_start, cd.clip_end = "ORTHO", max(W, D), 0.01, 50.0
+    cam = bpy.data.objects.new("grid", cd)
+    s.collection.objects.link(cam)
+    solid = [o for o in bpy.data.objects if o.type == "MESH" and o is not sheet]
+    seen, shade = [o.visible_camera for o in solid], [o.visible_shadow for o in solid]
+    power, colour = [o.data.energy for o in lamps], [tuple(o.data.color) for o in lamps]
+    keep = (s.camera, s.render.resolution_x, s.render.resolution_y, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces, s.world, s.render.use_persistent_data)
+    for o in solid:
+        o.visible_camera = False
+    sheet.visible_shadow = False
+    s.camera, s.render.resolution_x, s.render.resolution_y = cam, nx, nz
+    s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces = 24, False, 0
+    s.world, s.render.use_persistent_data = white_world(0.0), True
+    bloom(s, None)
+    s.render.image_settings.file_format = "OPEN_EXR"
+    s.render.image_settings.color_mode, s.render.image_settings.color_depth = "RGB", "32"
+    tmp = str(path) + ".exr"
+
+    def shoot(group, y):
+        for o in lamps:
+            o.data.energy = 0.0
+        for k, o in enumerate(group):
+            o.data.energy, o.data.color = power[lamps.index(o)], tuple(1.0 if c == k else 0.0 for c in range(3))
+        at = Vector(g2b(((x0 + x1) / 2 + ox, y, (z0 + z1) / 2 + oz)))
+        sheet.location, cam.location, cam.rotation_euler = at, at + Vector((0, 0, 1.0)), (0, 0, 0)
+        s.render.filepath = tmp
+        bpy.ops.render.render(write_still=True)
+        img = bpy.data.images.load(tmp)
+        px = np.empty(nx * nz * 4, np.float32)
+        img.pixels.foreach_get(px)
+        bpy.data.images.remove(img)
+        return px.reshape(nz, nx, 4)[::-1, :, :3]
+
+    groups = [g for g in (mine[:3], mine[3:]) if g]
+    lit = {(g, y): shoot(groups[g], y) for g in range(len(groups)) for y in GRID_H}
+    for o in solid:
+        o.visible_shadow = False
+    free = {(g, y): shoot(groups[g], y) for g in range(len(groups)) for y in GRID_H}
+    grid = np.full((nz * 4, nx, 4), 255, np.uint8)
+    for g, group in enumerate(groups):
+        for hi, y in enumerate(GRID_H):
+            a, b = lit[(g, y)], free[(g, y)]
+            for k in range(len(group)):
+                top = max(float(b[..., k].max()), 1e-9)
+                r = np.where(b[..., k] > top * 1e-4, a[..., k] / np.maximum(b[..., k], 1e-9), 1.0)
+                grid[hi * nz:(hi + 1) * nz, :, g * 3 + k] = (np.clip(r, 0, 1) * 255 + 0.5).astype(np.uint8)
+    save_png(path, grid)
+    os.remove(tmp)
+    for o, v, w in zip(solid, seen, shade):
+        o.visible_camera, o.visible_shadow = v, w
+    for o, e, c in zip(lamps, power, colour):
+        o.data.energy, o.data.color = e, c
+    bpy.data.objects.remove(sheet)
+    s.camera, s.render.resolution_x, s.render.resolution_y, s.cycles.samples, s.cycles.use_denoising, s.cycles.max_bounces, s.world, s.render.use_persistent_data = keep
 
 
 def wet_material():
@@ -449,8 +590,19 @@ def main():
         haze = air(spec)
         out_dir = Path(a.out) / room_id
         out_dir.mkdir(parents=True, exist_ok=True)
+        real = spec.get("lighting") == "physical"
+        if real:
+            t0 = time.time()
+            light_grid(s, spec, out_dir / "lights.png", room_id)
+            print(f"[light] {room_id} grid in {time.time() - t0:.1f}s")
         for shot in shots_of(spec):
             if shots_wanted and shot["id"] not in shots_wanted:
+                continue
+            if real and "zone" in shot:
+                t0 = time.time()
+                render_probe(s, spec, shot, out_dir / f"{shot['id']}_probe.png", [haze] if haze else [])
+                print(f"[light] {room_id}/{shot['id']} probe in {time.time() - t0:.1f}s")
+            if a.light_only:
                 continue
             s.camera = add_camera(shot)
             t0 = time.time()

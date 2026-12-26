@@ -65,7 +65,7 @@ def voorkamer(s):
     and the ship on the table, the sofa stood on bricks. Then the canal came in over the sills."""
     W, D, H = 6.68, 7.43, 3.85
     velvet = {"manor": "velvet", "color": [0.23, 0.115, 0.022]}
-    s.update(style="manor", flood=FLOOD, height=H,
+    s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
              manor={"wainscot": 0.9, "crown": 3.42, "water": FILM, "beams": {"count": 5},
                     "peel": [{"side": "west", "u": 4.1, "v": 1.75, "w": 0.8, "h": 1.0}]})
     win = dict(kind="window", width=1.3, sill=0.42, height=2.72)
@@ -145,7 +145,7 @@ def gang(s):
     """The hall: marble and Delft to the waterline and past it, the stair with a cupboard come down it, the
     family's coats still on their pegs, sandbags against a door that held the water and not much else."""
     W, D, H = 2.1, 10.0, 3.6
-    s.update(style="manor", flood=FLOOD, height=H,
+    s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
              manor={"wainscot": 1.17, "tiles": True, "crown": 3.3, "water": FILM, "hanging": None,
                     "plaster": {"manor": "lime"}, "beams": {"count": 13, "depth": 0.13, "width": 0.13, "corbels": False},
                     "floor": {"kind": "marble", "slab": 0.42}})
@@ -193,6 +193,7 @@ def herengracht(s):
     a house is off its piles, another burns at the end of the street. The army left a floodlight running."""
     o = s["outdoor"]
     WATER, CANAL = 0.045, -0.35
+    s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = FLOOD, FLOOD, 0.5
     o["facades"] = [f for f in o["facades"]]
     front = {f["x0"]: f for f in o["facades"]}
@@ -205,15 +206,18 @@ def herengracht(s):
     front[-14.0].update(burning=True, brick="medieval_red_brick", tint=[0.6, 0.52, 0.48], lit=0.0)
     for f in o["facades"]:
         f["lit"] = min(f.get("lit", 0.0), 0.12)
-    o["canal"].update(x=[-75.0, 100.0], lit=0.12, water=CANAL)
+    o["canal"].update(x=[-84.0, 100.0], lit=0.35, water=CANAL, far_span=[-50.0, 80.0])
+    # The Golden Bend: past the bridge the canal curves away and its far bank closes the view, a wall of the
+    # grandest houses in the city, half their lamps still on, the churches standing up behind them.
+    o["bends"] = [{"path": [[-52.0, 52.0], [-66.0, 41.0], [-77.0, 26.0], [-82.0, 8.0], [-82.0, -6.0]], "lit": 0.55, "behind": [[24.0, 17.0], [55.0, 22.0], [95.0, 27.0]]}]
     arches = [[14.7, 5.0, 1.5], [21.2, 6.0, 1.9], [27.7, 5.0, 1.5]]
     far = {"x0": -47.0, "x1": -40.0, "z0": 8.7, "z1": 33.7, "hump": 1.3, "water": CANAL, "deck": {"ph": "cobblestone_02", "tint": [0.4, 0.4, 0.42]}, "arches": arches}
     o["bridges"] = [dict(b, water=CANAL) for b in o["bridges"] if b["x0"] > 0] + [far]
-    o["rows"] = [{"from": -75.0, "to": -14.2, "line": 0.0, "facing": "south", "lit": 0.08}]
+    o["rows"] = [{"from": -80.0, "to": -14.2, "line": 0.0, "facing": "south", "lit": 0.22}]
     for g in o["ground"]:
         if g["name"] == "road":   # level with where the game stands him
             g.update(y=-0.016, swell=0.014, material={"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0})
-    s["manor"] = {"water": WATER, "water_box": [[-74.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    s["manor"] = {"water": WATER, "water_box": [[-80.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
     gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01"}
     s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat") and p.get("model") not in gone
                   and not (p["type"] == "bollard" and p["pos"][0] in (8.8, 10.4))]
@@ -226,8 +230,9 @@ def herengracht(s):
         {"type": "elm", "pos": [8.9, 0.1, 6.9], "yaw": 14, "pitch": -57, "size": [0.6, 13.0, 0.6], "seed": 22, "depth": 7, "collide": False},   # gone over into number 14
         {"type": "elm", "pos": [-9.0, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 21, "depth": 6},
         {"type": "houseboat", "pos": [-1.5, -0.78, 7.4], "yaw": 207, "roll": 8, "pitch": 3, "size": [15.0, 2.9, 4.2], "seed": 4, "collide": False, "lit_windows": [1, 2]},
-        {"type": "light_tower", "pos": [12.4, 0.0, 7.75], "yaw": 150, "size": [1.6, 7.4, 1.2]},
+        {"type": "light_tower", "pos": [12.4, 0.0, 7.75], "yaw": 150, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]},
         {"type": "vehicle", "pos": [15.9, -0.62, 8.3], "yaw": -62, "roll": 17, "size": [1.8, 1.45, 4.2], "model": "car_v70", "collide": False},
+        loose("church_tower", [-185.0, 0, 34.0], [26.0, 60.0, 26.0], 80, style="spires"), loose("church_tower", [-330.0, 0, 62.0], [15.0, 88.0, 15.0], 84, style="crown"),
         loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0), loose("sandbags", [14.4, 0, 0.5], [3.6, 0.42, 0.35], 0),
         loose("rubble", [7.4, 0, 1.0], [4.6, 0.95, 2.6], 0, seed=3), loose("rubble", [-1.0, 0, 1.6], [6.0, 1.2, 3.6], 0, seed=8, beams=11),
         loose("rubble", [11.6, 0, 0.75], [1.8, 0.35, 1.3], 0, seed=5, beams=2),
@@ -248,7 +253,7 @@ def herengracht(s):
     o["lamps"] = [[17.0, 8.15], [30.6, 8.15]]
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
     s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
-    s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.055, 0.034, 0.028], "start": 14.0, "depth": 75.0, "strength": 0.6}},
+    s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.045, 0.034, 0.034], "start": 18.0, "depth": 230.0, "strength": 0.66}},
                    "air": 0.009, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
     # The painted blaze breathes, and its smoke drifts. The depth plates end at 32 m and the burning house
     # stands at 38, so they hang nearer on the same line of sight, and smaller by as much.

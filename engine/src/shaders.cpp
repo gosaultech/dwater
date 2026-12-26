@@ -21,6 +21,7 @@ in vec3 vertexPosition; in vec3 vertexNormal; in vec2 vertexTexCoord; in vec4 ve
 in vec4 vertexBoneIds; in vec4 vertexBoneWeights; in vec2 vertexTexCoord2;
 uniform mat4 mvp; uniform mat4 matModel; uniform mat4 matNormal;
 uniform mat4 boneMatrices[48]; uniform int u_skin;
+out mat3 vTurn; out vec2 vUv;   // baked parts (material 100 and up): rest pose -> world, and where on their maps
 out vec3 vWorld; out vec3 vNormal; out vec3 vRestN; out vec3 vSurf; out vec3 vRest; out vec4 vColor; out float vAo; out float vAux; flat out int vMat;
 flat out int vRegion;
 void main() {
@@ -30,22 +31,36 @@ void main() {
     vRestN = vertexNormal;   // before skinning: which way the surface faces in pattern space (knit columns)
     vec4 pos = vec4(vertexPosition, 1.0);
     vec3 nrm = vertexNormal;
+    mat3 turn = mat3(1.0);
     if (u_skin == 1) {
         mat4 S = boneMatrices[int(vertexBoneIds.x)] * vertexBoneWeights.x + boneMatrices[int(vertexBoneIds.y)] * vertexBoneWeights.y
                + boneMatrices[int(vertexBoneIds.z)] * vertexBoneWeights.z + boneMatrices[int(vertexBoneIds.w)] * vertexBoneWeights.w;
         pos = S * pos;
         nrm = mat3(S) * nrm;
+        turn = mat3(S);
     }
+    vTurn = mat3(matNormal) * turn;
+    vUv = vec2(vertexTexCoord.y, vertexTexCoord2.y);
     vWorld = (matModel * pos).xyz;
     vNormal = normalize(mat3(matNormal) * nrm);
     vSurf = vertexTangent.xyz;
     vColor = vertexColor;
     vMat = int(vertexTexCoord.x + 0.5);
-    vAo = vertexTexCoord.y;
+    vAo = vMat >= 100 ? 1.0 : vertexTexCoord.y;   // (a baked part's occlusion is in its maps)
     gl_Position = mvp * pos;
 })";
 
 const char* CHAR_FS = R"(#version 330
+in mat3 vTurn; in vec2 vUv;
+// A sculpted part's maps (tools/characters/sculpt.py): colour (a: cut-outs), the way its surface faces
+// at rest, and occlusion, roughness, metal, flesh (how far light gets into it).
+uniform sampler2D u_tColor; uniform sampler2D u_tFacing; uniform sampler2D u_tSurface;
+// The room's own light ("lighting": "physical"): a small picture of all round the shot, blurred down its
+// mips, for bounce and reflections; and for the first four lamps, how much of each reaches every spot of
+// the room at four heights (the window bars' shadows, in the air), so a beam sweeps over whoever walks
+// through it. Both from the set builder (render_rooms.py).
+uniform int u_physical; uniform sampler2D u_probe; uniform float u_probeGain;
+uniform sampler2D u_grid; uniform vec4 u_gridBox; uniform int u_gridOn;
 in vec3 vWorld; in vec3 vNormal; in vec3 vRestN; in vec3 vSurf; in vec3 vRest; in vec4 vColor; in float vAo; in float vAux; flat in int vMat;
 flat in int vRegion;
 uniform int u_skin;     // 1: a skinned body part, so vRest is a place on the standing body
@@ -94,6 +109,32 @@ float shadowIn(sampler2D sm, mat4 vp, vec3 P) {
 }
 // Filmic tone curve (the ACES fit): mid-grey stays put, highlights roll off softly instead of
 // clipping, as in the Cycles-rendered rooms the characters stand in.
+// Blender's own film curve (AgX, medium high contrast; the fit is after B. Wrensch, the look measured
+// against Blender's output): people and painting come off the same roll of film. Returns display values.
+vec3 agx(vec3 v) {
+    v = mat3(0.842479062253094, 0.0423282422610123, 0.0423756549057051, 0.0784335999999992, 0.878468636469772, 0.0784336,
+             0.0792237451477643, 0.0791661274605434, 0.879142973793104) * max(v, 0.0);
+    v = (clamp(log2(max(v, vec3(1e-10))), -12.47393, 4.026069) + 12.47393) / 16.5;
+    vec3 a = v * v, b = a * a;
+    v = clamp(15.5 * b * a - 40.14 * b * v + 31.96 * b - 6.868 * a * v + 0.4298 * a + 0.1191 * v - 0.00232, 1e-5, 1.0);
+    v = 0.722 * pow(v / 0.722, vec3(1.33));
+    float l = dot(v, vec3(0.2126, 0.7152, 0.0722));
+    v = l + (v - l) * 0.942;
+    return clamp(mat3(1.19687900512017, -0.0528968517574562, -0.0529716355144438, -0.0980208811401368, 1.15190312990417, -0.0980434501171241,
+                      -0.0990297440797205, -0.0989611768448433, 1.15107367264116) * v, 0.0, 1.0);
+}
+vec3 probe(vec3 d, float lod) {   // the light from that way (lod 0 sharp .. 6 a hemisphere's worth)
+    vec2 uv = vec2(atan(d.x, -d.z) / 6.2831853 + 0.5, 0.5 - asin(clamp(d.y, -1.0, 1.0)) / 3.14159265);
+    vec3 e = textureLod(u_probe, uv, lod).rgb;
+    return e * e * 16.0 * u_probeGain;                        // (stored as the square root of a sixteenth)
+}
+vec4 reaching(vec3 P) {   // how much of each of the first four lamps gets here
+    vec2 q = (P.xz - u_gridBox.xy) / (u_gridBox.zw - u_gridBox.xy);
+    q = clamp(q, vec2(0.004), vec2(0.996));
+    float h = clamp((P.y - 0.15) / 0.55, 0.0, 3.0), a = floor(h);   // layers at 0.15, 0.7, 1.25, 1.8 m
+    vec4 lo = texture(u_grid, vec2(q.x, (a + q.y) / 4.0)), hi = texture(u_grid, vec2(q.x, (min(a + 1.0, 3.0) + q.y) / 4.0));
+    return mix(lo, hi, h - a);
+}
 vec3 filmic(vec3 x) { x *= 0.72; return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 // Hand knitting on a plane (metres): u runs across the stitch columns, v up the rows. Columns of
 // "V" stitches, and every 12 columns a 4-column rope cable framed by sunken purl channels.
@@ -146,6 +187,11 @@ void main() {
     // Hair ribbons (wet long hair) thin out toward their edges and ends into single hairs: streaks
     // along the ribbon, each dropping out at its own point.
     if (vMat == 37 && vAux > 0.0 && hash(vec3(floor(fract(vSurf.x) * 26.0), floor(vSurf.y * 7.0), floor(vSurf.z * 50.0))) < smoothstep(0.25, 1.0, vAux) * 1.05) discard;
+    if (u_depthOnly == 1 && vMat >= 100) {
+        if (texture(u_tColor, vUv).a < 0.35) discard;
+        finalColor = vec4(1.0);
+        return;
+    }
     if (u_depthOnly == 1) {   // a shadow map: only depth matters (thinned hair casts thinned shadows)
         if (vMat == 8 && vAux > 0.0 && hash(floor(vec3(vSurf.x * 1400.0, vSurf.y * 380.0, vSurf.z * 1400.0))) < vAux) discard;
         // Locs let half the light through: every other texel of the map, which the 3 x 3 lookup
@@ -170,6 +216,8 @@ void main() {
     vec3 V = normalize(u_camPos - vWorld);
     vec3 p = vSurf;
     float up = u_skin == 1 ? vRest.y : 1.0;   // metres above his soles at rest (things he carries: clear of the mud)
+    bool baked = vMat >= 100;
+    float rough = 0.6, flesh = 0.0, occ = 1.0, mirror = 0.0;   // a baked part's surface, from its maps
     vec3 albedo = lin(vColor.rgb);
     float spec = 0.04, gloss = 12.0, wrap = 0.2, h = 0.0, bk = 0.0, rim = 0.2;
     vec3 bleed = vec3(1.0);   // how far light creeps past the shadow's edge, per colour (skin: red furthest)
@@ -178,6 +226,16 @@ void main() {
     vec3 strand = vec3(0.0); float aniso = 0.0;   // hair: the strand's direction and the strength of its sheen
     float fogf = smoothstep(u_fogRange.x, u_fogRange.y, length(u_camPos - vWorld));
     int mat = vMat;
+    if (baked) {
+        mat = -1;   // (none of the painted-on materials below)
+        vec4 c = texture(u_tColor, vUv), f = texture(u_tSurface, vUv);
+        if (c.a < 0.35) discard;
+        albedo = lin(c.rgb) * vColor.rgb;
+        occ = f.r; rough = clamp(f.g, 0.06, 1.0); mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
+        vec3 n = texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
+        N = normalize(vTurn * n);
+        if (!gl_FrontFacing) { N = -N; albedo *= 0.35; }
+    }
     // Seen from the inside, a body is meat: a torn scalp, a split, the far side of a cut.
     bool skinlike = mat == 1 || mat == 2 || mat == 20 || mat == 23 || mat == 24;
     if (!gl_FrontFacing && skinlike) { mat = 12; albedo = lin(vec3(0.13, 0.03, 0.03)); }
@@ -558,6 +616,7 @@ void main() {
         float drops = pow(noise(p * 700.0), 9.0) * up * u_wet * dropsAA;
         if (garment) { albedo *= 1.0 - 0.32 * w; spec = mix(spec, 0.2, w); gloss = mix(gloss, 34.0, w); fuzz *= 1.0 - 0.6 * w; }
         else if (mat == 1 || mat == 29) { spec += 0.22 * w; gloss = mix(gloss, 60.0, w); }
+        else if (baked) { albedo *= 1.0 - 0.3 * w * rough; rough = mix(rough, 0.22, w * 0.75); }
         else if (mat == 8 || mat == 35 || mat == 37) { albedo *= 1.0 - 0.25 * w; spec += 0.2 * w; gloss = mix(gloss, 50.0, w); }
         spec += drops * 1.5; gloss = mix(gloss, 180.0, clamp(drops * 3.0, 0.0, 1.0));
     }
@@ -571,18 +630,37 @@ void main() {
     float soften = 1.0 / (1.0 + gloss * nvar * 2.0);
     spec *= mix(1.0, soften, 0.6); gloss *= soften; aniso *= soften;
 
-    vec3 col = albedo * mix(u_ambBottom, u_ambTop, N.y * 0.5 + 0.5) * ao;
+    if (baked) { ao = occ; rough = clamp(sqrt(rough * rough + min(nvar * 1.5, 0.2)), 0.05, 1.0); }
+    bool real = u_physical == 1;
+    vec3 col, f0 = mix(vec3(0.04), albedo, mirror);
+    if (real) {   // the room's bounce light, from every side it comes from
+        col = albedo * (1.0 - mirror) * probe(N, 5.0) * ao;
+        float r = baked ? rough : clamp(pow(2.0 / (gloss + 2.0), 0.25), 0.1, 1.0), nv = max(dot(N, V), 0.02);
+        vec3 fr = f0 + (max(vec3(1.0 - r), f0) - f0) * pow(1.0 - nv, 5.0);
+        float seen = clamp(pow(nv + ao, exp2(-16.0 * r - 1.0)) - 1.0 + ao, 0.0, 1.0);        // (reflections go dark in the creases too)
+        col += probe(reflect(-V, N), r * 5.0) * fr * seen * (baked ? 1.0 : clamp(spec * 6.0, 0.15, 1.0));
+    } else col = albedo * mix(u_ambBottom, u_ambTop, N.y * 0.5 + 0.5) * ao;
+    vec4 reach = real && u_gridOn == 1 ? reaching(vWorld) : vec4(1.0);
     for (int i = 0; i < 8; i++) {
         if (i >= u_lightCount) break;
         vec3 L; float att = 1.0;
         int type = int(u_lightCol[i].w + 0.5);
-        if (type == 2) { L = normalize(-u_lightDir[i].xyz); }
+        bool lamp = type >= 4;   // one of the painter's, at its true strength (4 point, 5 spot, 6 sun, 7 panel): it falls off with the square
+        if (type == 2 || type == 6) { L = normalize(-u_lightDir[i].xyz); }
+        else if (lamp) {
+            vec3 d = u_lightPos[i].xyz - vWorld; float dist = length(d); L = d / max(dist, 1e-4);
+            att = 1.0 / (dist * dist + 0.02);
+            float c = dot(-L, normalize(u_lightDir[i].xyz + vec3(0.0, 1e-6, 0.0)));
+            if (type == 5) att *= smoothstep(u_lightDir[i].w, mix(u_lightDir[i].w, 1.0, 0.25), c);
+            if (type == 7) att *= max(c, 0.0);
+        }
         else {
             vec3 d = u_lightPos[i].xyz - vWorld; float dist = length(d); L = d / max(dist, 1e-4);
             float x = clamp(1.0 - pow(dist / u_lightPos[i].w, 4.0), 0.0, 1.0);
             att = x * x / (1.0 + dist * dist * 0.35);
             if (type == 1) att *= smoothstep(u_lightDir[i].w, mix(u_lightDir[i].w, 1.0, 0.3), dot(-L, normalize(u_lightDir[i].xyz)));
         }
+        if (lamp && i < 4) att *= reach[i];
         vec3 lc = u_lightCol[i].rgb * att;
         // Shadow lookups pushed out along the surface and, the more it turns away from the light,
         // toward the light: a body lying in a lamp's grazing light otherwise shadows itself in stripes.
@@ -591,6 +669,19 @@ void main() {
         if (i == u_shadowLight[0]) lc *= 0.06 + 0.94 * shadowIn(texture1, u_shadowVP[0], Ps);
         else if (i == u_shadowLight[1]) lc *= 0.06 + 0.94 * shadowIn(texture2, u_shadowVP[1], Ps);
         float ndl = dot(N, L);
+        if (baked) {
+            // Skin lets light in: it creeps past the shadow's edge, red furthest. Cloth and wood don't.
+            vec3 creep = flesh * vec3(0.5, 0.22, 0.14);
+            col += albedo * (1.0 - mirror) * max((ndl + creep) / (1.0 + creep), 0.0) * lc * mix(ao, 1.0, 0.3);
+            if (ndl > 0.0) {   // GGX, as Cycles has it
+                vec3 Hv = normalize(L + V);
+                float a2 = rough * rough * rough * rough, nh = max(dot(N, Hv), 0.0), nv = max(dot(N, V), 0.03), vh = max(dot(V, Hv), 0.0);
+                float dd = nh * nh * (a2 - 1.0) + 1.0, k = (rough + 1.0) * (rough + 1.0) / 8.0;
+                float g = 0.25 / ((ndl * (1.0 - k) + k) * (nv * (1.0 - k) + k));
+                col += (f0 + (1.0 - f0) * pow(1.0 - vh, 5.0)) * min(a2 / (dd * dd) * g, 40.0) * ndl * lc * ao;   // (lc is irradiance over pi)
+            }
+            continue;
+        }
         vec3 wr = wrap * bleed;
         col += albedo * max((ndl + wr) / (1.0 + wr), 0.0) * lc * ao;
         col += sss * (0.5 - 0.5 * ndl) * lc * 0.35;                                  // light bleeding through flesh
@@ -604,12 +695,17 @@ void main() {
         }
     }
     col += albedo * u_fill * (0.35 + 0.65 * max(dot(N, V), 0.0)) * ao;   // the fill, from the camera's side
-    if (metal > 0.0) {   // bare metal mirrors its surroundings, tinted by its own colour (strongest at grazing angles)
+    if (metal > 0.0 && !real) {   // bare metal mirrors its surroundings, tinted by its own colour (strongest at grazing angles)
         vec3 R = reflect(-V, N);
         vec3 env = mix(u_envBottom, u_envTop, smoothstep(-0.15, 0.55, R.y));
         float fres = mix(1.0, 1.5, pow(1.0 - max(dot(N, V), 0.0), 5.0));
         vec3 tint = mix(vec3(1.0), albedo / max(max(albedo.r, max(albedo.g, albedo.b)), 0.02), 0.25);
         col += env * metal * fres * tint * ao;
+    }
+    if (real) {
+        if (metal > 0.0) col += probe(reflect(-V, N), 1.5) * metal * ao;
+        finalColor = vec4(agx(col), 1.0);
+        return;
     }
     col += pow(1.0 - max(dot(N, V), 0.0), 4.0) * rim * u_rim * ao;
     col = mix(col, u_fog, fogf * 0.6);

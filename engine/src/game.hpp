@@ -309,6 +309,15 @@ private:
     Effects fx_;
     Shader rain_sh_{};                              // the rain's sheets over the streets (spec_.rain; dw/rain.hpp)
     int l_rTime_ = -1, l_rDist_ = -1, l_rSeed_ = -1, l_rPlate_ = -1, l_rScreen_ = -1;
+    // The room's own light on the characters (game_light.cpp).
+    static constexpr int GRID_UNIT = 14;
+    std::map<std::string, Texture2D> light_maps_;   // probes and light grids, by file
+    int l_physical_ = -1, l_probeGain_ = -1, l_gridBox_ = -1, l_gridOn_ = -1;
+    void init_light();
+    void unload_light();
+    Texture2D light_map(const std::string& name, bool mips);
+    bool use_real_light();
+    void real_lamp(const Light& L, float flick, Vector4& pos, Vector4& col, Vector4& dir) const;
     Shader mirror_sh_{};                            // the characters reflected in standing water (game_mirror.cpp)
     RenderTexture2D mirror_{};
     int l_mMirror_ = -1, l_mScreen_ = -1, l_mInv_ = -1, l_mTan_ = -1, l_mMax_ = -1, l_mTime_ = -1, l_mFeet_ = -1;

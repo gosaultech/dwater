@@ -668,7 +668,7 @@ def light_tower(root, p, w, h, d):
     bar, each tipped and turned at what it lights (its light is a real light); outriggers wound down
     onto pads; wheels in their guards; the A-frame, tow eye and jockey wheel. Yellow, worked hard."""
     L, hw = w, d / 2
-    yellow = M({"color": [0.78, 0.56, 0.04], "rough": 0.42, "noise": 0.12, "coat": 0.4, "grime": 1.2, "streaks": 0.5, "bevel": 0.0})
+    yellow = M({"color": p.get("color", [0.78, 0.56, 0.04]), "rough": 0.42, "noise": 0.12, "coat": 0.4, "grime": 1.2, "streaks": 0.5, "bevel": 0.0})
     steel = M({"color": [0.62, 0.63, 0.64], "rough": 0.35, "metal": 0.9, "grime": 1.2, "bevel": 0.0})
     dark = M({"color": [0.03, 0.03, 0.032], "rough": 0.6, "metal": 0.3, "bevel": 0.0})
     black = M({"color": [0.012, 0.012, 0.014], "rough": 0.7, "bevel": 0.0})

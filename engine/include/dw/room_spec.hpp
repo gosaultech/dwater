@@ -18,7 +18,8 @@ struct Shot { std::string id; V3 pos, look_at; float fov = 55; Rect2 zone{}; int
               float zoom = 0; };   // the following view closes in no further than this (1: the whole picture, as composed; 0: by rule)
 struct Spawn { V3 pos; float yaw = 0; };
 struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false;
-    float shadow = 1; };   // how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1)
+    float shadow = 1;
+    V3 true_pos; float watts = 0; };   // how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1). true_pos, watts: the painter's own lamp, for "lighting": "physical"
 // Something alive over the painting (dw/fxlive.hpp): "fire", "blaze" (a painted fire's
 // light alone), "smoke", "sparks", "strobe" (a beacon),
 // "flicker" (a failing light). size: a fire's or smoke's width (m); radius: how far its light reaches;
@@ -62,6 +63,8 @@ struct RoomSpec {
     int floor = 0;                 // which storey it's on ("storey": 0 the ground floor, -1 a cellar): for the map
     float origin_x = 0, origin_z = 0;   // where the room's corner lies in the house ("origin": [x, z])
     bool has_origin = false;
+    bool physical = false;         // lit by the painter's lamps at their true strength, a probe and a light grid (game_light.cpp)
+    float exposure = 0;            // stops: the painting's own ("render": {"exposure"})
     float flood = 0;               // m: how high the water stood on everything (0: never)
     float film = -1;               // m: water lying on the floor ("manor": {"water": level}), mirrored (game_mirror.cpp); -1: none
     bool rain = false;             // out under the sky ("outdoor", unless its "rain": false)

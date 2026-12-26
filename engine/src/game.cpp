@@ -109,6 +109,7 @@ bool Game::init(const std::string& room_id) {
     l_rScene_ = GetShaderLocation(rain_sh_, "u_scene");
     init_shadows();
     init_mirror();
+    init_light();
     near_ = float(rlGetCullDistanceNear());
     far_ = float(rlGetCullDistanceFar());
     sfx_.init(root + "/game/assets/audio");   // quietly does nothing without an audio device
@@ -147,6 +148,7 @@ void Game::shutdown() {
     UnloadRenderTexture(rt_);
     UnloadRenderTexture(scene_);
     unload_mirror();
+    unload_light();
     for (auto& sm : shadows_) {
         rlUnloadTexture(sm.rt.depth.id);
         rlUnloadTexture(sm.rt.texture.id);
@@ -288,10 +290,11 @@ void Game::render_shadows(const std::vector<const Character*>& casters, const st
     int np = 0;
     for (int i = 0; i < static_lights_; ++i) {
         const Vector4 p = light_pos_[i], col = light_col_[i];
-        if (int(col.w + 0.5f) == 2) continue;                       // suns: none indoors
+        const int kind = int(col.w + 0.5f);
+        if (kind == 2 || kind == 6 || kind == 7) continue;          // suns, soft panels: none
         const float dist = Vector3Distance({p.x, p.y, p.z}, c);
         const float x = std::clamp(1.0f - std::pow(dist / std::max(p.w, 1e-3f), 4.0f), 0.0f, 1.0f);
-        const float e = (col.x + col.y + col.z) * x * x / (1.0f + dist * dist * 0.35f);
+        const float e = (col.x + col.y + col.z) * (kind >= 4 ? 1.0f / (dist * dist + 0.02f) : x * x / (1.0f + dist * dist * 0.35f));
         if (e > 0.02f && np < 8) picks[np++] = {i, e};
     }
     for (int k = 0; k < std::min(np, 2); ++k)   // the brightest two to the front (all we need)
@@ -356,9 +359,11 @@ void Game::cut_to(const std::string& id) {
 void Game::upload_lights() {
     Vector4 pos[8]{}, col[8]{}, dir[8]{};
     int n = 0;
+    const bool real = use_real_light();
     for (size_t i = 0; i < spec_.lights.size() && n < 8; ++i, ++n) {
         const Light& L = spec_.lights[i];
         float flick = L.flicker ? 0.88f + 0.08f * std::sin(time_ * 13.0f + i) + 0.04f * std::sin(time_ * 31.0f + i * 2) : 1.0f;
+        if (real) { real_lamp(L, flick, pos[n], col[n], dir[n]); continue; }
         float e = L.energy * LIGHT_SCALE * flick;
         int type = L.kind == "sun" ? 2 : (L.kind == "spot" || L.kind == "area") ? 1 : 0;
         pos[n] = {L.pos.x, L.pos.y, L.pos.z, L.range};
@@ -427,7 +432,8 @@ void Game::upload_lights() {
         lit += lum * att;
     }
     const float k = std::clamp(lit / FILL_LIT, 0.0f, 1.0f), f = FILL * (1.0f - k * k * (3 - 2 * k));
-    const float fill[3] = {0.82f * f, 0.9f * f, 1.0f * f};
+    const float fk = real ? 0.0f : f;   // (the probe has the room's own bounce in it)
+    const float fill[3] = {0.82f * fk, 0.9f * fk, 1.0f * fk};
     SetShaderValue(char_, l_fill_, fill, SHADER_UNIFORM_VEC3);
     const float wet = spec_.rain ? 1.0f : 0.0f;   // out in the rain, whatever faces the sky is wet (CHAR_FS)
     SetShaderValue(char_, l_wet_, &wet, SHADER_UNIFORM_FLOAT);
