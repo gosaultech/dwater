@@ -3,6 +3,8 @@
 
 # The cast and their kit
 
+**Superseded as the current brief by `polish_session_prompt.md`; kept for its file map.**
+
 **Status (2026-11-16): a first pass of all four is done and pushed on `claude/bold-planck-j88j0x`
 (not merged), and a second pass fixed the pistol's finish, the Drowned's faces and his hairstyle.**
 See "The cast pass" in `session_memory.md` for what changed, what is left and what was learned. A

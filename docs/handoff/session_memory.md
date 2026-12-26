@@ -1,24 +1,36 @@
 <!-- damned_waters/docs/handoff/session_memory.md -->
 <!-- Purpose: the memory between sessions: where the work stands, how it is made, what was learned, what is open. Update it at the end of each session. -->
 
-# Where Damned Waters stands (last updated 2026-11-21, after the bug pass)
+# Where Damned Waters stands (last updated 2026-12-26)
 
-**The cast pass is merged (PR #8). The bug pass (2026-11-21) is on `claude/bold-planck-j88j0x`:
-open the PR when the user asks to play it.** Dutch plates, abandoned cars and the bus's livery
-come after, in a session of their own.
+**Next: `docs/handoff/polish_session_prompt.md` (take the game to a standard people would buy).**
+- **Branches:** the cast pass is merged (PR #8). The bug pass is on `claude/bold-planck-j88j0x`, 25
+  commits and this handoff ahead of the default branch, NOT merged. The default branch still has the
+  old bugs, so a new session must start by merging that branch in.
+- **Not confirmed by the user:** the door fix of 2026-11-22. The parlour's hall door still fails
+  three approaches in `--doortest`, two of them new since the bug pass (the brief has the details).
+- **State of the tests at f4a6d91** (2026-11-22, not re-run since): `dw_tests` 219 passed;
+  `--walkthrough` 255 trials, 0 failed, 0 flips; `--shoottest` clean on the Dam and Rokin noord;
+  `--doortest` 319 tries, 8 failed (3 parlour, 3 souterrain, 2 street doors with an obstacle in line
+  with the test's start); `--wandertest` flags Drowned standing inside scenery (Beurs hall x2,
+  Rembrandtplein terrace). The tool suites and the 97-setup capture last ran before the door fixes.
+- **Containers:** the environment's setup script works (2026-12-26): Blender 4.5.9, the apt packages,
+  SciPy and Pillow are there in a fresh container. Still to do by hand: build the engine and fetch
+  the asset caches. GitHub goes through `gh api` now, not the old GitHub tools.
 
 ## The bug pass (2026-11-21: read this first)
 The user's list: "controls glitch and change direction between rooms, aimed shots don't register,
 shots need impact (pushed back after 2-3 pistol hits like RE2), enemies should patrol, he looks
 covered in static in the rain, a café interior picture floats outside, he walks through gates and
-bins". All fixed; each has a checker:
+bins". Each was worked on and has a checker (the user has not yet confirmed them in play):
 - Controls: `HeldFrame` (`controls.hpp`) holds the old frame through 0.5 s re-grips and a re-press
   within 1.5 s of a cut; rooms/shots have 0.35 m hysteresis. `--walkthrough`: 255 trials, 0 failed,
   0 flips (was 65), 1-3 cuts a trial (JITTER if more than 4).
 - Shooting: a shot waits for him to be on target (`fire_wait_`), fast turn while off it, AIM_RANGE
   25 m, re-lock while aiming. `--shoottest`: 100% hits (was 38%).
 - Impact: `Impact` meter (`core.hpp`), `EnemyBrain::knock_back`, `Character::flinch`. Pistol drives
-  them back on the 2nd-3rd hit (5-7 m measured by `--shoottest`).
+  them back on the 2nd-3rd hit, about 1.5 m in all (it stood 4.7 m from him before the volley, 6.3 to
+  6.7 m after).
 - Wander: `Wander` (`core.hpp`), 3 in 5 idle Drowned by hash of their key. `--wandertest`.
 - Rain static: `RAIN_FS` reads a copy of the finished frame (`scene_`), not the plate; specular
   AA and drop AA in `CHAR_FS`; splats pulled toward the eye.
@@ -30,15 +42,19 @@ bins". All fixed; each has a checker:
   `Wander::clear_of` (no wander point or path within 1.4 m of a doorway or door). Also found by ASan:
   `ledger_sizes()` looped over `.items()` of a destroyed temporary (heap corruption, a crash at
   exit; prop sizes possibly garbage). `--doortest` added (it had never been tested: the
-  walk-through stands doors open in advance).
+  walk-through stands doors open in advance). **This was a guess at the cause: the report was never
+  reproduced, and the parlour door still fails from inside. Open.**
+- **Lesson: read a test's failures line by line against the old build before reporting.** The user was
+  told the parlour door passed when three of its approaches had failed, and that all six failures were
+  old when two were new.
 - Backgrounds: `room_card(..., shell=)` in `street.py` boxes every window/shop card (dark outside,
   warm inside); the Munttoren door is a card + glass + frame. Found by a contact sheet of all 181
   street plates. Every street was rendered small (320x180, 8 samples) with the old and new builder
   and only shots that changed (>=0.2% of pixels, max >= 80) re-rendered at 2048x1152.
 
-## The cast pass (2026-11-16: read this first)
+## The cast pass (2026-11-16, merged in PR #8)
 All engine-side (no background re-rendered). The user saw the before/after sheets (survivor, the
-Drowned, guns and items, then the second pass) and has not asked for the merge yet.
+Drowned, guns and items, then the second pass) before it was merged.
 - **Done:**
   - Locs: `dw/strand_tube.hpp` (a smooth lumpy rope per loc, rounded tip), a frayed outline and a
     half shadow in `CHAR_FS` (mat 35). Sanne's hair: the same tubes drawn to a point (rat-tails).
@@ -84,7 +100,7 @@ Drowned, guns and items, then the second pass) and has not asked for the merge y
   - A worker restart mid-session kept the tree, the build and the scratchpad; a replaced
     container does not. Each step was committed and pushed as it stood up.
 
-## The look overhaul (2026-11-11 onward, IN PROGRESS: read this first)
+## The look overhaul (2026-11-11 onward, merged in PR #6)
 The user's verdict on the whole city at 2048x1152: "far from a polished product"; the debris was
 "trash cans in random places" (floating ones "especially bad": "you must be a professional"); cars,
 trams and graffiti look "blocky/procedural"; "most things in the world just look too smooth and

@@ -3,8 +3,9 @@
 
 # Damned Waters: notes for Claude
 
-**Start by reading `docs/handoff/session_memory.md`, then the current brief, `docs/handoff/characters_session_prompt.md`.** It records where the last session left
-off, what is open, and the lessons learned in this container.
+**Start by reading `docs/handoff/session_memory.md`, then the current brief,
+`docs/handoff/polish_session_prompt.md`.** They record where the last session left off, what is
+open, and the lessons learned in this container.
 
 ## The project
 - A survival-horror game set in Amsterdam on the night the water came: RE-style fixed cameras
