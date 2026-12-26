@@ -133,7 +133,7 @@ def voorkamer(s):
     ]
     s["world"] = {"color": [0.016, 0.02, 0.032], "strength": 2.2}
     s["render"] = {"exposure": 1.2, "air": 0.009, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
-    s["shots"] = [{"id": "a", "pos": [1.05, 1.8, 0.5], "look_at": [4.4, 0.98, 5.1], "fov": 48, "zone": {"min": [0.0, 1.55], "max": [6.68, 7.43]}, "priority": 1}] + \
+    s["shots"] = [{"id": "a", "pos": [1.05, 1.8, 0.5], "look_at": [4.4, 0.98, 5.1], "fov": 48, "zone": {"min": [0.0, 1.55], "max": [6.68, 7.43]}, "priority": 1, "zoom": 1.0}] + \
                  [x for x in s["shots"] if x["id"] != "a"]
     interactable(s, "note_marit", pos=[3.62, 0.83, 2.6])
     interactable(s, "cellar_key", pos=[5.76, 1.27, 2.32])
@@ -181,44 +181,78 @@ def gang(s):
     ]
     s["world"] = {"color": [0.018, 0.022, 0.032], "strength": 1.4}
     s["render"] = {"exposure": 1.0, "air": 0.011, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
-    b = {"id": "b", "pos": [0.46, 1.52, 4.05], "look_at": [1.1, 1.08, 9.6], "fov": 52, "zone": {"min": [0.0, 5.8], "max": [2.1, 10.0]}}
+    b = {"id": "b", "pos": [0.46, 1.52, 4.05], "look_at": [1.1, 1.08, 9.6], "fov": 52, "zone": {"min": [0.0, 5.8], "max": [2.1, 10.0]}, "zoom": 1.0}
     s["shots"] = [b if x["id"] == "b" else x for x in s["shots"]]
     return s
 
 
 # ── The Herengracht ──────────────────────────────────────────────────────────────
 def herengracht(s):
-    """The quay outside. The army stood a floodlight here to watch the water and left it burning at the
-    house's front; past it the canal runs to a bridge whose lamps still come on every night at dusk."""
+    """The quay outside, the canal come up into the street: ankle-deep black water from the doorsteps to the
+    quay's edge and over it. A houseboat lies where the cars used to park, an elm has gone through a front,
+    a house is off its piles, another burns at the end of the street. The army left a floodlight running."""
     o = s["outdoor"]
-    o["tide"] = FLOOD
-    s["flood"] = FLOOD
-    house = next(f for f in o["facades"] if f.get("skin_below"))
+    WATER, CANAL = 0.045, -0.35
+    o["tide"], s["flood"], o["ruin"] = FLOOD, FLOOD, 0.5
+    o["facades"] = [f for f in o["facades"]]
+    front = {f["x0"]: f for f in o["facades"]}
     u = lambda c: c + 0.30   # (from the parlour's own measure to the front's)
-    house["holes"] = [{"u0": u(c) - 0.65, "u1": u(c) + 0.65, "v0": 0.42, "v1": 3.14, "stone": True} for c in (1.15, 3.34, 5.53)] + \
-                     [{"u0": 7.77, "u1": 8.89, "v0": 0.0, "v1": 3.16, "stone": True}]
-    house["lit"] = 0.0
-    o["canal"]["x"] = [-75.0, 100.0]
-    o["canal"]["lit"] = 0.34
-    o["bridges"] = [b for b in o["bridges"] if b["x0"] > 0] + [
-        {"x0": -47.0, "x1": -40.0, "z0": 8.7, "z1": 33.7, "hump": 1.3, "water": -1.6, "deck": {"ph": "cobblestone_02", "tint": [0.4, 0.4, 0.42]},
-         "arches": [[14.7, 5.0, 1.5], [21.2, 6.0, 1.9], [27.7, 5.0, 1.5]]}]
-    o["rows"] = [{"from": -75.0, "to": -14.2, "line": 0.0, "facing": "south", "lit": 0.3}]
-    s["props"] = [p for p in s["props"] if not (p["type"] == "elm" and p["pos"][0] == 24.5) and p.get("model") != "ph:covered_car"
-                  and p.get("model") != "ph:outdoor_table_chair_set_01"]
+    house = front[12.72]
+    house.update(lit=0.0, holes=[{"u0": u(c) - 0.65, "u1": u(c) + 0.65, "v0": 0.42, "v1": 3.14, "stone": True} for c in (1.15, 3.34, 5.53)] +
+                 [{"u0": 7.77, "u1": 8.89, "v0": 0.0, "v1": 3.16, "stone": True}])
+    front[3.45].update(brick="dark_brick_wall", tint=[0.62, 0.58, 0.55], lit=0.0)
+    front[-6.0].update(lean=4.6, tilt=-3.4, lit=0.0)                                # off its piles: hanging over the street
+    front[-14.0].update(burning=True, brick="medieval_red_brick", tint=[0.6, 0.52, 0.48], lit=0.0)
+    for f in o["facades"]:
+        f["lit"] = min(f.get("lit", 0.0), 0.12)
+    o["canal"].update(x=[-75.0, 100.0], lit=0.12, water=CANAL)
+    arches = [[14.7, 5.0, 1.5], [21.2, 6.0, 1.9], [27.7, 5.0, 1.5]]
+    far = {"x0": -47.0, "x1": -40.0, "z0": 8.7, "z1": 33.7, "hump": 1.3, "water": CANAL, "deck": {"ph": "cobblestone_02", "tint": [0.4, 0.4, 0.42]}, "arches": arches}
+    o["bridges"] = [dict(b, water=CANAL) for b in o["bridges"] if b["x0"] > 0] + [far]
+    o["rows"] = [{"from": -75.0, "to": -14.2, "line": 0.0, "facing": "south", "lit": 0.08}]
+    for g in o["ground"]:
+        if g["name"] == "road":   # level with where the game stands him
+            g.update(y=-0.016, swell=0.014, material={"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0})
+    s["manor"] = {"water": WATER, "water_box": [[-74.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01"}
+    s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat") and p.get("model") not in gone
+                  and not (p["type"] == "bollard" and p["pos"][0] in (8.8, 10.4))]
+    for p in s["props"]:
+        if p["type"] == "bike" and 21.0 < p["pos"][0] < 24.0:   # (chained up along the quay, clear of the light)
+            p["pos"][0] += 3.1
     s["props"] += [
-        {"type": "elm", "pos": [29.3, 0.0, 7.75], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 7},
-        {"type": "light_tower", "pos": [17.7, 0.0, 7.7], "yaw": 180, "size": [1.6, 7.4, 1.2]},
-        {"type": "vehicle", "pos": [10.4, -0.1, 5.4], "yaw": 84, "size": [1.8, 1.45, 4.2], "model": "car_v70"},
-        loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0),
-        loose("sandbags", [15.4, 0, 0.5], [6.4, 0.42, 0.35], 0),
+        {"type": "elm", "pos": [27.2, 0.0, 7.75], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 7},
+        {"type": "elm", "pos": [33.5, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 24, "depth": 7},
+        {"type": "elm", "pos": [8.9, 0.1, 6.9], "yaw": 14, "pitch": -57, "size": [0.6, 13.0, 0.6], "seed": 22, "depth": 7, "collide": False},   # gone over into number 14
+        {"type": "elm", "pos": [-9.0, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 21, "depth": 6},
+        {"type": "houseboat", "pos": [-1.5, -0.78, 7.4], "yaw": 207, "roll": 8, "pitch": 3, "size": [15.0, 2.9, 4.2], "seed": 4, "collide": False, "lit_windows": [1, 2]},
+        {"type": "light_tower", "pos": [12.4, 0.0, 7.75], "yaw": 150, "size": [1.6, 7.4, 1.2]},
+        {"type": "vehicle", "pos": [15.9, -0.62, 8.3], "yaw": -62, "roll": 17, "size": [1.8, 1.45, 4.2], "model": "car_v70", "collide": False},
+        loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0), loose("sandbags", [14.4, 0, 0.5], [3.6, 0.42, 0.35], 0),
+        loose("rubble", [7.4, 0, 1.0], [4.6, 0.95, 2.6], 0, seed=3), loose("rubble", [-1.0, 0, 1.6], [6.0, 1.2, 3.6], 0, seed=8, beams=11),
+        loose("rubble", [11.6, 0, 0.75], [1.8, 0.35, 1.3], 0, seed=5, beams=2),
+        loose("flotsam", [19.0, WATER, 7.7], [5.0, 0, 1.6], 4, seed=1), loose("flotsam", [16.2, WATER, 2.4], [4.4, 0, 1.4], -8, seed=2),
+        loose("flotsam", [21.5, WATER, 4.6], [2.6, 0, 1.6], 20, seed=3), loose("flotsam", [12.6, WATER, 5.2], [3.6, 0, 2.6], 0, seed=4),
+        loose("flotsam", [20.0, CANAL, 10.2], [7.0, 0, 2.2], -6, seed=5), loose("flotsam", [11.0, CANAL, 11.4], [6.0, 0, 3.2], 10, seed=6),
+        loose("spill", [14.0, WATER, 8.72], [9.0, 0.4, 0.1], 0), loose("spill", [22.6, WATER, 8.72], [5.0, 0.4, 0.1], 0),
+        ph("plastic_jerrycan", [20.6, -0.02, 6.6], 70, 1.0, roll=70), ph("GreenChair_01", [14.3, -0.12, 3.3], 40, 1.0, roll=62),
+        ph("trashbag", [13.7, -0.05, 2.2], 30, 1.0),
     ]
     s["lights"] = [l for l in s["lights"] if l["kind"] != "spot"]
-    s["lights"][0]["blender_power"] = 0.2
-    s["lights"].insert(0, light("spot", [17.7, 7.4, 7.7], TOWER, 26000, 14, 13.0, look_at=[18.2, 1.0, 0.6], spot_angle=74, radius=0.1, shadow=4.0))
-    s["render"] = {"exposure": 1.1, "bloom": {"threshold": 0.9, "strength": 0.35, "size": 0.55, "haze": {"color": [0.03, 0.04, 0.06], "start": 14.0, "depth": 80.0, "strength": 0.62}},
-                   "air": 0.012, "air_box": [[11.0, 0.05, 0.05], [25.0, 8.6, 9.5]]}
-    c = {"id": "c", "pos": [33.0, 2.7, 9.9], "look_at": [15.5, 2.35, 5.3], "fov": 40, "zone": {"min": [8.5, 0.0], "max": [24.0, 8.7]}, "priority": 1}
+    s["lights"][0]["blender_power"] = 0.08
+    s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
+    s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True))        # the fire's light down the street
+    s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
+                    light("point", [14.7, -0.25, 7.0], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08), light("point", [14.2, -0.25, 7.7], [1.0, 0.9, 0.7], 26, 0.0, 4.0, radius=0.08)]   # the car's lamps, under the water
+    o["lamp_power"], o["canal"]["far_lamp_power"] = 150.0, 0.0
+    o["lamps"] = [[17.0, 8.15], [30.6, 8.15]]
+    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
+    s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
+    s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.055, 0.034, 0.028], "start": 14.0, "depth": 75.0, "strength": 0.6}},
+                   "air": 0.009, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
+    s["fx"] = [{"kind": "fire", "pos": [x, y, 0.35], "size": 1.7, "seed": 1 + i} for i, (x, y) in enumerate(((-12.6, 4.6), (-10.0, 4.6), (-7.4, 4.6), (-10.0, 7.8)))] + \
+              [{"kind": "smoke", "pos": [-10.0, 12.0, 0.5], "size": 5.0, "seed": 9}]
+    c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [8.5, 0.0], "max": [24.0, 8.7]}, "priority": 1, "zoom": 1.0}
     s["shots"] = [c if x["id"] == "c" else x for x in s["shots"]]
     return s
 

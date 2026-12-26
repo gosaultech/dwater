@@ -41,6 +41,8 @@ CURTAINS = [[0.32, 0.07, 0.05], [0.12, 0.17, 0.1], [0.55, 0.5, 0.4], [0.4, 0.33,
 _ROOMS = ["warm_bar"]   # the interiors lit windows may show (set per set from "window_rooms")
 FAR = False   # building a street of the next district over, only to be seen in the distance (render_rooms)
 TIDE = 0.0    # how high the flood came up the house fronts (m; set per street from "outdoor": {"tide"})
+BURNING = False   # (the front being built is on fire: "burning" on a facade)
+RUIN = 0.0   # how many of the street's windows the night broke (0..1; an outdoor room's "ruin")
 
 
 def M(key):
@@ -239,6 +241,8 @@ def facade(f, rng):
     "sides": the house is the end of its row, so its side and back walls go up under its roof (else
     only the front stands, the neighbours hiding the rest; at a corner a side wall would stand in the
     next front's windows)."""
+    global BURNING
+    BURNING = bool(f.get("burning"))
     W, at, yaw = facade_frame(f)
     root = builders.empty_at("facade", at, yaw)
     skin = f.get("skin_below", 0.0)
@@ -353,7 +357,45 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
     for fr in (0.26, 0.78):
         vv = v0 + (v1 - v0) * fr
         lbox(root, "bar", (u0, vv - 0.01, d0 - 0.04), (u1, vv + 0.01, d0 - 0.015), trim)
-    lbox(root, "glass", (u0, v0, d0 - 0.032), (u1, v1, d0 - 0.028), glass)
+    if BURNING:   # alight inside: fire filling the opening, its light on the sill and the street, soot up the brick
+        t = random.Random(f"fire {u0:.2f} {v0:.2f}")
+        if t.random() < 0.75:
+            import manor
+            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0}, root)
+            ld = bpy.data.lights.new("window_fire", "AREA")
+            ld.shape, ld.size, ld.size_y = "RECTANGLE", u1 - u0, v1 - v0
+            ld.color, ld.energy = (1.0, 0.38, 0.09), t.uniform(260, 520)
+            ob = bpy.data.objects.new("window_fire", ld)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.parent, ob.location, ob.rotation_euler = root, g2b(((u0 + u1) / 2, (v0 + v1) / 2, 0.12)), (math.radians(90), 0, 0)
+            ob.visible_camera = False
+            manor.fab("soot", [(u0 - 0.1, v1 - 0.1, 0.012), (u1 + 0.1, v1 - 0.1, 0.012), (u1 + 0.35, v1 + 1.5, 0.012), (u0 - 0.35, v1 + 1.5, 0.012)], [(0, 1, 2, 3)], {"manor": "sooted"}, root)
+            return
+    wreck = random.Random(f"wreck {u0:.2f} {v0:.2f} {root.location.x:.1f}").random() if RUIN else 1.0
+    if wreck < RUIN:   # stove in: no glass but a few teeth of it, the dark behind, a curtain sucked out over the sill
+        t = random.Random(f"teeth {u0:.2f} {v0:.2f}")
+        teeth = []
+        for _ in range(9):
+            x, up = t.uniform(u0 + 0.08, u1 - 0.08), t.random() < 0.6
+            y, k = (v0 + 0.07, 1) if up else (v1 - 0.06, -1)
+            z = d0 - 0.03
+            teeth += [(x - 0.07, y, z), (x + 0.07, y, z), (x + t.uniform(-0.05, 0.05), y + k * t.uniform(0.1, 0.38), z)]
+        kit.mesh("shards", teeth, [(3 * i, 3 * i + 1, 3 * i + 2) for i in range(9)], glass, root)
+        if wreck < RUIN * 0.45:
+            import manor
+            c0, L = u0 + 0.1, t.uniform(1.0, 1.9)
+            vs = []
+            for j in range(15):
+                q = j / 14
+                for i in range(13):
+                    a = i / 12
+                    vs.append((c0 + a * (u1 - u0) * 0.45 + 0.25 * q * q * math.sin(L * 9) + 0.03 * math.sin(a * 19 + q * 4), v0 + 0.35 * (1 - q * 6) if q < 1 / 6 else v0 + 0.02 - (q - 1 / 6) * L,
+                               (-0.12 + 0.2 * q * 6) if q < 1 / 6 else 0.1 + 0.05 * math.sin(a * 22 + q * 3)))
+            manor.fab("blown_curtain", vs, [(j * 13 + i, j * 13 + i + 1, (j + 1) * 13 + i + 1, (j + 1) * 13 + i) for j in range(14) for i in range(12)],
+                      {"ph": "rough_linen", "mono": 1.0, "tint": [0.42, 0.4, 0.36], "bevel": 0.0}, root, 180)
+        lit = 0.0
+    else:
+        lbox(root, "glass", (u0, v0, d0 - 0.032), (u1, v1, d0 - 0.028), glass)
     on = rng.random() < lit
     room_card(root, u0 - 0.15, u1 + 0.15, v0 - 0.15, v1 + 0.15, -T - 0.7, rng.choice(_ROOMS), rng.uniform(0.9, 1.8) if on else 0.03, rng,
               shell=-T)
@@ -1020,7 +1062,8 @@ def outdoor(spec):
     """Everything an "outdoor" RoomSpec stands in: its ground slabs, the quay wall and the canal,
     the far quay with its lamps, trees and houses, the fronts on its own side, its lamps, the bridge
     (built whichever room is being rendered: it's the world outside every window)."""
-    global _ROOMS, FAR, TIDE
+    global _ROOMS, FAR, TIDE, RUIN
+    RUIN = spec["outdoor"].get("ruin", 0.0)
     o = spec["outdoor"]
     FAR = bool(spec.get("_far"))
     TIDE = o.get("tide", 0.0)
@@ -1029,7 +1072,12 @@ def outdoor(spec):
     for g in o.get("ground", []):
         (gx0, gz0), (gx1, gz1) = g["min"], g["max"]
         y = g.get("y", 0.0)
-        builders.box_aabb(g.get("name", "ground"), (gx0, y - 0.4, gz0), (gx1, y, gz1), M(g.get("material", STONE)))
+        if g.get("swell") and not FAR:   # sunk and uneven, water standing in it (the spec's "manor" water)
+            import manor
+            manor.sunk(g.get("name", "ground"), g["min"], g["max"], y, g["swell"], M(g.get("material", STONE)))
+            builders.box_aabb("ground_bed", (gx0, y - 0.4, gz0), (gx1, y - 2 * g["swell"] - 0.01, gz1), M(STONE))
+        else:
+            builders.box_aabb(g.get("name", "ground"), (gx0, y - 0.4, gz0), (gx1, y, gz1), M(g.get("material", STONE)))
         if g.get("kerb"):   # a granite kerb along the ground's far edge
             builders.box_aabb("kerb", (gx0, y - 0.4, gz1 - 0.18), (gx1, y + 0.03, gz1), M(STONE))
     for c in ([o["canal"]] if o.get("canal") else []) + o.get("canals", []):
@@ -1042,6 +1090,9 @@ def outdoor(spec):
         lamp(lx, lz, power=o.get("lamp_power", 380.0))
     for b in o.get("bridges", []):
         hump_bridge(spec, b)
+    if spec.get("manor", {}).get("water") is not None and not FAR:
+        import manor
+        manor.film(spec, spec["manor"])
     import city   # the squares' pieces: strings of lights, trams, parks, rooftop neon
     city.extras(spec)
 

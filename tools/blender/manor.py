@@ -616,11 +616,27 @@ def marble_floor(spec, cfg):
     film(spec, cfg)
 
 
+def sunk(name, lo, hi, y, swell, m):
+    """A stretch of road that has settled: its bricks a sheet with hollows `swell` metres deep in it, for
+    water to stand in."""
+    (x0, z0), (x1, z1) = lo, hi
+    x0, x1 = max(x0, -20.0), min(x1, 70.0)      # (fine enough to hold puddles, only where they're seen)
+    nx, nz = int((x1 - x0) / 0.16), int((z1 - z0) / 0.16)
+    vs = []
+    for j in range(nz + 1):
+        for i in range(nx + 1):
+            x, z = x0 + (x1 - x0) * i / nx, z0 + (z1 - z0) * j / nz
+            crown = 0.45 * swell * math.cos(math.pi * (2 * j / nz - 1) * 0.5)          # (higher in the middle, wheel ruts either side)
+            vs.append((x, y + crown + swell * (0.75 * noise.noise((x * 0.42, z * 0.55, 1.0)) + 0.35 * noise.noise((x * 1.5, z * 1.4, 4.0)) + 0.06 * noise.noise((x * 7, z * 7, 6.0))), z))
+    c = nx + 1
+    return fab(name, vs, [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(nz) for i in range(nx)], m, None, 180)
+
+
 def film(spec, cfg):
     level = cfg.get("water")
     if level is None:
         return
-    (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
+    (x0, z0), (x1, z1) = cfg.get("water_box") or (spec["bounds"]["min"], spec["bounds"]["max"])
     x0, x1, z0, z1 = x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15
     ob = fab("water_film", [(x0, level, z0), (x0, level, z1), (x1, level, z1), (x1, level, z0)], [(0, 1, 2, 3)], cfg.get("film", FILM))
     ob.pass_index = WET_INDEX

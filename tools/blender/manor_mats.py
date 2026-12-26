@@ -389,12 +389,14 @@ def film(n, out, k):
     from low down. (Fresnel by hand over a tinted clear layer, so light still reaches the boards.)"""
     nt = n.nt
     rip = n.add(n.mul(n.noise(2.6, 3.0), 1.0), n.mul(n.noise(11.0, 3.0), 0.22))
+    if k.get("rain"):   # rings of drops all over it, and a run on it toward the canal
+        rip = n.add(rip, n.add(n.mul(n.noise(34.0, 2.0), 0.16 * k["rain"]), n.mul(n.noise(5.0, 4.0, stretch=(1.0, 0.35, 1.0)), 0.5 * k["rain"])))
     nrm = n.bump(rip, k.get("ripple", 0.05), 0.02)
     fr = n.node("ShaderNodeFresnel")
     fr.inputs["IOR"].default_value = 1.36
     nt.links.new(nrm, fr.inputs["Normal"])
     gl = n.node("ShaderNodeBsdfGlossy")
-    gl.inputs["Roughness"].default_value = 0.012
+    gl.inputs["Roughness"].default_value = k.get("rough", 0.012)
     nt.links.new(nrm, gl.inputs["Normal"])
     scum = n.ss(n.noise(1.7, 8.0, rough=0.7), 0.6, 0.78)           # an oily skin and floating dust, in rafts
     tr = n.node("ShaderNodeBsdfTransparent")
@@ -402,7 +404,7 @@ def film(n, out, k):
     df = n.node("ShaderNodeBsdfDiffuse")
     df.inputs["Color"].default_value = (0.13, 0.12, 0.095, 1)
     m0, m1 = n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
-    nt.links.new(n.mul(scum, 0.3), m0.inputs[0])
+    nt.links.new(n.add(n.mul(scum, 0.3), k.get("mud", 0.0)), m0.inputs[0])
     nt.links.new(tr.outputs[0], m0.inputs[1])
     nt.links.new(df.outputs[0], m0.inputs[2])
     nt.links.new(fr.outputs[0], m1.inputs[0])
@@ -410,6 +412,48 @@ def film(n, out, k):
     nt.links.new(gl.outputs[0], m1.inputs[2])
     nt.links.new(m1.outputs[0], out.inputs["Surface"])
     return m1
+
+
+def falling(n, out, k):
+    """Water running over an edge: streaks of white in a clear sheet, torn into strings."""
+    st = n.mul(n.ss(n.noise(9.0, 3.0, stretch=(1, 1, 0.12)), 0.46, 0.66), n.ss(n.noise(40.0, 3.0, stretch=(1, 1, 0.08)), 0.36, 0.6))
+    d = n.node("ShaderNodeBsdfPrincipled")
+    d.inputs["Base Color"].default_value = (0.5, 0.54, 0.55, 1)
+    d.inputs["Roughness"].default_value = 0.25
+    t = n.node("ShaderNodeBsdfTransparent")
+    m = n.node("ShaderNodeMixShader")
+    n.nt.links.new(st, m.inputs[0])
+    n.nt.links.new(t.outputs[0], m.inputs[1])
+    n.nt.links.new(d.outputs[0], m.inputs[2])
+    n.nt.links.new(m.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def blaze(n, out, k):
+    """A room on fire seen through its window: white-yellow low down, tongues of orange, smoke at the top."""
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    t = n.noise(2.4, 6.0, stretch=(1, 1, 0.45), rough=0.65)
+    h = n.add(sep.outputs["Z"], n.mul(n.sub(t, 0.5), 1.3))
+    c = n.mix((1.0, 0.62, 0.2), (1.0, 0.24, 0.03), n.ss(h, 0.15, 0.6))
+    e = n.node("ShaderNodeEmission")
+    n.put(c, e.inputs["Color"])
+    n.put(n.mul(n.add(n.ss(h, 0.95, 0.2), 0.03), k.get("strength", 12.0)), e.inputs["Strength"])
+    n.nt.links.new(e.outputs[0], out.inputs["Surface"])
+    return e
+
+
+def sooted(n, out, k):
+    """Soot licked up a wall over a burning window: black at the foot of the patch, ragged, gone at its top."""
+    tc = n.node("ShaderNodeTexCoord")
+    sep = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    side = n.math("ABSOLUTE", n.sub(sep.outputs["X"], 0.5))
+    a = n.mul(n.ss(n.add(sep.outputs["Z"], n.mul(n.noise(3.0, 6.0), 0.5)), 1.15, 0.3), n.ss(side, 0.5, 0.25))
+    b = n.shader(out, (0.008, 0.007, 0.007), 0.95)
+    n.nt.links.new(n.mul(a, 0.93), b.inputs["Alpha"])
+    return b
 
 
 def shade(n, out, k):
@@ -478,10 +522,10 @@ def letter(n, out, k):
     return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter)}
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter, falling, blaze, sooted)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
 WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
-        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}}
+        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
 
 
 def build(nt, out, key):

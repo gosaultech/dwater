@@ -50,7 +50,9 @@ float Game::shot_zoom(const std::string& id) {
             std::nth_element(zoom_scratch_.begin(), mid, zoom_scratch_.end());
             median = *mid;
         }
-        return zs[i] = framing::base_zoom(median);
+        zs[i] = framing::base_zoom(median);
+        if (s.zoom >= 1.0f) zs[i] = std::min(zs[i], s.zoom);   // (a composed shot keeps its composition)
+        return zs[i];
     }
     return 1.0f;   // (a shot not in this room: the whole picture)
 }

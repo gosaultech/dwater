@@ -36,7 +36,7 @@ void Game::unload_mirror() {
 // The characters as the water sees them: the same camera and window, the world turned over about the
 // water's surface. The view is turned, not the bodies, so the lamps still light them where they stand.
 void Game::render_mirror() {
-    if (spec_.film < 0 || peek_ >= 0) return;
+    if (spec_.film < -0.5f || peek_ >= 0) return;
     BeginTextureMode(mirror_);
     ClearBackground(BLANK);
     rlEnableDepthTest();
@@ -60,7 +60,7 @@ void Game::render_mirror() {
 // Laid over the painting before anything stands on it. `src`, `dst`: the window over the plate, as the
 // plate itself was drawn.
 void Game::draw_mirror(const PlateStore::Pair& plate, Rectangle src, Rectangle dst) {
-    if (spec_.film < 0 || peek_ >= 0) return;
+    if (spec_.film < -0.5f || peek_ >= 0) return;
     const float screen[2] = {float(W), float(H)}, dmax = depth::MAX_M, t = time_;
     const float th = std::tan(cam_.fovy * 0.5f * DEG2RAD), tan_half[2] = {th * float(W) / float(H), th};
     Vector4 feet[4]{};   // who stands in it, and how fast they're wading: rings run out from them

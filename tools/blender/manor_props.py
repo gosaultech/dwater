@@ -481,6 +481,79 @@ def bulb(root, p, w, h, d):
     ob.visible_shadow = False
 
 
+# ── The street ───────────────────────────────────────────────────────────────────
+def rubble(root, p, w, h, d):
+    """What a house front leaves when it comes down: a mound of bricks and mortar w by d and h high, joists
+    and floorboards sticking out of it."""
+    r = seeded(p)
+    brick = builders.material({"ph": p.get("brick", "red_bricks_04"), "tint": [0.5, 0.44, 0.4], "bevel": 0.005})
+    dust = builders.material({"ph": "brown_mud_02", "tint": [0.8, 0.72, 0.64], "wet": 0.6, "bevel": 0.0})
+    n = 26
+    top = lambda x, z: h * max(0.0, 1 - ((2 * x / w) ** 2 + (2 * z / d) ** 2)) ** 0.8 * (0.75 + 0.5 * noise.noise((x * 1.3, z * 1.3, p.get("seed", 0))))
+    vs = [(w * (i / n - 0.5), top(w * (i / n - 0.5), d * (j / n - 0.5)) * 0.86 - 0.02, d * (j / n - 0.5)) for j in range(n + 1) for i in range(n + 1)]
+    manor.fab("mound", vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(n) for i in range(n)], dust, root, 180)
+    bv, bf = [], []
+    from mathutils import Euler
+    for _ in range(int(p.get("count", 130) * w * d)):
+        x, z = r.gauss(0, w / 4), r.gauss(0, d / 4)
+        L, W, H = 0.21 * r.choice((1, 1, 0.55, 0.35)), 0.1, 0.055
+        R = Euler((r.gauss(0, 0.6), r.uniform(0, 6.3), r.gauss(0, 0.6))).to_matrix()
+        y = top(x, z) if abs(x) < w / 2 and abs(z) < d / 2 else 0.0
+        b = len(bv)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    q = R @ Vector((sx * L / 2, sy * H / 2, sz * W / 2))
+                    bv.append((x + q.x, y + q.y, z + q.z))
+        bf += [tuple(b + i for i in f) for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3))]
+    manor.fab("bricks", bv, bf, brick, root, 20)
+    oak = builders.material({"manor": "wood", "ph": "old_wood_floor", "tint": [0.9, 0.75, 0.6], "gloss": 0.1})
+    for _ in range(p.get("beams", 7)):
+        L = r.uniform(1.2, 3.4)
+        ob = kit.soft(root, "joist", (0, 0, 0), (L, r.choice((0.16, 0.03)), r.choice((0.1, 0.18))), oak, 0.006, 1)
+        x, z = r.gauss(0, w / 5), r.gauss(0, d / 5)
+        ob.location = (x, -z, top(x, z) + 0.12)
+        ob.rotation_euler = (r.gauss(0, 0.4), r.gauss(0, 0.45), r.uniform(0, 6.3))
+
+
+def flotsam(root, p, w, h, d):
+    """A raft of what floats, w by d, on water at the prop's height: planks, leaves, paper, foam and
+    plastic, thick in the middle where the eddy holds it."""
+    r = seeded(p)
+    kinds = [({"manor": "wood", "ph": "old_wood_floor", "tint": [0.62, 0.52, 0.42], "gloss": 0.5, "dry": True, "bevel": 0.0}, 0.05, (0.25, 1.5), (0.04, 0.12), 0.02),
+             ({"color": [0.075, 0.045, 0.018], "rough": 0.5, "noise": 0.6, "bevel": 0.0}, 0.68, (0.035, 0.08), (0.025, 0.05), 0.002),
+             (dict(PAPER), 0.05, (0.1, 0.28), (0.08, 0.2), 0.002),
+             ({"color": [0.13, 0.12, 0.1], "rough": 0.7, "noise": 0.5, "bevel": 0.0}, 0.2, (0.03, 0.12), (0.02, 0.08), 0.006),
+             ({"color": [0.05, 0.12, 0.2], "rough": 0.3, "noise": 0.2, "bevel": 0.0}, 0.012, (0.06, 0.22), (0.05, 0.09), 0.05),
+             ({"color": [0.3, 0.04, 0.03], "rough": 0.35, "noise": 0.2, "bevel": 0.0}, 0.01, (0.06, 0.2), (0.05, 0.09), 0.05)]
+    n = int(p.get("count", 150) * w * d / 2)
+    for m, share, (l0, l1), (w0, w1), t in kinds:
+        vs, fs = [], []
+        for _ in range(max(1, int(n * share))):
+            x, z = r.gauss(0, w / 4.4), r.gauss(0, d / 4.4)
+            L, W, a = r.uniform(l0, l1) / 2, r.uniform(w0, w1) / 2, r.uniform(0, 6.3)
+            c, s = math.cos(a), math.sin(a)
+            tip, roll = r.gauss(0, 0.03), r.gauss(0, 0.05)
+            b = len(vs)
+            for u, v in ((-L, -W), (L, -W), (L, W), (-L, W)):
+                for k in (0.35, -0.65):
+                    vs.append((x + u * c - v * s, max(-0.05, t * k + 0.004) + u * tip + v * roll, z + u * s + v * c))
+            fs += [(b, b + 2, b + 4, b + 6), (b, b + 1, b + 3, b + 2), (b + 2, b + 3, b + 5, b + 4), (b + 4, b + 5, b + 7, b + 6), (b + 6, b + 7, b + 1, b)]
+        manor.fab("floating", vs, fs, m, root, 20)
+
+
+def spill(root, p, w, h, d):
+    """The street's water going over the quay's edge: a broken sheet w long falling h, foam where it lands."""
+    n, k = int(w / 0.05), 8
+    vs = []
+    for j in range(k + 1):
+        t = j / k
+        for i in range(n + 1):
+            x = w * (i / n - 0.5)
+            vs.append((x, -h * t, 0.015 + 0.11 * t ** 0.6 + 0.02 * noise.noise((x * 7, t * 1.5, 1))))
+    manor.fab("spill", vs, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)], {"manor": "falling"}, root, 180)
+
+
 # ── Light ────────────────────────────────────────────────────────────────────────
 def pleated_lamp(root, p, w, h, d):
     """A turned brass lamp under a pleated silk shade, still burning (the light itself is the spec's).
@@ -506,5 +579,5 @@ def pleated_lamp(root, p, w, h, d):
         kit.lathe(root, "shade_rim", [(R - 0.004, -0.004), (R + 0.003, -0.004), (R + 0.003, 0.006), (R - 0.004, 0.006)], builders.material({"manor": "velvet", "color": [0.2, 0.11, 0.03]}), (0, y, 0), 72).visible_shadow = False
 
 
-PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb)}
+PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb, rubble, flotsam, spill)}
 kit.PROPS.update(PROPS)
