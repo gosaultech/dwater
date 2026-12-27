@@ -527,15 +527,25 @@ def _place(spec, coll_name, outside, rendering=None):
     for L in lights:
         L.light_linking.receiver_collection = coll
     film = [o for o in coll.objects if o.name.startswith("water_film")]
-    if film and any(L.data.type == "AREA" for L in lights):      # (a fill light would lie in a puddle as a pale sheet: the water isn't told of it)
+    fills = [L for L in lights if L.data.type == "AREA"]
+    if film and fills:
         dry = bpy.data.collections.new(coll_name + "_dry")
         dry.children.link(coll)
         for o in film:
             dry.objects.link(o)
             dry.collection_objects[-1].light_linking.link_state = "EXCLUDE"
-        for L in lights:
-            if L.data.type == "AREA":
-                L.light_linking.receiver_collection = dry
+        FILLS.append((fills, coll, dry))
+
+
+FILLS = []
+
+
+def film_fills(seen):
+    """Whether the standing water mirrors the room's soft fill lights. Seen low it does, and shines like water;
+    from high up they'd lie in a puddle as a pale sheet, so such a shot says "film_fills": false."""
+    for fills, coll, dry in FILLS:
+        for L in fills:
+            L.light_linking.receiver_collection = coll if seen else dry
 
 
 def build_house(specs, room_id):
@@ -546,6 +556,7 @@ def build_house(specs, room_id):
     In the city, the next districts' streets are built too, to be seen down the street ("_far": their
     shops show a room behind the glass, not the room itself)."""
     import kit
+    FILLS.clear()
     skip = {r for r in os.environ.get("DW_SKIP", "").split(",") if r}   # (look development: leave these rooms out)
     storey = [r for r in house.storey_rooms(specs, room_id) if r == room_id or r not in skip]
     kit.preload([specs[r] for r in storey])
@@ -667,6 +678,7 @@ def main():
             if a.light_only:
                 continue
             s.camera = add_camera(shot)
+            film_fills(shot.get("film_fills", True))
             t0 = time.time()
             glow = spec.get("render", {}).get("bloom")
             if spec.get("outdoor") and glow is not None and "haze" not in glow:   # every street's night air

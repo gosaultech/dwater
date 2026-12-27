@@ -278,10 +278,11 @@ def hanging(at, a, b, v0, v1, m):
     c = n + 1
     faces = [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(rows) for i in range(n)]
     fab("hanging", verts, faces, m, None, 80)
+    over = lambda u, v, o: at(u, v, o + 0.016)       # (the gilt lies on the silk it holds, not under it)
     for v in (v0 + 0.012, v1 - 0.012):
-        run(at, a, b, v, FILLET, GILT, "fillet")
+        run(over, a, b, v, FILLET, GILT, "fillet")
     for u, f in ((a + 0.012, 1), (b - 0.012, -1)):
-        post(at, u, v0, v1, FILLET, GILT, "fillet", None, f)
+        post(over, u, v0, v1, FILLET, GILT, "fillet", None, f)
 
 
 def sash(at, a, b, lo, hi, deep, cfg, op):

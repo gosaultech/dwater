@@ -358,11 +358,11 @@ def book_stack(root, p, w, h, d):
 
 def floor_under(root):
     """How high the floor stands under a spot (x, z) in a prop's own frame, 0 where there is none: slabs
-    and blocks lie uneven, and what lies on them must not be cut by their corners."""
+    and blocks lie uneven, and what lies on them must not be cut by their corners, nor by the water between them."""
     from mathutils.bvhtree import BVHTree
     trees = []
     for ob in bpy.context.scene.objects:
-        if ob.type == "MESH" and ob.data.name.split(".")[0] in ("slabs", "parquet", "planks") and ob.parent is None:
+        if ob.type == "MESH" and ob.data.name.split(".")[0] in ("slabs", "parquet", "planks", "water_film") and ob.parent is None:
             trees.append(BVHTree.FromPolygons([v.co[:] for v in ob.data.vertices], [q.vertices[:] for q in ob.data.polygons]))
     yaw, at = root.rotation_euler.z, root.location
     c, s = math.cos(yaw), math.sin(yaw)

@@ -75,13 +75,13 @@ def finish(m, name):
     src = lambda s: (b.inputs[s].links[0].from_socket if b.inputs[s].is_linked else None)
     col = src("Base Color") or tuple(b.inputs["Base Color"].default_value[:3])
     normal = src("Normal")
-    scan = name.startswith("wreck")
+    scan = name.startswith("wreck") or name == "truck_cargo"
     wear = {"grime": 0.5, "streaks": 0.3, "silt": 0.45, "rust": 0.0, "bevel": 0.0, "crust": 0.35}
     if scan:   # (a scan has its daylight baked in: take the lit side down, keep the dirt)
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        dim = 0.27 if name == "wreck_white" else 0.78
+        dim = {"wreck_white": 0.27, "truck_cargo": 0.5}.get(name, 0.78)
         col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
         film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.55)        # canal mud dried and wetted again
         col = n.mix(col, (0.055, 0.043, 0.029), film)

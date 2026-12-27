@@ -68,12 +68,12 @@ def voorkamer(s):
     s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
              manor={"wainscot": 0.9, "crown": 3.42, "water": FILM, "beams": {"count": 5}})
     win = dict(kind="window", width=1.3, sill=0.42, height=2.72)
-    s["walls"] = {"south": {"openings": [dict(win, center=1.15, shutter=[80, 58]), dict(win, center=3.34, tape=True),
+    s["walls"] = {"south": {"openings": [dict(win, center=1.15, shutter=[80, 58], tape=True), dict(win, center=3.34, tape=True),
                                           dict(win, center=5.53, missing=[[1, 0, True], [2, 1, True]], shutter=[74, 80])]},
                   "east": {"openings": [{"kind": "door", "center": 5.6, "width": 0.95, "height": 2.45, "hinge": "left", "style": "manor"}]}}
     s.pop("ceiling_beams", None)
     p = [
-        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 0.72},
+        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 0.42},
         {"type": "kussenkast", "pos": [0.42, 0, 2.55], "yaw": 90, "size": [2.0, 2.4, 0.74]},
         {"type": "bolpoot", "pos": [4.1, 0, 1.95], "yaw": 90, "size": [1.95, 0.8, 1.0]},
         ph("ArmChair_01", [5.2, 0, 4.55], -150, 1.0, [0.8, 1.05, 0.8]),
@@ -136,7 +136,7 @@ def voorkamer(s):
     s["render"] = {"exposure": 1.2, "air": 0.009, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     s["shots"] = [{"id": "a", "pos": [1.05, 1.8, 0.5], "look_at": [4.4, 0.98, 5.1], "fov": 48, "zone": {"min": [0.0, 1.55], "max": [6.68, 7.43]}, "priority": 1, "zoom": 1.0}] + \
                  [x for x in s["shots"] if x["id"] not in ("a", "b", "c")] + \
-                 [{"id": "b", "pos": [4.75, 2.35, 7.0], "look_at": [2.2, 0.8, 0.7], "fov": 56, "zone": {"min": [0.0, 0.0], "max": [6.68, 1.95]}, "priority": 2, "zoom": 1.0},
+                 [{"id": "b", "pos": [4.75, 2.35, 7.0], "look_at": [2.2, 0.8, 0.7], "fov": 56, "zone": {"min": [0.0, 0.0], "max": [6.68, 1.95]}, "priority": 2, "zoom": 1.0, "film_fills": False},
                   {"id": "c", "pos": [1.25, 2.45, 6.95], "look_at": [6.2, 0.9, 4.4], "fov": 56, "zone": {"min": [5.45, 4.2], "max": [6.68, 7.43]}, "priority": 2, "zoom": 1.0}]
     interactable(s, "door_gang", peek={"pos": [6.23, 1.62, 5.95], "look_at": [8.84, 1.15, 3.9], "fov": 44})
     interactable(s, "note_marit", pos=[3.62, 0.83, 2.6])

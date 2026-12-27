@@ -25,7 +25,8 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
 # "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
 # whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
-# maker's name, both as fractions (left, top, right, bottom)
+# maker's name, both as fractions (left, top, right, bottom); "mow": it was scanned on its grass, so what's green
+# near the ground goes, and everything lower than this (m)
 THINGS = {
     "wreck_blue": dict(key="wreck_blue", length=3.75, keep=420000, flip=True),
     "wreck_wagon": dict(key="wreck_pair", length=4.2, keep=320000, side=1),
@@ -41,7 +42,7 @@ THINGS = {
     "rowboat": dict(key="rowboat", length=3.3, keep=20000, px=2048),
     "wine_cask": dict(key="wine_cask", length=0.62, keep=20000, pca=False, px=1024, drop="tile", patch=("basecolor", (0.012, 0.225, 0.29, 0.5), (0.31, 0.225, 0.59, 0.5))),
     "hurricane_lamp": dict(key="hurricane_lamp", length=0.2, keep=30000, pca=False, px=1024),
-    "truck_cargo": dict(key="truck_cargo", length=6.7, keep=520000, px=4096),
+    "truck_cargo": dict(key="truck_cargo", length=6.7, keep=520000, px=4096, mow=0.05),
     "statue_scholar": dict(key="statue_scholar", length=1.25, keep=160000, pca=False),
     "bistro_chair": dict(key="bistro_chair", length=0.475, keep=17000, pca=False, px=1024),
     "patio_heater": dict(key="patio_heater", length=0.483, keep=60000, pca=False, px=1024, drop=("italia_logo", "architecture_logo")),
@@ -62,6 +63,38 @@ def axis(P):
     q = P[:, :2] - P[:, :2].mean(0)
     w, v = np.linalg.eigh(q.T @ q)
     return math.atan2(v[1, 1], v[0, 1])
+
+
+def mow(ob, low, name):
+    """Take off the ground a thing was scanned on: whatever lies below `low` and the grass round its wheels."""
+    me = ob.data
+    im = max((n.image for m in me.materials for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), key=lambda i: i.size[0])
+    w, h = im.size
+    px = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(px)
+    px = px.reshape(h, w, 4)
+    uv = np.empty(len(me.loops) * 2, np.float32)
+    me.uv_layers[0].data.foreach_get("uv", uv)
+    first = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get("loop_start", first)
+    mid = np.empty(len(me.polygons) * 3, np.float32)
+    me.polygons.foreach_get("center", mid)
+    mid, uv = mid.reshape(-1, 3), uv.reshape(-1, 2)[first]
+    c = px[(uv[:, 1] % 1 * (h - 1)).astype(int), (uv[:, 0] % 1 * (w - 1)).astype(int), :3]
+    green = (c[:, 1] > c[:, 0] * 1.12) & (c[:, 1] > c[:, 2] * 1.25) & (mid[:, 2] < 0.45)
+    red = (c[:, 0] > 0.45) & (c[:, 0] > c[:, 1] * 1.6) & (mid[:, 2] > 1.5)
+    red &= (mid[:, 0] > 0.6) & (mid[:, 0] < 2.2) & (c[:, 1] > c[:, 0] * 0.2)
+    if red.any():
+        print(f"[hero] {name}: a red sign round {mid[red].mean(0).round(2).tolist()}")
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    off = np.nonzero(green | (mid[:, 2] < low))[0]
+    bmesh.ops.delete(bm, geom=[bm.faces[int(i)] for i in off], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    print(f"[hero] {name}: mowed {len(off)} faces off")
 
 
 def slim(name):
@@ -125,6 +158,8 @@ def slim(name):
         if o is not ob:
             bpy.data.objects.remove(o)
     ob.name = ob.data.name = name      # (only now: a leftover of the same name would make it "name.001")
+    if t.get("mow"):
+        mow(ob, t["mow"], name)
     if t.get("strip"):   # the maker's star and name: small bright things of a given material, near a given place
         import bmesh
         bm = bmesh.new()

@@ -242,7 +242,7 @@ def damask(n, out, k):
     f = _flood()
     if f > 0:
         for top, dark, seed in ((f + 1.0, 0.6, 1), (f + 0.66, 0.45, 2)):
-            wick = n.wicked(seed)
+            wick = n.add(n.wicked(seed), n.mul(n.sub(n.noise(2.1, 2.0, stretch=(1, 1, 0.25)), 0.5), 0.5))      # (silk drinks fast and unevenly: scallops)
             wet = n.ss(wick, top + 0.012, top - 0.03)
             col = n.mix(col, (dark, dark * 0.93, dark * 0.8), wet, "MULTIPLY")
             rim = n.mul(n.ss(wick, top - 0.09, top - 0.012), n.ss(wick, top + 0.014, top))
