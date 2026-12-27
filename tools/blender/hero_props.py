@@ -64,8 +64,25 @@ def stood(m):
     n.put(n.add(rough, n.mul(wet, 0.12)), b.inputs["Roughness"])
 
 
+def lit(m):
+    """A scan can come "unlit": its picture glowing by itself, deaf to every lamp and all the weather below (the cars did:
+    toys in the street). Give it a surface to be lit by, with the same picture on it."""
+    nt = m.node_tree
+    if any(q.type == "BSDF_PRINCIPLED" for q in nt.nodes):
+        return
+    t = next((q for q in nt.nodes if q.type == "TEX_IMAGE" and q.image), None)
+    out = next((q for q in nt.nodes if q.type == "OUTPUT_MATERIAL"), None)
+    if t is None or out is None:
+        return
+    b = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(b.outputs[0], out.inputs["Surface"])
+    b.inputs["Roughness"].default_value = 0.6
+
+
 def finish(m, name):
     """One of its own materials, given the night: the scan's daylight taken down, rain, mud on the badges."""
+    lit(m)
     nt = m.node_tree
     b = next((q for q in nt.nodes if q.type == "BSDF_PRINCIPLED"), None)
     if b is None:
@@ -81,11 +98,11 @@ def finish(m, name):
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.2}.get(name, 0.78)
+        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.7}.get(name, 0.78)
         col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
         grey = n.node("ShaderNodeRGBToBW")
         n.nt.links.new(col, grey.inputs[0])
-        col = n.mix(col, grey.outputs[0], {"wreck_blue": 0.9, "wreck_wagon": 0.3}.get(name, 0.0))      # (its paint gone dull)
+        col = n.mix(col, grey.outputs[0], {"wreck_blue": 0.55, "wreck_wagon": 0.3}.get(name, 0.0))      # (its paint gone dull)
         film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.72)        # canal mud dried and wetted again
         col = n.mix(col, (0.055, 0.043, 0.029), film)
         lum = n.grey(col)
