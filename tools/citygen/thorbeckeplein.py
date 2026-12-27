@@ -66,7 +66,7 @@ def fronts(o):
     by[("west", 27)].update(paint={"color": [0.085, 0.105, 0.09], "rough": 0.7, "noise": 0.3, "noise_scale": 3.0})
     for f in by.values():                      # no pale paint: their own colours, gone dark
         if f.get("shop"):
-            f["shop"]["frame"] = [round(min(c, 0.05 + 0.1 * c), 4) if max(f["shop"].get("frame", [0])) > 0.06 else c for c in f["shop"].get("frame", [0.015, 0.03, 0.022])]
+            f["shop"]["frame"] = [round(min(c, 0.04 + 0.06 * c), 4) if max(f["shop"].get("frame", [0])) > 0.12 else c for c in f["shop"].get("frame", [0.015, 0.03, 0.022])]
     west, east = lambda z: by[("east", z)], lambda z: by[("west", z)]
     west(0)["shop"].update(smashed=[0], awning=[[0.1, 0.02, 0.016], [0.19, 0.17, 0.13]], awning_fallen=1.1)
     west(10)["shop"].update(neon=True, sign_strength=6.0, sign=PINK, glow=0.05, power=5.0, light=[1.0, 0.12, 0.3], room="warm_bar")
