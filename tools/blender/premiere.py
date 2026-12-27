@@ -1,11 +1,12 @@
 # damned_waters/tools/blender/premiere.py
 # Purpose: what stood on the pavement of Theater de Zilvermaan that evening: the red carpet (it floated off, and lay
 # down where the water left it), brass posts with their velvet ropes, searchlights with their beams still up in the
-# clouds, the photographers' cameras and the steps they stood on.
+# clouds, the photographers' cameras and the steps they stood on; and what came floating out of the bookshop.
 #   {"type": "loper", "pos", "path": [[x, z], ...], "wide": 2.4, "float": how far it rides up and down, "seed"}
 #   {"type": "koord", "pos", "posts": [[x, z], ...], "down": [which lie flat], "slack": [which rope is off its hook]}
 #   {"type": "schijnwerper", "pos", "yaw", "tilt": from upright, "beam": metres (0: out), "down": bool}
 #   {"type": "statief", "pos", "yaw", "high", "flash": bool, "down": bool}      {"type": "trapje", "pos", "yaw", "down"}
+#   {"type": "boeken", "pos", "size": [w, 0, d], "count", "seed"}
 #
 # ELI5: the party's furniture, the morning after, except that it's still the night.
 import math
@@ -35,12 +36,12 @@ def tapijt(n, out, k):
     half = k.get("half", 1.2)
     gold = n.mul(n.ss(edge, half - 0.17, half - 0.165), n.ss(edge, half - 0.115, half - 0.12))
     nap = n.noise(2.2, 6.0, rough=0.6)
-    col = n.mix((0.085, 0.0035, 0.004), (0.3, 0.012, 0.011), n.ss(nap, 0.32, 0.66))
-    col = n.mix(col, (0.3, 0.17, 0.04), gold)
+    col = n.mix((0.03, 0.0012, 0.0015), (0.13, 0.0035, 0.004), n.ss(nap, 0.32, 0.66))
+    col = n.mix(col, (0.2, 0.105, 0.022), gold)
     mud = n.mul(n.ss(n.noise(1.3, 9.0, rough=0.66), 0.5, 0.64), 0.85)
     col = n.mix(col, (0.035, 0.024, 0.015), mud)
     wet = n.ss(n.noise(3.0, 4.0), 0.38, 0.62)
-    b = n.shader(out, col, n.sub(0.72, n.mul(wet, 0.42)), n.bump(n.noise(520.0, 2.0), 0.35, 0.002, n.normal(nor, 0.6)), **{"Sheen Weight": 0.5, "Sheen Roughness": 0.4, "Sheen Tint": (0.8, 0.12, 0.1, 1.0)})
+    b = n.shader(out, col, n.sub(0.62, n.mul(wet, 0.38)), n.bump(n.noise(520.0, 2.0), 0.35, 0.002, n.normal(nor, 0.6)), **{"Sheen Weight": 0.08, "Sheen Roughness": 0.4, "Sheen Tint": (0.8, 0.12, 0.1, 1.0)})
     b.inputs["Specular IOR Level"].default_value = 0.6
     return b
 
@@ -59,7 +60,7 @@ def bundel(n, out, k):
     rags = n.add(0.6, n.mul(n.noise(0.35, 5.0), 0.8))
     e, t, a = n.node("ShaderNodeEmission"), n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeAddShader")
     e.inputs["Color"].default_value = (*k.get("color", (0.72, 0.85, 1.0)), 1)
-    n.put(n.mul(n.mul(middle, far), n.mul(rags, k.get("strength", 0.6))), e.inputs["Strength"])
+    n.put(n.mul(n.mul(middle, far), n.mul(rags, k.get("strength", 0.16))), e.inputs["Strength"])
     nt.links.new(e.outputs[0], a.inputs[0])
     nt.links.new(t.outputs[0], a.inputs[1])
     nt.links.new(a.outputs[0], out.inputs["Surface"])
@@ -70,6 +71,14 @@ for q in (tapijt, bundel):
     manor_mats.RECIPES[q.__name__] = q
 manor_mats.WEAR["tapijt"] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
 manor_mats.WEAR["bundel"] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
+
+
+def turned(root, name, profile, m, at, seg=24, about="x", deg=90):
+    """A lathed thing with its axis laid over: about x (it then points along +z) or about z (along x)."""
+    e = builders.empty_at(name, (0, 0, 0), 0)
+    e.parent, e.location = root, builders.g2b(at)
+    e.rotation_euler[0 if about == "x" else 1] = math.radians(deg)
+    return kit.lathe(e, name, profile, m, (0, 0, 0), seg)
 
 
 # ── The carpet ───────────────────────────────────────────────────────────────────
@@ -107,7 +116,7 @@ def loper(root, p, w, h, d):
             pinch = max(0.0, -turn * (1 if a > 0 else -1)) * abs(a) / wide             # it rucks up on the inside of a bend
             ruck = math.sin(s * 9.0 + 2.0 * noise.noise((s, a, seed))) * pinch * 0.55
             curl = max(0.0, abs(a) / (wide / 2) - 0.86) / 0.14
-            y = 0.012 + (swell * ride + ruck * 0.2) * loose + 0.03 * loose * curl ** 2 * (0.5 + noise.noise((s * 0.8, 9.0 + (a > 0), seed)))
+            y = 0.02 + (swell * ride + ruck * 0.2) * loose + 0.03 * loose * curl ** 2 * (0.5 + noise.noise((s * 0.8, 9.0 + (a > 0), seed)))
             V.append((x, y, z))
             UV.append((a + wide / 2, s))
     F = [(i * (nx + 1) + j, i * (nx + 1) + j + 1, (i + 1) * (nx + 1) + j + 1, (i + 1) * (nx + 1) + j) for i in range(len(line) - 1) for j in range(nx)]
@@ -172,12 +181,12 @@ def schijnwerper(root, p, w, h, d):
     kit.soft(base, "voorschakelkast", (0, 0.4, -0.2), (0.62, 0.26, 0.3), shell, 0.03, 3)
     for x in (-0.4, 0.4):
         for z in (-0.3, 0.3):
-            kit.lathe(base, "wiel", [(0.0, -0.03), (0.09, -0.03), (0.105, -0.018), (0.105, 0.018), (0.09, 0.03), (0.0, 0.03)], black, (x * 1.2, 0.105, z), 24).rotation_euler[1] = math.radians(90)
+            turned(base, "wiel", [(0.0, -0.03), (0.09, -0.03), (0.105, -0.018), (0.105, 0.018), (0.09, 0.03), (0.0, 0.03)], black, (x * 1.2, 0.105, z), 24, "z")
     kit.lathe(base, "draaischijf", [(0.0, 0.0), (0.24, 0.0), (0.24, 0.05), (0.1, 0.08), (0.08, 0.2), (0.0, 0.2)], shell, (0, 0.27, 0.12), 28)
     cy, R = 1.12, 0.43
     for s in (-1, 1):                                        # the fork
         manor.tube([(0, 0.45, 0.12), (s * 0.3, 0.47, 0.12), (s * 0.5, 0.62, 0.12), (s * 0.52, cy, 0.12)], 0.032, black, 10, "vork").parent = base
-        kit.lathe(base, "knop", [(0.0, 0.0), (0.07, 0.0), (0.075, 0.02), (0.05, 0.05), (0.0, 0.055)], black, (s * 0.53, cy, 0.12), 14).rotation_euler[1] = math.radians(90 * s)
+        turned(base, "knop", [(0.0, -0.1), (0.05, -0.1), (0.05, 0.0), (0.07, 0.0), (0.075, 0.02), (0.05, 0.05), (0.0, 0.055)], black, (s * 0.53, cy, 0.12), 18, "z", 90 * s)
     lamp = builders.empty_at("lamp", (0, 0, 0), 0)
     lamp.parent, lamp.location = base, builders.g2b((0, cy, 0.12))
     lamp.rotation_euler[0] = math.radians(-p.get("tilt", 25))              # (its own up is where it shines)
@@ -197,7 +206,7 @@ def schijnwerper(root, p, w, h, d):
         steps = 24
         V = [((r0 + (r1 - r0) * j / steps) * math.cos(2 * math.pi * i / n), 0.36 + beam * j / steps, (r0 + (r1 - r0) * j / steps) * math.sin(2 * math.pi * i / n)) for j in range(steps + 1) for i in range(n)]
         F = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(steps) for i in range(n)]
-        ob = kit.mesh("bundel", V, F, builders.material({"manor": "bundel", "strength": p.get("strength", 0.5)}), lamp, smooth=True)
+        ob = kit.mesh("bundel", V, F, builders.material({"manor": "bundel", "strength": p.get("strength", 0.16)}), lamp, smooth=True)
         uv = ob.data.uv_layers.active or ob.data.uv_layers.new()
         for l, u in zip(ob.data.loops, uv.data):
             u.uv = (0.0, (l.vertex_index // n) / steps)
@@ -225,12 +234,12 @@ def camera(root, flash, black, chrome, glass):
     kit.soft(root, "prisma", (0, 0.118, 0.006), (0.07, 0.045, 0.062), black, 0.012, 3)
     for x in (-0.055, 0.052):
         kit.lathe(root, "knop", [(0.0, 0.0), (0.013, 0.0), (0.013, 0.013), (0.0, 0.014)], chrome, (x, 0.104, 0.0), 14)
-    kit.lathe(root, "lens", [(0.0, 0.03), (0.034, 0.03), (0.034, 0.05), (0.038, 0.055), (0.038, 0.1), (0.035, 0.104), (0.035, 0.12), (0.041, 0.126), (0.043, 0.19), (0.04, 0.192), (0.036, 0.17)], black, (0, 0.055, 0), 28).rotation_euler[0] = math.radians(90)
-    kit.lathe(root, "frontlens", [(0.0, 0.176), (0.022, 0.173), (0.036, 0.168)], glass, (0, 0.055, 0), 24).rotation_euler[0] = math.radians(90)
+    turned(root, "lens", [(0.0, 0.03), (0.034, 0.03), (0.034, 0.05), (0.038, 0.055), (0.038, 0.1), (0.035, 0.104), (0.035, 0.12), (0.041, 0.126), (0.043, 0.19), (0.04, 0.192), (0.036, 0.17)], black, (0, 0.055, 0), 28)
+    turned(root, "frontlens", [(0.0, 0.176), (0.022, 0.173), (0.036, 0.168)], glass, (0, 0.055, 0), 24)
     if flash:
         kit.soft(root, "flitsvoet", (0, 0.165, -0.006), (0.05, 0.06, 0.05), black, 0.008, 2)
-        kit.lathe(root, "flitsschotel", [(0.014, 0.0), (0.03, 0.012), (0.075, 0.05), (0.086, 0.075), (0.083, 0.075), (0.028, 0.017), (0.0, 0.012)], chrome, (0, 0.215, 0.02), 32).rotation_euler[0] = math.radians(90)
-        kit.lathe(root, "flitsbuis", [(0.0, 0.05), (0.012, 0.045), (0.014, 0.03), (0.01, 0.01)], builders.emissive("flitsbuis", (1.0, 0.9, 0.75), 3.0), (0, 0.215, 0.02), 14).rotation_euler[0] = math.radians(90)
+        turned(root, "flitsschotel", [(0.014, 0.0), (0.03, 0.012), (0.075, 0.05), (0.086, 0.075), (0.083, 0.075), (0.028, 0.017), (0.0, 0.012)], chrome, (0, 0.215, 0.02), 32)
+        turned(root, "flitsbuis", [(0.0, 0.05), (0.012, 0.045), (0.014, 0.03), (0.01, 0.01)], builders.emissive("flitsbuis", (1.0, 0.9, 0.75), 3.0), (0, 0.215, 0.02), 14)
 
 
 def statief(root, p, w, h, d):
@@ -287,4 +296,49 @@ def trapje(root, p, w, h, d):
         manor.tube([(s * (W2 - 0.03), 0.42, 0.2), (s * (W2 - 0.03), 0.42, -0.21)], 0.006, black, 6, "stang").parent = e
 
 
-kit.PROPS.update({"loper": loper, "koord": koord, "schijnwerper": schijnwerper, "statief": statief, "trapje": trapje})
+# ── The bookshop's stock ─────────────────────────────────────────────────────────
+CLOTH = [[0.09, 0.012, 0.012], [0.012, 0.03, 0.06], [0.02, 0.05, 0.03], [0.11, 0.07, 0.03], [0.03, 0.03, 0.032], [0.16, 0.13, 0.085], [0.05, 0.015, 0.035]]
+
+
+def boeken(root, p, w, h, d):
+    """Books on the water, swollen: shut, face down like a roof, or open on their backs with the pages fanned."""
+    r = random.Random(p.get("seed", 1))
+    page = builders.material({"manor": "letter"})
+    block = builders.material({"color": [0.3, 0.26, 0.19], "color2": [0.18, 0.145, 0.1], "rough": 0.75, "noise": 0.9, "noise_scale": 160.0, "bevel": 0.0})
+    for _ in range(p.get("count", 30)):
+        x, z = r.gauss(0, 0.24) * w, r.gauss(0, 0.24) * d
+        cloth = builders.material({"color": r.choice(CLOTH), "rough": 0.5, "noise": 0.8, "noise_scale": 30.0, "grime": 0.8, "bevel": 0.0})
+        bw, bl, t = r.uniform(0.11, 0.17), r.uniform(0.18, 0.25), r.uniform(0.016, 0.042)
+        e = builders.empty_at("boek", (0, 0, 0), 0)
+        e.parent, e.location = root, builders.g2b((x, r.uniform(-0.012, 0.004), z))
+        e.rotation_euler = (math.radians(r.uniform(-5, 5)), math.radians(r.uniform(-5, 5)), r.uniform(0, 6.28))
+        kind = r.random()
+        if kind < 0.42:                                      # shut
+            kit.soft(e, "blok", (0.003, t / 2 + 0.002, 0), (bw - 0.008, t, bl - 0.012), block, 0.002, 1)
+            for y in (0.0, t + 0.003):
+                kit.soft(e, "plat", (0, y, 0), (bw, 0.004, bl), cloth, 0.0015, 1)
+            kit.soft(e, "rug", (-bw / 2, t / 2, 0), (0.005, t + 0.006, bl), cloth, 0.002, 1)
+            continue
+        roof = kind > 0.78                                   # face down, its back up; or lying open
+        n, fan = 9, (1 if roof else r.randint(3, 5))
+        for q in range(fan):
+            V, UV = [], []
+            lift = t * (0.9 - 0.75 * q / max(1, fan)) if not roof else 0.0
+            for s in (-1, 1):
+                for i in range(n + 1):
+                    k = i / n
+                    bow = math.sin(k * math.pi) * (0.02 + lift * 0.9) * (1 if q or roof else 1.25)
+                    y = (t * 1.6 * (1 - k) + 0.004 if roof else 0.006 + lift * (1 - k ** 3) + bow * 0.8)
+                    for zz in (-0.5, 0.5):
+                        V.append((s * k * bw * (0.97 - 0.02 * q), y + r.uniform(-0.0015, 0.0015), zz * bl * 0.97))
+                        UV.append((zz + 0.5, k if s > 0 else 1 - k))
+            F = [(o + 2 * i, o + 2 * i + 1, o + 2 * i + 3, o + 2 * i + 2) for o in (0, 2 * (n + 1)) for i in range(n)]
+            ob = kit.mesh("bladen", V, F, cloth if roof else page, e, smooth=True)
+            uv = ob.data.uv_layers.active or ob.data.uv_layers.new()
+            for l, u in zip(ob.data.loops, uv.data):
+                u.uv = UV[l.vertex_index]
+        if not roof:
+            kit.soft(e, "plat", (0, 0.001, 0), (2 * bw + 0.012, 0.004, bl + 0.006), cloth, 0.0015, 1)
+
+
+kit.PROPS.update({"boeken": boeken, "loper": loper, "koord": koord, "schijnwerper": schijnwerper, "statief": statief, "trapje": trapje})

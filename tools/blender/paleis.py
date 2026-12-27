@@ -17,6 +17,7 @@ import combino
 import kit
 import manor
 import manor_mats
+import premiere
 import street
 from manor_mats import ART
 
@@ -302,7 +303,7 @@ def marquee(root, W, tw, s0, m, r, sh):
     for s in (0.24, 0.76):                                   # held up by rods from the wall
         u = a + (b - a) * s
         manor.tube([(u, s0 + 3.6, 0.0), (u, y1 + 0.05, out - 0.25)], 0.024, m["bronze"], 8, "trekstang").parent = root
-        kit.lathe(root, "roos", [(0.0, 0.0), (0.14, 0.0), (0.12, 0.05), (0.05, 0.08), (0.0, 0.08)], m["bronze"], (u, s0 + 3.55, 0.0), 20).rotation_euler[0] = math.radians(-90)
+        premiere.turned(root, "roos", [(0.0, 0.0), (0.14, 0.0), (0.12, 0.05), (0.05, 0.08), (0.0, 0.08)], m["bronze"], (u, s0 + 3.6, 0.0), 20)
     p = sh.get("power", 420.0)
     for u, share in ((W / 2 - 3.0, 0.3), (W / 2, 0.4), (W / 2 + 3.0, 0.3)):
         ld = bpy.data.lights.new("luifel_licht", "AREA")

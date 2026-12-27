@@ -565,6 +565,10 @@ def pui(root, f, W, s0, r, stone, glass):
             kit.lathe(root, "kolommetje", [(a, riser + 0.03 + b * (top_v - riser - 0.05)) for a, b in turned], wood, (q, 0, F), 20)
     for i in range(n):
         a, b = x[i] + (0.19 if i == 0 else 0.03), x[i + 1] - (0.19 if i == n - 1 else 0.03)
+        if i == door_i and sh.get("enter"):             # one he goes in by: the game hangs the door, the real shop is behind it
+            manor.run(at, a - 0.04, b + 0.04, top_v - 0.55, [(-0.2, -0.0), (F + 0.012, 0.0), (F + 0.02, 0.03), (F + 0.012, 0.06), (-0.2, 0.06)], wood, "kalf", root)
+            leaded(root, a, b, top_v - 0.49, top_v - 0.03, F - 0.02, lead, glass, r)
+            continue
         if i == door_i:
             porch(root, a, b, top_v, light, wood, stone, glass, lead, r, sh)
             continue
@@ -617,8 +621,39 @@ def pui(root, f, W, s0, r, stone, glass):
         for s in (-1, 1):
             street.text(root, sh["blade"], (c + s * 0.0185, y + 0.02, 0.64), min(0.13, 0.8 / len(sh["blade"])), gilt, "DejaVuSerif-Bold.ttf", 0.004, yaw=90 * s)
             manor.tube([(c, y + 0.24, 0.64 + s * 0.24), (c, y + 0.36, 0.64 + s * 0.24)], 0.004, iron, 5, "ketting").parent = root
+    if sh.get("cross"):
+        kruis(root, W - 0.55, top_v + fh + 0.95, r)
     street.awning(root, sh, u0, u1, top_v, r)
-    inside(root, u0, u1, top_v, r, sh, n)
+    if not sh.get("enter"):
+        inside(root, u0, u1, top_v, r, sh, n)
+
+
+def kruis(root, u, v, r, size=0.92):
+    """A chemist's cross, out over the pavement on its bracket: a black case, green tubes in rings on both faces, the
+    outermost failing at one corner."""
+    case = builders.material({"color": [0.012, 0.014, 0.013], "rough": 0.3, "noise": 0.4, "grime": 0.6, "streaks": 0.6, "bevel": 0.0})
+    iron, on = builders.material(IRON), builders.emissive("apotheek_groen", (0.06, 1.0, 0.24), 7.0)
+    off = builders.material({"color": [0.1, 0.13, 0.11], "rough": 0.15, "bevel": 0.0})
+    c, t, q = 0.72, size / 2, size / 6                     # how far out it hangs; half its span; half an arm's width
+    outline = lambda t, q: [(-q, t), (q, t), (q, q), (t, q), (t, -q), (q, -q), (q, -t), (-q, -t), (-q, -q), (-t, -q), (-t, q), (-q, q)]
+    P = outline(t, q)
+    V = [(u + s * 0.09, v + y, c + x) for s in (-1, 1) for x, y in P]
+    face = [(0, 1, 2, 11), (2, 3, 4, 5), (5, 6, 7, 8), (8, 9, 10, 11), (2, 5, 8, 11)]
+    kit.mesh("kruis", V, [tuple(reversed(f)) for f in face] + [tuple(12 + i for i in f) for f in face] + [(i, 12 + i, 12 + (i + 1) % 12, (i + 1) % 12) for i in range(12)], case, root)
+    for s in (-1, 1):
+        for j, (a, b) in enumerate(((t - 0.03, q - 0.03), (t - 0.085, q - 0.085))):
+            L = [(u + s * 0.108, v + y, c + x) for x, y in outline(a, b)]
+            dead = 3 if j == 0 else -1
+            for i in range(12):
+                manor.tube([L[i], L[(i + 1) % 12]], 0.011, off if i in (dead, dead + 1) else on, 8, "groenbuis").parent = root
+        ld = bpy.data.lights.new("kruis_licht", "AREA")
+        ld.size, ld.energy, ld.color = 0.8, 46.0, (0.1, 1.0, 0.3)
+        ob = bpy.data.objects.new("kruis_licht", ld)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent, ob.location, ob.rotation_euler = root, builders.g2b((u + s * 0.16, v, c)), (math.radians(90), 0, math.radians(90 if s > 0 else -90))
+        street.hide_panel(ob)
+    for y in (-0.16, 0.16):
+        manor.tube([(u, v + y, 0.0), (u, v + y, c - t + 0.02)], 0.016, iron, 8, "arm").parent = root
 
 
 def leaded(root, a, b, v0, v1, w, lead, glass, r):
