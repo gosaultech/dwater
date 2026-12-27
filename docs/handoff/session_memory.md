@@ -1,16 +1,28 @@
 <!-- damned_waters/docs/handoff/session_memory.md -->
 <!-- Purpose: the memory between sessions: where the work stands, how it is made, what was learned, what is open. Update it at the end of each session. -->
 
-# Where Damned Waters stands (last updated 2026-12-26)
+# Where Damned Waters stands (last updated 2026-12-27)
 
 **Read `docs/art_direction.md` next: the look every room and body is now held to.**
 
 ## The Waterline pass (2026-12-26 on: read this first)
-Branch `claude/confident-lamport-95dbap` (not merged). The brief is `docs/handoff/polish_session_prompt.md`: door,
+Branch `claude/confident-lamport-95dbap` (not merged). **The user plays from `claude/canal-house-playtest`** (they asked
+for a branch of its own): push to it only what has been built and passed every engine test. The brief is `docs/handoff/polish_session_prompt.md`: door,
 art direction, one vertical slice (hall, parlour, library, Herengracht), then roll out.
 - **The parlour door: fixed and played through with real keys** (`tools/dev/play_keys.py`; 16/16, was
   stuck). Cause: walking into a door only leaned it ajar and braced him. Walking and running open doors now;
   only sneaking leans.
+- **In the game (2026-12-27):** the hall, parlour, library and Herengracht. Next: the basement
+  (`tools/citygen/canal_cellars.py`), then Thorbeckeplein (`tools/citygen/thorbeckeplein.py`: a glass canal boat on the
+  square, moored to Thorbecke), then the rest in play order. The user (2026-12-27): "please move on from this room. it
+  looks good enough and theres still so much work to do". So: don't polish a room past good; keep the rooms coming.
+- **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.
+  Send frames from the game (`--still ... --cast`), staged like the approved one, and put each new plate beside the
+  approved one before it goes in: five regressions had crept into the parlour that way.
+- **Sound (2026-12-27):** `engine/src/mixer.cpp`, `sound.cpp`, `game_sound.cpp`; `tools/audio`; `docs/sound_design.md`.
+  All modelled but one real 9 mm shot. The user will try to download sound packs later (they were on a phone).
+- **Walk every zone in the frame:** a composed camera's zone must hold him in the picture from end to end
+  (`test_cameras.py`); the Herengracht's `c` lost him for six metres by the front door.
 - **The new street props are approved** (the user, 2026-12-27: "mostly" great, then "fine for now"). The level of
   the slice is now the bar for the whole game: `docs/art_direction.md`, "The bar".
 - **He and the three target frames are approved** (the user, 2026-12-26: "Approve him and frames"): parlour `a`,
@@ -40,7 +52,8 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   bankers_lamp`, then `blender -b --factory-startup -P tools/blender/hero_slim.py -- writing_desk typewriter bankers_lamp`.
 - **Pictures on the walls are real paintings out of copyright** (`photos.py fetch`): the 1651 dike breach over the
   parlour's mantel, an Italian ruin over its door. Wikimedia blocks you after a handful of quick requests: fetch once.
-- **Pale sheets in a puddle** are a fill light's reflection (render_rooms leaves the water out of area lights' reach);
+- **Pale sheets in a puddle** are a fill light's reflection: seen low it is the water's shine, from high up a flat pale
+  sheet, so such a shot says `"film_fills": false`;
   **pale shapes on the silk** were the wall showing through it. Look for both when a new manor room is drafted.
 - **Look at finals at full size before packing:** the pale tide line, the split trunk and the confetti only showed there.
 - **Plates are JPEG now** (`<shot>_color.jpg`, quality 95, 4:4:4; about a quarter of the PNG): the engine reads
