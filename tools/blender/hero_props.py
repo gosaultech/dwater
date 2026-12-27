@@ -146,7 +146,7 @@ def finish(m, name):
         col = n.mix(col, (0.62, 0.6, 0.56), n.mul(n.ss(n.noise(2.6, 4.0), 0.4, 0.62), 0.8), "MULTIPLY")      # soaked in patches
         rough = 0.9
         wear.update(silt=0.7, grime=0.8)
-    elif name == "statue_scholar":     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
+    elif name in ("statue_scholar", "statue_painter"):     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
         g = n.ss(n.grey(col), 0.05, 0.42)
         up = n.node("ShaderNodeSeparateXYZ")
         n.nt.links.new(n.N, up.inputs[0])
@@ -282,7 +282,8 @@ def save_desk(root, p, w, h, d):
 
 def monument(root, p, w, h, d):
     """A bronze on its plinth, the name in raised letters: three granite steps, a die with a sunk panel, a cap.
-    w: the die's width; "plinth": how high it stands; "name"."""
+    w: the die's width; "plinth": how high it stands; "name"; "sink": how much
+    of the figure's own foot goes into the stone (m), with the name it was cast with."""
     top = p.get("plinth", 2.3)
     stone = builders.material({"color": [0.17, 0.155, 0.145], "color2": [0.1, 0.092, 0.088], "rough": 0.34, "noise": 0.9, "noise_scale": 60.0, "grime": 1.0, "streaks": 0.9, "silt": 0.5, "bevel": 0.006})
     base = builders.material({"color": [0.2, 0.195, 0.18], "rough": 0.7, "noise": 0.7, "grime": 1.1, "streaks": 0.5, "silt": 0.8, "bevel": 0.008})
@@ -301,7 +302,7 @@ def monument(root, p, w, h, d):
     import street
     bronze = builders.material({"color": [0.16, 0.13, 0.07], "rough": 0.4, "metal": 0.9, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
     street.text(root, p.get("name", ""), (0, y + die * 0.62, w / 2 + 0.002), p.get("letters", 0.19), bronze, "DejaVuSerif-Bold.ttf", 0.014)
-    place(root, p.get("figure", "statue_scholar"), at=(0, top, 0), yaw=p.get("turn", 175), scale=p.get("scale", 1.0))
+    place(root, p.get("figure", "statue_scholar"), at=(0, top - p.get("sink", 0.0), 0), yaw=p.get("turn", 175), scale=p.get("scale", 1.0))
 
 
 def bistro(root, p, w, h, d):

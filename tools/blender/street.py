@@ -106,6 +106,22 @@ class Acc:
         self.v += [p0, p1, p2, p3]
         self.f.append((n, n + 1, n + 2, n + 3))
 
+    def leaf(self, stalk, s, yaw, lift, fold):
+        """One dead leaf off its stalk: `s` half its width, `lift` from hanging straight down (radians), its halves
+        folded up along the rib."""
+        out, side = (math.cos(yaw), math.sin(yaw)), (-math.sin(yaw), math.cos(yaw))
+        cl, sl = math.cos(lift), math.sin(lift)
+
+        def at(along, across):                       # (the halves rise off the rib, toward the light)
+            up = abs(across) * math.sin(fold)
+            a, b = along * sl + up * cl, -along * cl + up * sl
+            w = across * math.cos(fold)
+            return (stalk[0] + out[0] * a + side[0] * w, stalk[1] + b, stalk[2] + out[1] * a + side[1] * w)
+
+        n = len(self.v)
+        self.v += [at(0, 0), at(s * 2.3, 0)] + [at(s * q, g * s * k) for g in (1, -1) for q, k in ((0.3, 0.6), (0.95, 0.95), (1.7, 0.5))]
+        self.f += [(n, n + 2, n + 3, n + 4, n + 1), (n, n + 1, n + 7, n + 6, n + 5)]
+
     def box(self, lo, hi):
         """An axis-aligned box from its min to its max corner (a shop's thousand packets: one mesh)."""
         (x0, y0, z0), (x1, y1, z1) = lo, hi
@@ -1005,16 +1021,12 @@ def plane_tree(root, p, w, h, d):
         one_skin(ob, bones)
     wood.build("tree", bark, root)
     twigs.build("twigs", M({"color": [0.03, 0.026, 0.022], "rough": 0.8, "noise": 0.2}), root)
-    if p.get("leaves"):   # small cards near the tips, autumn colours, lit through
+    if p.get("leaves"):   # October's last, hanging by their stalks: a blade each, folded along its rib
         lv = Acc()
         for tip in tips:
             for _ in range(int(p["leaves"])):
                 c = [tip[i] + rng.uniform(-0.6, 0.6) for i in range(3)]
-                s = rng.uniform(0.05, 0.08)
-                a = rng.uniform(0, math.pi)
-                dx, dz = math.cos(a) * s, math.sin(a) * s
-                lv.quad((c[0] - dx, c[1] - s * 0.5, c[2] - dz), (c[0] + dx, c[1] - s * 0.5, c[2] + dz),
-                        (c[0] + dx, c[1] + s * 0.5, c[2] + dz), (c[0] - dx, c[1] + s * 0.5, c[2] - dz))
+                lv.leaf(c, rng.uniform(0.05, 0.08), rng.uniform(0, 2 * math.pi), rng.uniform(-0.2, 1.1), rng.uniform(0.15, 0.7))
         lv.build("leaves", M({"color": p.get("leaf_color", [0.42, 0.3, 0.06]), "rough": 0.7, "noise": 0.5, "noise_scale": 3.0}), root, smooth=False)
     kit.lathe(root, "tree_pit", [(0.0, 0.0), (0.6, 0.0), (0.6, 0.006), (0.0, 0.006)], M({"color": [0.02, 0.018, 0.015], "rough": 1.0}), segments=4)
 

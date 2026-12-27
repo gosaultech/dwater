@@ -26,7 +26,8 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
 # whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
 # maker's name, both as fractions (left, top, right, bottom); "mow": it was scanned on its grass, so what's green
-# near the ground goes, and everything lower than this (m)
+# near the ground goes, and everything lower than this (m); "weld": the scan came cut in pieces: sew it up before
+# thinning, or it cracks along the cuts; "beret": a painter's velvet cap on his head
 THINGS = {
     "wreck_blue": dict(key="wreck_blue", length=3.75, keep=420000, flip=True),
     "wreck_wagon": dict(key="wreck_pair", length=4.2, keep=320000, side=1),
@@ -44,6 +45,8 @@ THINGS = {
     "hurricane_lamp": dict(key="hurricane_lamp", length=0.2, keep=30000, pca=False, px=1024),
     "truck_cargo": dict(key="truck_cargo", length=6.7, keep=520000, px=4096, mow=0.11),
     "statue_scholar": dict(key="statue_scholar", length=1.25, keep=160000, pca=False),
+    "statue_painter": dict(key="statue_painter", length=1.6, keep=190000, pca=False, px=2048, weld=True, beret=True),
+    "showcar": dict(key="showcar", length=5.3, keep=520000, px=1024),
     "bistro_chair": dict(key="bistro_chair", length=0.475, keep=17000, pca=False, px=1024),
     "patio_heater": dict(key="patio_heater", length=0.483, keep=60000, pca=False, px=1024, drop=("italia_logo", "architecture_logo")),
     "life_vest": dict(key="life_vest", length=0.454, keep=21000, pca=False, px=1024, patch=("basecolor", (0.115, 0.21, 0.23, 0.25), (0.125, 0.145, 0.24, 0.205))),
@@ -97,6 +100,46 @@ def mow(ob, low, name):
     print(f"[hero] {name}: mowed {len(off)} faces off")
 
 
+def beret(ob):
+    """A velvet cap for a bronze painter who faces -y: a band round the brow, a wide soft crown fallen to his right.
+    It takes the bronze of one spot on the coat, so it has weathered with the rest of him."""
+    V = coords(ob.data)
+    top = V[:, 2].max()
+    head = V[V[:, 2] > top - 0.3 * (top / 2.76)]
+    lo, hi = np.quantile(head, 0.02, 0), np.quantile(head, 0.98, 0)
+    c, rx, ry = (lo + hi) / 2, (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2
+    h = top - 0.085                                    # (the brow, under the curls)
+    rings = [(1.0, -0.02), (1.05, 0.0), (1.06, 0.022), (1.03, 0.034), (1.3, 0.045), (1.56, 0.068), (1.62, 0.092), (1.5, 0.12), (1.15, 0.142), (0.6, 0.152), (0.0, 0.15)]
+    n, vs, fs = 72, [], []
+    for i, (r, z) in enumerate(rings):
+        soft = max(0.0, min(1.0, (r - 1.06) / 0.4)) if i > 3 else 0.0
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            x, y = math.cos(a), math.sin(a)
+            fold = 1 + soft * (0.035 * math.sin(7 * a + 0.6) + 0.02 * math.sin(13 * a + i * 0.5))
+            lean = 1 + 0.2 * soft * max(0.0, -x)
+            vs.append((c[0] + rx * r * fold * lean * x - 0.02 * (i > 3), c[1] + ry * r * fold * y, h + z - soft * 0.055 * max(0.0, -x) ** 1.5 - 0.018 * y * (i <= 3) + 0.012 * soft * math.sin(5 * a + 2)))
+    for i in range(len(rings) - 1):
+        fs += [(i * n + k, i * n + (k + 1) % n, (i + 1) * n + (k + 1) % n, (i + 1) * n + k) for k in range(n)]
+    me = bpy.data.meshes.new("beret")
+    me.from_pydata(vs, [], fs)
+    me.polygons.foreach_set("use_smooth", [True] * len(fs))
+    uv0 = ob.data.uv_layers.active
+    uv = me.uv_layers.new(name=uv0.name)
+    k = int(np.argmin(np.abs(V[[p.vertices[0] for p in ob.data.polygons], 2] - top * 0.62)))   # a face at his chest
+    spot = uv0.data[ob.data.polygons[k].loop_start].uv
+    for d in uv.data:
+        d.uv = spot
+    me.materials.append(ob.data.materials[0])
+    cap = bpy.data.objects.new("beret", me)
+    bpy.context.scene.collection.objects.link(cap)
+    bpy.ops.object.select_all(action="DESELECT")
+    cap.select_set(True)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+
+
 def slim(name):
     t = dict(flip=False, side=0, pca=True, **{}) | THINGS[name]
     t0 = time.time()
@@ -139,6 +182,21 @@ def slim(name):
     lo, hi = np.quantile(Q, 0.0005, 0), np.quantile(Q, 0.9995, 0)
     k = t["length"] / (hi[0] - lo[0]) if t["length"] else 1.0
     M = Matrix.Scale(k, 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])) @ R
+    if t.get("weld"):
+        import bmesh
+        bpy.ops.object.select_all(action="DESELECT")
+        for o in ms:
+            o.select_set(True)
+        bpy.context.view_layer.objects.active = ms[0]
+        bpy.ops.object.join()
+        ms = [bpy.context.view_layer.objects.active]
+        bm = bmesh.new()
+        bm.from_mesh(ms[0].data)
+        before = len(bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=float(np.ptp(P, 0).max()) * 2e-6)
+        bm.to_mesh(ms[0].data)
+        print(f"[hero] {name}: sewed {before} points into {len(bm.verts)}")
+        bm.free()
     for o in ms:
         o.data.transform(M)
         share = t["keep"] / faces
@@ -160,6 +218,8 @@ def slim(name):
     ob.name = ob.data.name = name      # (only now: a leftover of the same name would make it "name.001")
     if t.get("mow"):
         mow(ob, t["mow"], name)
+    if t.get("beret"):
+        beret(ob)
     if t.get("strip"):   # the maker's star and name: small bright things of a given material, near a given place
         import bmesh
         bm = bmesh.new()

@@ -109,7 +109,7 @@ def rembrandtplein(s):
         {"type": "sandbags", "pos": [23.4, 0, 2.7], "yaw": 88, "size": [5.6, 0.95, 0.45]}, {"type": "sandbags", "pos": [24.0, 0, 2.4], "yaw": 92, "size": [4.6, 0.6, 0.45]},
         {"type": "bike", "pos": [22.3, -0.02, 1.4], "yaw": 62, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [22.6, 0.02, 3.6], "yaw": 100, "size": [1.8, 1.1, 0.5]}, loose("bike", [22.0, 0.05, 2.6], [1.8, 1.1, 0.5], 80, roll=70),
         # ── the painter ──
-        {"type": "monument", "pos": [30.0, 0.0, 26.0], "yaw": 0, "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "turn": 0, "letters": 0.17},
+        {"type": "monument", "pos": [30.0, 0.0, 26.0], "yaw": 0, "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17},
         # ── the queue: two lanes of barriers to the front door of the tram, and what people were told to leave ──
         hek(24.0, 17.2, 90), hek(24.0, 24.8, 90, down=[2]), hek(23.2, 28.7, 4, 2.5), hek(28.4, 17.6, 90, down=[1], ribbon=-3.2),
         bag(25.6, 14.6, 20), bag(27.2, 15.9, 104), bag(25.5, 17.6, 250, 1.0, roll=90), bag(27.0, 19.0, 40), bag(25.4, 20.4, 300),
