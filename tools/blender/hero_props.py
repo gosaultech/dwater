@@ -320,6 +320,8 @@ def bistro(root, p, w, h, d):
             fill = tall * r.uniform(0.15, 0.6)
             kit.lathe(root, "beer", [(0.0, 0.009), (0.0245, 0.009), (0.0245 + 0.008 * fill / tall, fill), (0.0, fill)], builders.material({"color": [0.35, 0.16, 0.02], "rough": 0.06, "bevel": 0.0}), (x, top, z), 24)
         x, z = R * 0.2, -R * 0.12
+        if p.get("bare"):
+            return
         kit.lathe(root, "jar", [(0.036, 0.0), (0.04, 0.02), (0.04, 0.085), (0.037, 0.085), (0.035, 0.01), (0.0, 0.01)], glass, (x, top, z), 24)
         kit.lathe(root, "candle", [(0.0, 0.01), (0.03, 0.01), (0.03, 0.045), (0.0, 0.043)], builders.material({"color": [0.55, 0.48, 0.36], "rough": 0.5, "bevel": 0.0}), (x, top, z), 20)
         if p.get("lit"):
@@ -338,6 +340,28 @@ def bistro(root, p, w, h, d):
             place(root, "bistro_chair", at=(x * 1.35, 0.2, z * 1.35), yaw=r.uniform(0, 360), roll=r.choice((-1, 1)) * r.uniform(86, 94), pitch=r.uniform(-8, 8))
         else:
             place(root, "bistro_chair", at=(x, 0.0, z), yaw=face)
+
+
+def jam(root, p, w, h, d):
+    """What a current makes of a terrace: chairs and tables driven into a heap against whatever stopped them, legs
+    through each other, boards and a parasol's pole in it. w by d on the ground, h high in the middle."""
+    r = random.Random(p.get("seed", 5))
+    mound = lambda x, z: h * max(0.0, 1 - (2 * x / w) ** 2) * max(0.0, 1 - (2 * z / d) ** 2)
+    for i in range(p.get("tables", 2)):
+        x, z = r.uniform(-0.3, 0.3) * w, r.uniform(-0.3, 0.3) * d
+        e = builders.empty_at("tafel", (0, 0, 0), 0)
+        e.parent, e.location = root, builders.g2b((x, 0.3 + mound(x, z) * r.uniform(0.1, 0.5), z))
+        e.rotation_euler = (math.radians(r.choice((-1, 1)) * r.uniform(62, 104)), math.radians(r.uniform(-25, 25)), r.uniform(0, 6.28))
+        bistro(e, {"pos": [x, i, z], "chairs": 0, "glasses": 0, "bare": True}, 0.7, 0.75, 0.7)
+    for i in range(p.get("chairs", 11)):
+        x, z = max(-0.5, min(0.5, r.gauss(0, 0.22))) * w, max(-0.5, min(0.5, r.gauss(0, 0.22))) * d
+        place(root, "bistro_chair", at=(x, mound(x, z) * r.uniform(0.15, 0.85), z), yaw=r.uniform(0, 360), roll=r.choice((-1, 1)) * r.uniform(35, 165), pitch=r.uniform(-50, 50))
+    wood = builders.material({"ph": "wood_planks_grey", "tint": [0.3, 0.26, 0.22], "scale": 1.0, "wet": 0.8, "silt": 0.8, "bevel": 0.002})
+    for i in range(p.get("boards", 7)):
+        x, z, a = r.uniform(-0.45, 0.45) * w, r.uniform(-0.45, 0.45) * d, r.uniform(0, 180)
+        ob = kit.soft(root, "plank", (0, 0, 0), (r.uniform(0.8, 2.3), 0.024, r.uniform(0.09, 0.19)), wood, 0.003, 2)
+        ob.location = builders.g2b((x, 0.06 + mound(x, z) * r.uniform(0.4, 1.0), z))
+        ob.rotation_euler = (math.radians(r.gauss(0, 14)), math.radians(r.gauss(0, 24)), math.radians(a))
 
 
 def pieces(name, words=None):
@@ -480,5 +504,5 @@ def castpaint(n, out, k):
 import manor_mats  # noqa: E402
 manor_mats.RECIPES["castpaint"] = castpaint
 manor_mats.WEAR["castpaint"] = {"bevel": 0.0, "silt": 0.06, "grime": 0.9, "streaks": 0.3, "rust": 0.0, "crust": 0.22}
-PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower, "monument": monument, "bistro": bistro}
+PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower, "monument": monument, "bistro": bistro, "jam": jam}
 kit.PROPS.update(PROPS)
