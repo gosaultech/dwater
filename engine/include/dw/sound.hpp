@@ -85,30 +85,38 @@ Space space_of(float w, float d, float h, bool hard, bool under, bool sky);
 Floor floor_of(std::string_view footsteps, bool sky);
 
 // ── A foot meeting the floor ─────────────────────────────────────────────────────
-// Fed the ankle's height above the floor every frame; says when the foot lands, and how hard. It
-// watches the animation itself, so whatever he does (walks, limps, hops aside, comes down off a kick)
-// the sound is on the foot.
+// Fed where the ankle is every frame; says when the foot comes down. Not by its height: a foot swings
+// forward within a finger's breadth of the floor for half its way. It's down when it stops: it flies at
+// two or three times his own speed, and the moment the heel takes the ground it brakes. It watches the
+// animation itself, so whatever he does (walks, limps, hops aside, comes down off a kick) the sound is on
+// the foot; and a Drowned's dragged foot, which never leaves the floor, is heard when it's hauled to rest.
 struct Foot {
-    static constexpr float UP = 0.055f;     // m above where it stands: it has left the floor
-    static constexpr float DOWN = 0.026f;   // m: and it's back (the heel is down a frame or two before the ankle is)
-    float rest = -1;                        // the ankle's height standing
-    float last = 0, top = 0;
-    bool air = false;
-    // True on the frame it lands; `fall` is how fast it was coming down (m/s).
-    bool update(float height, float dt, float& fall) {
-        fall = dt > 0 ? std::max(0.0f, (last - height) / dt) : 0.0f;
-        last = height;
-        if (rest < 0) { rest = height; return false; }
-        const float h = height - rest;
-        if (h < 0) rest = height;           // (it learns where the floor is)
-        else rest += std::min(h, 0.02f) * std::min(1.0f, dt * 0.05f);
-        if (!air) { if (h > UP) { air = true; top = h; } return false; }
-        top = std::max(top, h);
-        if (h > DOWN) return false;
-        air = false;
+    static constexpr float SWING = 0.7f;    // m/s: it's on its way
+    static constexpr float BRAKE = 0.24f;   // of the fastest it went: the heel is down
+    static constexpr float STILL = 0.55f;   // m/s: it has settled; only now can it leave again
+    static constexpr float NEAR = 0.07f;    // m above where it stands: not while it's still in the air
+    static constexpr float JUMP = 14.0f;    // m/s: nobody's foot; he's been put somewhere else
+    float x = 0, z = 0, rest = 0, top = 0;
+    bool known = false, swinging = false, settled = true;
+    bool update(float ax, float ay, float az, float dt) {
+        if (!known) { known = true; x = ax; z = az; rest = ay; return false; }
+        if (dt <= 0) return false;
+        const float v = std::hypot(ax - x, az - z) / dt;
+        x = ax;
+        z = az;
+        if (v > JUMP) { swinging = false; return false; }
+        rest = std::min(rest + dt * 0.01f, ay);   // (it learns where the floor is)
+        if (!swinging) {
+            settled = settled || v < STILL;
+            if (settled && v > SWING) { swinging = true; top = v; }
+            return false;
+        }
+        top = std::max(top, v);
+        if (v > std::max(top * BRAKE, 0.3f) || ay > rest + NEAR) return false;
+        swinging = settled = false;
         return true;
     }
-    void forget() { rest = -1; air = false; }
+    void forget() { known = swinging = false; settled = true; }
 };
 
 // A body going down: its chest, falling past knee height. Once a fall.

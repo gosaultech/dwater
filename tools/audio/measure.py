@@ -58,6 +58,18 @@ def numbers(x, sr=dsp.SR) -> dict:
             "dc": float(np.mean(m)), "clipped": int((a >= 0.9999).sum())}
 
 
+def on_a_phone(x, sr=dsp.SR, cut=200.0):
+    """What a phone's little speaker leaves of a sound: nothing much under `cut` Hz."""
+    return signal.sosfilt(signal.butter(4, cut, "high", fs=sr, output="sos"), x, axis=0)
+
+
+def weight(x, sr=dsp.SR) -> dict:
+    """Does it still weigh something on small speakers? lost: loudness gone with the bottom (LU); chest: how much of
+    what's left sits in 150-600 Hz, where the ear hears the note that's missing below (0..1)."""
+    p = on_a_phone(x, sr)
+    return {"lost": float(dsp.loudness(x) - dsp.loudness(p)), "chest": share(mono(p), sr, 150, 600)}
+
+
 def line(name, n):
     return (f"{name:26s} {n['sec']:5.2f}s atk {n['attack']:6.2f}ms t10/20/40 {n['t10']:5.0f}/{n['t20']:5.0f}/{n['t40']:5.0f} pk {n['peak']:6.1f} lufs {n['lufs']:6.1f} crest {n['crest']:5.1f} "
             f"centroid {n['c0']:5.0f}>{n['c20']:5.0f}>{n['c100']:5.0f} low/mid/high {n['low']:.2f}/{n['mid']:.2f}/{n['high']:.2f}")

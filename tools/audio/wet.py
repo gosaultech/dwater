@@ -99,7 +99,7 @@ def thud(r, sec, f0=150, f1=58, decay=0.055, k=1.0):
     y = np.sin(2 * np.pi * np.cumsum(f) / dsp.SR) * ad(sec, 0.0012, decay * 0.62, 0.004) * 0.55
     y += norm(bp(white(r, sec), 65, 240)) * ad(sec, 0.0010, decay * 0.6) * 0.42      # (a sack, not a drum: more thud than note)
     y += norm(bp(white(r, sec), 200, 750)) * ad(sec, 0.0006, decay * 0.32) * 0.40
-    return drive(y * k, 1.8)
+    return dsp.heft(drive(y * k, 1.8), 0.50)
 
 
 def bone(r, sec, at=0.0, n=6, over=0.035, lo=900, hi=5600, d=0.006):

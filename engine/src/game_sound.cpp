@@ -1,6 +1,6 @@
 // damned_waters/engine/src/game_sound.cpp
 // Purpose: what the game does with sound each frame, read off the bodies themselves so it lands where
-// the eye sees it: a boot's sound when the ankle comes down, a body's when its chest meets the floor, a
+// the eye sees it: a boot's sound when the foot comes to rest, a body's when its chest meets the floor, a
 // casing's when it bounces; the Drowned's voices (one throat each, muffled through walls and shut
 // doors); his breath; the trigger's slack and its click coming back. The recipes and levels are in
 // sound.cpp's table; the mixing in mixer.cpp.
@@ -84,13 +84,13 @@ void Game::foley(float dt) {
     const bool dead = pmode_ == PMode::Dead;
     since_step_ += dt;
     for (int k = 0; k < 2; ++k) {
-        float fall = 0;
-        if (!feet_[k].update(hero_.joint(k ? J_ANK_R : J_ANK_L).y, dt, fall) || dead) continue;
+        const Vector3 a = hero_.joint(k ? J_ANK_R : J_ANK_L);
+        if (!feet_[k].update(a.x, a.y, a.z, dt) || dead) continue;
         if (since_step_ < TOGETHER) continue;
         since_step_ = 0;
         const bool landing = pmode_ == PMode::Dodge, run = player_.speed > 2.6f || landing;
         const float ease = run ? 1.0f : std::clamp(0.35f + (player_.speed - SNEAK_SPEED) / (WALK_SPEED - SNEAK_SPEED) * 0.65f, 0.35f, 1.0f);   // a sneak is placed, not dropped
-        sfx_.play(run ? "step_run" : "step_walk", ease * (0.9f + 0.1f * std::min(fall, 1.5f)));
+        sfx_.play(run ? "step_run" : "step_walk", ease);
         if (spec_.film >= 0 || spec_.rain) sfx_.play("step_film", run ? 1.4f : ease);
     }
     if (his_fall_.update(hero_.joint(J_CHEST).y, dead)) sfx_.play("player_fall");
@@ -138,8 +138,7 @@ void Game::foley(float dt) {
         }
         for (int k = 0; k < 2; ++k) {
             const Vector3 a = e.body.joint(k ? J_ANK_R : J_ANK_L);
-            float fall = 0;
-            if (!e.feet[k].update(a.y, dt, fall) || e.a.speed < 0.05f) continue;
+            if (!e.feet[k].update(a.x, a.y, a.z, dt) || e.a.speed < 0.05f) continue;
             const snd::How h = whose(0, e.muffle, e.variant);
             sfx_.play_at("drowned_step", a, 0.75f + 0.25f * std::min(1.0f, e.a.speed), h);
             if (frand() < 0.7f) sfx_.play_at("drowned_move", chest, 1.0f, h);   // what lives in it shifts with every step

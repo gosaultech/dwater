@@ -244,6 +244,19 @@ def drive(x, k):
     return np.tanh(np.asarray(x) * k) / np.tanh(k)
 
 
+def heft(x, k=0.5, cut=150.0):
+    """The overtones of its own bottom end, 150 to 650 Hz, laid in with it. A phone can't move the air for 50 Hz;
+    but give the ear the third, fourth and fifth of a note and it hears the note. (k: how loud beside the bottom itself)"""
+    x = np.asarray(x, float)
+    low = lp(x, cut, 4)
+    top = np.max(np.abs(low)) + 1e-12
+    e = np.minimum(follow(low, 0.002, 0.03) / top * 1.3, 1.0)
+    u = low / top / np.maximum(e, 0.05)                       # (as hard at the end as at the start: it dies with the note)
+    rich = bp(np.tanh(3.2 * u) + 0.6 * np.abs(u), 150, 650, 2) * e
+    ref = np.sqrt(np.mean(np.sort(low ** 2)[-max(1, len(x) // 3):]))
+    return x + norm(rich) * ref * k
+
+
 @njit(cache=True)
 def _follow(x, a, b):
     y = np.empty_like(x)

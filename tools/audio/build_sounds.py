@@ -3,10 +3,10 @@
 # 16 bit; mono, but for the tails of shots and the ambience). The recipes are by family: guns.py, wet.py
 # (flesh, water, cloth), drowned.py, him.py, house.py; prototype.py has the Godot demo's. Each sound says how many takes it has and how loud
 # it is; here it's brought to that, its DC and any rumble under hearing taken out, its peaks held under -1 dBFS,
-# and written. Real recordings go in as layers where a recipe asks for one (recorded.py, sounds.json).
+# and written. Real recordings go in as layers wherever the ledger (sounds.json) says, or a recipe asks (recorded.py).
 #   python3 tools/audio/build_sounds.py                    everything (a few minutes; needs numpy, scipy, numba)
 #   python3 tools/audio/build_sounds.py --only pistol_,brass   just the names starting so
-#   python3 tools/audio/build_sounds.py --list
+#   python3 tools/audio/build_sounds.py --list | --credits      (what there is; docs/sound_credits.md from the ledger)
 from __future__ import annotations
 
 import argparse
@@ -75,7 +75,9 @@ def finish(x: np.ndarray, lufs: float, loop: bool = False) -> np.ndarray:
     else:
         x = x - x.mean(axis=0)
     raw = x * dsp.db(np.clip(lufs - dsp.loudness(x), -80, 60))
-    for _ in range(3):          # (holding the peaks takes a little off: given back)
+    for _ in range(3):          # (holding the peaks takes a little off, and leans it over: both put right)
+        if not loop:
+            x = dsp.fade(dsp.hp(x, 24, 1), 0, min(0.004, len(x) / dsp.SR / 4))
         x = hold(x * dsp.db(np.clip(lufs - dsp.loudness(x), -80, 60)))
     global squeezed
     squeezed = max(0.0, 20 * np.log10(np.max(np.abs(raw)) / CEILING + 1e-9))   # dB it stood over the ceiling
@@ -87,7 +89,11 @@ def main() -> None:
     p.add_argument("--only", default="")
     p.add_argument("--out", default=str(OUT))
     p.add_argument("--list", action="store_true")
+    p.add_argument("--credits", action="store_true")
     a = p.parse_args()
+    if a.credits:
+        (OUT.parents[2] / "docs" / "sound_credits.md").write_text(recorded.credits())
+        return
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     all_ = recipes()
@@ -103,7 +109,7 @@ def main() -> None:
         for k in range(takes):
             stem = name if takes == 1 else f"{name}_{k + 1}"
             recorded.building = name
-            x = finish(make(dsp.rng_for(stem), k), lufs, loop)
+            x = finish(recorded.with_recordings(name, k, lambda: make(dsp.rng_for(stem), k)), lufs, loop)
             most = max(most, squeezed)
             dsp.write_wav(out / f"{stem}.wav", x)
             (out / f"{stem}.wav.import").write_text(IMPORT.format(name=stem, loop=2 if loop else 0))

@@ -83,7 +83,7 @@ def thump(r, big):
     f = (f0 + f1 * np.exp(-t / fall)) * r.uniform(0.95, 1.05)
     s = np.sin(2 * np.pi * np.cumsum(f) / dsp.SR) * ad(sec, 0.0014, 0.115 if big else 0.062, 0.012)
     s += lp(white(r, sec), 95) * ad(sec, 0.004, 0.10 if big else 0.05) * 2.0
-    return fade(lp(drive(s, 2.0), 420), 0, 0.08)
+    return fade(dsp.heft(lp(drive(s, 2.0), 420), 0.60), 0, 0.08)
 
 
 # What the space gives back: seconds for each band to die, the first echoes, how long it's worth keeping.

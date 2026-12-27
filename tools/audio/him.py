@@ -34,7 +34,7 @@ def weight(r, sec, at, k, heavy):
     f = (46 if heavy else 54) + (66 if heavy else 52) * np.exp(-since / 0.012)
     y = np.sin(2 * np.pi * np.cumsum(f * on) / dsp.SR) * on * (1 - np.exp(-since / 0.0018)) * np.exp(-since / (0.021 if heavy else 0.015)) * 0.8
     y += norm(bp(white(r, sec), 60, 260, 1)) * on * np.exp(-since / (0.022 if heavy else 0.015)) * 0.5      # (two swings and it's gone: a man, not a drum)
-    return drive(y, 1.6) * k
+    return dsp.heft(drive(y, 1.6), 0.60) * k
 
 
 def sole(r, sec, at, k, hard):

@@ -17,6 +17,9 @@ set(GLFW_BUILD_WAYLAND OFF CACHE BOOL "" FORCE)
 FetchContent_Declare(raylib GIT_REPOSITORY https://github.com/raysan5/raylib.git GIT_TAG 5.5 GIT_SHALLOW TRUE)
 FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.11.3/json.tar.xz)
 FetchContent_MakeAvailable(raylib json)
+# Sound: 5 ms at a time from the card, three of those in hand (miniaudio's own: 10 ms, three times over), so a
+# trigger is heard about 15 ms sooner. The mixer needs well under a tenth of that time (dw_mixdown says how much).
+target_compile_definitions(raylib PRIVATE MA_DEFAULT_PERIOD_SIZE_IN_MILLISECONDS_LOW_LATENCY=5 MA_DEFAULT_PERIODS=3)
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)   # the paintings: a fifth of a PNG's size, and quicker to open
 
 find_package(SQLite3 QUIET)
@@ -59,7 +62,7 @@ if(DW_BUILD_TESTS)
         FetchContent_MakeAvailable(googletest)
     endif()
     add_executable(dw_tests tests/test_core.cpp tests/test_character_file.cpp tests/test_combat.cpp tests/test_controls.cpp tests/test_mesh_builder.cpp tests/test_guns.cpp
-                            tests/test_two_bone.cpp tests/test_grips.cpp tests/test_reload.cpp tests/test_clearance.cpp tests/test_status.cpp tests/test_world_map.cpp tests/test_death.cpp tests/test_title.cpp tests/test_house.cpp tests/test_doors.cpp tests/test_ready.cpp tests/test_rain.cpp tests/test_streaming.cpp tests/test_mocap.cpp tests/test_framing.cpp tests/test_fxlive.cpp tests/test_pose.cpp tests/test_strand_tube.cpp tests/test_loc_style.cpp tests/test_props.cpp src/mesh_builder.cpp src/cast_guns.cpp)
+                            tests/test_two_bone.cpp tests/test_grips.cpp tests/test_reload.cpp tests/test_clearance.cpp tests/test_status.cpp tests/test_world_map.cpp tests/test_death.cpp tests/test_title.cpp tests/test_house.cpp tests/test_doors.cpp tests/test_ready.cpp tests/test_rain.cpp tests/test_streaming.cpp tests/test_mocap.cpp tests/test_framing.cpp tests/test_fxlive.cpp tests/test_pose.cpp tests/test_strand_tube.cpp tests/test_loc_style.cpp tests/test_props.cpp tests/test_mixer.cpp tests/test_sound.cpp src/mesh_builder.cpp src/cast_guns.cpp)
     target_link_libraries(dw_tests PRIVATE dw_core GTest::gtest_main)
     enable_testing()
     add_test(NAME dw_tests COMMAND dw_tests)

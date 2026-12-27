@@ -43,7 +43,10 @@ def speak(r, who, sec, push, pitch=1.0, a="uh", b="aah", open_=0.4, water=1.0, q
     y = squash(y, -24, 2.6, 0.004, 0.09)
     y = drive(dsp.unit(y), w["grit"] * grit)
     y = dsp.peak(dsp.hp(y, 58), 420, 5.0, 0.6)
-    return lp(dsp.shelf(y, 1900 if who != "eel" else 2600, -9), 7500, 1)
+    y = lp(dsp.shelf(y, 1900 if who != "eel" else 2600, -9), 7500, 1)
+    if who == "pieter":          # a barrel of a chest under it, with its overtones so a phone has them too
+        return dsp.heft(dsp.shelf(y, 170, 10, high=False), 0.35, 130)
+    return dsp.hp(y, 125) if who == "eel" else dsp.shelf(y, 150, -6, high=False)       # (his is all gravel, no cellar)
 
 
 def idle(who):

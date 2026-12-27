@@ -18,7 +18,7 @@ def panel(r, sec, at, k, lo=58, hi=900, d=0.050):
     """A big old door, struck: the leaf, the panels loose in their grooves, the frame it hangs in."""
     f, dd, a = body(r, 16, lo, hi, d, d * 0.28, -0.5)
     x = tap(sec, 0.0035, at) + tap(sec, 0.0011, at + 0.001, 0.4)
-    return unit(modes(x, f, dd, a)) * k
+    return unit(dsp.heft(modes(x, f, dd, a), 0.45)) * k
 
 
 def door_latch(r, k):
