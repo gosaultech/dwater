@@ -315,10 +315,10 @@ def herengracht(s):
     for g in o["ground"]:
         if g["name"] == "road":   # level with where the game stands him
             g.update(y=-0.016, swell=0.014, material={"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0})
-    s["manor"] = {"water": WATER, "water_box": [[-80.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    s["manor"] = {"water": WATER, "water_box": [[-80.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.24, 0.25, 0.22], "ripple": 0.1, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
     # every front near a lens built to be looked at (tools/blender/gevel.py)
     house["fine"] = {"stone": True, "arch": "flat", "pipe": ["l"], "drawn": 0.75, "broken": 0.2, "door": [0.012, 0.02, 0.018]}
-    front[3.45]["fine"] = {"arch": "segment", "pipe": ["l"], "ivy": [5.2, 7.6, 9.5], "sheets": [{"u": 4.6, "v": 7.15, "text": "HELP|4 PERS."}], "drawn": 0.6, "broken": 0.35, "pipe_gone": 2}
+    front[3.45]["fine"] = {"arch": "segment", "pipe": ["l"], "ivy": [0.3, 3.4, 9.5], "sheets": [{"u": 7.6, "v": 7.1, "text": "HELP|4 PERS."}], "drawn": 0.6, "broken": 0.3, "pipe_gone": 2, "lit": {"4": ["warm_bar", 0.55]}}
     front[-6.0]["fine"] = {"stone": True, "arch": "flat", "pipe": ["r"], "drawn": 0.4, "broken": 0.5, "pipe_gone": 1}
     front[22.45]["fine"] = {"arch": "segment", "pipe": ["r"], "drawn": 0.7, "broken": 0.2}
     front[30.05]["fine"] = {"stone": True, "arch": "flat", "pipe": ["r"], "drawn": 0.7, "broken": 0.25, "ivy": [0.3, 1.6, 6.5]}
@@ -327,8 +327,8 @@ def herengracht(s):
     front[30.05].update(brick="dark_brick_wall", tint=[0.7, 0.64, 0.58])
     front[37.95].update(brick="red_brick_03", tint=[0.5, 0.45, 0.43])
     front[-6.0].update(brick="red_brick_03", tint=[0.54, 0.49, 0.46])
-    front[22.45]["shop"].update(awning_fallen=1.35, glow=0.42)
-    front[22.45]["shop"].update(awning=[[0.16, 0.03, 0.025], [0.34, 0.31, 0.25]], frame=[0.012, 0.024, 0.018], sign=[0.75, 0.6, 0.38], sign_strength=0.8)
+    front[22.45]["shop"].update(awning_fallen=0.8, glow=0.95)
+    front[22.45]["shop"].update(awning=[[0.09, 0.018, 0.015], [0.19, 0.17, 0.13]], frame=[0.012, 0.024, 0.018], sign=[0.75, 0.6, 0.38], sign_strength=0.8)
     gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01", "ph:standing_chalkboard_01", "ph:planter_box_01"}
     s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat", "heater", "luggage") and p.get("model") not in gone
                   and not (p["type"] == "bollard" and (p["pos"][0] in (8.8, 10.4) or 32.0 < p["pos"][0] < 40.0))]
