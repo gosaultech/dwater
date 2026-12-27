@@ -18,6 +18,7 @@ struct InputFrame {
     Vector2 look{};                          // right stick: x right, y up; where it's held, 0..1
     Vector2 mouse{};                         // mouse movement this frame (pixels)
     float wheel = 0;                         // mouse wheel this frame
+    float trigger = 0;                       // how far the pad's fire trigger is pulled, 0..1 (0 if fire is a button)
     bool down[ACT_COUNT]{}, pressed[ACT_COUNT]{};
     bool pad = false;                        // the controller is what's being played with right now
     int nav_x = 0, nav_y = 0;                // menus: -1/+1 on the frame a direction is pushed (repeats while held)

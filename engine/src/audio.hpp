@@ -1,40 +1,52 @@
 // damned_waters/engine/src/audio.hpp
-// Purpose: every sound in the game, the C++ counterpart of the Godot demo's AudioDirector.
-//  * Each WAV in game/assets/audio is loaded once at start: playing a sound never touches disk.
-//  * Each sound gets a few voices (raylib sound aliases), so four quick shots don't cut each
-//    other off; a little random pitch keeps repeats from sounding machine-made.
-//  * Positional one-shots: louder when close, panned left or right of the listener.
-//  * The room's ambience loops underneath.
-// If there is no audio device (a headless test run), everything quietly does nothing.
+// Purpose: the game's sound, plugged into the sound card. The recordings, the table of events and the
+// mixing are in dw/sound.hpp and dw/mixer.hpp (pure, tested); this opens the device and lets it pull
+// the mix, a few milliseconds at a time, straight out of memory. Without a device (a headless run)
+// everything quietly does nothing.
+// DW_SOUND_LOG=<file>: everything asked for, frame by frame, device or no device, as a script the
+// mixdown tool (mixdown.cpp) turns back into a WAV: to check that a sound is on its frame, or to hear
+// a playthrough that ran on a machine with no sound card.
 #ifndef DW_AUDIO_HPP
 #define DW_AUDIO_HPP
 #include <raylib.h>
-#include <map>
+#include <cstdio>
 #include <string>
-#include <vector>
+#include <string_view>
+
+#include "dw/sound.hpp"
 
 namespace dw {
 
 class SoundBank {
 public:
-    bool init(const std::string& dir);   // loads every .wav in dir; false if there's no audio device
+    bool init(const std::string& dir);   // every recording in dir, into memory; false if there's no audio device
     void shutdown();
-    // Play by name (the file's stem). volume 0..1; pitch_jitter: +- fraction.
-    void play(const std::string& name, float volume = 1.0f, float pitch_jitter = 0.0f);
-    // Play from a point in the room, heard by a listener at `ear` whose right-hand side is `right`.
-    void play_at(const std::string& name, Vector3 at, Vector3 ear, Vector3 right, float volume = 1.0f, float pitch_jitter = 0.05f);
-    void ambience(const std::string& name, float volume = 0.5f);   // loop it (empty: stop)
-    void update();   // keep the ambience stream fed; call once a frame
+    // By name: an event of the table (dw/sound.hpp), or a loose recording. In the middle: his own
+    // sounds and the interface. Returns how long it lasts (s; 0: nothing plays).
+    float play(std::string_view name, float volume = 1.0f) { snd::How h; h.volume = volume; return play(name, h); }
+    float play(std::string_view name, const snd::How& how);
+    // From a point in the room; `how` says the rest (whose it is, what's in between).
+    float play_at(std::string_view name, Vector3 at, float volume = 1.0f, snd::How how = {}) {
+        how.volume = volume;
+        how.placed = true;
+        how.at = {at.x, at.y, at.z};
+        return play(name, how);
+    }
+    void listen(Vector3 ear, Vector3 right);                       // once a frame
+    void move(int owner, Vector3 at, float muffle);                // its sounds go with it
+    void quiet(float seconds);                                     // everything but the ambience dies away
+    void place(snd::Space s, snd::Floor f);                        // the room he's walked into: its echo, its floor
+    snd::Floor floor() const { return bank_.floor(); }
+    void ambience(std::string_view name, float volume = 1.0f);     // the room's own loop ("": silence)
     bool ready() const { return ready_; }
 
 private:
-    struct Voices { Sound base{}; std::vector<Sound> alias; size_t next = 0; };
-    std::map<std::string, Voices> sounds_;
-    std::string dir_;
-    Music amb_{};
-    std::string amb_name_;
+    snd::Bank bank_;
+    AudioStream out_{};
     bool ready_ = false, owns_device_ = false;
-    unsigned rng_ = 0x2468ACE1u;
+    std::FILE* log_ = nullptr;
+    long frame_ = 0;                                               // (the log's clock: 60 a second)
+    double when() const { return double(frame_) / 60.0; }
 };
 
 }  // namespace dw

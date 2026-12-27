@@ -124,10 +124,6 @@ Vector3 Game::ear_right() const {
     return {-f.z, 0, f.x};
 }
 
-void Game::say(const Enemy& e, const char* sound, float volume) {
-    sfx_.play_at(sound, e.body.head_point(), ear(), ear_right(), volume, 0.07f);
-}
-
 // A sound carries its full radius through open air and doorways, half of it through a wall or a
 // shut door. The ones still under the water hear too (a shot near them brings them up).
 void Game::noise(float x, float z, float radius) {
@@ -187,9 +183,9 @@ void Game::update_player(float dt) {
             dead_t_ += dt;
             p.pose = Pose::Dead;
             if (death::choosing(dead_t_)) {   // try again, or quit
-                if (in_.nav_y || in_.nav_x) { death_sel_ ^= 1; sfx_.play("ui_move", 0.5f); }
+                if (in_.nav_y || in_.nav_x) { death_sel_ ^= 1; sfx_.play("ui_move"); }
                 if (in_.hit(ACT_CONFIRM)) {
-                    sfx_.play("ui_confirm", 0.6f);
+                    sfx_.play("ui_confirm");
                     if (death_sel_ == 0) retry();   // back on the threshold of the room he last walked into
                     else quit_ = true;
                 }
@@ -219,13 +215,13 @@ void Game::update_player(float dt) {
             p.pose = Pose::Kick;
             if (!kick_done_ && pmode_t_ >= KICK_AT) {
                 kick_done_ = true;
-                sfx_.play("kick", kick_counter_ ? 1.0f : 0.9f, 0.05f);
                 if (kick_target_ >= 0 && kick_target_ < int(enemies_.size())) {
                     Enemy& e = enemies_[size_t(kick_target_)];
                     const float dx = e.a.x - p.x, dz = e.a.z - p.z, d = std::max(std::hypot(dx, dz), 1e-3f);
                     if (!e.brain.dead() && d <= KICK_RANGE * 1.25f) {   // it may have stumbled back a little
                         ++stats_.kicks;
-                        say(e, "enemy_hit", 0.8f);
+                        sfx_.play_at("kick_hit", e.body.joint(J_CHEST), kick_counter_ ? 1.25f : 1.0f);
+                        say(e, snd::Cue::Hurt);
                         fx_.blood_spray(e.body.joint(J_CHEST), flat_forward(p.yaw), 4, 1.2f);
                         const float shove = kick_counter_ ? 5.5f : 4.0f;   // a counter throws it back
                         e.push_x = dx / d * shove;
@@ -309,13 +305,12 @@ void Game::move_player(float dt, Vector2 in, float speed_scale) {
     if (dt > 0 && moved < Vector2Length(vel_) * dt * 0.5f) vel_ = Vector2Scale(vel_, 0.5f);   // ran into a wall: lose the momentum
     p.speed = dt > 0 ? moved / dt : 0.0f;
     p.pose = p.speed > 2.6f ? Pose::Run : p.speed > 0.1f ? Pose::Walk : Pose::Idle;
-    // Footsteps: one a stride, as loud as the gait, and the Drowned in earshot hear them (a sneak
-    // only at arm's length; a run across the hall).
+    // Footsteps, as the Drowned hear them: one a stride (a sneak only at arm's length; a run across
+    // the hall). What the player hears is on the feet themselves (foley, game_sound.cpp).
     const Footfall ff = footfall(gait_);
     step_accum_ += moved;
     if (p.speed > 0.1f && step_accum_ >= ff.stride) {
         step_accum_ = 0;
-        sfx_.play("step_" + spec_.footsteps, ff.volume, 0.08f);
         noise(p.x, p.z, ff.radius);
     }
 }
@@ -351,7 +346,7 @@ void Game::start_dodge(Vector2 in) {
     hero_.lean = Vector3DotProduct(dodge_dir_, right);       // the pose leans into it
     set_pmode(PMode::Dodge);
     ++stats_.dodges;
-    sfx_.play("dodge", 0.8f, 0.06f);
+    sfx_.play("dodge");
 }
 
 // Cross (or E) does what's in front of him. A Drowned in the last moment of its lunge: a counter,
@@ -376,7 +371,7 @@ bool Game::try_kick() {
         e.brain.go(EState::Stagger);
         e.brain.immune = 0;
         ++stats_.counters;
-        sfx_.play("perfect_dodge", 0.8f, 0.0f);
+        sfx_.play("perfect_dodge", 0.9f);
         input_.rumble(0.3f, 0.9f, 0.1f);
     }
     kick_target_ = best_rank >= 2 ? best : -1;   // a whiff hits nothing
@@ -384,6 +379,7 @@ bool Game::try_kick() {
     player_.yaw = yaw_towards(player_.x, player_.z, e.a.x, e.a.z);
     set_pmode(PMode::Kick);
     player_.pose = Pose::Kick;
+    sfx_.play("kick");   // the leg going; what it meets is heard when it meets it
     return true;
 }
 
@@ -397,7 +393,7 @@ void Game::perfect_dodge_on(Enemy& e) {
     e.push_z += f.z * 1.8f;
     focus_t_ = FOCUS_TIME;
     ++stats_.perfect_dodges;
-    sfx_.play("perfect_dodge", 0.9f, 0.0f);
+    sfx_.play("perfect_dodge");
     input_.rumble(0.2f, 0.8f, 0.12f);
     if (settings_.slowmo) slowmo_t_ = 0.6f;
 }
@@ -419,16 +415,18 @@ void Game::hurt_player(float dmg, float from_x, float from_z) {
     if (invuln_ > 0) return;
     health_ = std::max(0.0f, health_ - dmg);
     stats_.damage_taken += dmg;
-    sfx_.play("player_hurt", 1.0f, 0.06f);
+    sfx_.play_at("drowned_bite", hero_.joint(J_NECK));
     Vector3 away{player_.x - from_x, 0, player_.z - from_z};
     away = Vector3LengthSqr(away) > 1e-8f ? Vector3Normalize(away) : Vector3Negate(flat_forward(player_.yaw));
     fx_.blood_spray(Vector3Lerp(hero_.joint(J_NECK), hero_.joint(J_SHO_L), 0.5f), away, 8, 1.4f);   // the bite
     if (health_ <= 0) {
         ++stats_.deaths;
         set_pmode(PMode::Dead);
+        his_voice("player_death");
         dead_t_ = 0;
         return;
     }
+    his_voice("player_hurt");
     set_pmode(PMode::Hurt);
     invuln_ = HURT_INVULN;
     knock_ = Vector3Scale(away, 2.5f);
@@ -469,7 +467,7 @@ void Game::switch_target(int dir) {
     if (best < 0) return;
     aim_target_ = best;
     aim_snap_ = 0.2f;
-    sfx_.play("dry_fire", 0.25f, 0.1f);   // a small click as it moves over
+    sfx_.play("aim_tick");   // a small click as it moves over
 }
 
 // Where the gun points on the target: the right stick (or the mouse, or W/S) is a cursor over its
@@ -599,7 +597,7 @@ void Game::fire() {
     if (g.mag <= 0) {   // empty: reload if there's anything to load, else the click
         if (g.is_reloading()) return;   // the first shell is on its way
         if (inv_.count_of(s.ammo) > 0) reload();
-        else { sfx_.play("dry_fire", 0.9f, 0.03f); g.cooldown = 0.3f; }
+        else { sfx_.play(gun_ == 0 ? "pistol_dry" : "shotgun_dry"); g.cooldown = 0.3f; trigger_down_ = true; }
         return;
     }
     if (!g.fire()) return;
@@ -610,7 +608,8 @@ void Game::fire() {
     const Vector3 mz = hero_.muzzle(), aim = shot_dir();
     const float focus = focus_t_ > 0 ? FOCUS_MULT : 1.0f;   // the shot after a perfect dodge
     focus_t_ = 0;
-    sfx_.play(shotgun ? "shotgun" : "gunshot", 1.0f, 0.04f);
+    sfx_.play(shotgun ? "shotgun_fire" : "pistol_fire");   // (the sear on this very frame, the bang a hammer's fall after)
+    trigger_down_ = true;
     fx_.flash(mz, hero_.barrel_dir(), shotgun);
     hero_.recoil(shotgun ? 0.8f : 0.4f);   // the muzzle climbs about 20 degrees for the shotgun, 10 for the pistol
     noise(player_.x, player_.z, s.noise);
@@ -621,8 +620,9 @@ void Game::fire() {
     for (size_t i = 0; i < enemies_.size(); ++i)
         if (enemies_[i].active) nv += enemies_[i].body.hit_volumes(int(i), vols.data() + nv, int(vols.size()) - nv);
     // One blast is one hit reaction: pellets are added up per Drowned, then applied together.
-    struct Tally { float dmg[R_COUNT]{}; float life = 0; int pellets = 0, head_pellets = 0, wounds = 0; bool crit = false; };
+    struct Tally { float dmg[R_COUNT]{}; float life = 0; int pellets = 0, head_pellets = 0, wounds = 0; bool crit = false; Vector3 at{}; };
     std::array<Tally, MAX_ENEMIES> tally{};
+    int wide = 0;
     const Vector3 up{0, 1, 0}, side = Vector3Normalize(Vector3CrossProduct(aim, up));
     const float spread = s.spread_deg * DEG2RAD;
     const Vector3 ro = Vector3Subtract(mz, Vector3Scale(aim, 0.4f));   // from just behind the muzzle: a barrel pressed into a body still hits it
@@ -633,7 +633,10 @@ void Game::fire() {
             d = Vector3RotateByAxisAngle(d, side, (frand() * 2 - 1) * spread * 0.6f);
         }
         const RayHit h = first_hit(p3(ro), p3(d), wall_hit(ro, d, s.range + 0.4f), vols.data(), nv);
-        if (h.owner < 0) continue;
+        if (h.owner < 0) {
+            if (++wide <= 2) missed(ro, d, s.range + 0.4f);   // (a pattern's worth of plaster is two or three, not eight)
+            continue;
+        }
         Enemy& e = enemies_[size_t(h.owner)];
         Tally& t = tally[size_t(h.owner)];
         Vector3 at = Vector3Add(ro, Vector3Scale(d, h.t)), n = Vector3Negate(d);
@@ -650,7 +653,7 @@ void Game::fire() {
         t.life += dmg * BodyDamage::LIFE[h.region];
         t.crit = t.crit || crit;
         t.head_pellets += (h.region == R_HEAD || h.region == R_JAW) ? 1 : 0;
-        ++t.pellets;
+        if (t.pellets++ == 0 || h.region == R_HEAD) t.at = at;
         fx_.blood_spray(at, d, shotgun ? 3 : 7, 2.6f);   // out the back
         fx_.blood_spray(at, n, shotgun ? 2 : 4, 1.1f);   // and back at him
     }
@@ -660,7 +663,7 @@ void Game::fire() {
         ++stats_.hits;
         Enemy& e = enemies_[i];
         const bool was_dead = e.brain.dead();
-        say(e, "enemy_hit", 0.9f);
+        impact(t.at, was_dead ? "hit_dead" : t.pellets >= 4 ? "hit_buck" : t.head_pellets > 0 ? "hit_head" : "hit_flesh");
         // What comes off. A crit bursts the head, and so does a face full of shot.
         const bool burst = t.crit || (shotgun && t.head_pellets >= 4);
         for (int r = 0; r < R_COUNT; ++r) {
@@ -685,12 +688,12 @@ void Game::fire() {
         const float side = std::clamp((aim.x * std::cos(e.a.yaw) - aim.z * std::sin(e.a.yaw)) * 2.0f, -1.0f, 1.0f);
         float push = 0.9f;   // every hit: the round's shove
         if (hit == EHit::Died) { kill_enemy(e); push = shotgun ? 2.5f : 1.2f; }
-        else if (hit == EHit::Floored) { say(e, "enemy_alert", 0.7f); push = 3.0f; }
+        else if (hit == EHit::Floored) push = 3.0f;
         else if (driven) {
             e.brain.knock_back(1.0f);
-            say(e, "enemy_alert", 0.8f);
             push = shotgun ? 4.0f : 3.4f;   // about a metre back
-        } else if (hit == EHit::Staggered) { say(e, "enemy_alert", 0.7f); push = 1.4f; }
+        } else if (hit == EHit::Staggered) push = 1.4f;
+        say(e, snd::Cue::Hurt);
         e.body.flinch(driven ? 1.6f : shotgun ? 1.3f : 0.8f, side);
         e.push_x = dx / dl * push;
         e.push_z = dz / dl * push;
@@ -709,13 +712,13 @@ void Game::cut_off(Enemy& e, int region, Vector3 dir) {
         fx_.blood_burst(head, 70);
         fx_.chips(head, 14);
         fx_.blood_spray(head, dir, 24, 3.2f);
-        sfx_.play_at("splash", head, ear(), ear_right(), 1.0f, 0.1f);
+        impact(head, "head_burst");
         return;
     }
     ++stats_.limbs;
     fx_.gib(piece, centre, Vector3Add(Vector3Scale(dir, 1.4f), {0, 0.6f, 0}));
     fx_.blood_spray(centre, dir, 16, 2.0f);
-    sfx_.play_at("splash", centre, ear(), ear_right(), 0.6f, 0.12f);
+    impact(centre, "limb_off");
 }
 
 void Game::reload() {
@@ -765,27 +768,29 @@ void Game::reload_hands() {
     r.t = std::clamp(r.t, 0.0f, 1.0f);
     const bool same = was.on && was.kind == r.kind && r.t >= was.t;
     auto passed = [&](float at) { return same && was.t < at && r.t >= at; };
-    const Vector3 at = hero_.joint(J_WRI_R);
     if (r.kind == reload::Kind::Magazine) {
         if (passed(reload::MAG_DROP)) {   // the strong thumb on the release: the empty one drops out of the grip
             const Matrix f = hero_.load_frame();
             const Vector3 out = Vector3Normalize(Vector3Subtract(Vector3Transform(Vector3Transform(cast::m92fs_well_out(), Character::pistol_hold()), f),
                                                                  Vector3Transform(Vector3Transform({0, 0, 0}, Character::pistol_hold()), f)));
             fx_.magazine(f, Vector3Scale(out, 1.1f));
-            sfx_.play_at("mag_out", at, ear(), ear_right(), 0.8f, 0.04f);
+            sfx_.play("mag_out");
         }
-        if (passed(reload::MAG_HOME)) sfx_.play_at("mag_in", at, ear(), ear_right(), 0.9f, 0.04f);
+        if (passed(reload::MAG_HOME)) sfx_.play("mag_in");
         if (passed(reload::SLIDE_HOME) && slide_locked_) {
             slide_locked_ = false;
             hero_.slide = 0;
-            sfx_.play_at("slide_release", at, ear(), ear_right(), 1.0f, 0.04f);
+            sfx_.play("slide_release");
         }
         return;
     }
     const float u0 = reload::shell_time(was.kind, was.t), u1 = reload::shell_time(r.kind, r.t);
-    if (same && u0 < reload::SHELL_HOME && u1 >= reload::SHELL_HOME) sfx_.play_at("shell_insert", at, ear(), ear_right(), 0.8f, 0.06f);
+    if (same && u0 < reload::SHELL_LET_GO && u1 >= reload::SHELL_LET_GO) sfx_.play("shell_push");
+    if (same && u0 < reload::SHELL_HOME && u1 >= reload::SHELL_HOME) sfx_.play("shell_insert");
     if (r.kind == reload::Kind::ShellRack) {   // the hand racks the fore-end: back, a beat, home
-        if (passed(reload::RACK_BACK0)) sfx_.play_at("shotgun_pump", at, ear(), ear_right(), 0.9f, 0.04f);
+        if (passed(reload::RACK_BACK0) || passed(reload::RACK_HOME0)) sfx_.play("pump_slide");
+        if (passed(reload::RACK_BACK1)) sfx_.play("pump_back");
+        if (passed(reload::RACK_HOME1)) sfx_.play("pump_home");
         hero_.pump = reload::pump(r.kind, r.t);
     }
 }
@@ -800,9 +805,12 @@ void Game::work_actions(float dt) {
         pump_t_ += dt;
         constexpr float BACK = 0.25f, HOME = 0.52f;
         if (t0 < BACK && pump_t_ >= BACK) {
-            sfx_.play("shotgun_pump", 0.9f, 0.04f);
+            sfx_.play("pump_slide");
             if (pump_eject_) fx_.casing(hero_.ejection_port(), right, true);
         }
+        if (t0 < BACK + 0.12f && pump_t_ >= BACK + 0.12f) sfx_.play("pump_back");   // (each blow on the frame the fore-end stops)
+        if (t0 < HOME - 0.12f && pump_t_ >= HOME - 0.12f) sfx_.play("pump_slide");
+        if (t0 < HOME && pump_t_ >= HOME) sfx_.play("pump_home");
         const float k = pump_t_ < BACK ? 0.0f : pump_t_ < BACK + 0.12f ? (pump_t_ - BACK) / 0.12f
                       : pump_t_ < HOME - 0.12f ? 1.0f : std::max(0.0f, (HOME - pump_t_) / 0.12f);
         hero_.pump = k;
@@ -826,7 +834,7 @@ void Game::switch_gun(int g) {
     now.stop_loading();
     gun_ = g;
     hero_.set_weapon(g);
-    sfx_.play("weapon_switch", 0.7f, 0.05f);
+    sfx_.play("weapon_switch");
 }
 
 // ── The Drowned ─────────────────────────────────────────────────────────────────
@@ -836,7 +844,7 @@ void Game::kill_enemy(Enemy& e) {
     e.brain.kill();
     e.dead_t = 0;
     ++stats_.kills;
-    say(e, "enemy_death", 1.0f);
+    say(e, snd::Cue::Death);
 }
 
 // A leg came off: it goes down, and then it drags itself on after you. Slower, shorter reach,
@@ -851,7 +859,7 @@ void Game::become_crawler(Enemy& e) {
     e.brain.windup = 0.7f;
     e.brain.floor_time = 1.3f;
     e.brain.go(EState::Floored);
-    say(e, "enemy_alert", 0.9f);
+    say(e, snd::Cue::Hurt);
 }
 
 // A shuffle from (x, z) to (px, pz) in room `room` keeps out of its doorways and away from its doors.
@@ -922,9 +930,10 @@ void Game::update_enemies(float dt) {
         e.heard = false;
         e.stumble = std::max(0.0f, e.stumble - dt);
         switch (ev) {
-            case EEvent::Alerted: say(e, "enemy_alert"); break;
-            case EEvent::Windup: say(e, "enemy_windup"); break;
+            case EEvent::Alerted: say(e, snd::Cue::Alert); break;
+            case EEvent::Windup: say(e, snd::Cue::Windup); break;
             case EEvent::Strike:
+                say(e, snd::Cue::Attack);
                 if (player_alive && pmode_ == PMode::Dodge && perfect_dodge(pmode_t_) && dist <= e.reach + 1.2f)
                     perfect_dodge_on(e);   // it bites the air
                 else if (player_alive && clear && dist <= e.reach && ang <= STRIKE_HALF)
@@ -984,13 +993,8 @@ void Game::update_enemies(float dt) {
         a.pose = pose_for(e);
         collide(a.x, a.z, ENEMY_R);
         if ((e.gurgle -= dt) <= 0) {
-            e.gurgle = 3.0f + 4.0f * frand();
-            say(e, "enemy_gurgle", 0.7f);
-        }
-        e.step += a.speed * dt;   // wet feet on the marble
-        if (!e.crawling && e.step > 0.7f) {
-            e.step = 0;
-            sfx_.play_at("step_water", {a.x, 0.05f, a.z}, ear(), ear_right(), 0.3f, 0.1f);
+            e.gurgle = 4.0f + 5.0f * frand();
+            say(e, snd::Cue::Idle);
         }
     }
     // Bodies don't overlap: the ones on their feet shove the survivor and each other apart.

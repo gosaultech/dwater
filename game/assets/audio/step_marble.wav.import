@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c864k4k4cy83d"
-path="res://.godot/imported/step_marble.wav-2567e53d5ec0f49bbc5bb844b0c549c2.sample"
 
 [deps]
 
 source_file="res://assets/audio/step_marble.wav"
-dest_files=["res://.godot/imported/step_marble.wav-2567e53d5ec0f49bbc5bb844b0c549c2.sample"]
 
 [params]
 

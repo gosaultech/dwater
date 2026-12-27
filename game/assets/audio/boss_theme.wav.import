@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b7dc4v1cfnq8m"
-path="res://.godot/imported/boss_theme.wav-03df7b64119f6be94be4335632cec76a.sample"
 
 [deps]
 
 source_file="res://assets/audio/boss_theme.wav"
-dest_files=["res://.godot/imported/boss_theme.wav-03df7b64119f6be94be4335632cec76a.sample"]
 
 [params]
 

@@ -92,7 +92,7 @@ bool Game::interact() {
         const Loot& o = loot_[size_t(l)];
         pickup_loot_ = l;
         status_.open_pickup(o.item, o.count, fits(inv_, o.item, o.count));
-        sfx_.play("ui_confirm", 0.6f);
+        sfx_.play("ui_confirm");
         return true;
     }
     const auto [room, s] = spot_in_reach();
@@ -108,7 +108,7 @@ bool Game::interact() {
         for (size_t n = 0; n < notes_.size(); ++n)
             if (notes_[n].key == k) at = int(n);
         status_.read(at);
-        sfx_.play("paper", 0.8f);
+        sfx_.play("paper");
         return true;
     }
     if (it.kind == "door") return use_door(room, it);   // unlock, open, shut, or the stairs (game_house.cpp)
@@ -124,7 +124,7 @@ void Game::apply(const status::Command& c) {
     switch (c.kind) {
         case Command::Close:
             status_.close();
-            sfx_.play("case_close", 0.7f);
+            sfx_.play("case_close");
             break;
         case Command::Equip:
             if (const int g = gun_of(item_in(c.a)); g >= 0) {
@@ -136,14 +136,14 @@ void Game::apply(const status::Command& c) {
             const int item = item_in(c.a);
             if (!is_medicine(item)) break;
             if (health_ >= MAX_HEALTH) {
-                sfx_.play("ui_deny", 0.7f);
+                sfx_.play("ui_deny");
                 notice("You don't need it now.");
                 break;
             }
             health_ = healed(health_, item);
             Slot& s = inv_.slots[size_t(c.a)];
             if (--s.count <= 0) s = {};
-            sfx_.play("med_use", 0.9f);
+            sfx_.play("med_use");
             notice(condition(health_) == Condition::Fine ? "That's better." : "It helps. Some.");
             break;
         }
@@ -153,12 +153,12 @@ void Game::apply(const status::Command& c) {
             if (g < 0) break;
             const int n = status::load_from_case(inv_, guns_[g]);
             if (n <= 0) {
-                sfx_.play("ui_deny", 0.7f);
+                sfx_.play("ui_deny");
                 notice(guns_[g].mag >= guns_[g].spec().mag ? "It's already full." : "No rounds to spare.");
                 break;
             }
             if (g == 0) { slide_locked_ = false; if (gun_ == 0) hero_.slide = 0; }   // a full magazine, the slide home
-            sfx_.play(g == 0 ? "mag_in" : "shell_insert", 0.9f);
+            sfx_.play(g == 0 ? "mag_in" : "shell_insert");
             notice(TextFormat("Loaded %d into the %s.", n, weapon_spec(Weapon(g)).name));
             break;
         }
@@ -169,7 +169,7 @@ void Game::apply(const status::Command& c) {
             world_.dropped.push_back({spec_.id, s.item, s.count, player_.x + 0.3f * std::cos(ang), player_.z + 0.3f * std::sin(ang)});
             notice(std::string(item_spec(s.item).name) + " left on the floor.");
             s = {};
-            sfx_.play("ui_confirm", 0.5f);
+            sfx_.play("ui_confirm", 0.85f);
             // Making room for something: keep the pickup the screen asks about pointing at it.
             const Loot was = pickup_loot_ >= 0 ? loot_[size_t(pickup_loot_)] : Loot{};
             refresh_loot();
@@ -186,7 +186,7 @@ void Game::apply(const status::Command& c) {
             const int left = inv_.add(o.item, o.count), took = o.count - left;
             if (o.dropped >= 0) world_.dropped[size_t(o.dropped)].count = left;
             else world_.set_remaining(o.key, left);
-            sfx_.play("pickup", 0.7f);
+            sfx_.play("pickup");
             notice(left > 0 ? TextFormat("Took %d. %d left: no more room.", took, left) : "");
             status_.close();
             pickup_loot_ = -1;

@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://d1oo8cvglfipt"
-path="res://.godot/imported/dodge.wav-9186ee525247cf03bb2e8ec8df89e2e2.sample"
 
 [deps]
 
 source_file="res://assets/audio/dodge.wav"
-dest_files=["res://.godot/imported/dodge.wav-9186ee525247cf03bb2e8ec8df89e2e2.sample"]
 
 [params]
 

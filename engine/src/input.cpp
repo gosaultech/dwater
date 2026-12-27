@@ -3,6 +3,7 @@
 // Switch Pro controllers through its bundled SDL controller database, so one table fits them all.
 #include "input.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -57,6 +58,8 @@ InputFrame Input::poll() {
         // Stick Y is down-positive in raylib: flip it so up is forward.
         stick = radial_deadzone({GetGamepadAxisMovement(pad_, GAMEPAD_AXIS_LEFT_X), -GetGamepadAxisMovement(pad_, GAMEPAD_AXIS_LEFT_Y)});
         f.look = radial_deadzone({GetGamepadAxisMovement(pad_, GAMEPAD_AXIS_RIGHT_X), -GetGamepadAxisMovement(pad_, GAMEPAD_AXIS_RIGHT_Y)});
+        if (pad_button(scheme, ACT_FIRE) == GAMEPAD_BUTTON_RIGHT_TRIGGER_2)
+            f.trigger = std::clamp((GetGamepadAxisMovement(pad_, GAMEPAD_AXIS_RIGHT_TRIGGER) + 1.0f) * 0.5f, 0.0f, 1.0f);
         pad_touched = pad_touched || stick.x != 0 || stick.y != 0 || f.look.x != 0 || f.look.y != 0;
     }
     if (pad_touched) pad_active_ = true;

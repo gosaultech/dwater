@@ -144,10 +144,10 @@ void Game::update_status(float dt) {
     const status::Mode was = status_.mode();
     const status::Command c = status_.update(status_pad(), inv_, gun_, int(notes_.size()), int(storeys_.size()));
     switch (status_.sound()) {
-        case status::Sound::Move: sfx_.play("ui_move", 0.5f); break;
-        case status::Sound::Confirm: sfx_.play("ui_confirm", 0.5f); break;
-        case status::Sound::Back: sfx_.play("ui_back", 0.5f); break;
-        case status::Sound::Deny: sfx_.play("ui_deny", 0.6f); break;
+        case status::Sound::Move: sfx_.play("ui_move", 0.85f); break;
+        case status::Sound::Confirm: sfx_.play("ui_confirm", 0.85f); break;
+        case status::Sound::Back: sfx_.play("ui_back"); break;
+        case status::Sound::Deny: sfx_.play("ui_deny"); break;
         default: break;
     }
     if (c.kind != status::Command::None) { notice_t_ = 0; apply(c); }

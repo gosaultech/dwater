@@ -29,8 +29,8 @@ python3 tools/pipeline/build_backgrounds.py --quality final --gpu
 python3 tools/art/materials.py && /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/enemies_v2.py
 # Re-render character look targets (studio key art + in-room target frames):
 /Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/render_characters.py -- --mode frames --quality final --gpu --samples 256
-# Regenerate placeholder audio (needs numpy + scipy):
-python3 tools/audio/synth_sfx.py
+# Rebuild the sounds (needs numpy, scipy, numba; docs/sound_design.md):
+python3 tools/audio/build_sounds.py
 ```
 
 ## Tests
@@ -45,6 +45,7 @@ godot --path game -s res://tests/visual/capture.gd -- --autostart --out=/tmp/cap
 python3 -m unittest discover -s tools/pipeline/tests && python3 -m unittest discover -s tools/telemetry/tests
 # The city's room generators (the dressers' rules)
 python3 -m unittest discover -s tools/citygen/tests
+python3 -m unittest discover -s tools/audio/tests          # the finished sounds, and the bench (needs numba)
 ```
 
 ## Telemetry (SQLite)

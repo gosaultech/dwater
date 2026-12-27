@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cp6lp6xbyns13"
-path="res://.godot/imported/boss_emerge.wav-afc5a42d83340ff6327368aa866e65dd.sample"
 
 [deps]
 
 source_file="res://assets/audio/boss_emerge.wav"
-dest_files=["res://.godot/imported/boss_emerge.wav-afc5a42d83340ff6327368aa866e65dd.sample"]
 
 [params]
 

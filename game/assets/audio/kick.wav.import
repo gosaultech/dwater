@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bnxrg5bu76187"
-path="res://.godot/imported/kick.wav-e01fe7a0a6f03388b745eba0b2aef1cd.sample"
 
 [deps]
 
 source_file="res://assets/audio/kick.wav"
-dest_files=["res://.godot/imported/kick.wav-e01fe7a0a6f03388b745eba0b2aef1cd.sample"]
 
 [params]
 

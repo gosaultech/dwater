@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c21hlg7dle8tv"
-path="res://.godot/imported/gunshot.wav-1505db79a50ae1a9022bdb810f13c450.sample"
 
 [deps]
 
 source_file="res://assets/audio/gunshot.wav"
-dest_files=["res://.godot/imported/gunshot.wav-1505db79a50ae1a9022bdb810f13c450.sample"]
 
 [params]
 

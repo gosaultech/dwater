@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://py1dkolc2r0w"
-path="res://.godot/imported/title_drone.wav-25a5535f13d25b621a2da9b05d9e645f.sample"
 
 [deps]
 
 source_file="res://assets/audio/title_drone.wav"
-dest_files=["res://.godot/imported/title_drone.wav-25a5535f13d25b621a2da9b05d9e645f.sample"]
 
 [params]
 

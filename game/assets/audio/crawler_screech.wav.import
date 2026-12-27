@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c65v54hp0pgrb"
-path="res://.godot/imported/crawler_screech.wav-7354c6589d9e8a2d4a6b3768a25d7beb.sample"
 
 [deps]
 
 source_file="res://assets/audio/crawler_screech.wav"
-dest_files=["res://.godot/imported/crawler_screech.wav-7354c6589d9e8a2d4a6b3768a25d7beb.sample"]
 
 [params]
 

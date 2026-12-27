@@ -1,0 +1,12 @@
+{
+  "_file": "damned_waters/tools/audio/sounds.json - the real recordings used as layers in the game's sounds: title, author, licence (CC0, CC BY or public domain only, read on the recording's own page) and where each is from. The files themselves are downloaded by hand into pipeline_out/assets/sounds (not in git); without one, its layer is modelled. How an entry puts a recording into a sound without touching any code: tools/audio/recorded.py, docs/sound_design.md",
+  "fs427592": {
+    "title": "9mm pistol shot",
+    "creator": "michorvath",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "landing": "https://freesound.org/people/michorvath/sounds/427592/",
+    "seconds": 1.66,
+    "note": "Asked for by the recipes themselves (guns.py: the crack, the body and the tails of both guns)"
+  }
+}
