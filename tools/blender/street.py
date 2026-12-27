@@ -1016,7 +1016,7 @@ def plane_tree(root, p, w, h, d):
                 lv.quad((c[0] - dx, c[1] - s * 0.5, c[2] - dz), (c[0] + dx, c[1] - s * 0.5, c[2] + dz),
                         (c[0] + dx, c[1] + s * 0.5, c[2] + dz), (c[0] - dx, c[1] + s * 0.5, c[2] - dz))
         lv.build("leaves", M({"color": p.get("leaf_color", [0.42, 0.3, 0.06]), "rough": 0.7, "noise": 0.5, "noise_scale": 3.0}), root, smooth=False)
-    kit.lathe(root, "tree_pit", [(0.0, 0.0), (0.6, 0.0), (0.6, 0.03), (0.0, 0.03)], M({"color": [0.02, 0.018, 0.015], "rough": 1.0}), segments=4)
+    kit.lathe(root, "tree_pit", [(0.0, 0.0), (0.6, 0.0), (0.6, 0.006), (0.0, 0.006)], M({"color": [0.02, 0.018, 0.015], "rough": 1.0}), segments=4)
 
 
 def railing(root, p, w, h, d):

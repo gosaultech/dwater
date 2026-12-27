@@ -32,9 +32,9 @@ def hero(name, pos, yaw, size, **k):
 
 def ground():
     """All of it under water, deepest by the canal, a few high bricks standing out at the far end; granite kerbs between road and terrace."""
-    clinker = {"ph": "herringbone_brick", "tint": [0.24, 0.225, 0.235], "wet": 0.95, "puddles": 0.0}
-    terrace = {"ph": "herringbone_brick", "tint": [0.27, 0.235, 0.22], "rot": 90, "wet": 0.95, "puddles": 0.0}
-    slabs = {"ph": "square_concrete_pavers", "tint": [0.2, 0.195, 0.19], "wet": 0.95, "puddles": 0.0}
+    clinker = {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}
+    terrace = {"ph": "herringbone_brick", "tint": [0.42, 0.37, 0.345], "rot": 90, "wet": 0.95, "puddles": 0.0}
+    slabs = {"ph": "square_concrete_pavers", "tint": [0.32, 0.31, 0.3], "wet": 0.95, "puddles": 0.0}
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     out = []
     for part, z0, z1, y, swell in (("n", 0.0, SHORE + 5.0, -0.012, 0.026), ("s", SHORE + 5.0, 66.0, -0.042, 0.014)):
@@ -111,7 +111,7 @@ def thorbeckeplein(s):
          "brick": "medieval_red_brick", "tint": [0.6, 0.52, 0.48]}]
     for r in o["rows"]:
         r.update(lit=0.08, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, 65.85]], "film": {"manor": "film", "tint": [0.24, 0.25, 0.22], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, 65.85]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.35], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     # ── the canal's end: the boat, and Thorbecke, who has it by the rope ──
     boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=60.0, power=320.0)
@@ -156,10 +156,12 @@ def thorbeckeplein(s):
         {"type": "sandbags", "pos": [1.4, 0, 1.5], "yaw": 5, "size": [2.7, 0.72, 0.4]},
         ph("trashbag", [23.2, -0.02, 16.9], 30, 1.0), ph("trashbag", [22.8, -0.02, 16.2], 200, 0.9),
         hero("truck_cargo", [18.9, -0.1, 3.9], -96, [6.6, 2.8, 2.4]),
+        loose("bulb", [18.13, 1.16, 7.06], [0.17, 0.17, 0.17], color=TOWER, strength=70.0), loose("bulb", [19.6, 1.16, 7.22], [0.17, 0.17, 0.17], color=TOWER, strength=70.0),
+        {"type": "light_tower", "pos": [16.2, 0.0, 1.1], "yaw": -28, "size": [1.6, 7.2, 1.2]},
         {"type": "sandbags", "pos": [14.0, 0, 5.0], "yaw": 8, "size": [4.4, 0.72, 0.4]}, {"type": "sandbags", "pos": [22.6, 0, 6.4], "yaw": -14, "size": [2.8, 0.72, 0.4]},
         loose("hero", [15.0, 0.0, 3.2], [1.9, 0.3, 0.6], 86, name="corpse_bag"), loose("hero", [14.2, 0.0, 3.0], [1.9, 0.3, 0.6], 94, name="corpse_bag"), loose("hero", [13.4, 0.0, 3.3], [1.9, 0.3, 0.6], 83, name="corpse_bag"),
         {"type": "kiosk", "pos": [9.4, 0.0, 1.9], "yaw": 180, "size": [2.6, 3.2, 2.6], "name": "TABAK \u00b7 KRANTEN"},
-        {"type": "evac_board", "pos": [7.0, 0.0, 9.4], "yaw": 160, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
+        {"type": "evac_board", "pos": [8.5, 0.0, 5.9], "yaw": 168, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         # ── the corner by the club ──
         loose("sandbags", [0.55, 0, 14.0], [2.6, 0.5, 0.35], 90),
         {"type": "bistro", "pos": [2.0, 0.0, 6.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0], "turn": 50},
@@ -180,8 +182,9 @@ def thorbeckeplein(s):
 
     s["lights"] = [
         light("spot", [21.0, 7.1, 60.6], TOWER, 9000, 17, 26.0, look_at=[9.6, 2.2, 55.2], spot_angle=58, radius=0.12, shadow=5.0),
-        light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[14.6, 0.75, 27.0], spot_angle=46, radius=0.07, shadow=3.0),
-        light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.4, 0.75, 27.0], spot_angle=44, radius=0.07),
+        light("spot", [15.9, 6.9, 1.7], TOWER, 7800, 15, 22.0, look_at=[10.2, 0.0, 10.4], spot_angle=84, radius=0.12, shadow=4.0),       # the army's own floodlight, over its end of the square
+        light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[14.8, 0.0, 20.0], spot_angle=48, radius=0.07, shadow=3.0),
+        light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.4, 0.0, 21.0], spot_angle=46, radius=0.07),
         light("spot", [2.6, 7.0, 62.6], TOWER, 1900, 0.0, 20.0, look_at=[0.0, 4.2, 47.0], spot_angle=52, radius=0.08, unseen=True),            # along the hotel's side: every brick has its shadow
         light("spot", [21.6, 7.2, 38.6], TOWER, 4200, 0.0, 20.0, look_at=[24.0, 4.4, 24.0], spot_angle=56, radius=0.08, unseen=True),         # and along Bar Zeven's
         light("spot", [3.4, 6.4, 1.2], TOWER, 2600, 0.0, 18.0, look_at=[0.0, 4.0, 13.0], spot_angle=56, radius=0.08, unseen=True),            # and the club's
@@ -192,7 +195,7 @@ def thorbeckeplein(s):
         light("point", [12.0, 3.7, 24.0], BULBS, 120, 1.0, 11.0, radius=0.6, unseen=True),
         light("point", [12.0, 3.7, 10.0], BULBS, 90, 0.9, 11.0, radius=0.6, unseen=True),
         light("point", [27.0, 7.0, 91.0], [1.0, 0.4, 0.1], 9000, 5.0, 60.0, radius=1.0, flicker=True, unseen=True),       # the house on fire across the canal
-        light("area", [13.0, 17.0, 34.0], [0.66, 0.78, 1.0], 520, 0.5, 60.0, look_at=[9.0, 0.0, 30.0], size=16.0),       # an army flare, over the roofs
+        light("area", [13.0, 17.0, 34.0], [0.66, 0.78, 1.0], 1500, 0.5, 60.0, look_at=[9.0, 0.0, 30.0], size=16.0),       # an army flare, over the roofs
         light("point", [16.4, 1.75, 46.0], LAMP, 0, 1.4, 8.0, people_power=170.0),
         dict(light("area", [0.35, 1.6, 52.8], LAMP, 0.0, 0.0, 9.0, look_at=[6.0, 1.0, 52.8]), people_power=240.0),
         dict(light("area", [23.6, 1.6, 22.6], LAMP, 0.0, 0.0, 9.0, look_at=[17.0, 1.0, 22.6]), people_power=200.0),

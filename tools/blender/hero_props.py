@@ -342,6 +342,45 @@ def bistro(root, p, w, h, d):
             place(root, "bistro_chair", at=(x, 0.0, z), yaw=face)
 
 
+def bord(n, out, k):
+    """A sheet of building ply the army sprayed and stood in the rain: its face lifting at the edges, the letters run."""
+    col, rough, nor = n.scan("plywood", 1.0)
+    f = manor_mats.ART / f"laken_{sum(ord(c) * (i + 7) for i, c in enumerate(k['text']))}.png"
+    if not f.exists():
+        raise FileNotFoundError(f"{f}: paint it first (python3 tools/art/laken.py)")
+    ink = n.grey(n.image(f, n.uv(), False, ext="EXTEND"))
+    ink = n.ss(n.add(ink, n.mul(n.sub(n.noise(70.0, 5.0), 0.5), 0.55)), 0.34, 0.62)
+    damp = n.ss(n.noise(1.9, 7.0, stretch=(1, 1, 0.35), rough=0.62), 0.42, 0.66)
+    c = n.mix(col, (0.42, 0.36, 0.28), 1.0, "MULTIPLY")
+    c = n.mix(c, (0.4, 0.36, 0.3), damp, "MULTIPLY")
+    c = n.mix(c, (0.045, 0.036, 0.024), n.mul(n.ss(n.z, 1.15, 0.5), 0.8))
+    c = n.mix(c, (0.2, 0.012, 0.008), n.mul(ink, 0.93))
+    return n.shader(out, c, n.sub(0.74, n.mul(damp, 0.36)), n.bump(n.noise(3.0, 6.0), 0.3, 0.012, n.normal(nor, 1.0)))
+
+
+def evac_board(root, p, w, h, d):
+    """An evacuation sign: a sheet of ply on two posts, a sandbag on each foot. "to": where; "arrow": up, left or right."""
+    r = random.Random("%s bord" % p["pos"])
+    timber = builders.material({"ph": "wood_planks_grey", "tint": [0.34, 0.29, 0.24], "scale": 1.0, "wet": 0.7, "silt": 0.8, "bevel": 0.002})
+    lo, hi = h - 1.32, h
+    for s in (1, -1):
+        words = f"EVACUATIE|{ {'up': '^', 'left': '<' if s > 0 else '>', 'right': '>' if s > 0 else '<'}[p.get('arrow', 'up')] }|{p.get('to', 'CENTRAAL')}"
+        q = [(-s * w / 2, lo, s * 0.0095), (s * w / 2, lo, s * 0.0095), (s * w / 2, hi, s * 0.0095), (-s * w / 2, hi, s * 0.0095)]
+        ob = kit.mesh("bord", q, [(0, 1, 2, 3)], builders.material({"manor": "bord", "text": words}), root)
+        for li, uv in zip(ob.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            ob.data.uv_layers[0].data[li].uv = uv
+    kit.soft(root, "plaat", (0, (lo + hi) / 2, 0), (w + 0.004, hi - lo + 0.004, 0.017), builders.material({"ph": "plywood", "tint": [0.3, 0.25, 0.19], "scale": 0.3, "bevel": 0.0}), 0.002, 1)
+    for s in (-1, 1):
+        x = s * (w / 2 - 0.2)
+        ob = kit.soft(root, "paal", (x, h / 2 - 0.05, -0.045), (0.07, h + 0.1, 0.045), timber, 0.004, 2)
+        kit.soft(root, "voet", (x, 0.035, -0.02), (0.08, 0.07, 0.95), timber, 0.004, 2)
+        manor.tube([(x, 0.07, 0.4), (x, h * 0.55, -0.02)], 0.022, timber, 6, "schoor").parent = root
+        me, a, b = r.choice([q for q in pieces("sandbags_burlap") if (q[2] - q[1])[0] * (q[2] - q[1])[1] > 0.1 and (q[2] - q[1])[2] < 0.42])
+        c, L = (a + b) / 2, max((b - a)[:2])
+        ob = place(root, "sandbags_burlap", me)
+        ob.matrix_basis = Matrix.Translation((x, -0.3, 0.06)) @ Matrix.Rotation(r.uniform(-0.3, 0.3), 4, "Z") @ Matrix.Scale(0.55 / L, 4) @ Matrix.Translation((-c[0], -c[1], -a[2]))
+
+
 def jam(root, p, w, h, d):
     """What a current makes of a terrace: chairs and tables driven into a heap against whatever stopped them, legs
     through each other, boards and a parasol's pole in it. w by d on the ground, h high in the middle."""
@@ -503,6 +542,8 @@ def castpaint(n, out, k):
 
 import manor_mats  # noqa: E402
 manor_mats.RECIPES["castpaint"] = castpaint
+manor_mats.RECIPES["bord"] = bord
+manor_mats.WEAR["bord"] = {"bevel": 0.0, "silt": 0.5, "grime": 0.6, "streaks": 0.8}
 manor_mats.WEAR["castpaint"] = {"bevel": 0.0, "silt": 0.06, "grime": 0.9, "streaks": 0.3, "rust": 0.0, "crust": 0.22}
-PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower, "monument": monument, "bistro": bistro, "jam": jam}
+PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower, "monument": monument, "bistro": bistro, "jam": jam, "evac_board": evac_board}
 kit.PROPS.update(PROPS)

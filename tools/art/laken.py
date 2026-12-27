@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "pipeline_out" / "assets" / "dutch"
-SAMPLES = ["HELP|4 PERS."]
+SAMPLES = ["HELP|4 PERS.", "3 KINDEREN|HIER", "WATER?"] + [f"EVACUATIE|{a}|{to}" for a in "^<>" for to in ("CENTRAAL", "DAM", "NOORD")]      # (the last: the army's signs)
 
 
 def path_of(text: str) -> Path:
@@ -29,6 +29,13 @@ def paint(text: str) -> Image.Image:
     d = ImageDraw.Draw(im)
     rows = text.split("|")
     for j, line in enumerate(rows):
+        if line in ("^", "<", ">"):     # an arrow, in three sweeps of the arm
+            cx, cy, k = 512, 60 + (j + 0.45) * 600 / len(rows), 300 / len(rows)
+            turn = {"^": lambda x, y: (x, y), "<": lambda x, y: (y * 1.9, -x), ">": lambda x, y: (-y * 1.9, x)}[line]
+            for sweep in (((0, 1.0), (0, -0.9)), ((-0.62, -0.25), (0, -0.95)), ((0.62, -0.25), (0, -0.95))):
+                pts = [turn(x * k + r.uniform(-7, 7), y * k + r.uniform(-7, 7)) for x, y in sweep]
+                d.line([(cx + x, cy + y) for x, y in pts], 255, 46)
+            continue
         size = int(560 / len(rows))
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", size)
         while d.textlength(line, font) + 3 * len(line) > 930:
