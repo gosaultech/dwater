@@ -42,7 +42,7 @@ THINGS = {
     "rowboat": dict(key="rowboat", length=3.3, keep=20000, px=2048),
     "wine_cask": dict(key="wine_cask", length=0.62, keep=20000, pca=False, px=1024, drop="tile", patch=("basecolor", (0.012, 0.225, 0.29, 0.5), (0.31, 0.225, 0.59, 0.5))),
     "hurricane_lamp": dict(key="hurricane_lamp", length=0.2, keep=30000, pca=False, px=1024),
-    "truck_cargo": dict(key="truck_cargo", length=6.7, keep=520000, px=4096, mow=0.05),
+    "truck_cargo": dict(key="truck_cargo", length=6.7, keep=520000, px=4096, mow=0.11),
     "statue_scholar": dict(key="statue_scholar", length=1.25, keep=160000, pca=False),
     "bistro_chair": dict(key="bistro_chair", length=0.475, keep=17000, pca=False, px=1024),
     "patio_heater": dict(key="patio_heater", length=0.483, keep=60000, pca=False, px=1024, drop=("italia_logo", "architecture_logo")),

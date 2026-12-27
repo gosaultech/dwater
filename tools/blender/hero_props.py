@@ -81,7 +81,7 @@ def finish(m, name):
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        dim = {"wreck_white": 0.27, "truck_cargo": 0.5}.get(name, 0.78)
+        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.6}.get(name, 0.78)
         col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
         film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.55)        # canal mud dried and wetted again
         col = n.mix(col, (0.055, 0.043, 0.029), film)
@@ -281,7 +281,7 @@ def bistro(root, p, w, h, d):
     "chairs" round it, some of them "over"."""
     r = random.Random("%s bistro" % p["pos"])
     iron = builders.material({"color": [0.016, 0.018, 0.017], "rough": 0.42, "metal": 0.6, "noise": 0.4, "grime": 0.8, "silt": 0.7, "bevel": 0.0})
-    marble = builders.material({"color": [0.5, 0.49, 0.46], "color2": [0.3, 0.3, 0.3], "rough": 0.16, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
+    marble = builders.material({"color": [0.26, 0.255, 0.24], "color2": [0.14, 0.14, 0.14], "rough": 0.16, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
     brass = builders.material({"color": [0.4, 0.27, 0.1], "rough": 0.3, "metal": 1.0, "noise": 0.3, "bevel": 0.0})
     import combino
     glass = combino._glass("beer_glass", (0.97, 0.98, 0.98), 0.0)

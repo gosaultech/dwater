@@ -18,7 +18,7 @@ import sys
 import canal_house as house
 from canal_house import FLAME, LAMP, TOWER, interactable, light, loose, ph
 
-WATER = 0.03                # m: what still stands in the square: over your soles by the canal, puddles by the end
+WATER = 0.015               # m: what still stands in the square: over your soles by the canal, puddles by the end
 CANAL = -0.35
 PINK = [1.0, 0.12, 0.42]    # the club's neon
 BULBS = [1.0, 0.7, 0.36]    # the terrace's strings of lights
@@ -32,17 +32,17 @@ def hero(name, pos, yaw, size, **k):
 
 def ground():
     """Canal end low and under water, the far end dry in patches: one square, two halves, granite kerbs between road and terrace."""
-    clinker = {"ph": "herringbone_brick", "tint": [0.45, 0.43, 0.45], "wet": 0.9, "puddles": 0.0}
-    terrace = {"ph": "brick_pavement_02", "tint": [0.43, 0.41, 0.39], "wet": 0.85, "puddles": 0.0}
-    slabs = {"ph": "square_concrete_pavers", "tint": [0.45, 0.44, 0.43], "wet": 0.85, "puddles": 0.0}
+    clinker = {"ph": "herringbone_brick", "tint": [0.34, 0.32, 0.34], "wet": 0.9, "puddles": 0.0}
+    terrace = {"ph": "brick_pavement_02", "tint": [0.26, 0.245, 0.23], "wet": 0.95, "puddles": 0.0}
+    slabs = {"ph": "square_concrete_pavers", "tint": [0.3, 0.295, 0.29], "wet": 0.95, "puddles": 0.0}
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     out = []
-    for part, z0, z1, y, swell in (("n", 0.0, SHORE - 2.0, 0.0, None), ("m", SHORE - 2.0, SHORE + 5.0, 0.012, 0.03), ("s", SHORE + 5.0, 66.0, -0.03, 0.014)):
+    for part, z0, z1, y, swell in (("n", 0.0, SHORE - 3.0, 0.02, None), ("m", SHORE - 3.0, SHORE + 5.0, -0.002, 0.028), ("s", SHORE + 5.0, 66.0, -0.042, 0.014)):
         for name, x0, x1, m in (("pavement_w", 0.0, 3.0, slabs), ("road_w", 3.0, 7.5, clinker), ("strip", 7.5, 16.5, terrace), ("road_e", 16.5, 21.0, clinker), ("pavement_e", 21.0, 24.0, slabs)):
             g = {"name": f"{name}_{part}", "min": [x0, z0], "max": [x1, z1], "y": y, "material": dict(m, puddles=0.0 if swell else 0.36, puddle_scale=0.8)}
             out.append(dict(g, swell=swell) if swell else g)
         for x in (3.0, 7.5, 16.5, 21.0):
-            out.append({"name": "kerb_stone", "min": [x - 0.07, z0], "max": [x + 0.07, z1], "y": max(y, -0.02) + 0.018, "material": kerb})
+            out.append({"name": "kerb_stone", "min": [x - 0.07, z0], "max": [x + 0.07, z1], "y": max(y, -0.025) + 0.016, "material": kerb})
     out.append({"name": "quay_w", "min": [-40.0, 63.9], "max": [0.0, 66.0], "y": 0.0, "material": terrace})
     out.append({"name": "quay_e", "min": [24.0, 63.9], "max": [60.0, 66.0], "y": 0.0, "material": terrace})
     out.append({"name": "under_w", "min": [-40.0, 0.0], "max": [0.0, 63.9], "y": -0.02, "material": slabs})
@@ -58,11 +58,17 @@ def fronts(o):
         f["lit"] = 0.05
         if f.get("shop"):
             f["shop"].update(dark)
+    look = {("east", 0): ("dark_brick_wall", [0.62, 0.58, 0.55]), ("east", 10): ("medieval_red_brick", [0.5, 0.44, 0.42]), ("east", 19): ("red_brick_03", [0.52, 0.47, 0.45]), ("east", 37): ("dark_brick_wall", [0.72, 0.66, 0.6]),
+            ("east", 48): ("medieval_red_brick", [0.6, 0.5, 0.45]), ("west", 0): ("dark_brick_wall", [0.55, 0.52, 0.5]), ("west", 9): ("red_brick_03", [0.5, 0.45, 0.43]), ("west", 18): ("medieval_red_brick", [0.52, 0.45, 0.42]),
+            ("west", 36): ("red_brick_03", [0.56, 0.5, 0.47]), ("west", 46): ("dark_brick_wall", [0.66, 0.6, 0.56]), ("west", 55): ("medieval_red_brick", [0.5, 0.45, 0.42])}
+    for k, (brick, tint) in look.items():
+        by[k].update(brick=brick, tint=tint)
+    by[("west", 27)].update(paint={"color": [0.085, 0.105, 0.09], "rough": 0.7, "noise": 0.3, "noise_scale": 3.0})
     west, east = lambda z: by[("east", z)], lambda z: by[("west", z)]
     west(0)["shop"].update(smashed=[0], awning=[[0.3, 0.05, 0.04], [0.55, 0.5, 0.42]], awning_fallen=1.1)
     west(10)["shop"].update(neon=True, sign_strength=6.0, sign=PINK, glow=0.05, power=5.0, light=[1.0, 0.12, 0.3], room="warm_bar")
-    west(19)["shop"].update(awning_fallen=1.5, smashed=[0, 2])
-    west(28).update(lit=0.0, brick="dark_brick_wall", tint=[0.6, 0.56, 0.53])
+    west(19)["shop"].update(awning_fallen=1.5, smashed=[0, 2], awning=[[0.03, 0.1, 0.05], [0.3, 0.27, 0.14]])
+    west(28).update(lit=0.3, brick="dark_brick_wall", tint=[0.6, 0.56, 0.53])
     west(37)["shop"].update(glow=0.1, power=3.0, awning_fallen=0.5)
     west(48).update(lit=0.16)
     west(48)["shop"].update(glow=0.9, power=60.0, sign_strength=2.0)
@@ -70,7 +76,7 @@ def fronts(o):
     east(9)["shop"].update(smashed=[1], awning_fallen=1.2)
     east(18)["shop"].update(neon=True, sign_strength=5.0, glow=0.26, power=18.0, window_neon=True)
     east(27).update(lean=3.4, tilt=1.8, lit=0.0)
-    east(36)["shop"].update(awning_fallen=0.9)
+    east(36)["shop"].update(awning_fallen=0.9, awning=[[0.03, 0.1, 0.05], [0.3, 0.27, 0.14]])
     east(46)["shop"].update(smashed=[0, 1])
     return o["facades"]
 
@@ -91,10 +97,10 @@ def thorbeckeplein(s):
     o["canal"].update(water=CANAL, lit=0.35, far_span=[-50.0, 80.0], far_lamp_power=0.0)
     for r in o["rows"]:
         r.update(lit=0.08, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 1.5], [W, 65.85]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.08, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 2.9], [W, 65.85]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.08, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
 
     # ── the canal's end: the boat, and Thorbecke, who has it by the rope ──
-    boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=42.0, power=110.0)
+    boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=60.0, power=320.0)
     s["props"] = [
         boat,
         {"type": "monument", "pos": [11.2, 0.0, 57.4], "yaw": 180, "size": [1.25, 5.3, 1.25], "name": "THORBECKE", "plinth": 2.3},
@@ -132,7 +138,7 @@ def thorbeckeplein(s):
         {"type": "rubble", "pos": [22.6, 0, 12.2], "yaw": 80, "size": [2.6, 0.7, 2.6], "seed": 37, "beams": 3},
         {"type": "sandbags", "pos": [1.4, 0, 1.5], "yaw": 5, "size": [2.7, 0.72, 0.4]},
         ph("trashbag", [23.2, -0.02, 16.9], 30, 1.0), ph("trashbag", [22.8, -0.02, 16.2], 200, 0.9),
-        hero("truck_cargo", [18.9, -0.04, 3.9], -96, [6.6, 2.8, 2.4]),
+        hero("truck_cargo", [18.9, -0.1, 3.9], -96, [6.6, 2.8, 2.4]),
         {"type": "sandbags", "pos": [14.0, 0, 5.0], "yaw": 8, "size": [4.4, 0.72, 0.4]}, {"type": "sandbags", "pos": [22.6, 0, 6.4], "yaw": -14, "size": [2.8, 0.72, 0.4]},
         loose("hero", [15.0, 0.0, 3.2], [1.9, 0.3, 0.6], 86, name="corpse_bag"), loose("hero", [14.2, 0.0, 3.0], [1.9, 0.3, 0.6], 94, name="corpse_bag"), loose("hero", [13.4, 0.0, 3.3], [1.9, 0.3, 0.6], 83, name="corpse_bag"),
         {"type": "kiosk", "pos": [9.4, 0.0, 1.9], "yaw": 180, "size": [2.6, 3.2, 2.6], "name": "TABAK \u00b7 KRANTEN"},
@@ -141,7 +147,7 @@ def thorbeckeplein(s):
         loose("sandbags", [0.55, 0, 14.0], [2.6, 0.5, 0.35], 90),
         {"type": "bistro", "pos": [2.0, 0.0, 6.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0], "turn": 50},
         ph("plastic_jerrycan", [1.4, -0.02, 16.6], 70, 1.0, roll=70), ph("trashbag", [0.8, -0.03, 17.6], 60, 1.0),
-        tree(9.5, 4.6, 309), tree(14.6, 12.2, 316), tree(9.5, 13.0, 311), tree(14.9, 28.6, 320), tree(9.4, 37.0, 317), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
+        tree(9.5, 4.6, 309), tree(14.6, 12.2, 316), tree(9.5, 13.0, 311), tree(14.9, 28.6, 320), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
         {"type": "bike", "pos": [1.3, -0.02, 36.4], "yaw": 82, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [7.9, -0.02, 62.9], "yaw": 8, "size": [1.8, 1.1, 0.5]},
     ]
     s["props"] += [{"type": "bollard", "pos": [x, 0.0, z], "size": [0.2, 0.9, 0.2]} for x, z in ((2.9, 62.6), (5.0, 63.4), (7.2, 63.6), (16.6, 63.5), (19.0, 63.4), (7.4, 0.9), (16.4, 9.2))]
@@ -153,13 +159,13 @@ def thorbeckeplein(s):
     # ── the strings: up between the trees as far as the boat, which took the rest down with it ──
     up = lambda x0, z0, x1, z1, sag=0.7: [[x0, 4.2, z0], [x1, 4.2, z1], sag, 0.45]
     o["strings"] = [q for z in (4.0, 12.0, 20.0, 28.0) for q in (up(9.5, z, 14.6, z, 0.45), up(9.5, z, 14.6, z + 8.0), up(14.6, z, 9.5, z + 8.0))][:-1] + \
-                   [[[9.5, 4.2, 36.6], [13.2, 1.9, 40.6], 0.35, 0.45], [[9.5, 4.2, 37.0], [10.4, 0.06, 41.0], 0.5, 0.4], [[14.8, 4.2, 28.6], [16.6, 0.05, 33.4], 0.45, 0.4]]
+                   [[[14.8, 4.2, 28.6], [14.4, 2.42, 41.8], 0.5, 0.45], [[14.4, 2.42, 41.8], [11.4, 0.03, 44.4], 0.25, 0.4], [[14.8, 4.2, 28.6], [16.6, 0.03, 33.4], 0.45, 0.4]]
     o["lamps"], o["lamp_power"] = [[7.8, 38.6], [16.2, 14.6], [2.0, 63.2]], 150.0
 
     s["lights"] = [
-        light("spot", [21.0, 7.1, 60.6], TOWER, 5200, 17, 26.0, look_at=[8.6, 0.6, 53.6], spot_angle=64, radius=0.12, shadow=5.0),
-        light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[15.6, 0.2, 25.0], spot_angle=58, radius=0.07, shadow=3.0),
-        light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.6, 0.1, 22.0], spot_angle=56, radius=0.07),
+        light("spot", [21.0, 7.1, 60.6], TOWER, 15000, 17, 26.0, look_at=[9.6, 2.2, 55.2], spot_angle=58, radius=0.12, shadow=5.0),
+        light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[14.6, 0.75, 27.0], spot_angle=46, radius=0.07, shadow=3.0),
+        light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.4, 0.75, 27.0], spot_angle=44, radius=0.07),
         light("point", [1.0, 3.3, 14.0], PINK, 260, 2.4, 9.0, radius=0.5, unseen=True),
         light("point", [22.9, 3.2, 22.6], [1.0, 0.3, 0.55], 170, 1.6, 8.0, radius=0.5, unseen=True),
         light("point", [12.2, 1.5, 28.2], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
@@ -177,7 +183,7 @@ def thorbeckeplein(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
     s["render"] = {"exposure": 1.2, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.034, 0.042], "start": 20.0, "depth": 210.0, "strength": 0.6}},
-                   "air": 0.008, "air_box": [[7.6, 0.05, 6.0], [23.9, 6.5, 32.0]]}
+                   "air": 0.007, "air_box": [[0.4, 0.05, 6.0], [23.8, 7.6, 63.0]]}
     s["fx"] = []
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
