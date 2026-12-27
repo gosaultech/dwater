@@ -56,7 +56,7 @@ def fronts(o):
     right(61)["shop"].update(awning=red, awning_fallen=0.6)
     right(52)["shop"].update(glow=0.75, power=45.0, sign_strength=1.8)
     right(34)["shop"].update(awning=green, awning_fallen=1.3, smashed=[0, 2])
-    right(26)["shop"].update(awning=red, awning_fallen=0.3, smashed=[2])
+    right(26)["shop"].update(awning=None, smashed=[2])
     right(17)["shop"].update(glow=0.35, power=26.0, sign_strength=1.4, cross=True, frame=[0.012, 0.05, 0.03], name="APOTHEEK DE ZWARTE KAT")
     right(9)["shop"].update(awning=blue, awning_fallen=1.0, smashed=[1])
     right(0)["shop"].update(glow=0.2, power=10.0)
@@ -97,7 +97,7 @@ def reguliersbreestraat(s):
         hero("wreck_wagon", [61.6, -0.05, 2.7], 164, [4.2, 1.45, 1.8]), {"type": "jam", "pos": [58.2, 0.0, 1.5], "yaw": 8, "size": [2.8, 1.1, 2.0], "seed": 41, "chairs": 10, "tables": 2},
         bike(64.5, 9.2, 4), bike(66.4, 9.3, -6), bike(64.0, 1.2, 40, 78),
         # ── the hotel: they were told to wait in the lobby ──
-        bags(56.6, 0.55, 2, 2.6), ph("vintage_suitcase", [53.4, 0.0, 0.8], 24, 1.0), ph("vintage_suitcase", [54.3, 0.0, 0.7], 80, 0.95), ph("vintage_suitcase", [52.9, 0.0, 1.7], 200, 1.0, roll=90),
+        bags(56.8, 0.55, 2, 2.4), loose("koffers", [53.2, 0.0, 1.0], [2.8, 0.7, 1.0], 4, count=7, seed=6),
         # ── the club: twelve steps down, the water starts at the third ──
         {"type": "jam", "pos": [49.0, 0.0, 8.3], "yaw": -12, "size": [3.4, 1.15, 2.2], "seed": 43, "chairs": 12, "tables": 3}, bike(46.2, 9.1, 8), bike(44.6, 9.2, -5), bike(45.4, 8.9, 14, 66), hek(44.9, 7.6, 88, down=[0]),
         hero("wreck_blue", [44.0, -0.05, 2.2], 12, [3.75, 1.5, 1.75]), {"type": "rubble", "pos": [39.6, 0, 1.2], "yaw": 4, "size": [4.6, 0.7, 1.7], "seed": 37, "beams": 5},
@@ -113,6 +113,7 @@ def reguliersbreestraat(s):
         loose("statief", [17.7, 0.0, 1.9], [0.5, 1.7, 0.5], 14), loose("statief", [16.3, 0.0, 1.7], [0.5, 1.7, 0.5], 24, high=1.6, flash=False), loose("statief", [14.9, 0.0, 2.0], [0.5, 1.7, 0.5], 30, down=True),
         loose("trapje", [18.6, 0.0, 1.1], [0.5, 0.95, 0.7], 10), loose("trapje", [15.4, 0.0, 1.0], [0.5, 0.95, 0.7], 100, down=True),
         # ── the apotheek kept its step dry for an hour or so ──
+        {"type": "jam", "pos": [28.2, 0.0, 0.85], "yaw": 4, "size": [3.8, 1.05, 1.6], "seed": 51, "chairs": 12, "tables": 2},
         bags(24.6, 0.6, 0, 2.6, 0.95), bags(20.1, 0.55, 90, 1.0, 0.6),
         # ── out by the bookshop ──
         loose("boeken", [6.6, WATER, 7.2], [7.5, 0.0, 3.6], 8, count=95, seed=2), loose("boeken", [3.0, WATER, 4.6], [5.0, 0.0, 3.0], -14, count=34, seed=7), loose("boeken", [11.5, WATER, 6.0], [4.0, 0.0, 2.6], 30, count=22, seed=9),
@@ -126,13 +127,14 @@ def reguliersbreestraat(s):
     o["lamps"], o["lamp_power"] = [[65.0, 1.7], [41.0, 8.4], [6.4, 1.7]], 150.0
 
     s["lights"] = [
-        light("spot", [32.0, 0.62, 2.0], AMBER, 2600, 7.0, 24.0, look_at=[52.0, 0.2, 3.6], spot_angle=40, radius=0.07, shadow=3.0),         # her car's lamps, up the street at whoever comes
-        light("spot", [31.9, 0.62, 3.35], AMBER, 2600, 0.0, 24.0, look_at=[52.0, 0.2, 5.8], spot_angle=40, radius=0.07),
+        light("spot", [32.0, 0.62, 2.0], AMBER, 700, 5.0, 22.0, look_at=[44.0, 0.0, 3.0], spot_angle=36, radius=0.07, shadow=3.0),         # her car's lamps, up the street at whoever comes
+        light("spot", [31.9, 0.62, 3.35], AMBER, 700, 0.0, 22.0, look_at=[44.0, 0.0, 4.6], spot_angle=36, radius=0.07),
+        light("area", [36.6, 2.6, 2.4], SILVER, 110, 0.0, 9.0, look_at=[31.6, 0.8, 2.6], size=0.9),
         light("area", [22.0, 3.2, 8.4], [1.0, 0.78, 0.48], 0, 4.2, 14.0, look_at=[22.0, 0.0, 6.4], size=6.0),                               # under the marquee (its own lamps light the set)
-        light("point", [32.4, 2.0, 8.6], SILVER, 0, 1.4, 8.0, radius=0.3, unseen=True), light("point", [12.6, 2.0, 8.4], SILVER, 0, 1.4, 8.0, radius=0.3, unseen=True),
+        light("point", [16.4, 2.7, 1.2], [1.0, 0.95, 0.88], 46, 0.6, 6.0, radius=0.12, unseen=True), light("point", [32.4, 2.0, 8.6], SILVER, 0, 1.4, 8.0, radius=0.3, unseen=True), light("point", [12.6, 2.0, 8.4], SILVER, 0, 1.4, 8.0, radius=0.3, unseen=True),
         light("point", [16.9, 3.7, 0.9], [0.1, 1.0, 0.3], 0, 1.3, 7.0, radius=0.4, unseen=True),                                              # the chemist's cross
         light("point", [42.6, 2.4, 8.3], PINK, 260, 2.2, 12.0, radius=0.5, unseen=True),                                                     # the club's tubes
-        light("area", [56.4, 1.7, 0.6], [1.0, 0.7, 0.4], 0, 1.4, 8.0, look_at=[56.4, 0.4, 4.0], size=3.0),                                   # the hotel's lobby
+        light("area", [56.4, 1.7, 0.6], [1.0, 0.7, 0.4], 170, 1.6, 9.0, look_at=[56.4, 0.4, 4.0], size=3.0),                                   # the hotel's lobby
         light("spot", [70.5, 6.6, 8.6], CYAN, 1500, 0.8, 30.0, look_at=[58.0, 3.2, 0.2], spot_angle=60, radius=0.2, unseen=True),             # the square's tubes, round the corner
         light("spot", [50.0, 7.6, 9.2], [0.82, 0.92, 1.0], 2200, 0.0, 26.0, look_at=[36.0, 5.0, 0.0], spot_angle=54, radius=0.1, unseen=True),  # raking along the right-hand fronts
         light("spot", [12.0, 7.6, 8.9], [0.82, 0.92, 1.0], 1700, 0.0, 22.0, look_at=[2.0, 5.0, 0.0], spot_angle=54, radius=0.1, unseen=True),
@@ -144,7 +146,7 @@ def reguliersbreestraat(s):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
-                "storm": {"seed": 23, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[270, 1.5, [0.8, 0.24, 0.07]], [235, 0.5, [0.5, 0.17, 0.06]], [90, 0.5, [0.35, 0.05, 0.2]]], "moon": [300, 0.5], "light": 0.95}}
+                "storm": {"seed": 23, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[180, 1.5, [0.8, 0.24, 0.07]], [215, 0.5, [0.5, 0.17, 0.06]], [0, 0.5, [0.35, 0.05, 0.2]]], "moon": [300, 0.5], "light": 0.95}}
     s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.036, 0.046], "start": 20.0, "depth": 170.0, "strength": 0.36}},
                    "air": 0.0024, "air_box": [[-6.0, 0.05, 0.3], [74.0, 9.6, 9.7]]}
     s["fx"] = [{"kind": "flash", "pos": [17.75, 1.72, 2.0], "color": [1.0, 0.94, 0.85], "every": 7.0, "radius": 13.0, "seed": 4}]
@@ -154,7 +156,7 @@ def reguliersbreestraat(s):
         zoned("a", [78.4, 2.0, 6.7], [50.0, 5.2, 4.9], 40, [54.6, 0.0], [W, D]),             # in: the whole street, the marquee and its beams, the tower at the end of it
         zoned("b", [60.4, 1.5, 2.9], [44.0, 2.3, 6.4], 46, [42.8, 0.0], [56.0, D]),            # by the hotel, the club's pink in the water
         zoned("c", [48.2, 1.25, 7.0], [29.0, 2.5, 4.9], 42, [29.4, 0.0], [44.0, D]),           # her car, looking at him; the carpet between them
-        zoned("d", [34.2, 1.15, 1.0], [20.6, 4.1, 10.0], 60, [22.2, 0.0], [30.6, D]),          # the front of the theatre, all of it
+        zoned("d", [35.6, 1.55, 4.1], [22.4, 4.0, 9.2], 60, [22.2, 0.0], [30.6, D]),          # the front of the theatre, all of it
         zoned("e", [27.4, 1.7, 8.9], [16.6, 1.75, 0.6], 50, [13.6, 0.0], [23.4, 6.0], 2),      # from under the marquee: the cross, the press pen
         zoned("f", [28.4, 1.5, 6.4], [13.0, 2.4, 7.2], 48, [8.2, 0.0], [23.4, D]),             # past the doors, the second light
         zoned("g", [17.6, 1.6, 7.3], [0.0, 4.2, 4.4], 48, [0.0, 0.0], [9.4, D]),               # out: books, and the tower

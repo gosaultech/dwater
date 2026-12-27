@@ -75,7 +75,7 @@ def munttoren(root, p, w, h, d):
     clock on four faces, the open lantern where the carillon hangs, a lead ogee dome and a spire
     with a gilded ball. Floodlit from below, its clock faces glowing. Size: [w, h, d], h to the
     spire's tip (about 36 m)."""
-    brick, stone, lead, gold, paint = M(p.get("brick", BRICK)), M(SANDSTONE), M(LEAD), M(GOLD), M(PAINT)
+    brick, stone, lead, gold, paint = M(p.get("brick", {"ph": "medieval_red_brick", "tint": [0.4, 0.32, 0.29], "scale": 1.0, "grime": 1.3, "streaks": 1.3})), M(dict(SANDSTONE, tint=[0.5, 0.47, 0.42], grime=1.2, streaks=1.3)), M(LEAD), M(GOLD), M(dict(PAINT, color=[0.5, 0.49, 0.45], grime=1.0, streaks=1.2))
     base = h * 0.36
     kit.soft(root, "tower_plinth", (0.0, 0.45, 0.0), (w + 0.3, 0.9, d + 0.3), stone, 0.04, 2)
     kit.soft(root, "tower_body", (0.0, base / 2, 0.0), (w, base, d), brick, 0.03, 2)
@@ -113,7 +113,7 @@ def munttoren(root, p, w, h, d):
         rx, rz = nz, -nx
         for y0, lit in ((5.6, n_out == (1, 0)), (9.0, False)):
             c = (nx * (w / 2 + 0.01), y0, nz * (d / 2 + 0.01))
-            m = emit((1.0, 0.7, 0.4), 0.8, "munt_lancet") if lit else M({"color": [0.02, 0.025, 0.03], "rough": 0.1, "metal": 0.3})
+            m = emit((1.0, 0.55, 0.22), 0.3, "munt_lancet") if lit else M({"color": [0.02, 0.025, 0.03], "rough": 0.1, "metal": 0.3})
             lo = (c[0] - rx * 0.35 - nx * 0.05, c[1], c[2] - rz * 0.35 - nz * 0.05)
             hi = (c[0] + rx * 0.35 + nx * 0.02, c[1] + 1.8, c[2] + rz * 0.35 + nz * 0.02)
             lbox(root, "lancet", tuple(map(min, lo, hi)), tuple(map(max, lo, hi)), m)

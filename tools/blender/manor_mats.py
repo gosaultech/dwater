@@ -601,7 +601,8 @@ def letter(n, out, k):
     edge = n.mul(n.mul(n.ss(v, 0.1, 0.12), n.ss(v, 0.92, 0.88)), n.mul(n.ss(u, 0.1, 0.11), n.ss(u, 0.86, 0.85)))
     ink = n.mul(n.mul(line, word), n.mul(edge, n.ss(n.noise(4.0, 4.0), 0.62, 0.42)))
     base = n.mix((0.3, 0.27, 0.2), (0.15, 0.12, 0.075), n.ss(n.noise(5.0, 6.0), 0.42, 0.7))
-    return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
+    v = k.get("value", 1.0)
+    return n.shader(out, n.mix(n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), (v, v, v), 1.0, "MULTIPLY"), 0.6)
 
 
 def bark(n, out, k):

@@ -307,14 +307,14 @@ def trapje(root, p, w, h, d):
 
 
 # ── The bookshop's stock ─────────────────────────────────────────────────────────
-CLOTH = [[0.09, 0.012, 0.012], [0.012, 0.03, 0.06], [0.02, 0.05, 0.03], [0.11, 0.07, 0.03], [0.03, 0.03, 0.032], [0.16, 0.13, 0.085], [0.05, 0.015, 0.035]]
+CLOTH = [[0.16, 0.014, 0.012], [0.014, 0.045, 0.1], [0.022, 0.08, 0.04], [0.2, 0.1, 0.02], [0.03, 0.03, 0.032], [0.14, 0.11, 0.065], [0.08, 0.02, 0.05]]
 
 
 def boeken(root, p, w, h, d):
     """Books on the water, swollen: shut, face down like a roof, or open on their backs with the pages fanned."""
     r = random.Random(p.get("seed", 1))
-    page = builders.material({"manor": "letter"})
-    block = builders.material({"color": [0.3, 0.26, 0.19], "color2": [0.18, 0.145, 0.1], "rough": 0.75, "noise": 0.9, "noise_scale": 160.0, "bevel": 0.0})
+    page = builders.material({"manor": "letter", "value": 0.5})
+    block = builders.material({"color": [0.13, 0.108, 0.072], "color2": [0.07, 0.056, 0.036], "rough": 0.75, "noise": 0.9, "noise_scale": 160.0, "bevel": 0.0})
     for _ in range(p.get("count", 30)):
         x, z = r.gauss(0, 0.24) * w, r.gauss(0, 0.24) * d
         cloth = builders.material({"color": r.choice(CLOTH), "rough": 0.5, "noise": 0.8, "noise_scale": 30.0, "grime": 0.8, "bevel": 0.0})
