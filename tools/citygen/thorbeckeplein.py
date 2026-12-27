@@ -23,6 +23,7 @@ CANAL = -0.35
 PINK = [1.0, 0.12, 0.42]    # the club's neon
 BULBS = [1.0, 0.7, 0.36]    # the terrace's strings of lights
 W, D = 24.0, 64.0
+SHORE = 22.0                # z: past here, toward the canal, the ground goes under
 
 
 def hero(name, pos, yaw, size, **k):
@@ -31,16 +32,17 @@ def hero(name, pos, yaw, size, **k):
 
 def ground():
     """Canal end low and under water, the far end dry in patches: one square, two halves, granite kerbs between road and terrace."""
-    clinker = {"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}
-    terrace = {"ph": "brick_pavement_02", "tint": [0.6, 0.57, 0.54], "wet": 0.85, "puddles": 0.0}
-    slabs = {"ph": "square_concrete_pavers", "tint": [0.62, 0.61, 0.6], "wet": 0.85, "puddles": 0.0}
-    kerb = {"ph": "large_sandstone_blocks", "tint": [0.42, 0.42, 0.43], "scale": 1.0, "wet": 0.7}
+    clinker = {"ph": "herringbone_brick", "tint": [0.45, 0.43, 0.45], "wet": 0.9, "puddles": 0.0}
+    terrace = {"ph": "brick_pavement_02", "tint": [0.43, 0.41, 0.39], "wet": 0.85, "puddles": 0.0}
+    slabs = {"ph": "square_concrete_pavers", "tint": [0.45, 0.44, 0.43], "wet": 0.85, "puddles": 0.0}
+    kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     out = []
-    for part, z0, z1, y, swell in (("n", 0.0, 34.0, 0.012, 0.026), ("s", 34.0, 66.0, -0.03, 0.014)):
+    for part, z0, z1, y, swell in (("n", 0.0, SHORE - 2.0, 0.0, None), ("m", SHORE - 2.0, SHORE + 5.0, 0.012, 0.03), ("s", SHORE + 5.0, 66.0, -0.03, 0.014)):
         for name, x0, x1, m in (("pavement_w", 0.0, 3.0, slabs), ("road_w", 3.0, 7.5, clinker), ("strip", 7.5, 16.5, terrace), ("road_e", 16.5, 21.0, clinker), ("pavement_e", 21.0, 24.0, slabs)):
-            out.append({"name": f"{name}_{part}", "min": [x0, z0], "max": [x1, z1], "y": y, "swell": swell, "material": m})
+            g = {"name": f"{name}_{part}", "min": [x0, z0], "max": [x1, z1], "y": y, "material": dict(m, puddles=0.0 if swell else 0.36, puddle_scale=0.8)}
+            out.append(dict(g, swell=swell) if swell else g)
         for x in (3.0, 7.5, 16.5, 21.0):
-            out.append({"name": "kerb_stone", "min": [x - 0.09, z0], "max": [x + 0.09, z1], "y": y + 0.02, "material": kerb})
+            out.append({"name": "kerb_stone", "min": [x - 0.07, z0], "max": [x + 0.07, z1], "y": max(y, -0.02) + 0.018, "material": kerb})
     out.append({"name": "quay_w", "min": [-40.0, 63.9], "max": [0.0, 66.0], "y": 0.0, "material": terrace})
     out.append({"name": "quay_e", "min": [24.0, 63.9], "max": [60.0, 66.0], "y": 0.0, "material": terrace})
     out.append({"name": "under_w", "min": [-40.0, 0.0], "max": [0.0, 63.9], "y": -0.02, "material": slabs})
@@ -63,7 +65,7 @@ def fronts(o):
     west(28).update(lit=0.0, brick="dark_brick_wall", tint=[0.6, 0.56, 0.53])
     west(37)["shop"].update(glow=0.1, power=3.0, awning_fallen=0.5)
     west(48).update(lit=0.16)
-    west(48)["shop"].update(glow=0.32, power=20.0, sign_strength=1.2)
+    west(48)["shop"].update(glow=0.9, power=60.0, sign_strength=2.0)
     east(0)["shop"].update(shutter=1.0, tag="GEEN BIER GEEN BROOD")
     east(9)["shop"].update(smashed=[1], awning_fallen=1.2)
     east(18)["shop"].update(neon=True, sign_strength=5.0, glow=0.26, power=18.0, window_neon=True)
@@ -89,10 +91,10 @@ def thorbeckeplein(s):
     o["canal"].update(water=CANAL, lit=0.35, far_span=[-50.0, 80.0], far_lamp_power=0.0)
     for r in o["rows"]:
         r.update(lit=0.08, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, 65.85]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.08, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 1.5], [W, 65.85]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.08, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
 
     # ── the canal's end: the boat, and Thorbecke, who has it by the rope ──
-    boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4)
+    boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=42.0, power=110.0)
     s["props"] = [
         boat,
         {"type": "monument", "pos": [11.2, 0.0, 57.4], "yaw": 180, "size": [1.25, 5.3, 1.25], "name": "THORBECKE", "plinth": 2.3},
@@ -101,10 +103,11 @@ def thorbeckeplein(s):
         loose("hero", [8.6, 0.02, 53.2], [0.5, 0.6, 0.3], 20, name="life_vest", roll=88), loose("hero", [6.6, 0.0, 47.4], [0.5, 0.6, 0.3], 250, name="life_vest", roll=86),
         # (from the stern to Thorbecke to the quay, and from the bow to the far fronts: no way behind the boat)
         {"type": "rubble", "pos": [15.8, 0, 56.6], "yaw": 14, "size": [6.8, 0.9, 1.9], "seed": 23, "beams": 8}, {"type": "sandbags", "pos": [12.2, 0, 61.2], "yaw": 86, "size": [5.6, 0.72, 0.4]},
+        {"type": "rubble", "pos": [14.6, 0, 52.4], "yaw": 80, "size": [6.0, 0.8, 3.0], "seed": 31, "beams": 7},
         {"type": "rubble", "pos": [16.0, 0, 38.9], "yaw": 32, "size": [4.2, 0.8, 1.7], "seed": 29, "beams": 6}, {"type": "sandbags", "pos": [22.7, 0, 36.0], "yaw": 4, "size": [2.8, 0.72, 0.4]},
         {"type": "light_tower", "pos": [21.6, 0.0, 61.2], "yaw": -140, "size": [1.6, 7.4, 1.2]},
         loose("spill", [6.0, WATER, 65.9], [11.0, 0.4, 0.1], 0), loose("spill", [17.8, WATER, 65.9], [11.0, 0.4, 0.1], 0),
-        hero("wreck_white", [19.4, -0.12, 36.6], 28, [3.95, 1.4, 1.9]),
+        hero("wreck_wagon", [19.4, -0.12, 36.6], 28, [4.2, 1.45, 1.8]),
         ph("vintage_suitcase", [5.6, -0.06, 55.4], 60, 0.8, roll=78, tint=[0.4, 0.36, 0.3]), ph("vintage_suitcase", [9.0, -0.02, 58.9], 205, 0.75, tint=[0.45, 0.4, 0.34]),
         # ── the hotel and the restaurant: its chairs out in the road ──
         loose("sandbags", [0.55, 0, 50.6], [3.2, 0.5, 0.35], 90),
@@ -112,21 +115,22 @@ def thorbeckeplein(s):
         {"type": "bistro", "pos": [1.6, 0.0, 45.2], "size": [0.7, 0.75, 0.7], "chairs": 2, "turn": 10, "lit": True},
         loose("hero", [4.3, 0.18, 44.6], [0.5, 0.9, 0.5], 130, name="bistro_chair", roll=91), loose("hero", [6.3, 0.16, 51.6], [0.5, 0.9, 0.5], 20, name="bistro_chair", roll=-88),
         # ── the plane tree that came down across the road, into number 28, and what the canal piled on it ──
-        {"type": "plane_tree", "pos": [8.8, 0.15, 28.4], "yaw": 84, "pitch": -66, "size": [0.62, 13.0, 0.62], "seed": 317, "depth": 7, "leaves": 5, "leaf_color": [0.4, 0.27, 0.07], "collide": False},
-        {"type": "rubble", "pos": [3.4, 0, 28.3], "yaw": 0, "size": [7.6, 1.0, 2.2], "seed": 19, "beams": 12},
-        loose("hero", [5.2, 0.55, 29.6], [0.5, 0.9, 0.5], 200, name="bistro_chair", roll=60), loose("hero", [2.4, 0.5, 29.7], [0.5, 0.9, 0.5], 75, name="bistro_chair", roll=-70, pitch=20),
+        {"type": "plane_tree", "pos": [8.8, 0.15, 20.8], "yaw": 84, "pitch": -66, "size": [0.62, 13.0, 0.62], "seed": 317, "depth": 7, "leaves": 5, "leaf_color": [0.4, 0.27, 0.07], "collide": False},
+        {"type": "rubble", "pos": [4.5, 0, 20.6], "yaw": 0, "size": [9.8, 1.0, 2.2], "seed": 19, "beams": 12},
+        loose("hero", [5.2, 0.55, 22.0], [0.5, 0.9, 0.5], 200, name="bistro_chair", roll=60), loose("hero", [2.4, 0.5, 22.1], [0.5, 0.9, 0.5], 75, name="bistro_chair", roll=-70, pitch=20),
         # ── the terrace under the lights ──
         {"type": "bistro", "pos": [10.6, 0.0, 33.2], "size": [0.7, 0.75, 0.7], "chairs": 2, "turn": 200, "lit": True, "glasses": 3},
         {"type": "bistro", "pos": [13.6, 0.0, 25.6], "size": [0.7, 0.75, 0.7], "chairs": 3, "turn": 70, "lit": True},
-        {"type": "bistro", "pos": [11.0, 0.0, 22.6], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0, 2], "turn": 15},
+        {"type": "bistro", "pos": [12.0, 0.0, 22.0], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0, 2], "turn": 15},
         {"type": "bistro", "pos": [13.4, 0.0, 17.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [1], "turn": 100, "lit": True},
-        hero("patio_heater", [12.2, 0.0, 28.2], 20, [0.5, 2.25, 0.5]), hero("patio_heater", [11.6, 0.0, 19.4], 65, [0.5, 2.25, 0.5]),
+        hero("patio_heater", [12.2, 0.0, 28.2], 20, [0.5, 2.25, 0.5]), hero("patio_heater", [11.4, 0.0, 18.0], 65, [0.5, 2.25, 0.5]),
         loose("hero", [10.6, 0.27, 15.6], [0.5, 2.25, 0.5], 150, name="patio_heater", roll=90),
         hero("parasol", [15.4, 0.0, 22.0], 200, [0.6, 2.6, 0.6], collide=False),
-        loose("hero", [10.4, 0.95, 11.2], [3.2, 2.6, 3.2], 60, name="parasol", roll=104),
         # ── the east road: Bar Zeven, a wreck, and the army at the end of it ──
         hero("wreck_blue", [21.4, -0.05, 27.6], 97, [3.75, 1.5, 1.75]),
         {"type": "bistro", "pos": [22.3, 0.0, 20.6], "size": [0.7, 0.75, 0.7], "chairs": 2, "turn": 130, "lit": True},
+        {"type": "rubble", "pos": [22.6, 0, 12.2], "yaw": 80, "size": [2.6, 0.7, 2.6], "seed": 37, "beams": 3},
+        {"type": "sandbags", "pos": [1.4, 0, 1.5], "yaw": 5, "size": [2.7, 0.72, 0.4]},
         ph("trashbag", [23.2, -0.02, 16.9], 30, 1.0), ph("trashbag", [22.8, -0.02, 16.2], 200, 0.9),
         hero("truck_cargo", [18.9, -0.04, 3.9], -96, [6.6, 2.8, 2.4]),
         {"type": "sandbags", "pos": [14.0, 0, 5.0], "yaw": 8, "size": [4.4, 0.72, 0.4]}, {"type": "sandbags", "pos": [22.6, 0, 6.4], "yaw": -14, "size": [2.8, 0.72, 0.4]},
@@ -137,7 +141,7 @@ def thorbeckeplein(s):
         loose("sandbags", [0.55, 0, 14.0], [2.6, 0.5, 0.35], 90),
         {"type": "bistro", "pos": [2.0, 0.0, 6.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0], "turn": 50},
         ph("plastic_jerrycan", [1.4, -0.02, 16.6], 70, 1.0, roll=70), ph("trashbag", [0.8, -0.03, 17.6], 60, 1.0),
-        tree(9.5, 4.6, 309), tree(14.5, 11.6, 316), tree(9.5, 13.0, 311), tree(9.6, 20.4, 313), tree(14.9, 28.6, 320), tree(9.4, 37.0, 317), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
+        tree(9.5, 4.6, 309), tree(14.6, 12.2, 316), tree(9.5, 13.0, 311), tree(14.9, 28.6, 320), tree(9.4, 37.0, 317), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
         {"type": "bike", "pos": [1.3, -0.02, 36.4], "yaw": 82, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [7.9, -0.02, 62.9], "yaw": 8, "size": [1.8, 1.1, 0.5]},
     ]
     s["props"] += [{"type": "bollard", "pos": [x, 0.0, z], "size": [0.2, 0.9, 0.2]} for x, z in ((2.9, 62.6), (5.0, 63.4), (7.2, 63.6), (16.6, 63.5), (19.0, 63.4), (7.4, 0.9), (16.4, 9.2))]
@@ -159,9 +163,10 @@ def thorbeckeplein(s):
         light("point", [1.0, 3.3, 14.0], PINK, 260, 2.4, 9.0, radius=0.5, unseen=True),
         light("point", [22.9, 3.2, 22.6], [1.0, 0.3, 0.55], 170, 1.6, 8.0, radius=0.5, unseen=True),
         light("point", [12.2, 1.5, 28.2], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
-        light("point", [11.6, 1.5, 19.4], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
+        light("point", [11.4, 1.5, 18.0], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
         light("point", [12.0, 3.7, 24.0], BULBS, 120, 1.0, 11.0, radius=0.6, unseen=True),
         light("point", [12.0, 3.7, 10.0], BULBS, 90, 0.9, 11.0, radius=0.6, unseen=True),
+        light("area", [13.0, 17.0, 34.0], [0.66, 0.78, 1.0], 2600, 0.5, 60.0, look_at=[9.0, 0.0, 30.0], size=16.0),       # an army flare, over the roofs
         light("point", [16.4, 1.75, 46.0], LAMP, 0, 1.4, 8.0, people_power=170.0),
         dict(light("area", [0.35, 1.6, 52.8], LAMP, 0.0, 0.0, 9.0, look_at=[6.0, 1.0, 52.8]), people_power=240.0),
         dict(light("area", [23.6, 1.6, 22.6], LAMP, 0.0, 0.0, 9.0, look_at=[17.0, 1.0, 22.6]), people_power=200.0),
@@ -171,19 +176,19 @@ def thorbeckeplein(s):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
-    s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.034, 0.042], "start": 20.0, "depth": 210.0, "strength": 0.6}},
+    s["render"] = {"exposure": 1.2, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.034, 0.042], "start": 20.0, "depth": 210.0, "strength": 0.6}},
                    "air": 0.008, "air_box": [[7.6, 0.05, 6.0], [23.9, 6.5, 32.0]]}
     s["fx"] = []
 
-    zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0}
+    zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [6.3, 1.55, 47.4], [8.6, 2.3, 58.0], 52, [0.0, 49.5], [20.0, D]),              # in from the canal: Thorbecke, his rope, the far bank
-        zoned("b", [1.35, 2.0, 33.2], [9.6, 1.35, 45.6], 50, [0.0, 36.5], [20.0, 50.5]),          # the boat, lit, lying in the trees
-        zoned("c", [4.4, 3.3, 24.2], [9.4, 0.9, 34.6], 54, [0.0, 28.0], [9.6, 37.4], 2),          # over the fallen tree
-        zoned("d", [7.9, 1.6, 21.2], [15.6, 1.35, 30.6], 52, [8.8, 24.0], [W, 37.4]),             # the terrace, its heaters burning for nobody
-        zoned("e", [12.4, 2.1, 7.4], [18.3, 1.25, 18.4], 50, [8.4, 11.0], [W, 25.0]),             # up the east road, into the headlamps
-        zoned("f", [6.6, 2.5, 16.4], [14.2, 1.2, 4.0], 54, [5.6, 0.0], [W, 12.0]),                # the army's end, and the way on
-        zoned("g", [7.6, 2.3, 4.6], [1.9, 1.5, 15.4], 56, [0.0, 0.0], [9.0, 28.2]),               # the corner by the club
+        zoned("a", [4.6, 1.8, 41.0], [8.2, 2.5, 57.4], 43, [0.0, 50.6], [W, D]),                 # in from the canal: Thorbecke, his rope, the far bank
+        zoned("b", [2.0, 2.5, 26.6], [9.4, 1.5, 44.0], 41, [0.0, 37.0], [W, 51.0]),              # the boat, lit, lying in the trees
+        zoned("c", [15.9, 2.2, 25.2], [4.8, 1.1, 28.6], 52, [0.0, 21.0], [9.4, 37.6], 2),        # number 28 and the fallen tree, by the heater's light
+        zoned("d", [7.2, 1.7, 17.8], [15.6, 1.35, 29.4], 50, [8.8, 23.4], [W, 37.6]),            # the terrace, its heaters burning for nobody
+        zoned("e", [13.4, 2.2, 3.6], [17.9, 1.3, 17.0], 56, [9.2, 11.2], [W, 24.4]),             # up the east road, into the headlamps
+        zoned("f", [4.6, 2.5, 15.2], [13.6, 1.3, 3.2], 54, [5.6, 0.0], [W, 11.6]),               # the army's end, and the way on
+        zoned("g", [5.6, 2.6, -5.0], [3.2, 1.5, 12.5], 46, [0.0, 0.0], [9.2, 20.0]),             # the corner by the club
     ]
     interactable(s, "terraces", pos=[13.6, 1.0, 25.6], text="Glasses half full, a jacket over a chair. The heaters are still burning for nobody.")
     interactable(s, "shells_terrace", pos=[10.6, 0.78, 33.2])

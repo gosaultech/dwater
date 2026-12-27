@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[2]
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
-MUD_ON = {"wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
+MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
 INDOORS = {"writing_desk", "typewriter", "bankers_lamp"}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
@@ -273,7 +273,7 @@ def monument(root, p, w, h, d):
     import street
     bronze = builders.material({"color": [0.16, 0.13, 0.07], "rough": 0.4, "metal": 0.9, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
     street.text(root, p.get("name", ""), (0, y + die * 0.62, w / 2 + 0.002), p.get("letters", 0.19), bronze, "DejaVuSerif-Bold.ttf", 0.014)
-    place(root, p.get("figure", "statue_scholar"), at=(0, top, 0), yaw=-90, scale=p.get("scale", 1.0))
+    place(root, p.get("figure", "statue_scholar"), at=(0, top, 0), yaw=p.get("turn", 175), scale=p.get("scale", 1.0))
 
 
 def bistro(root, p, w, h, d):

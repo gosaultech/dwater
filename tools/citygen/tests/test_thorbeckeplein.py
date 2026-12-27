@@ -4,9 +4,12 @@
 # pick up, read or fight stands where he can get at it, and some camera sees every step of the way.
 import copy
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
+
+import numpy as np
 
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent)]
@@ -37,6 +40,22 @@ def flood(x, z):
     return seen
 
 
+def framed(c, x, z):
+    """Is all of him in this camera's picture, stood at (x, z)?"""
+    e = np.array(c["pos"], float)
+    f = np.array(c["look_at"]) - e
+    f /= np.linalg.norm(f)
+    r = np.cross(f, [0, 1, 0])
+    r /= np.linalg.norm(r)
+    u, t = np.cross(r, f), math.tan(math.radians(c["fov"]) / 2)
+    for h in (0.02, 1.8):
+        d = np.array([x, h, z]) - e
+        w = d @ f
+        if w < 0.2 or abs(d @ r) / w / t > 16 / 9 or not -1.03 < (d @ u) / w / t < 1.0:
+            return False
+    return True
+
+
 WAY = flood(*(MADE["spawns"]["from_herengracht"]["pos"][k] for k in (0, 2)))
 near = lambda x, z, r: any((i * STEP - x) ** 2 + (j * STEP - z) ** 2 < r * r for i, j in WAY)
 
@@ -63,6 +82,14 @@ class ThorbeckepleinTests(unittest.TestCase):
         for i, j in WAY:
             x, z = i * STEP, j * STEP
             self.assertTrue(any(a[0] <= x <= b[0] and a[1] <= z <= b[1] for a, b in zones), (x, z))
+
+    def test_he_is_in_the_picture_at_every_step(self):
+        lost = 0
+        for i, j in WAY:
+            x, z = i * STEP, j * STEP
+            seen = [c for c in MADE["shots"] if all(c["zone"]["min"][k] <= v <= c["zone"]["max"][k] for k, v in enumerate((x, z)))]
+            lost += not any(framed(c, x, z) for c in seen)
+        self.assertLess(lost, 0.002 * len(WAY))      # (a corner behind a table)
 
     def test_no_camera_stands_in_anything(self):
         for c in MADE["shots"]:
