@@ -44,7 +44,7 @@ def kelder(s):
         loose("bar_shadow", [2.2, 0.0, D + 0.13], [1.6, 1.9, 0.05]),
     ]
     s["lights"] = [
-        light("spot", [2.95, 2.32, 15.4], TOWER, 6500, 26, 14.0, look_at=[1.75, 0.12, 3.6], spot_angle=22, radius=0.06, stand_in=[2.2, 1.6, 8.6], shadow=5.0),
+        light("spot", [2.95, 2.32, 15.4], TOWER, 6500, 26, 14.0, look_at=[1.75, 0.12, 3.6], spot_angle=22, radius=0.06, stand_in=[2.2, 1.6, 8.6], shadow=5.0, unseen=True),
         light("point", [0.72, 1.76, 1.367], FLAME, 34, 1.6, 6.0, radius=0.018, flicker=True),
         light("area", [2.2, 2.1, 7.4], [0.55, 0.7, 0.86], 16, 0.7, 6.0, look_at=[2.2, 0.2, 3.0], size=1.6),
         light("area", [2.2, 2.2, 0.6], [0.8, 0.72, 0.6], 7, 0.3, 5.0, look_at=[2.2, 0.3, 4.5], size=1.4),
@@ -95,7 +95,7 @@ def souterrain(s):
     W, D, H = 4.6, 7.0, 2.9
     s.update(style="cellar", flood=house.FLOOD, height=H, lighting="physical", manor={"water": 0.004},
              cellar={"finish": "plaster", "water": 0.004, "beams": {"count": 3}, "hole": [3.45, 0.0, 4.6, 2.5],
-                     "well": {"depth": 1.6, "top": 5.5, "water": 0.12, "falls": 5}})
+                     "well": {"depth": 1.6, "top": 4.2, "water": 0.12, "falls": 5}})
     s["walls"] = {"west": {"openings": [{"kind": "window", "steel_grid": True, "grid": [4, 3], "center": 2.6, "width": 2.6, "sill": 0.15, "height": 2.35, "missing": [[1, 0]]}]},
                   "south": {"openings": [{"kind": "door", "center": 2.3, "width": 0.9, "height": 2.1, "hinge": "right"}]}}
     for k in ("exterior", "ceiling_beams"):
@@ -114,15 +114,15 @@ def souterrain(s):
         ph("bark_debris_01", [0.75, 0.0, 1.1], 40, 0.6),
     ]
     s["lights"] = [
-        light("spot", [-4.0, 9.6, 1.9], TOWER, 42000, 30, 14.0, look_at=[0.9, 0.3, 3.0], spot_angle=26, radius=0.1, stand_in=[-0.9, 3.2, 2.4], shadow=5.0),
+        light("spot", [-4.0, 9.6, 1.9], TOWER, 60000, 30, 14.0, look_at=[0.35, 0.3, 2.9], spot_angle=26, radius=0.1, stand_in=[-0.9, 3.2, 2.4], shadow=5.0),
         light("point", [0.24, 1.9, 5.9], LAMP, 26, 1.2, 6.0, radius=0.03),
         light("point", [4.36, 1.9, 6.4], LAMP, 20, 1.0, 6.0, radius=0.03),
-        light("area", [-0.95, 4.6, 2.8], [0.55, 0.68, 0.95], 60, 1.2, 7.0, look_at=[-0.6, 0.0, 2.8], size=1.4),
-        light("area", [2.4, 2.7, 1.0], [0.62, 0.74, 1.0], 10, 0.3, 6.0, look_at=[2.4, 0.2, 5.0], size=1.4),
+        light("area", [-0.95, 4.0, 2.8], [0.55, 0.68, 0.95], 90, 1.2, 7.0, look_at=[-0.6, 0.0, 2.8], size=1.4),
+        light("area", [2.4, 2.6, 1.0], [0.62, 0.74, 1.0], 24, 0.3, 6.0, look_at=[2.4, 0.2, 5.0], size=1.4),
         light("point", [4.0, 4.6, 1.1], LAMP, 30, 0.4, 5.0, radius=0.1),      # (the hall's lamp, down the stairwell)
     ]
     s["world"] = {"color": [0.014, 0.018, 0.026], "strength": 1.0}
-    s["render"] = {"exposure": 1.2, "air": 0.009, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
+    s["render"] = {"exposure": 1.6, "air": 0.009, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     s["shots"] = [
         {"id": "a", "pos": [2.75, 1.72, 6.65], "look_at": [2.0, 0.98, 1.0], "fov": 56, "zone": {"min": [0.0, 0.0], "max": [W, 4.7]}, "priority": 1, "zoom": 1.0},
         {"id": "b", "pos": [0.5, 2.15, 0.45], "look_at": [2.75, 0.85, 6.4], "fov": 56, "zone": {"min": [0.0, 4.3], "max": [W, D]}, "priority": 1, "zoom": 1.0}]

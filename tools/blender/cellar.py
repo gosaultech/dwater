@@ -427,7 +427,7 @@ def oak_stair(root, p, w, h, d):
     ang, L = math.atan2(h, d), math.hypot(h, d)
     for s in (-1, 1):
         ob = kit.soft(root, "string", (s * (w / 2 - 0.007), h / 2 - 0.05, 0), (0.014, 0.24, L + 0.1), steel, 0.002)
-        ob.rotation_euler[0] = -ang
+        ob.rotation_euler[0] = ang
     s = p.get("rail_side", -1)
     x = s * (w / 2 - 0.01)
     tops = []
@@ -504,7 +504,7 @@ def flood_door(root, p, w, h, d):
         kit.soft(root, "bar_hook", (s * w * 0.32, h * 0.52 + 0.13, 0.27), (0.05, 0.24, 0.17), iron, 0.006)
     jet = {"manor": "falling", "bevel": 0.0}
     foam = builders.material({"color": [0.5, 0.53, 0.52], "rough": 0.7, "noise": 0.5, "noise_scale": 60.0, "bevel": 0.0})
-    for _ in range(p.get("jets", 9)):
+    for _ in range(p.get("jets", 16)):
         u0, y0 = (0.0 if r.random() < 0.45 else r.choice(seams)) + r.uniform(-0.01, 0.01), r.uniform(0.62, h - 0.12)
         v, side, half = r.uniform(1.0, 3.4), r.gauss(0, 0.35), r.uniform(0.006, 0.026)
         tall = r.uniform(0.02, 0.2)
