@@ -183,7 +183,7 @@ def thorbeckeplein(s):
         zoned("d", [7.9, 1.6, 21.2], [15.6, 1.35, 30.6], 52, [8.8, 24.0], [W, 37.4]),             # the terrace, its heaters burning for nobody
         zoned("e", [12.4, 2.1, 7.4], [18.3, 1.25, 18.4], 50, [8.4, 11.0], [W, 25.0]),             # up the east road, into the headlamps
         zoned("f", [6.6, 2.5, 16.4], [14.2, 1.2, 4.0], 54, [5.6, 0.0], [W, 12.0]),                # the army's end, and the way on
-        zoned("g", [7.6, 2.3, 4.6], [1.9, 1.5, 15.4], 56, [0.0, 0.0], [8.8, 27.4]),               # the corner by the club
+        zoned("g", [7.6, 2.3, 4.6], [1.9, 1.5, 15.4], 56, [0.0, 0.0], [9.0, 28.2]),               # the corner by the club
     ]
     interactable(s, "terraces", pos=[13.6, 1.0, 25.6], text="Glasses half full, a jacket over a chair. The heaters are still burning for nobody.")
     interactable(s, "shells_terrace", pos=[10.6, 0.78, 33.2])
