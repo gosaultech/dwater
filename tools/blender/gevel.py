@@ -534,6 +534,187 @@ def stoep(root, door, high, stone, r, deep=1.05):
         kit.lathe(root, "bol", [(0.0, 0.0), (0.02, 0.004), (0.036, 0.022), (0.042, 0.045), (0.036, 0.068), (0.02, 0.085), (0.0, 0.09)], brass, (x, foot(z) + 0.955, z), 22)
 
 
+# ── The shop ─────────────────────────────────────────────────────────────────────
+def letters(root, body, u, v, w, size, m, font="DejaVuSerif-Bold.ttf", depth=0.012):
+    return street.text(root, body, (u, v, w), size, m, font, depth)
+
+
+def pui(root, f, W, s0, r, stone, glass):
+    """A shopfront as they've been made here since 1850: a wooden front of its own set before the brick, on a stone
+    foot: panelled risers, slim turned posts, tall panes with leaded lights over them, the door back in its porch, a
+    frieze with the name in gilt under swan-neck lamps, a cornice; and a real room behind the glass. "shop": the
+    street kit's keys, "frame" its paint, "glow" how much light is left inside (0: none), "smashed": panes gone."""
+    sh = f["shop"]
+    u0, u1, n, top_v = street.layout.shop_bays(W, s0, sh.get("top", 2.8))
+    wood = builders.material({"manor": "paint", "color": sh.get("frame", [0.015, 0.03, 0.022]), "rough": 0.26, "noise": 0.4, "grime": 0.9, "streaks": 0.7, "silt": 0.6, "bevel": 0.002})
+    lead = builders.material({"color": [0.05, 0.05, 0.052], "rough": 0.5, "metal": 0.8, "noise": 0.3, "bevel": 0.0})
+    gilt = builders.material({"color": sh.get("gilt", [0.5, 0.36, 0.13]), "rough": 0.36, "metal": 0.85, "noise": 0.5, "grime": 0.8, "bevel": 0.0})
+    iron, F = builders.material(IRON), 0.05            # (F: how far the front stands before the brick)
+    door_i = min(sh.get("door_bay", n // 2), n - 1)
+    x = [u0 + (u1 - u0) * i / n for i in range(n + 1)]
+    foot, riser, light = 0.2, 0.62, top_v - 0.62
+    turned = [(0.036, 0.0), (0.036, 0.05), (0.024, 0.07), (0.03, 0.1), (0.021, 0.14), (0.018, 0.5), (0.021, 0.82), (0.03, 0.87), (0.024, 0.9), (0.04, 0.95), (0.036, 1.0)]
+    for i, q in enumerate(x):
+        if i in (0, n):                                # a panelled pilaster at each end
+            s = 1 if i == 0 else -1
+            c = q + s * 0.09
+            kit.soft(root, "stijl", (c, top_v / 2, 0.0), (0.2, top_v, 0.14), wood, 0.006, 2)
+            manor.rings(at, c - 0.07, c + 0.07, riser + 0.1, top_v - 0.2, [(a, 0.07 + b) for a, b in ((0, 0), (0.0, 0.008), (0.01, 0.012), (0.02, -0.006))], wood, "pilaster", root)
+            kit.soft(root, "neut", (c, foot / 2, 0.012), (0.23, foot, 0.2), stone, 0.01, 3)
+        else:
+            kit.lathe(root, "kolommetje", [(a, riser + 0.03 + b * (top_v - riser - 0.05)) for a, b in turned], wood, (q, 0, F), 20)
+    for i in range(n):
+        a, b = x[i] + (0.19 if i == 0 else 0.03), x[i + 1] - (0.19 if i == n - 1 else 0.03)
+        if i == door_i:
+            porch(root, a, b, top_v, light, wood, stone, glass, lead, r, sh)
+            continue
+        manor.run(at, a - 0.03, b + 0.03, 0.0, [(-0.1, -0.1), (F + 0.05, -0.1), (F + 0.05, foot - 0.02), (F + 0.03, foot), (-0.1, foot)], stone, "voet", root)
+        manor.slab(at, a - 0.03, b + 0.03, foot, riser, -0.06, F, wood, "borst", root)
+        half = (b - a) / 2
+        for q in (0, 1):
+            manor.rings(lambda u, v, w: at(u, v, w + F), a + q * half + 0.03, a + (q + 1) * half - 0.03, foot + 0.05, riser - 0.05, manor.FIELDED, wood, "paneel", root)
+        manor.run(at, a - 0.04, b + 0.04, riser, [(-0.12, -0.02), (F + 0.03, -0.02), (F + 0.06, -0.005), (F + 0.06, 0.015), (F + 0.03, 0.035), (-0.12, 0.05)], wood, "vensterbank", root)
+        manor.run(at, a - 0.04, b + 0.04, light, [(F - 0.05, -0.035), (F + 0.012, -0.03), (F + 0.02, 0.0), (F + 0.012, 0.03), (F - 0.05, 0.035)], wood, "kalf", root)
+        gone = i in sh.get("smashed", ())
+        if gone:                                       # its teeth in the frame, the rest of it on the pavement
+            V = []
+            for _ in range(26):
+                s, t, ln, wd = r.choice("lrbbt"), r.uniform(0.03, 0.97), r.uniform(0.08, 0.6) * r.random() + 0.05, r.uniform(0.03, 0.13)
+                px, py, dx, dy = {"l": (a, riser + 0.05 + (light - riser) * t, 1, 0), "r": (b, riser + 0.05 + (light - riser) * t, -1, 0), "b": (a + (b - a) * t, riser + 0.05, 0, 1), "t": (a + (b - a) * t, light - 0.03, 0, -1)}[s]
+                V += [(px + wd * dy, py + wd * dx, F - 0.02), (px - wd * dy, py - wd * dx, F - 0.02), (px + dx * ln + r.uniform(-wd, wd), py + dy * ln + r.uniform(-wd, wd), F - 0.02)]
+            kit.mesh("scherven", V, [(3 * q, 3 * q + 1, 3 * q + 2) for q in range(26)], glass, root)
+        else:
+            kit.mesh("etalageruit", pane([(a, riser + 0.04, F - 0.02), (b, riser + 0.04, F - 0.02), (b, light - 0.03, F - 0.02), (a, light - 0.03, F - 0.02)], r), [(0, 1, 2, 3)], glass, root)
+        leaded(root, a, b, light + 0.03, top_v - 0.03, F - 0.02, lead, glass, r)
+    # the frieze, its name and its lamps, the cornice over it
+    fh = min(0.62, s0 - top_v - 0.42)
+    manor.run(at, u0 - 0.03, u1 + 0.03, top_v, [(-0.1, 0.0), (F + 0.03, 0.0), (F + 0.045, 0.02), (F + 0.045, 0.05), (F + 0.015, 0.065), (F + 0.015, fh), (F + 0.04, fh + 0.015), (F + 0.06, fh + 0.05), (F + 0.17, fh + 0.06), (F + 0.18, fh + 0.05), (F + 0.18, fh + 0.09), (F + 0.21, fh + 0.13), (F + 0.23, fh + 0.16), (F + 0.23, fh + 0.185), (-0.1, fh + 0.26)], wood, "fries", root)
+    name = sh.get("name", "")
+    size = min(fh * 0.52, 1.28 * (u1 - u0 - 0.5) / max(1, len(name)))
+    if sh.get("neon"):
+        import city
+        city.neon_text(root, name, (W / 2, top_v + fh * 0.54, F + 0.07), size, sh.get("sign", (1.0, 0.3, 0.6)), sh.get("sign_strength", 5.0), font=sh.get("font", "DejaVuSans-Bold.ttf"), tube=size * 0.03)
+    else:
+        letters(root, name, W / 2, top_v + fh * 0.54, F + 0.016, size, gilt, sh.get("font", "DejaVuSerif-Bold.ttf"))
+    on = sh.get("glow", 0.0) > 0.1 and not sh.get("neon")
+    for q in range(max(2, n)):                         # swan-neck lamps over it, still on where there's still current
+        cx = u0 + (u1 - u0) * (q + 0.5) / max(2, n)
+        yy = top_v + fh + 0.3
+        manor.tube([(cx, yy, 0.0), (cx, yy + 0.16, 0.1), (cx, yy + 0.2, 0.28), (cx, yy + 0.13, 0.42), (cx, yy + 0.04, 0.45)], 0.011, iron, 8, "zwanenhals").parent = root
+        kit.lathe(root, "kap", [(0.018, 0.05), (0.03, 0.03), (0.05, 0.0), (0.105, -0.05), (0.11, -0.052), (0.05, -0.004), (0.0, 0.02)], wood, (cx, yy, 0.46), 24)
+        if on:
+            kit.lathe(root, "peer", [(0.0, -0.05), (0.022, -0.042), (0.028, -0.02), (0.016, 0.005)], builders.emissive("pui_peer", (1.0, 0.72, 0.4), 30.0), (cx, yy, 0.46), 12).visible_shadow = False
+            ld = bpy.data.lights.new("pui_lamp", "SPOT")
+            ld.energy, ld.color, ld.spot_size, ld.shadow_soft_size = 46.0 * sh["glow"], (1.0, 0.7, 0.4), math.radians(120), 0.03
+            ob = bpy.data.objects.new("pui_lamp", ld)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.parent, ob.location, ob.rotation_euler = root, builders.g2b((cx, yy - 0.05, 0.46)), (math.radians(-22), 0, 0)
+    if sh.get("blade"):                                # the sign that hangs out over the pavement on its bracket
+        c, y = W - 0.34, top_v + fh + 0.62
+        manor.tube([(c, y + 0.36, 0.0), (c, y + 0.36, 1.0)], 0.014, iron, 8, "uithangijzer").parent = root
+        manor.tube([(c, y - 0.1 + 0.46 * (1 - math.cos(q / 12 * math.pi / 2)), 0.62 * math.sin(q / 12 * math.pi / 2)) for q in range(13)], 0.009, iron, 7, "krul").parent = root
+        kit.soft(root, "uithangbord", (c, y + 0.02, 0.64), (0.035, 0.46, 0.62), wood, 0.012, 3)
+        for s in (-1, 1):
+            street.text(root, sh["blade"], (c + s * 0.0185, y + 0.02, 0.64), min(0.13, 0.8 / len(sh["blade"])), gilt, "DejaVuSerif-Bold.ttf", 0.004, yaw=90 * s)
+            manor.tube([(c, y + 0.24, 0.64 + s * 0.24), (c, y + 0.36, 0.64 + s * 0.24)], 0.004, iron, 5, "ketting").parent = root
+    street.awning(root, sh, u0, u1, top_v, r)
+    inside(root, u0, u1, top_v, r, sh)
+
+
+def leaded(root, a, b, v0, v1, w, lead, glass, r):
+    """A light of small leaded panes, a few of them coloured, none quite in line with the next."""
+    nu = max(3, round((b - a) / 0.2))
+    V, C, bars = [], [], street.Acc()
+    for i in range(nu):
+        p0, p1 = a + (b - a) * i / nu, a + (b - a) * (i + 1) / nu
+        for j in range(2):
+            q0, q1 = v0 + (v1 - v0) * j / 2, v0 + (v1 - v0) * (j + 1) / 2
+            quad = pane([(p0, q0, w), (p1, q0, w), (p1, q1, w), (p0, q1, w)], r)
+            (C if j == 1 and i % 2 == 0 else V).extend(quad)
+        if i:
+            bars.rod((p0, v0, w + 0.003), (p0, v1, w + 0.003), 0.0055, 0.0055, 6)
+    bars.rod((a, (v0 + v1) / 2, w + 0.003), (b, (v0 + v1) / 2, w + 0.003), 0.0055, 0.0055, 6)
+    bars.build("lood", lead, root)
+    for name, Q, m in (("lichtje", V, glass), ("kleurglas", C, combino._glass("kleurglas", (0.42, 0.3, 0.1), 0.4))):
+        if Q:
+            kit.mesh(name, Q, [tuple(4 * q + e for e in range(4)) for q in range(len(Q) // 4)], m, root)
+
+
+def porch(root, a, b, top_v, light, wood, stone, glass, lead, r, sh):
+    """The door, set back in the front: tiles underfoot, a panelled cheek each side, a half-glazed door left ajar."""
+    deep = 0.85
+    tiles = builders.material({"ph": "dirty_tiles", "tint": [0.5, 0.48, 0.44], "scale": 0.35, "wet": 0.6})
+    manor.slab(at, a - 0.03, b + 0.03, -0.05, 0.05, -deep, 0.09, stone, "drempel", root)
+    kit.mesh("portiekvloer", [(a, 0.054, -deep), (b, 0.054, -deep), (b, 0.054, 0.0), (a, 0.054, 0.0)], [(3, 2, 1, 0)], tiles, root)
+    for x, s in ((a - 0.03, 1), (b + 0.03, -1)):
+        side = lambda u, v, w, x=x, s=s: (x + s * w, v, -u)
+        manor.slab(side, 0.0, deep, 0.05, top_v, -0.03, 0.0, wood, "wang", root)
+        manor.rings(side, 0.08, deep - 0.08, 0.2, 0.95, manor.FIELDED, wood, "wangpaneel", root)
+    manor.slab(at, a - 0.03, b + 0.03, top_v - 0.03, top_v, -deep, 0.05, wood, "portiekplafond", root)
+    manor.run(lambda u, v, w: at(u, v, w - deep), a, b, light, [(-0.04, -0.035), (0.03, -0.03), (0.04, 0.0), (0.03, 0.03), (-0.04, 0.035)], wood, "kalf", root)
+    leaded(root, a, b, light + 0.03, top_v - 0.04, -deep, lead, glass, r)
+    h = builders.empty_at("winkeldeur", (0, 0, 0), 0)
+    h.parent, h.location, h.rotation_euler = root, builders.g2b((a + 0.03, 0.06, -deep)), (0, 0, math.radians(sh.get("ajar", r.uniform(20, 70))))
+    w, t = b - a - 0.06, light - 0.1
+    L = lambda u, v, z: (u, v, z)
+    manor.rings(L, 0.0, w, 0.0, t, [(0.0, -0.045), (0.0, 0.0), (0.095, 0.0), (0.105, -0.01), (0.11, -0.03)], wood, "deur", h, cap=False)
+    manor.slab(L, 0.1, w - 0.1, 0.08, 0.78, -0.035, -0.012, wood, "onderpaneel", h)
+    manor.rings(lambda u, v, z: (u, v, z - 0.012), 0.14, w - 0.14, 0.14, 0.72, manor.FIELDED, wood, "deurpaneel", h)
+    kit.mesh("deurruit", pane([(0.1, 0.8, -0.022), (w - 0.1, 0.8, -0.022), (w - 0.1, t - 0.1, -0.022), (0.1, t - 0.1, -0.022)], r), [(0, 1, 2, 3)], glass, h)
+    brass = builders.material({"color": [0.4, 0.27, 0.09], "rough": 0.3, "metal": 1.0, "noise": 0.4, "bevel": 0.0})
+    manor.tube([(w - 0.05, 0.85, 0.0), (w - 0.05, 0.87, 0.05), (w - 0.05, 1.2, 0.05), (w - 0.05, 1.22, 0.0)], 0.011, brass, 10, "deurgreep").parent = h
+
+
+def inside(root, u0, u1, top_v, r, sh):
+    """The room behind a shopfront: boards, a panelled wall with its bar and bottles at the back, tables as they were
+    left, lamps on their cords, as many of them still burning as "glow" says."""
+    import hero_props
+    glow, deep, h = sh.get("glow", 0.0), sh.get("deep", 5.2), top_v + 0.55
+    a, b, z0 = u0 - 0.1, u1 + 0.1, -0.34
+    dark = sh.get("wall", [0.085, 0.035, 0.024])
+    boards = builders.material({"manor": "planks"})
+    plaster = builders.material({"ph": "worn_plaster_wall", "tint": [v * 4.2 for v in dark], "scale": 1.4})
+    wood = builders.material({"manor": "wood", "ph": "dark_wood", "tint": [0.5, 0.36, 0.28], "gloss": 0.55, "scale": 1.0, "bevel": 0.002})
+    P = [(a, 0.04, z0), (b, 0.04, z0), (b, 0.04, -deep), (a, 0.04, -deep), (a, h, z0), (b, h, z0), (b, h, -deep), (a, h, -deep)]
+    kit.mesh("cafevloer", P[:4], [(0, 1, 2, 3)], boards, root)
+    kit.mesh("cafemuur", P, [(0, 3, 7, 4), (3, 2, 6, 7), (2, 1, 5, 6)], plaster, root)
+    kit.mesh("cafeplafond", P[4:], [(3, 2, 1, 0)], builders.material({"color": [0.16, 0.12, 0.07], "rough": 0.7, "noise": 0.5, "bevel": 0.0}), root)
+    back = lambda u, v, w: (u, v, w - deep)
+    for i in range(max(2, int((b - a) / 0.7))):        # panelling to the height of a chair
+        q = (b - a) / max(2, int((b - a) / 0.7))
+        manor.rings(back, a + i * q + 0.03, a + (i + 1) * q - 0.03, 0.12, 1.05, manor.FIELDED, wood, "lambrisering", root)
+    c0, c1 = a + (b - a) * 0.3, b - 0.35               # the bar, and its bottles in front of a mirror
+    kit.soft(root, "toog", ((c0 + c1) / 2, 0.58, -deep + 1.05), (c1 - c0, 1.08, 0.5), wood, 0.012, 2)
+    kit.soft(root, "toogblad", ((c0 + c1) / 2, 1.14, -deep + 1.07), (c1 - c0 + 0.12, 0.05, 0.62), builders.material({"manor": "marble", "color": [0.1, 0.09, 0.085]}), 0.014, 3)
+    kit.mesh("spiegel", [back(c0, 1.3, 0.02), back(c1, 1.3, 0.02), back(c1, 2.35, 0.02), back(c0, 2.35, 0.02)], [(0, 1, 2, 3)], builders.material({"color": [0.32, 0.3, 0.26], "rough": 0.06, "metal": 1.0, "bevel": 0.0}), root)
+    cols = [combino._glass(f"fles{i}", c, 0.1) for i, c in enumerate(((0.12, 0.3, 0.1), (0.5, 0.26, 0.05), (0.6, 0.6, 0.55), (0.3, 0.05, 0.03)))]
+    for y in (1.42, 1.86):
+        manor.slab(back, c0, c1, y - 0.025, y, 0.0, 0.2, wood, "plank", root)
+        q = c0 + 0.06
+        while q < c1 - 0.05:
+            if r.random() > 0.14:
+                k, rr = r.uniform(0.2, 0.31), r.uniform(0.031, 0.043)
+                kit.lathe(root, "fles", [(0.0, 0.0), (rr, 0.0), (rr, k * 0.6), (rr * 0.38, k * 0.78), (rr * 0.36, k), (0.0, k)], r.choice(cols), back(q, y, 0.11), 12)
+            q += r.uniform(0.085, 0.13)
+    m = max(2, int((b - a) / 1.9))
+    lamp = builders.material({"color": [0.02, 0.05, 0.03], "rough": 0.3, "metal": 0.4, "noise": 0.3, "bevel": 0.0})
+    for i in range(m):
+        cx, cz = a + (b - a) * (i + 0.5) / m, z0 - 1.1 - 0.5 * (i % 2)
+        burning = glow > 0 and r.random() < min(1.0, 0.45 + glow)
+        manor.tube([(cx, h, cz), (cx, 2.15, cz)], 0.005, lamp, 5, "snoer").parent = root
+        kit.lathe(root, "hanglamp", [(0.03, 0.17), (0.04, 0.12), (0.16, 0.02), (0.165, 0.0), (0.155, 0.004), (0.03, 0.115), (0.0, 0.12)], lamp, (cx, 2.0, cz), 28)
+        if burning:
+            kit.lathe(root, "peertje", [(0.0, 0.0), (0.028, 0.012), (0.034, 0.04), (0.016, 0.08)], builders.emissive("cafe_peer", (1.0, 0.66, 0.32), 26.0), (cx, 2.0, cz), 14).visible_shadow = False
+            ld = bpy.data.lights.new("cafe_lamp", "POINT")
+            ld.energy, ld.color, ld.shadow_soft_size = 70.0 * glow, (1.0, 0.6, 0.28), 0.05
+            ob = bpy.data.objects.new("cafe_lamp", ld)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.parent, ob.location = root, builders.g2b((cx, 1.95, cz))
+        t = builders.empty_at("tafel", (0, 0, 0), 0)
+        t.parent, t.location = root, builders.g2b((cx + r.uniform(-0.2, 0.2), 0.045, cz))
+        hero_props.bistro(t, {"pos": [cx + root.location.x, 0.0, cz], "chairs": 3, "turn": r.uniform(0, 120), "over": [0] if r.random() < 0.5 else [], "lit": burning and r.random() < 0.6}, 0.7, 0.75, 0.7)
+
+
 # ── The whole front ──────────────────────────────────────────────────────────────
 def front(root, f, W, storeys, wins, door, holes, rng):
     """Everything of a front but its roof: called by street.facade for a house with "fine"."""

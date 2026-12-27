@@ -56,6 +56,19 @@ mud to the waterline.
 - Still to be done when their rooms come up: the older cars, vans, buses, trams, body bags in rows, luggage,
   barriers, stalls and tents.
 
+## Out of doors, to the rooms' standard
+The user (2026-12-27): "the outdoor renders still don't have the same level of detail, polish and professional
+atmospheric art design as the indoor rooms... still not acceptable", and of the props: "random orange vests placed in
+various placements". Every street is held beside the library before it is shown.
+- **A house front is joinery and masonry** (`tools/blender/gevel.py`, a facade's `"fine"`): bellied brick marked where the
+  rain ran, windows a hand deep with every pane at its own angle, arches laid brick by brick, sandstone, wall anchors,
+  pipes, a portal, a worn stoop, ivy; a shop is a carved wooden front with a real room behind it. Anything within about
+  forty metres of a lens is one of these.
+- **Light rakes along a wall**, or none of that shows.
+- **The sky is part of the picture** (`"sky": {"storm": ...}`): torn cloud, lit from below by what's burning.
+- **Nothing lies about alone.** Things stand where the water jammed them or someone put them; one with no reason goes.
+- **A few deep colours**, as indoors. No toy blues, no clean awnings, no bright paint.
+
 ## The three frames it was set by (2026-12)
 
 - **The parlour:** what they saved, on the table under a lamp; Jan Asselijn's own 1651 dike breach over the

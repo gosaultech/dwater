@@ -257,7 +257,7 @@ def facade(f, rng):
     brick_spec = f["paint"] if f.get("paint") else {"ph": f.get("brick") or rng.choice(BRICKS), "tint": tint, "scale": 1.0}
     pr = random.Random("paint %s" % f.get("seed", 1))
     if not f.get("paint") and not f.get("brick") and pr.random() < 0.3:   # near a third of the fronts painted, Amsterdam's colours
-        brick_spec = {"color": pr.choice(FRONTS), "rough": 0.75, "noise": 0.15, "noise_scale": 3.0}
+        brick_spec = {"color": [c * 0.42 for c in pr.choice(FRONTS)], "rough": 0.75, "noise": 0.4, "noise_scale": 3.0, "grime": 1.2, "streaks": 1.0}      # (paint that has stood in the city's air)
     brick = M(brick_spec)
     tide = f.get("tide", TIDE)
     if tide > 0:   # below the tide line the brick is dark and still wet, the way the water left it
@@ -290,7 +290,7 @@ def facade(f, rng):
         import gevel
         trim, stone, glass = gevel.front(root, f, W, storeys, wins, door, holes, rng)
         if shop:
-            shopfront(root, f, W, storeys[0], rng)
+            gevel.pui(root, f, W, storeys[0], rng, stone, glass)
         top(root, dict(f, crowned=True), W, H, T, M(STONE if f.get("gable", "cornice") == "cornice" else brick_spec), trim, stone, rng)
         return root
     # the brick: full thickness above the skin line, cut round the windows, the door and the shop
@@ -615,9 +615,14 @@ def shopfront(root, f, W, s0, rng):
     if sh.get("cross"):   # an apotheek: the green neon cross out over the pavement
         import landmarks
         landmarks.green_cross(root, (W - 0.2, top_v + 1.0, 0.75))
+    awning(root, sh, u0, u1, top_v, rng)
+
+
+def awning(root, sh, u0, u1, top_v, rng):
+    """A striped canvas awning, wound out on its arms ("awning": its two colours; "awning_fallen": m one end hangs)."""
     if sh.get("awning"):   # a striped canvas awning, wound out: real canvas (a weave, stains), sagging
         c_a, c_b = sh["awning"]   # between its arms, a scalloped valance along its front
-        cloth = M({"pattern": "stripes", "colors": [[c * 0.82 for c in c_a], [c * 0.82 for c in c_b]], "width": 0.24, "canvas": True})
+        cloth = M({"pattern": "stripes", "colors": [[c * 0.82 for c in c_a], [c * 0.82 for c in c_b]], "width": 0.24, "canvas": True, "grime": 1.5, "streaks": 1.3})
         a = Acc()
         out, drop = sh.get("awning_out", 1.4), 0.55
         sag = 0.05 + 0.03 * rng.random()

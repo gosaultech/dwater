@@ -316,7 +316,19 @@ def herengracht(s):
         if g["name"] == "road":   # level with where the game stands him
             g.update(y=-0.016, swell=0.014, material={"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0})
     s["manor"] = {"water": WATER, "water_box": [[-80.0, 0.15], [70.0, 8.57]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    # every front near a lens built to be looked at (tools/blender/gevel.py)
+    house["fine"] = {"stone": True, "arch": "flat", "pipe": ["l"], "drawn": 0.75, "broken": 0.2, "door": [0.012, 0.02, 0.018]}
+    front[3.45]["fine"] = {"arch": "segment", "pipe": ["l"], "ivy": [5.2, 7.6, 9.5], "sheets": [{"u": 4.6, "v": 7.15, "text": "HELP|4 PERS."}], "drawn": 0.6, "broken": 0.35, "pipe_gone": 2}
+    front[-6.0]["fine"] = {"stone": True, "arch": "flat", "pipe": ["r"], "drawn": 0.4, "broken": 0.5, "pipe_gone": 1}
+    front[22.45]["fine"] = {"arch": "segment", "pipe": ["r"], "drawn": 0.7, "broken": 0.2}
+    front[30.05]["fine"] = {"stone": True, "arch": "flat", "pipe": ["r"], "drawn": 0.7, "broken": 0.25, "ivy": [0.3, 1.6, 6.5]}
+    front[37.95]["fine"] = {"arch": "segment", "pipe": ["r"], "drawn": 0.6, "broken": 0.2}
+    front[22.45].update(brick="medieval_red_brick", tint=[0.5, 0.45, 0.42])
+    front[30.05].update(brick="dark_brick_wall", tint=[0.7, 0.64, 0.58])
+    front[37.95].update(brick="red_brick_03", tint=[0.5, 0.45, 0.43])
+    front[-6.0].update(brick="red_brick_03", tint=[0.54, 0.49, 0.46])
     front[22.45]["shop"].update(awning_fallen=1.35, glow=0.42)
+    front[22.45]["shop"].update(awning=[[0.16, 0.03, 0.025], [0.34, 0.31, 0.25]], frame=[0.012, 0.024, 0.018], sign=[0.75, 0.6, 0.38], sign_strength=0.8)
     gone = {"ph:covered_car", "ph:outdoor_table_chair_set_01", "ph:standing_chalkboard_01", "ph:planter_box_01"}
     s["props"] = [p for p in s["props"] if p["type"] not in ("elm", "railing", "silt", "leaflets", "houseboat", "heater", "luggage") and p.get("model") not in gone
                   and not (p["type"] == "bollard" and (p["pos"][0] in (8.8, 10.4) or 32.0 < p["pos"][0] < 40.0))]
@@ -332,8 +344,7 @@ def herengracht(s):
         loose("hero", [39.0, 0.0, 2.6], [1.9, 0.3, 0.6], 28, name="corpse_bag"),
         {"type": "hero", "name": "wreck_blue", "pos": [26.0, -0.06, 3.5], "yaw": 197, "size": [3.75, 1.5, 1.75]},
         loose("bulb", [36.9, 0.7, 1.86], [0.13, 0.13, 0.13], color=TOWER, strength=40.0), loose("bulb", [36.77, 0.7, 3.28], [0.13, 0.13, 0.13], color=TOWER, strength=40.0),
-        ph("outdoor_table_chair_set_01", [36.6, -0.35, 6.6], 30, 1.0, roll=78), 
-        ph("trashbag", [30.4, -0.05, 2.6], 200, 1.0),
+        ph("outdoor_table_chair_set_01", [36.6, -0.35, 6.6], 30, 1.0, roll=78),
         loose("sandbags", [26.2, 0, 0.6], [4.2, 0.42, 0.35], 0),
         loose("flotsam", [27.0, WATER, 3.4], [4.6, 0, 2.2], 12, seed=11), loose("flotsam", [31.6, WATER, 7.0], [5.4, 0, 2.0], -5, seed=12),
         loose("flotsam", [36.8, WATER, 5.2], [4.0, 0, 2.6], 30, seed=13), loose("flotsam", [31.0, CANAL, 10.6], [7.0, 0, 2.4], 6, seed=14), loose("flotsam", [38.0, CANAL, 10.0], [4.0, 0, 1.8], 0, seed=15),
@@ -343,9 +354,7 @@ def herengracht(s):
         {"type": "elm", "pos": [8.9, 0.1, 6.9], "yaw": 14, "pitch": -57, "size": [0.6, 13.0, 0.6], "seed": 22, "depth": 7, "collide": False},   # gone over into number 14
         {"type": "elm", "pos": [-9.0, 0.0, 7.55], "size": [0.55, 13.0, 0.55], "seed": 21, "depth": 6},
         {"type": "hero", "name": "barge", "pos": [-5.0, -1.15, 8.4], "yaw": 17, "roll": 6, "size": [21.0, 5.8, 5.7], "collide": False},
-        {"type": "light_tower", "pos": [12.4, 0.0, 7.6], "yaw": 118, "size": [1.6, 7.4, 1.2]},
-        {"type": "hero", "name": "wreck_white", "pos": [14.3, -1.0, 10.9], "yaw": 24, "roll": 11, "size": [3.95, 1.4, 1.9], "collide": False},
-        ph("vintage_suitcase", [13.3, -0.08, 4.2], 60, 0.8, roll=78, tint=[0.4, 0.36, 0.3]), ph("vintage_suitcase", [14.7, -0.1, 5.1], 205, 0.75, roll=70, tint=[0.45, 0.4, 0.34]),
+        {"type": "light_tower", "pos": [12.4, 0.0, 7.6], "yaw": 118, "size": [1.6, 7.4, 1.2]},        
         loose("church_tower", [-185.0, 0, 34.0], [26.0, 60.0, 26.0], 80, style="spires"), loose("church_tower", [-330.0, 0, 62.0], [15.0, 88.0, 15.0], 84, style="crown"),
         loose("sandbags", [20.7, 0, 0.55], [2.6, 0.56, 0.35], 0), loose("sandbags", [14.4, 0, 0.5], [3.6, 0.42, 0.35], 0),
         loose("rubble", [7.4, 0, 1.0], [4.6, 0.95, 2.6], 0, seed=3), loose("rubble", [-1.0, 0, 1.6], [6.0, 1.2, 3.6], 0, seed=8, beams=11),
@@ -354,12 +363,11 @@ def herengracht(s):
         loose("flotsam", [21.5, WATER, 4.6], [2.6, 0, 1.6], 20, seed=3), loose("flotsam", [12.6, WATER, 5.2], [3.6, 0, 2.6], 0, seed=4),
         loose("flotsam", [20.0, CANAL, 10.2], [7.0, 0, 2.2], -6, seed=5), loose("flotsam", [11.0, CANAL, 11.4], [6.0, 0, 3.2], 10, seed=6),
         loose("spill", [14.0, WATER, 8.72], [9.0, 0.4, 0.1], 0), loose("spill", [22.6, WATER, 8.72], [5.0, 0.4, 0.1], 0),
-        ph("plastic_jerrycan", [20.6, -0.02, 6.6], 70, 1.0, roll=70), ph("GreenChair_01", [14.3, -0.12, 3.3], 40, 1.0, roll=62),
-        ph("trashbag", [13.7, -0.05, 2.2], 30, 1.0),
     ]
     s["lights"] = [l for l in s["lights"] if l["kind"] != "spot"]
     s["lights"][0]["blender_power"] = 0.08
     s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
+    s["lights"].insert(1, light("spot", [12.7, 7.2, 5.6], TOWER, 5200, 0.0, 16.0, look_at=[21.5, 3.6, 0.0], spot_angle=74, radius=0.08))      # one of its lamps knocked round, along the fronts: every brick has its shadow
     s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True, unseen=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
                     light("point", [42.9, 4.6, 10.4], [1.0, 0.76, 0.48], 1500, 3.0, 14.0, radius=0.12, unseen=True)]     # the lamp at the bridge's foot, behind the lens
@@ -376,10 +384,11 @@ def herengracht(s):
         s["lights"] += [dict(light("area", [x, 4.6, 12.0], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[x - 6.5, 1.0, 4.0]), people_power=power)]
     o["lamp_power"], o["canal"]["far_lamp_power"] = 150.0, 0.0
     o["lamps"] = [[17.0, 8.15], [29.4, 8.15]]
-    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
+    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120,
+                "storm": {"seed": 4, "glow": [[186, 1.0], [232, 0.4]], "moon": [214, 0.42], "light": 1.0}}
     s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
     s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.045, 0.034, 0.034], "start": 18.0, "depth": 230.0, "strength": 0.66}},
-                   "air": 0.009, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
+                   "air": 0.0045, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
     # The painted blaze breathes, and its smoke drifts. The depth plates end at 32 m and the burning house
     # stands at 38, so they hang nearer on the same line of sight, and smaller by as much.
     eye, k = (24.8, 1.75, 10.9), 0.74

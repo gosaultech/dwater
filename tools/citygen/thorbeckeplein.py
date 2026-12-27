@@ -78,6 +78,11 @@ def fronts(o):
     east(27).update(lean=3.4, tilt=1.8, lit=0.0)
     east(36)["shop"].update(awning_fallen=0.9, awning=[[0.03, 0.1, 0.05], [0.3, 0.27, 0.14]])
     east(46)["shop"].update(smashed=[0, 1])
+    for i, f in enumerate(o["facades"]):        # each of them built to be looked at (tools/blender/gevel.py)
+        f["fine"] = {"arch": "segment" if i % 3 else "flat", "stone": i % 3 == 0, "pipe": ["r"], "drawn": 0.65, "broken": 0.22, "pipe_gone": 1 if i % 4 == 1 else None}
+    west(28)["fine"].update(ivy=[0.3, 3.0, 9.0], sheets=[{"u": 7.1, "v": 7.0, "text": "3 KINDEREN|HIER"}])
+    east(27)["fine"].update(sheets=[{"u": 4.5, "v": 6.9, "text": "WATER?"}])
+    west(48)["fine"].update(lit={"6": ["warm_bar", 0.3]})
     return o["facades"]
 
 
@@ -105,8 +110,8 @@ def thorbeckeplein(s):
         boat,
         {"type": "monument", "pos": [11.2, 0.0, 57.4], "yaw": 180, "size": [1.25, 5.3, 1.25], "name": "THORBECKE", "plinth": 2.3},
         loose("mooring", [11.2, 1.95, 56.78], [0.1, 0.1, 0.1], 0, to=[13.5, 1.45, 41.4], sag=0.55, round=1.25, post=[0.0, 0.62], turns=4),
-        loose("hero", [10.45, 0.63, 56.55], [0.5, 0.6, 0.3], 210, name="life_vest"), loose("hero", [12.15, 0.2, 56.0], [0.5, 0.6, 0.3], 100, name="life_vest", roll=84),
-        loose("hero", [8.6, 0.02, 53.2], [0.5, 0.6, 0.3], 20, name="life_vest", roll=88), loose("hero", [6.6, 0.0, 47.4], [0.5, 0.6, 0.3], 250, name="life_vest", roll=86),
+        
+        
         # (from the stern to Thorbecke to the quay, and from the bow to the far fronts: no way behind the boat)
         {"type": "rubble", "pos": [15.8, 0, 56.6], "yaw": 14, "size": [6.8, 0.9, 1.9], "seed": 23, "beams": 8}, {"type": "sandbags", "pos": [12.2, 0, 61.2], "yaw": 86, "size": [5.6, 0.72, 0.4]},
         {"type": "rubble", "pos": [14.6, 0, 52.4], "yaw": 80, "size": [6.0, 0.8, 3.0], "seed": 31, "beams": 7},
@@ -203,7 +208,7 @@ def thorbeckeplein(s):
     if not any(i["id"] == "thorbecke" for i in s["interactables"]):
         s["interactables"] += [
             {"id": "thorbecke", "kind": "examine", "pos": [10.4, 1.0, 56.2], "radius": 1.7,
-             "text": "Thorbecke. He wrote the constitution; tonight he's a mooring post. Somebody took four turns round him with the boat's rope and tied it off properly. Then they left their life vests on the steps."},
+             "text": "Thorbecke. He wrote the constitution; tonight he's a mooring post. Somebody took four turns round him with the boat's rope and tied it off properly."},
             {"id": "jacoba", "kind": "examine", "pos": [13.0, 1.0, 45.0], "radius": 2.0,
              "text": "The Jacoba, out of Rondvaart de Zevensprong. A lamp on every table, and every lamp lit. There are handprints on the inside of the glass, up to the roof."}]
     for i, at in (("op_het_terras", [14.4, 0.0, 31.2]), ("bij_de_club", [2.8, 0.0, 12.4]), ("in_de_deur", [5.2, 0.0, 40.0])):

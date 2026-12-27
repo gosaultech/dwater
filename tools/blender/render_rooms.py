@@ -129,12 +129,66 @@ def sky_world(nt, sky, out):
     seen.inputs["Strength"].default_value = sky.get("camera", sky.get("strength", 1.0))
     nt.links.new(col, lit.inputs["Color"])
     nt.links.new(col, seen.inputs["Color"])
+    if sky.get("storm"):
+        for l in list(seen.inputs["Color"].links):
+            nt.links.remove(l)
+        storm(nt, seen, sky["storm"], col)
     lp = nt.nodes.new("ShaderNodeLightPath")
     ms = nt.nodes.new("ShaderNodeMixShader")
     nt.links.new(lp.outputs["Is Camera Ray"], ms.inputs[0])
     nt.links.new(lit.outputs[0], ms.inputs[1])
     nt.links.new(seen.outputs[0], ms.inputs[2])
     nt.links.new(ms.outputs[0], out.inputs["Surface"])
+
+
+def storm(nt, seen, cfg, col):
+    """What the camera sees of the sky: torn storm cloud, its bellies lit by the city's fires low down where they burn,
+    a colder break where the moon stands behind it. cfg: {"seed", "glow": [[azimuth, strength], ..], "moon": [azimuth,
+    height], "light": how bright}. (Azimuths in degrees from the room's +x toward +z.)"""
+    from manor_mats import Net
+    n = Net(nt)
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Generated"], sep.inputs[0])
+    x, y, z = sep.outputs
+    h = n.math("MAXIMUM", z, 0.0)
+    flat = n.math("DIVIDE", 1.0, n.add(h, 0.16))                  # (the deck of cloud seen from under it: tighter toward the horizon)
+    c = nt.nodes.new("ShaderNodeCombineXYZ")
+    n.put(n.mul(x, flat), c.inputs[0])
+    n.put(n.mul(y, n.mul(flat, 1.7)), c.inputs[1])
+    c.inputs[2].default_value = cfg.get("seed", 1) * 3.7
+    warp = nt.nodes.new("ShaderNodeVectorMath")
+    warp.operation = "ADD"
+    big = nt.nodes.new("ShaderNodeTexNoise")
+    big.inputs["Scale"].default_value, big.inputs["Detail"].default_value = 0.9, 4.0
+    nt.links.new(c.outputs[0], big.inputs["Vector"])
+    nt.links.new(c.outputs[0], warp.inputs[0])
+    nt.links.new(big.outputs["Color"], warp.inputs[1])
+    v = warp.outputs[0]
+    deck = n.noise(1.15, 11.0, vec=v, rough=0.6)
+    shred = n.noise(3.6, 9.0, vec=v, rough=0.66)
+    thick = n.add(n.mul(deck, 0.72), n.mul(shred, 0.28))
+    body = n.ss(thick, 0.4, 0.62)
+    lip = n.mul(n.ss(thick, 0.42, 0.5), n.ss(thick, 0.6, 0.5))      # (where it thins, light comes through)
+    k = cfg.get("light", 1.0)
+    out = n.mix((0.0075 * k, 0.0095 * k, 0.0155 * k), (0.034 * k, 0.036 * k, 0.045 * k), body)
+    ma, mh = cfg.get("moon", [200, 0.5])
+    a = math.radians(ma)
+    dot = nt.nodes.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    nt.links.new(tc.outputs["Generated"], dot.inputs[0])
+    up = math.sqrt(max(0.0, 1 - mh * mh))
+    dot.inputs[1].default_value = (math.cos(a) * up, -math.sin(a) * up, mh)
+    near = n.ss(dot.outputs["Value"], 0.72, 0.995)
+    out = n.mix(out, (0.21 * k, 0.24 * k, 0.32 * k), n.mul(near, n.add(n.mul(lip, 0.85), 0.1)))
+    for az, power in cfg.get("glow", []):
+        a = math.radians(az)
+        d = n.add(n.mul(x, math.cos(a)), n.mul(y, -math.sin(a)))
+        side = n.ss(d, 0.25, 0.98)
+        low = n.math("POWER", n.sub(1.0, n.math("MINIMUM", n.mul(h, 1.55), 1.0)), 2.2)
+        out = n.mix(out, (0.62 * k, 0.2 * k, 0.055 * k), n.mul(n.mul(side, low), n.mul(n.add(0.12, n.mul(body, 0.75)), power)))
+    n.put(out, seen.inputs["Color"])
+    seen.inputs["Strength"].default_value = 1.0
 
 
 def bloom(s, cfg):
