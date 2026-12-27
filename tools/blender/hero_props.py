@@ -218,7 +218,7 @@ def save_desk(root, p, w, h, d):
     top = 0.748
     place(root, "writing_desk")
     place(root, "typewriter", at=(-0.12, top, 0.02), yaw=4)
-    place(root, "bankers_lamp", at=(0.46, top, -0.06), yaw=-24)
+    place(root, "bankers_lamp", at=(0.56, top, -0.12), yaw=-24)
 
 
 def pieces(name, words=None):

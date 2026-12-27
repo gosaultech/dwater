@@ -73,7 +73,7 @@ def voorkamer(s):
                   "east": {"openings": [{"kind": "door", "center": 5.6, "width": 0.95, "height": 2.45, "hinge": "left", "style": "manor"}]}}
     s.pop("ceiling_beams", None)
     p = [
-        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 0.9},
+        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 0.72},
         {"type": "kussenkast", "pos": [0.42, 0, 2.55], "yaw": 90, "size": [2.0, 2.4, 0.74]},
         {"type": "bolpoot", "pos": [4.1, 0, 1.95], "yaw": 90, "size": [1.95, 0.8, 1.0]},
         ph("ArmChair_01", [5.2, 0, 4.55], -150, 1.0, [0.8, 1.05, 0.8]),
@@ -128,6 +128,7 @@ def voorkamer(s):
         light("point", [3.76, 1.2, 2.32], LAMP, 45, 2.0, 7.0, radius=0.05),
         light("point", [5.77, 1.83, 2.1], FLAME, 2.4, 0.3, 4.0, radius=0.012, flicker=True),
         light("point", [5.79, 1.79, 2.93], FLAME, 2.4, 0.3, 4.0, radius=0.012, flicker=True),
+        light("point", [3.15, 1.05, 0.38], [1.0, 0.8, 0.52], 6, 0.6, 2.5, radius=0.03),      # (under the desk lamp's shade: here you save)
         light("area", [1.6, 3.3, 1.2], [0.8, 0.86, 1.0], 60, 1.1, 8.0, look_at=[3.8, 0.0, 5.2], size=2.4),   # (what comes back off the walls behind the lens)
         light("area", [3.34, 3.2, 7.2], [0.5, 0.62, 0.9], 45, 0.0, 6.0, look_at=[3.34, 0.4, 3.0], size=3.0),
     ]
@@ -139,6 +140,7 @@ def voorkamer(s):
                   {"id": "c", "pos": [1.25, 2.45, 6.95], "look_at": [6.2, 0.9, 4.4], "fov": 56, "zone": {"min": [5.45, 4.2], "max": [6.68, 7.43]}, "priority": 2, "zoom": 1.0}]
     interactable(s, "door_gang", peek={"pos": [6.23, 1.62, 5.95], "look_at": [8.84, 1.15, 3.9], "fov": 44})
     interactable(s, "note_marit", pos=[3.62, 0.83, 2.6])
+    interactable(s, "ehbo_desk", pos=[2.88, 0.77, 0.5])      # (between the typewriter and the lamp)
     interactable(s, "cellar_key", pos=[5.76, 1.27, 2.32])
     if not any(i["id"] == "empty_frame" for i in s["interactables"]):
         s["interactables"].append({"id": "empty_frame", "kind": "examine", "pos": [1.15, 1.4, 4.85], "radius": 0.9,
