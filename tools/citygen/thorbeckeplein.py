@@ -68,12 +68,12 @@ def fronts(o):
         if f.get("shop"):
             f["shop"]["frame"] = [round(min(c, 0.04 + 0.06 * c), 4) if max(f["shop"].get("frame", [0])) > 0.12 else c for c in f["shop"].get("frame", [0.015, 0.03, 0.022])]
     west, east = lambda z: by[("east", z)], lambda z: by[("west", z)]
-    west(0)["shop"].update(smashed=[0], awning=[[0.1, 0.02, 0.016], [0.19, 0.17, 0.13]], awning_fallen=1.1)
+    west(0)["shop"].update(smashed=[0], awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=1.1)
     west(10)["shop"].update(neon=True, sign_strength=6.0, sign=PINK, glow=0.05, power=5.0, light=[1.0, 0.12, 0.3], room="warm_bar")
-    west(19)["shop"].update(awning_fallen=1.5, smashed=[0, 2], awning=[[0.014, 0.036, 0.022], [0.17, 0.155, 0.1]])
+    west(19)["shop"].update(awning_fallen=1.5, smashed=[0, 2], awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]])
     for z, side in ((37, west), (9, east), (46, east), (55, east)):
         if side(z).get("shop", {}).get("awning"):
-            side(z)["shop"]["awning"] = [[0.1, 0.02, 0.016], [0.19, 0.17, 0.13]]
+            side(z)["shop"]["awning"] = [[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]]
     west(28).update(lit=0.3, brick="dark_brick_wall", tint=[0.6, 0.56, 0.53])
     west(37)["shop"].update(glow=0.1, power=3.0, awning_fallen=0.5)
     west(48).update(lit=0.16)
@@ -82,11 +82,11 @@ def fronts(o):
     east(9)["shop"].update(smashed=[1], awning_fallen=1.2)
     east(18)["shop"].update(neon=True, sign_strength=5.0, glow=0.26, power=18.0, window_neon=True)
     east(27).update(lean=3.4, tilt=1.8, lit=0.0)
-    east(36)["shop"].update(awning_fallen=0.9, awning=[[0.014, 0.036, 0.022], [0.17, 0.155, 0.1]])
+    east(36)["shop"].update(awning_fallen=0.9, awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]])
     east(46)["shop"].update(smashed=[0, 1])
     for i, f in enumerate(f for f in o["facades"] if f.get("by") != "square"):        # each of them built to be looked at (tools/blender/gevel.py)
         f["fine"] = {"arch": "segment" if i % 3 else "flat", "stone": i % 3 == 0, "pipe": ["r"], "drawn": 0.65, "broken": 0.22, "pipe_gone": 1 if i % 4 == 1 else None}
-    west(28)["fine"].update(ivy=[0.3, 3.0, 9.0], sheets=[{"u": 7.1, "v": 7.0, "text": "3 KINDEREN|HIER"}])
+    west(28)["fine"].update(ajar=52.0, lit={"6": ["small_empty_room_2", 0.35]}, ivy=[0.3, 3.0, 9.0], sheets=[{"u": 7.1, "v": 7.0, "text": "3 KINDEREN|HIER"}])
     east(27)["fine"].update(sheets=[{"u": 4.5, "v": 6.9, "text": "WATER?"}])
     west(48)["fine"].update(lit={"6": ["warm_bar", 0.3]})
     return o["facades"]
@@ -137,6 +137,8 @@ def thorbeckeplein(s):
         loose("sandbags", [0.55, 0, 50.6], [3.2, 0.5, 0.35], 90),
         {"type": "bistro", "pos": [2.0, 0.0, 41.4], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [1], "turn": 40},
         {"type": "bistro", "pos": [1.6, 0.0, 45.2], "size": [0.7, 0.75, 0.7], "chairs": 2, "turn": 10, "lit": True},
+        # somebody still keeps a lamp for them on number 28's step
+        loose("hero", [0.72, 0.76, 31.75], [0.2, 0.35, 0.2], 30, name="hurricane_lamp"), loose("bulb", [0.72, 0.9, 31.75], [0.03, 0.05, 0.03], color=FLAME, strength=60.0),
         # ── the plane tree that came down across the road, into number 28, and what the canal piled on it ──
         {"type": "plane_tree", "pos": [8.8, 0.15, 20.8], "yaw": 84, "pitch": -66, "size": [0.62, 13.0, 0.62], "seed": 317, "depth": 7, "leaves": 5, "leaf_color": [0.4, 0.27, 0.07], "collide": False},
         {"type": "rubble", "pos": [4.5, 0, 20.6], "yaw": 0, "size": [9.8, 1.0, 2.2], "seed": 19, "beams": 12},
@@ -182,12 +184,13 @@ def thorbeckeplein(s):
 
     s["lights"] = [
         light("spot", [21.0, 7.1, 60.6], TOWER, 9000, 17, 26.0, look_at=[9.6, 2.2, 55.2], spot_angle=58, radius=0.12, shadow=5.0),
-        light("spot", [15.9, 6.9, 1.7], TOWER, 7800, 15, 22.0, look_at=[10.2, 0.0, 10.4], spot_angle=84, radius=0.12, shadow=4.0),       # the army's own floodlight, over its end of the square
+        light("spot", [15.9, 6.9, 1.7], TOWER, 7800, 15, 22.0, look_at=[9.4, 0.0, 10.8], spot_angle=88, radius=0.12, shadow=4.0, unseen=True),       # the army's own floodlight, over its end of the square
         light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[14.8, 0.0, 20.0], spot_angle=48, radius=0.07, shadow=3.0),
         light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.4, 0.0, 21.0], spot_angle=46, radius=0.07),
         light("spot", [2.6, 7.0, 62.6], TOWER, 1900, 0.0, 20.0, look_at=[0.0, 4.2, 47.0], spot_angle=52, radius=0.08, unseen=True),            # along the hotel's side: every brick has its shadow
         light("spot", [21.6, 7.2, 38.6], TOWER, 4200, 0.0, 20.0, look_at=[24.0, 4.4, 24.0], spot_angle=56, radius=0.08, unseen=True),         # and along Bar Zeven's
-        light("spot", [3.4, 6.4, 1.2], TOWER, 2600, 0.0, 18.0, look_at=[0.0, 4.0, 13.0], spot_angle=56, radius=0.08, unseen=True),            # and the club's
+        light("spot", [3.4, 6.4, 1.2], TOWER, 3400, 0.0, 18.0, look_at=[0.6, 2.4, 13.0], spot_angle=56, radius=0.08, unseen=True),            # and the club's
+        light("point", [0.72, 0.95, 31.75], FLAME, 85, 1.8, 5.0, radius=0.02, flicker=True), light("point", [-1.3, 1.9, 30.9], FLAME, 60, 0.0, 4.0, radius=0.15, unseen=True),       # number 28: its step, its hall
         light("point", [1.0, 3.3, 14.0], PINK, 260, 2.4, 9.0, radius=0.5, unseen=True),
         light("point", [22.9, 3.2, 22.6], [1.0, 0.3, 0.55], 170, 1.6, 8.0, radius=0.5, unseen=True),
         light("point", [12.2, 1.5, 28.2], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
@@ -214,7 +217,7 @@ def thorbeckeplein(s):
     s["shots"] = [
         zoned("a", [4.6, 1.8, 41.0], [8.2, 2.5, 57.4], 43, [0.0, 50.6], [W, D]),                 # in from the canal: Thorbecke, his rope, the far bank
         zoned("b", [2.0, 2.5, 26.6], [9.4, 1.5, 44.0], 41, [0.0, 37.0], [W, 51.0]),              # the boat, lit, lying in the trees
-        zoned("c", [15.9, 2.2, 25.2], [4.8, 1.1, 28.6], 52, [0.0, 21.0], [9.4, 37.6], 2),        # number 28 and the fallen tree, by the heater's light
+        zoned("c", [12.2, 1.55, 38.9], [3.0, 2.25, 27.0], 50, [0.0, 21.0], [9.4, 37.2], 2),        # number 28 and the fallen tree, by the heater's light
         zoned("d", [7.2, 1.7, 17.8], [15.6, 1.35, 29.4], 50, [8.8, 23.4], [W, 37.6]),            # the terrace, its heaters burning for nobody
         zoned("e", [13.4, 2.2, 3.6], [17.9, 1.3, 17.0], 56, [9.2, 11.2], [W, 24.4]),             # up the east road, into the headlamps
         zoned("f", [4.6, 2.5, 15.2], [13.6, 1.3, 3.2], 54, [5.6, 0.0], [W, 11.6]),               # the army's end, and the way on
