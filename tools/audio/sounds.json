@@ -1,0 +1,12 @@
+{
+  "_file": "damned_waters/tools/audio/sounds.json - the real recordings used as layers in the game's sounds (tools/audio/fetch.py): title, author, licence (CC0, CC BY or public domain only) and where each is from",
+  "fs427592": {
+    "title": "9mm pistol shot",
+    "creator": "michorvath",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/",
+    "landing": "https://freesound.org/people/michorvath/sounds/427592/",
+    "url": "https://cdn.freesound.org/previews/427/427592_3094998-hq.mp3",
+    "seconds": 1.66
+  }
+}

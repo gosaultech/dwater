@@ -503,7 +503,7 @@ void Game::update(float dt) {
     time_ += dt;
     banner_t_ -= dt;
     if (IsKeyPressed(KEY_F3)) debug = !debug;
-    if (title_) { update_title(dt); sfx_.update(); return; }   // the title screen: nothing moves under it
+    if (title_) { update_title(dt); return; }   // the title screen: nothing moves under it
     // A line of text being read (something looked at, a locked door): time stands still.
     if (!text_queue_.empty()) {
         ui_t_ += dt;
@@ -514,30 +514,27 @@ void Game::update(float dt) {
             } else {
                 text_queue_.erase(text_queue_.begin());
                 text_t_ = 0;
-                sfx_.play("ui_move", 0.4f);
+                sfx_.play("ui_move", 0.8f);
             }
         }
-        sfx_.update();
         return;
     }
     // The case open (or something found): time stands still.
     if (status_.is_open()) {
         update_status(dt);
-        sfx_.update();
         return;
     }
     if (in_.hit(ACT_PAUSE) && pmode_ != PMode::Dead) {
         paused_ = !paused_;
         menu_sel_ = 0;
-        sfx_.play("ui_confirm", 0.6f);
+        sfx_.play("ui_confirm");
     } else if (paused_) {
         update_menu();
     }
-    if (paused_) { sfx_.update(); return; }   // time stands still
+    if (paused_) return;   // time stands still
     if (end_t_ >= 0) {   // the end: nothing moves now; once its last line is up, a press goes to the title
         end_t_ += dt;
-        if (death::end_over(end_t_) && in_.hit(ACT_CONFIRM)) { sfx_.play("ui_confirm", 0.6f); open_title(); }
-        sfx_.update();
+        if (death::end_over(end_t_) && in_.hit(ACT_CONFIRM)) { sfx_.play("ui_confirm"); open_title(); }
         return;
     }
     if (beat_.busy()) {   // between storeys: the dark, his steps on the stairs, the other floor
@@ -546,23 +543,23 @@ void Game::update(float dt) {
         if (beat_.update(dt) == Beat::Event::Swap) finish_beat();
         else if (beat_.phase != Beat::Phase::Out && Vector2Length(in_.move) < 0.2f) frame_ = {};   // let go in the dark: the new camera's way
         if (ph == Beat::Phase::Hold && std::floor(before / 0.26f) != std::floor(beat_.t / 0.26f))
-            sfx_.play("step_wood", 0.45f, 0.1f);
+            stair_step();
         update_view(dt);   // (on the new shot as the picture comes up)
-        sfx_.update();
         return;
     }
     if (in_.hit(ACT_STATUS) && pmode_ != PMode::Dead) {   // the case
         status_.open(status::Tab::Items);
         for (size_t i = 0; i < storeys_.size(); ++i)   // the map opens on the floor he's on
             if (storeys_[i] == worldmap::page(spec_.floor)) status_.show_floor(int(i));
-        sfx_.play("case_open", 0.7f);
+        sfx_.play("case_open");
         return;
     }
-    if (in_.hit(ACT_FLASHLIGHT)) { flashlight = !flashlight; sfx_.play("dry_fire", 0.3f, 0.05f); }   // its switch clicks
+    if (in_.hit(ACT_FLASHLIGHT)) { flashlight = !flashlight; sfx_.play("flashlight"); }   // its switch clicks
     // The slow-motion beat after a perfect dodge (an option): the world slows, then catches up.
     slowmo_t_ = std::max(0.0f, slowmo_t_ - dt);
     time_scale_ = slowmo_t_ > 0.2f ? 0.3f : slowmo_t_ > 0 ? 1.0f - 0.7f * slowmo_t_ / 0.2f : 1.0f;
     const float g = dt * time_scale_;
+    sfx_.listen(ear(), ear_right());
     // This storey's solids: walls, props and the door leaves where they hang now.
     solid_.assign(statics_.begin(), statics_.end());
     shut_.clear();
@@ -577,8 +574,7 @@ void Game::update(float dt) {
     update_enemies(g);
     fx_.update(g);
     update_fx(g);   // (the street's fires, sparks and beacons: they pause with the game)
-    for (Vector3 at; fx_.landed(at);) sfx_.play_at("mag_drop", at, ear(), ear_right(), 0.9f, 0.08f);   // an empty magazine on the floor
-    sfx_.update();
+    landings();     // what falls to the floor is heard where it falls
     // Through a doorway into the next room: no loading, just a cut to its camera. Once he's a step
     // (STAY) past the line, not on it: a foot either side of a doorway's line or a zone's edge never
     // cuts the picture to and fro (each cut turns the screen's directions round).
@@ -590,6 +586,7 @@ void Game::update(float dt) {
     }
     if (std::hypot(player_.x - stream_at_.x, player_.z - stream_at_.y) > streaming::RESTREAM) stream_plates();
     animate(g);
+    foley(g);          // feet, falls and voices, from the bodies as they are this frame
     upload_lights();   // after the pose: the flash light sits where the muzzle is now
     update_view(dt);   // (the camera operator keeps real time, through a slow-motion beat too)
 }
@@ -601,8 +598,9 @@ void Game::open_title() {
     leave_t_ = -1;
     title_sel_ = title::NEW_GAME;
     paused_ = false;
+    sfx_.quiet(0.5f);
     ambience_ = "title_drone";   // (so the first room's own sound comes back as he steps into it)
-    sfx_.ambience(ambience_, 0.5f);
+    sfx_.ambience(ambience_);
 }
 
 void Game::update_title(float dt) {
@@ -618,9 +616,9 @@ void Game::update_title(float dt) {
         return;
     }
     if (!title::choosing(title_t_)) return;
-    if (in_.nav_y) { title_sel_ = title::next(title_sel_, in_.nav_y); sfx_.play("ui_move", 0.6f); }
+    if (in_.nav_y) { title_sel_ = title::next(title_sel_, in_.nav_y); sfx_.play("ui_move"); }
     if (in_.hit(ACT_CONFIRM)) {
-        sfx_.play("ui_confirm", 0.6f);
+        sfx_.play("ui_confirm");
         if (title_sel_ == title::NEW_GAME) leave_t_ = 0;
         else quit_ = true;
     }
@@ -637,7 +635,7 @@ void Game::update_menu() {
     // mustn't also kick, dodge or turn him as play picks up again on this same frame.
     auto resume = [this] { paused_ = false; std::fill(std::begin(in_.pressed), std::end(in_.pressed), false); };
     if (in_.hit(ACT_BACK)) { resume(); return; }
-    if (in_.nav_y) { menu_sel_ = (menu_sel_ - in_.nav_y + MENU_ITEMS) % MENU_ITEMS; sfx_.play("ui_move", 0.6f); }
+    if (in_.nav_y) { menu_sel_ = (menu_sel_ - in_.nav_y + MENU_ITEMS) % MENU_ITEMS; sfx_.play("ui_move"); }
     const int change = in_.nav_x != 0 ? in_.nav_x : in_.hit(ACT_CONFIRM) ? 1 : 0;
     switch (menu_sel_) {
         case 0: if (in_.hit(ACT_CONFIRM)) resume(); return;
@@ -656,7 +654,7 @@ void Game::update_menu() {
         default: if (in_.hit(ACT_CONFIRM)) quit_ = true; return;
     }
     save_settings();
-    sfx_.play("ui_confirm", 0.6f);
+    sfx_.play("ui_confirm");
 }
 
 void Game::draw_menu() const {

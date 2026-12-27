@@ -275,8 +275,11 @@ void Game::enter_room(int r) {
     }
     if (spec_.ambience != ambience_) {
         ambience_ = spec_.ambience;
-        sfx_.ambience(spec_.ambience, 0.45f);
+        sfx_.ambience(spec_.ambience);
     }
+    sfx_.place(snd::space_of(spec_.bounds.x1 - spec_.bounds.x0, spec_.bounds.z1 - spec_.bounds.z0, spec_.height, spec_.footsteps != "wood",
+                             spec_.floor < 0 || spec_.footsteps == "water", spec_.rain),
+                snd::floor_of(spec_.footsteps, spec_.rain));
     peek_ = -1;
     cut_to(select_shot(spec_.zones(), "", player_.x, player_.z));
     // The first time in a big space, the cut opens on the whole picture and closes in on him.
@@ -350,9 +353,9 @@ void Game::update_doors(float dt, Vector2 want, float tilt) {
         if (!d.live || rooms_[size_t(d.a)].floor != storey_) continue;
         const doors::Event ev = leaves_[i].update(dt);
         const Vector3 at{d.mid_x(), 1.2f, d.mid_z()};
-        if (ev == doors::Event::Creak) sfx_.play_at("door_open", at, ear(), ear_right(), 0.55f, 0.08f);
+        if (ev == doors::Event::Creak) sfx_.play_at("door_open", at);
         if (ev == doors::Event::Slam) {
-            sfx_.play_at("door_bang", at, ear(), ear_right(), 0.7f, 0.05f);
+            sfx_.play_at("door_bang", at);
             noise(at.x, at.z, 7.0f);
         }
     }
@@ -425,11 +428,11 @@ bool Game::use_door(int room, const Interactable& it) {
             world_.unlocked.insert(k);
             inv_.remove(key, 1);   // (one door, one key: it has no more use)
             show_text(it.unlock_text.empty() ? "The lock gives." : it.unlock_text);
-            sfx_.play("door_open", 0.8f);
+            sfx_.play("door_open");
             if (const int di = doorway_of(room, it.id); di >= 0) leaves_[size_t(di)].locked = false;
         } else {
             show_text(it.locked_text.empty() ? "It's locked." : it.locked_text);
-            sfx_.play("door_locked", 0.8f);
+            sfx_.play("door_locked");
         }
         return true;
     }
@@ -446,7 +449,7 @@ bool Game::use_door(int room, const Interactable& it) {
         return false;
     }
     doors::Leaf& L = leaves_[size_t(di)];
-    if (L.locked) { sfx_.play("door_locked", 0.8f); show_text("It won't open."); return true; }
+    if (L.locked) { sfx_.play("door_locked"); show_text("It won't open."); return true; }
     const auto& d = doorways_[size_t(di)];
     const int side = L.side_of(player_.x, player_.z);
     if (L.passable()) {
@@ -508,7 +511,7 @@ void Game::set_flag(const std::string& flag) {
         if (!e.active && !e.submerged && e.wake_flag == flag) { at = Vector3Add(at, {e.a.x, 1.2f, e.a.z}); ++n; }
     if (n == 0) return;
     at = Vector3Scale(at, 1.0f / float(n));
-    sfx_.play_at("door_bang", at, ear(), ear_right(), 1.0f, 0.0f);
+    sfx_.play_at("door_beat", at, 1.6f);
     wake_t_ = WAKE_DELAY;
     wake_flag_ = flag;
 }
@@ -521,7 +524,7 @@ void Game::wake(const std::string& flag) {
         e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z);
         e.brain.go(EState::Pursuit);   // they heard him: they know where he is
         e.heard_t = 6.0f;
-        say(e, "enemy_alert");
+        say(e, snd::Cue::Alert);
     }
 }
 
@@ -560,7 +563,7 @@ void Game::push_on_doors(Enemy& e, float dt) {
     const float before = e.bang_t;
     e.bang_t += dt;
     if (std::floor(before / 0.45f) != std::floor(e.bang_t / 0.45f))
-        sfx_.play_at("door_bang", {d.mid_x(), 1.2f, d.mid_z()}, ear(), ear_right(), 0.55f, 0.15f);
+        sfx_.play_at("door_beat", {d.mid_x(), 1.2f, d.mid_z()});
     if (e.bang_t >= BEAT_ON_DOOR && !L.locked) {
         L.push(L.side_of(e.a.x, e.a.z));
         e.bang_t = 0;
@@ -577,8 +580,8 @@ void Game::update_emerging(Enemy& e, float dt) {
             e.rise = 0;
             e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z);
             e.brain.go(EState::Alert);
-            sfx_.play_at("splash", {e.a.x, 0.3f, e.a.z}, ear(), ear_right(), 1.0f, 0.05f);
-            say(e, "enemy_alert", 0.8f);
+            sfx_.play_at("splash", {e.a.x, 0.3f, e.a.z});
+            say(e, snd::Cue::Alert);
         }
         return;
     }
@@ -598,7 +601,7 @@ void Game::update_lying(Enemy& e) {
     if (e.brain.state != EState::Floored) return;   // hit: whatever the hit did, it does
     e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z);
     e.brain.go(EState::Floored);   // its floor timer from now: up in floor_time
-    say(e, "enemy_alert", 0.8f);
+    say(e, snd::Cue::Alert);
 }
 
 void Game::checkpoint() {

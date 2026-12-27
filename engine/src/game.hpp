@@ -52,7 +52,14 @@ struct Enemy {
     EnemyBrain brain;
     BodyDamage damage;
     bool active = false;          // in the room (the second wave waits behind the front door)
-    float gurgle = 3, dead_t = 0, push_x = 0, push_z = 0, step = 0;
+    float gurgle = 3, dead_t = 0, push_x = 0, push_z = 0;
+    // Its sounds (game_sound.cpp): its voice, its feet, its fall, its arms as it crawls, and how much of
+    // the house is between it and him (0..1).
+    snd::Throat throat;
+    snd::Foot feet[2];
+    snd::Fall fall;
+    snd::Reach reach_out[2];
+    float muffle = 0;
     float stumble = 0;            // overbalanced by a perfect dodge: its lunge still carrying it on
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
     bool wanders = false;         // on its own, it shuffles about where it was left (core.hpp, Wander); else it stands
@@ -188,7 +195,14 @@ private:
     void become_crawler(Enemy& e);
     Vector3 ear() const { return {player_.x, 1.6f, player_.z}; }
     Vector3 ear_right() const;                   // the screen's right: sounds pan the way the camera sees them
-    void say(const Enemy& e, const char* sound, float volume = 1.0f);   // a sound from a Drowned
+    // Sound (game_sound.cpp).
+    void say(Enemy& e, snd::Cue cue);            // a Drowned's voice
+    void his_voice(const char* event);
+    void impact(Vector3 at, const char* event);  // a hit, at the wound
+    void missed(Vector3 from, Vector3 dir, float range);   // a round into the wall, the floor or the water
+    void landings();                             // brass, hulls, magazines, pieces, where they fall
+    void stair_step();
+    void foley(float dt);                        // feet, falls, breath, triggers and voices, off the bodies as posed
     float frand() { rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5; return float(rng_ & 0xFFFFFF) / 16777215.0f; }
 
     // The status screen (status_view.cpp) and what lies about in the room to be picked up, read or
@@ -310,6 +324,11 @@ private:
     Actor player_;
     std::vector<Enemy> enemies_;
     SoundBank sfx_;
+    snd::Foot feet_[2];                          // his feet, his fall, his breath
+    snd::Fall his_fall_;
+    snd::Breath breath_;
+    float since_step_ = 1;
+    bool was_aiming_ = false, slack_out_ = false, trigger_down_ = false;   // the gun's small noises: up, the slack, the reset
     Effects fx_;
     Shader rain_sh_{};                              // the rain's sheets over the streets (spec_.rain; dw/rain.hpp)
     int l_rTime_ = -1, l_rDist_ = -1, l_rSeed_ = -1, l_rPlate_ = -1, l_rScreen_ = -1;

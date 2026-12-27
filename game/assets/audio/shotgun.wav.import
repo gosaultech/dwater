@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://ckjpsvc43crc8"
-path="res://.godot/imported/shotgun.wav-63c0fa10013ddd0169a67c8c51a04495.sample"
 
 [deps]
 
 source_file="res://assets/audio/shotgun.wav"
-dest_files=["res://.godot/imported/shotgun.wav-63c0fa10013ddd0169a67c8c51a04495.sample"]
 
 [params]
 

@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://c8iqwg5vco7be"
-path="res://.godot/imported/enemy_hit.wav-9b24e214626e7ecc578ed9b20c441eab.sample"
 
 [deps]
 
 source_file="res://assets/audio/enemy_hit.wav"
-dest_files=["res://.godot/imported/enemy_hit.wav-9b24e214626e7ecc578ed9b20c441eab.sample"]
 
 [params]
 

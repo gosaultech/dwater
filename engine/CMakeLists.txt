@@ -31,7 +31,7 @@ if(NOT SQLite3_FOUND)
 endif()
 
 # Core library: pure logic + data (no window needed) so tests link it without a GPU.
-add_library(dw_core STATIC src/room_spec.cpp src/telemetry.cpp src/character_file.cpp src/settings.cpp src/two_bone.cpp src/reload.cpp src/clearance.cpp src/status.cpp src/world_map.cpp src/house.cpp src/rain.cpp src/mocap.cpp src/framing.cpp src/fxlive.cpp src/strand_tube.cpp src/loc_style.cpp)
+add_library(dw_core STATIC src/room_spec.cpp src/telemetry.cpp src/character_file.cpp src/settings.cpp src/two_bone.cpp src/reload.cpp src/clearance.cpp src/status.cpp src/world_map.cpp src/house.cpp src/rain.cpp src/mocap.cpp src/framing.cpp src/fxlive.cpp src/strand_tube.cpp src/loc_style.cpp src/mixer.cpp src/sound.cpp)
 target_include_directories(dw_core PUBLIC include)
 target_link_libraries(dw_core PUBLIC nlohmann_json::nlohmann_json SQLite::SQLite3 raylib)
 target_compile_definitions(dw_core PUBLIC DW_REPO_ROOT="${CMAKE_SOURCE_DIR}/..")
@@ -39,13 +39,17 @@ target_compile_definitions(dw_core PUBLIC DW_REPO_ROOT="${CMAKE_SOURCE_DIR}/..")
 set(DW_CAST src/character.cpp src/character_combat.cpp src/grip_fit.cpp src/character_clearance.cpp src/cast_items.cpp src/cast_survivor.cpp src/cast_guns.cpp src/gear.cpp src/cast_drowned.cpp src/cast_citizens.cpp
             src/mesh_builder.cpp)
 find_package(Threads REQUIRED)
-add_executable(damned_waters src/main.cpp src/game.cpp src/game_combat.cpp src/game_world.cpp src/game_house.cpp src/game_walk.cpp src/game_shoot.cpp src/game_mirror.cpp src/game_light.cpp src/game_view.cpp src/game_fx.cpp src/plates.cpp src/status_view.cpp src/input.cpp src/audio.cpp src/effects.cpp src/shaders.cpp ${DW_CAST})
+add_executable(damned_waters src/main.cpp src/game.cpp src/game_combat.cpp src/game_world.cpp src/game_house.cpp src/game_walk.cpp src/game_shoot.cpp src/game_mirror.cpp src/game_light.cpp src/game_view.cpp src/game_fx.cpp src/game_sound.cpp src/plates.cpp src/status_view.cpp src/input.cpp src/audio.cpp src/effects.cpp src/shaders.cpp ${DW_CAST})
 target_link_libraries(damned_waters PRIVATE dw_core raylib Threads::Threads)
 if(MSVC)
     target_compile_options(damned_waters PRIVATE /W4)
 else()
     target_compile_options(damned_waters PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 endif()
+
+# The game's mixer, offline: a script of sound events (DW_SOUND_LOG writes one) into a WAV. tools/audio/reel.py uses it.
+add_executable(dw_mixdown src/mixdown.cpp)
+target_link_libraries(dw_mixdown PRIVATE dw_core)
 
 if(DW_BUILD_TESTS)
     find_package(GTest 1.14 QUIET)

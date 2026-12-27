@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cyli21s7wfo3v"
-path="res://.godot/imported/boss_roar.wav-7d4ee205c4162790b923567173084250.sample"
 
 [deps]
 
 source_file="res://assets/audio/boss_roar.wav"
-dest_files=["res://.godot/imported/boss_roar.wav-7d4ee205c4162790b923567173084250.sample"]
 
 [params]
 

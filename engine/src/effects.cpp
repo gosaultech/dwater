@@ -55,6 +55,7 @@ void flash_star(MeshData& d, float sz, int spikes, float ph) {
 }  // namespace
 
 void Effects::init() {
+    landings_.reserve(32);
     MeshData d;
     MeshBuilder(d).material(MAT_BLOOD).color(BLOOD).ellipsoid({}, {1, 1, 1}, 6, 4);
     drop_mesh_ = upload(d);
@@ -157,9 +158,9 @@ void Effects::magazine(const Matrix& at, Vector3 v) {
     mags_.push_back({Vector3Transform(mag_c_, at), v, Vector3Normalize({rnd() - 0.5f, rnd() - 0.5f, rnd() - 0.5f}), base, base, 0, 3 + 3 * rnd(), false, false});
 }
 
-bool Effects::landed(Vector3& at) {
+bool Effects::landed(Landing& l) {
     if (landings_.empty()) return false;
-    at = landings_.back();
+    l = landings_.back();
     landings_.pop_back();
     return true;
 }
@@ -222,6 +223,7 @@ void Effects::update(float dt) {
         const float h = b.shell ? 0.0105f : 0.0048f;   // lying on its side
         if (b.p.y < h) {
             b.p.y = h;
+            land(b.shell ? Landing::Hull : Landing::Brass, b.p, -b.v.y, b.bounces++);
             b.v = {b.v.x * 0.45f, -b.v.y * 0.35f, b.v.z * 0.45f};
             b.spin *= 0.5f;
             if (std::fabs(b.v.y) < 0.25f) { b.rest = true; b.axis = {0, 0, 1}; b.angle = PI / 2; }   // tink, tink... still
@@ -237,7 +239,7 @@ void Effects::update(float dt) {
         for (const Vector3& q : mag_pts_) low = std::min(low, Vector3Transform(q, g.turn).y);
         if (g.p.y + low < 0.001f) {
             g.p.y = 0.001f - low;
-            if (!g.hit) { g.hit = true; landings_.push_back(g.p); }
+            if (!g.hit) { g.hit = true; land(Landing::Magazine, g.p, std::fabs(g.v.y), 0); }
             if (g.v.y < 0) g.v.y = -g.v.y * 0.3f;
             g.v.x *= 0.5f;
             g.v.z *= 0.5f;
@@ -272,6 +274,7 @@ void Effects::update(float dt) {
             low = std::min(low, Vector3Transform({g.mesh.vertices[i * 3], g.mesh.vertices[i * 3 + 1], g.mesh.vertices[i * 3 + 2]}, g.spun).y);
         if (g.p.y + low < 0.002f) {
             g.p.y = 0.002f - low;
+            if (g.v.y < -0.6f && g.bounces < 2) land(Landing::Piece, g.p, -g.v.y, g.bounces++);
             if (g.v.y < 0) g.v.y = -g.v.y * 0.25f;
             g.v.x *= 0.55f;
             g.v.z *= 0.55f;

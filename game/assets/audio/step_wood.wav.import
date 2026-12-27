@@ -2,13 +2,10 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cjgpdeniak37n"
-path="res://.godot/imported/step_wood.wav-47dce7280130029ac3fa193a67cf94b7.sample"
 
 [deps]
 
 source_file="res://assets/audio/step_wood.wav"
-dest_files=["res://.godot/imported/step_wood.wav-47dce7280130029ac3fa193a67cf94b7.sample"]
 
 [params]
 
