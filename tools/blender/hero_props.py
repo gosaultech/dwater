@@ -304,7 +304,7 @@ def bistro(root, p, w, h, d):
     "chairs" round it, some of them "over"."""
     r = random.Random("%s bistro" % p["pos"])
     iron = builders.material({"color": [0.016, 0.018, 0.017], "rough": 0.42, "metal": 0.6, "noise": 0.4, "grime": 0.8, "silt": 0.7, "bevel": 0.0})
-    marble = builders.material({"color": [0.26, 0.255, 0.24], "color2": [0.14, 0.14, 0.14], "rough": 0.16, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
+    marble = builders.material({"color": [0.075, 0.07, 0.064], "color2": [0.035, 0.034, 0.033], "rough": 0.16, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
     brass = builders.material({"color": [0.4, 0.27, 0.1], "rough": 0.3, "metal": 1.0, "noise": 0.3, "bevel": 0.0})
     import combino
     glass = combino._glass("beer_glass", (0.97, 0.98, 0.98), 0.0)

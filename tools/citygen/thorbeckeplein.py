@@ -23,7 +23,7 @@ CANAL = -0.35
 PINK = [1.0, 0.12, 0.42]    # the club's neon
 BULBS = [1.0, 0.7, 0.36]    # the terrace's strings of lights
 W, D = 24.0, 64.0
-SHORE = 22.0                # z: past here, toward the canal, the ground goes under
+SHORE = 22.0                # z: past here, toward the canal, the ground drops
 
 
 def hero(name, pos, yaw, size, **k):
@@ -31,13 +31,13 @@ def hero(name, pos, yaw, size, **k):
 
 
 def ground():
-    """Canal end low and under water, the far end dry in patches: one square, two halves, granite kerbs between road and terrace."""
+    """All of it under water, deepest by the canal, a few high bricks standing out at the far end; granite kerbs between road and terrace."""
     clinker = {"ph": "herringbone_brick", "tint": [0.24, 0.225, 0.235], "wet": 0.95, "puddles": 0.0}
     terrace = {"ph": "herringbone_brick", "tint": [0.27, 0.235, 0.22], "rot": 90, "wet": 0.95, "puddles": 0.0}
     slabs = {"ph": "square_concrete_pavers", "tint": [0.2, 0.195, 0.19], "wet": 0.95, "puddles": 0.0}
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     out = []
-    for part, z0, z1, y, swell in (("n", 0.0, SHORE - 3.0, 0.02, None), ("m", SHORE - 3.0, SHORE + 5.0, -0.012, 0.026), ("s", SHORE + 5.0, 66.0, -0.042, 0.014)):
+    for part, z0, z1, y, swell in (("n", 0.0, SHORE + 5.0, -0.012, 0.026), ("s", SHORE + 5.0, 66.0, -0.042, 0.014)):
         for name, x0, x1, m in (("pavement_w", 0.0, 3.0, slabs), ("road_w", 3.0, 7.5, clinker), ("strip", 7.5, 16.5, terrace), ("road_e", 16.5, 21.0, clinker), ("pavement_e", 21.0, 24.0, slabs)):
             g = {"name": f"{name}_{part}", "min": [x0, z0], "max": [x1, z1], "y": y, "material": dict(m, puddles=0.0 if swell else 0.36, puddle_scale=0.8)}
             out.append(dict(g, swell=swell) if swell else g)
@@ -64,6 +64,9 @@ def fronts(o):
     for k, (brick, tint) in look.items():
         by[k].update(brick=brick, tint=tint)
     by[("west", 27)].update(paint={"color": [0.085, 0.105, 0.09], "rough": 0.7, "noise": 0.3, "noise_scale": 3.0})
+    for f in by.values():                      # no pale paint: their own colours, gone dark
+        if f.get("shop"):
+            f["shop"]["frame"] = [round(min(c, 0.05 + 0.1 * c), 4) if max(f["shop"].get("frame", [0])) > 0.06 else c for c in f["shop"].get("frame", [0.015, 0.03, 0.022])]
     west, east = lambda z: by[("east", z)], lambda z: by[("west", z)]
     west(0)["shop"].update(smashed=[0], awning=[[0.1, 0.02, 0.016], [0.19, 0.17, 0.13]], awning_fallen=1.1)
     west(10)["shop"].update(neon=True, sign_strength=6.0, sign=PINK, glow=0.05, power=5.0, light=[1.0, 0.12, 0.3], room="warm_bar")
@@ -108,7 +111,7 @@ def thorbeckeplein(s):
          "brick": "medieval_red_brick", "tint": [0.6, 0.52, 0.48]}]
     for r in o["rows"]:
         r.update(lit=0.08, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 2.9], [W, 65.85]], "film": {"manor": "film", "tint": [0.24, 0.25, 0.22], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, 65.85]], "film": {"manor": "film", "tint": [0.24, 0.25, 0.22], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     # ── the canal's end: the boat, and Thorbecke, who has it by the rope ──
     boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=60.0, power=320.0)
@@ -160,7 +163,7 @@ def thorbeckeplein(s):
         # ── the corner by the club ──
         loose("sandbags", [0.55, 0, 14.0], [2.6, 0.5, 0.35], 90),
         {"type": "bistro", "pos": [2.0, 0.0, 6.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0], "turn": 50},
-        tree(9.5, 4.6, 309), tree(14.6, 12.2, 316), tree(9.5, 13.0, 311), tree(14.9, 28.6, 320), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
+        tree(9.5, 4.6, 309), tree(14.6, 12.2, 316, size=[0.24, 9.0, 0.24]), tree(9.5, 13.0, 311), tree(14.9, 28.6, 320), tree(9.4, 45.4, 319), tree(14.7, 60.4, 328),
         {"type": "bike", "pos": [1.3, -0.02, 36.4], "yaw": 82, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [7.9, -0.02, 62.9], "yaw": 8, "size": [1.8, 1.1, 0.5]},
     ]
     s["props"] += [{"type": "bollard", "pos": [x, 0.0, z], "size": [0.2, 0.9, 0.2]} for x, z in ((2.9, 62.6), (5.0, 63.4), (7.2, 63.6), (16.6, 63.5), (19.0, 63.4), (7.4, 0.9), (16.4, 9.2))]
