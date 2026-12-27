@@ -191,5 +191,5 @@ SOUNDS = {
     "him_hurt": (5, him_hurt, -18), "him_death": (2, him_death, -19), "him_fall": (2, him_fall, -17),
 }
 for _f in FLOORS:
-    SOUNDS[f"step_{_f}_walk"] = (8, step(_f, False), -26)
+    SOUNDS[f"step_{_f}_walk"] = (8, step(_f, False), -24.5)
     SOUNDS[f"step_{_f}_run"] = (8, step(_f, True), -20.5)

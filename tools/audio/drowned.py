@@ -227,8 +227,8 @@ SOUNDS = {}
 for _w in WHO:
     SOUNDS[f"{_w}_idle"] = (5, idle(_w), -24)
     SOUNDS[f"{_w}_alert"] = (3, alert(_w), -18)
-    SOUNDS[f"{_w}_windup"] = (3, windup(_w), -15.5)
-    SOUNDS[f"{_w}_attack"] = (3, attack(_w), -14.5)
+    SOUNDS[f"{_w}_windup"] = (3, windup(_w), -17)
+    SOUNDS[f"{_w}_attack"] = (3, attack(_w), -16)
     SOUNDS[f"{_w}_hurt"] = (5, hurt(_w), -17)
     SOUNDS[f"{_w}_death"] = (3, death(_w), -16)
 SOUNDS["mussel_move"] = (6, shells, -29)

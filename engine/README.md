@@ -110,7 +110,7 @@ dark, and a press goes back to the title screen. (Like a play's last scene: the 
   anti-aliasing), so the raindrops on his jacket glint instead of sparkling. Where it lands, rings
   spread here and there over the street (`SPLASH_FS`). Nine quads a frame and no particles, so
   nothing is allocated or simulated. It is heard too: the streets' ambience is rain
-  (`amb_street_rain`, synthesized by `tools/audio/synth_sfx.py`). (It used to be a box of drops 18 m
+  (`amb_street_rain`, made by `tools/audio/house.py`). (It used to be a box of drops 18 m
   across that followed him, so a shot down a street showed a little rain cloud over his head.) ELI5:
   a theatre's rain: curtains of falling water hung across the whole stage at different depths, and
   the actors walk between them.
@@ -839,6 +839,48 @@ Re-bake: `python3 tools/anim/bake_mocap.py --src <folder holding 100STYLE/>` (th
 Zenodo record 8127870). A filmstrip of a stride: `--view "survivor/pose=walk/speed=1.9/t=0.3,90,4,3.2,0,0.95,30" out.png`
 (`t`: seconds further on).
 
+## How it sounds
+
+What each sound is and why is in `docs/sound_design.md`. This is the machinery.
+
+**Events.** The game asks for things that happen (`"pistol_fire"`, `"hit_head"`, `"step_run"`), never for files.
+One table (`src/sound.cpp`) says what each is made of: up to eight recordings, each with its level, its delay to
+the sample, how far its pitch and level may wander, and how much of it goes to the room. ELI5: a recipe book;
+nobody serves the same plate twice running.
+
+**The mixer** (`dw/mixer.hpp`) is our own, and raylib only carries it to the sound card:
+
+- **Latency.** The card asks for 5 ms at a time with three in hand: 15 ms, where it was 30. Everything is in
+  memory from the start; playing a sound reads no disk, allocates nothing and takes no lock (the game drops a note
+  in a queue, the audio thread picks it up). A heavy fight costs about 0.1 ms of each 5.
+- **Distance.** Further off is quieter, duller, and more of it is the room. Behind a wall or a shut door only the
+  low end comes through, so you hear one groan before you open it.
+- **Spaces.** `space_of` calls a room small, a hall, vast, a tunnel or a street from its size and floor. Each has
+  its first echoes and its own ringing; the guns' tails are baked per space, in stereo.
+- **Ducking.** A shot pushes the rain down for a moment; a hit pushes the shot's own tail down, so it's heard.
+- **Voices.** Forty at once. When a forty-first comes, the least important gives way, the one nearest its end first.
+- **Headroom.** A limiter looks 1.3 ms ahead; nothing passes -1 dBFS, however much goes off together.
+
+ELI5: a sound desk. Somebody leans on the crowd's fader when the big drum goes, and a careful friend stands by the
+last switch before the speakers.
+
+**On the frame** (`src/game_sound.cpp`). Sounds are read off the bodies after they're posed, so they land where the
+eye sees them:
+
+- **A foot** is heard when it stops over the ground. (Not when the ankle is low: walking, it skims the floor for half
+  its swing. The test plays the motion capture and checks every step.) It works for limps, dodges and dragged feet too.
+- **A body** falls when its chest passes knee height; a crawler's hand slaps when it starts to pull; brass and hulls
+  sound at each bounce you see.
+- **The trigger.** On a pad, the slack coming out of it, then the sear on the frame it breaks and the bang 5 ms
+  after (the hammer falling); letting go, the click of it coming back. A mouse has all but the slack.
+- **His breath** comes up as he runs and settles when he stands; aiming, he holds it. Badly hurt, it never settles.
+- The Drowned hear him as before (`footfall`, by distance walked): none of this changes the balance.
+
+**Checking it.** `DW_SOUND_LOG=<file>` writes down everything asked for, frame by frame, sound card or not;
+`dw_mixdown game/assets/audio <file> out.wav` turns that into the very mix the player gets.
+`python3 tools/audio/reel.py --mixer <build>/dw_mixdown --before <git rev> --out <dir>` makes the audition reel (old, then new)
+and a fight in the hall.
+
 ## The death screen
 
 When he goes down, the picture drains into a deep red-black and blood seeps in from the edges;
@@ -992,6 +1034,11 @@ other). Run it under `xvfb-run` like `--capture`. Classic tank controls are in t
 | `include/dw/title.hpp` | The title screen's timing and its menu (New Game, Quit). Pure, unit-tested. |
 | `src/game_world.cpp` | Pickups, notes, things to look at and doors in a room; carrying out what the screen asks for. |
 | `src/cast_items.cpp` | The case's items as 3D models (the guns are `cast_guns.cpp`'s). |
+| `include/dw/mixer.hpp`, `src/mixer.cpp` | The mixing desk: voices on the sample, distance and direction, the room's echo, ducking, the voice limit, the limiter. No device, no allocation while it runs. Unit-tested. |
+| `include/dw/sound.hpp`, `src/sound.cpp` | The table of sound events and the bank that plays them; takes, spaces and floors, feet and falls, breath, whose noise may cut off whose. Pure, unit-tested. |
+| `src/audio.hpp`, `src/audio.cpp` | The mixer plugged into the sound card, and the sound log. |
+| `src/game_sound.cpp` | Which sound when: feet, falls, brass, breath, triggers and voices, off the bodies as posed. |
+| `src/mixdown.cpp` | `dw_mixdown`: a sound log into a WAV through the game's mixer. |
 | `src/effects.cpp` | Blood, brass and spent shells, limbs that come away, the empty magazines he drops, the muzzle flash. |
 | `src/character_combat.cpp` | Hit capsules, wounds, severing, the guns in hand, and the aim and ready fitters (`--fitpistol`, `--fit870`). |
 | `src/shaders.cpp` | All GLSL, embedded. |

@@ -49,7 +49,7 @@ def door_slam(r, k):
 def door_beat(r, k):
     """An arm swung at it from the far side, wet to the elbow."""
     sec = 0.62
-    y = panel(r, sec, 0.0006, 1.0, 54, 620, 0.060) + thud(r, sec, 135, 56, 0.05, 1.2) * 0.5 + lp(slap(r, sec, 0.3, 0.012), 1400) * 0.35
+    y = panel(r, sec, 0.0006, 1.0, 62, 980, 0.055) + thud(r, sec, 135, 56, 0.05, 1.2) * 0.5 + lp(slap(r, sec, 0.3, 0.014), 1900) * 0.75
     for t in np.sort(r.uniform(0.008, 0.11, 4)):
         y += struck(r, sec, [(t, r.uniform(0.12, 0.35))], 900, 4800, 0.010, 0.004) * 0.5
     return fade(y, 0, 0.2)
@@ -251,6 +251,6 @@ SOUNDS = {
     "door_latch": (3, door_latch, -24), "door_creak": (5, door_creak, -24), "door_slam": (3, door_slam, -15), "door_beat": (5, door_beat, -15.5), "door_locked": (3, door_locked, -21),
     "pickup": (3, pickup, -25), "med_use": (2, med_use, -25), "paper": (3, paper, -29), "case_open": (2, case_open, -24), "case_close": (2, case_close, -24),
     "ui_move": (3, ui_move, -35), "ui_confirm": (2, ui_confirm, -28), "ui_back": (2, ui_back, -30), "ui_deny": (2, ui_deny, -27),
-    "amb_street_rain": (1, loop(street_rain), -30, True), "amb_house": (1, loop(house_night), -34, True), "amb_cellar": (1, loop(cellar), -33, True),
+    "amb_street_rain": (1, loop(street_rain), -28, True), "amb_house": (1, loop(house_night), -32, True), "amb_cellar": (1, loop(cellar), -31, True),
     "title_drone": (1, loop(title_drone, 1), -26, True), "boss_theme": (1, loop(boss_theme, 1), -20, True), "save": (1, save, -23),
 }

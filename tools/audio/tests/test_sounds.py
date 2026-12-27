@@ -103,7 +103,7 @@ class Finished(unittest.TestCase):
             self.assertLess(abs(20 * np.log10(np.std(a) / np.std(b))), 4.0, n)                # no jump in level
 
     def test_the_folder_stays_a_sensible_size(self):
-        self.assertLess(sum(p.stat().st_size for p in AUDIO.glob("*.wav")) / 1e6, 70)
+        self.assertLess(sum(p.stat().st_size for p in AUDIO.glob("*.wav")) / 1e6, 64)
 
     def test_a_shot_is_a_shot(self):
         for gun, low in (("pistol", 90), ("shotgun", 70)):

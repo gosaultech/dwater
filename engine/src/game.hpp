@@ -59,7 +59,7 @@ struct Enemy {
     snd::Foot feet[2];
     snd::Fall fall;
     snd::Reach reach_out[2];
-    float muffle = 0;
+    float muffle = 0, since_step = 1;
     float stumble = 0;            // overbalanced by a perfect dodge: its lunge still carrying it on
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
     bool wanders = false;         // on its own, it shuffles about where it was left (core.hpp, Wander); else it stands
@@ -327,7 +327,7 @@ private:
     snd::Foot feet_[2];                          // his feet, his fall, his breath
     snd::Fall his_fall_;
     snd::Breath breath_;
-    float since_step_ = 1;
+    float since_step_ = 1, since_shot_ = 0;
     bool was_aiming_ = false, slack_out_ = false, trigger_down_ = false;   // the gun's small noises: up, the slack, the reset
     Effects fx_;
     Shader rain_sh_{};                              // the rain's sheets over the streets (spec_.rain; dw/rain.hpp)

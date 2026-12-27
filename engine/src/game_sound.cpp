@@ -113,7 +113,8 @@ void Game::foley(float dt) {
     const bool ready = was_aiming_ && !guns_[gun_].is_reloading() && guns_[gun_].cooldown <= 0;
     if (in_.trigger > 0.18f && !slack_out_ && ready) { slack_out_ = true; sfx_.play("trigger_slack"); }
     if (in_.trigger < 0.08f) slack_out_ = false;
-    if (trigger_down_ && !in_.held(ACT_FIRE)) { trigger_down_ = false; sfx_.play("trigger_reset"); }
+    since_shot_ = trigger_down_ ? since_shot_ + dt : 0;
+    if (trigger_down_ && !in_.held(ACT_FIRE) && since_shot_ > 0.13f) { trigger_down_ = false; sfx_.play("trigger_reset"); }   // (not while the shot still covers it)
     // ── The Drowned ──
     for (size_t i = 0; i < enemies_.size(); ++i) {
         Enemy& e = enemies_[i];
@@ -136,9 +137,11 @@ void Game::foley(float dt) {
             }
             continue;
         }
+        e.since_step += dt;
         for (int k = 0; k < 2; ++k) {
             const Vector3 a = e.body.joint(k ? J_ANK_R : J_ANK_L);
-            if (!e.feet[k].update(a.x, a.y, a.z, dt) || e.a.speed < 0.05f) continue;
+            if (!e.feet[k].update(a.x, a.y, a.z, dt) || e.a.speed < 0.05f || e.since_step < TOGETHER * 2) continue;
+            e.since_step = 0;
             const snd::How h = whose(0, e.muffle, e.variant);
             sfx_.play_at("drowned_step", a, 0.75f + 0.25f * std::min(1.0f, e.a.speed), h);
             if (frand() < 0.7f) sfx_.play_at("drowned_move", chest, 1.0f, h);   // what lives in it shifts with every step
