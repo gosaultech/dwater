@@ -734,6 +734,7 @@ def build_prop(p, room_h):
     import square  # noqa: F401  (Rembrandtplein: the hole, the crowd barriers, neon shapes, a birthday)
     import premiere  # noqa: F401  (the red carpet, its ropes, searchlights and photographers)
     import deco  # noqa: F401  (the cinema lobby's bar, booth, padded doors, cloakroom)
+    import apotheek  # noqa: F401  (the chemist's wall of drawers, its counter and cases)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)

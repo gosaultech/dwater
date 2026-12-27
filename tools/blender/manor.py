@@ -194,6 +194,10 @@ def shell(spec):
     for side, wall in builders.wall_segments(spec).items():
         at, length = wall_at(spec, side)
         tw = t / 2 if side in shared else t
+        if wall.get("facade"):   # (a shop: its street front stands there, gevel.pui; only the wall over it is ours)
+            slab(at, 0, length, 2.86, h, -0.12, 0, plaster, "boven_" + side)
+            run(at, 0, length, crown_at, CORNICE, paint, "cornice")
+            continue
         ops = sorted(enumerate(wall["openings"]), key=lambda kv: kv[1]["center"])
         ext = t - 0.004   # (past the corner, but short of the next room's own wall face)
         cursor = -ext

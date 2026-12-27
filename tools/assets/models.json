@@ -164,6 +164,17 @@
   "uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
   "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5"
  },
+ "cat_statue": {
+  "author": "eltayerkebulan",
+  "author_url": "https://sketchfab.com/eltayerkebulan",
+  "faces": 401125,
+  "licence": "CC BY 4.0",
+  "role": "the black cat of Apotheek de Zwarte Kat",
+  "title": "Cat decor statue",
+  "uid": "0dbacde745794d2e9fe0c7a4d856f478",
+  "url": "https://sketchfab.com/3d-models/cat-decor-statue-0dbacde745794d2e9fe0c7a4d856f478",
+  "full": true
+ },
  "clothes_hanging": {
   "author": "nillenice45",
   "author_url": "https://sketchfab.com/nillenice45",
@@ -190,12 +201,12 @@
   "author": "Rocco Sengers",
   "author_url": "https://sketchfab.com/RoccoSengers",
   "faces": 111192,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of Theater de Zilvermaan",
   "title": "Grand Piano",
   "uid": "eb8242e116134db3891602434d6b55a9",
-  "url": "https://sketchfab.com/3d-models/grand-piano-eb8242e116134db3891602434d6b55a9",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/grand-piano-eb8242e116134db3891602434d6b55a9"
  },
  "hurricane_lamp": {
   "author": "Chris Torres",
