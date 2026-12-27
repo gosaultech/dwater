@@ -194,7 +194,7 @@ def shell(spec):
     for side, wall in builders.wall_segments(spec).items():
         at, length = wall_at(spec, side)
         tw = t / 2 if side in shared else t
-        if wall.get("facade"):   # (a shop: its street front stands there, gevel.pui; only the wall over it is ours)
+        if (spec.get("walls") or {}).get(side, {}).get("facade"):   # (a shop: its street front stands there, gevel.pui; only the wall over it is ours)
             slab(at, 0, length, 2.86, h, -0.12, 0, plaster, "boven_" + side)
             run(at, 0, length, crown_at, CORNICE, paint, "cornice")
             continue

@@ -42,13 +42,14 @@ def bioscoop(s):
         loose("flotsam", [7.4, LIES, 1.5], [3.6, 0.02, 1.6], 0, count=70, planks=0, seed=24), loose("flotsam", [12.6, LIES, 8.6], [2.6, 0.02, 1.8], 0, count=36, planks=0, seed=25),
     ]
     s["lights"] = [
-        light("point", [7.98, 4.35, 7.0], MOON, 420, 3.0, 14.0, radius=0.9, shadow=2.0),                                      # the moon
-        light("area", [7.98, 5.0, 7.0], GOLD, 230, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0),                            # the rings and the coves round it
-        light("area", [14.0, 1.9, 6.4], GOLD, 60, 1.6, 7.0, look_at=[10.0, 0.7, 6.4], size=2.6),                              # the bar
-        light("spot", [4.55, 1.55, 13.8], FILM, 520, 2.6, 13.0, look_at=[4.0, 0.0, 7.2], spot_angle=46, radius=0.05, flicker=True),       # Zaal 1, out through its two round windows
-        light("spot", [5.45, 1.55, 13.8], FILM, 520, 0.0, 13.0, look_at=[6.8, 0.0, 7.4], spot_angle=46, radius=0.05, flicker=True),
-        light("area", [7.4, 2.5, 0.25], [1.0, 0.76, 0.46], 200, 1.6, 8.0, look_at=[7.4, 0.2, 4.0], size=5.0),                  # the marquee's bulbs, in through the doors
+        light("point", [7.98, 4.35, 7.0], MOON, 420, 3.0, 14.0, radius=0.9, shadow=2.0, unseen=True),                                      # the moon
+        light("area", [7.98, 5.0, 7.0], GOLD, 230, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0, unseen=True),                            # the rings and the coves round it
+        light("area", [14.0, 1.9, 6.4], GOLD, 60, 1.6, 7.0, look_at=[10.0, 0.7, 6.4], size=2.6, unseen=True),                              # the bar
+        light("spot", [4.55, 1.55, 13.8], FILM, 520, 2.6, 13.0, look_at=[4.0, 0.0, 7.2], spot_angle=46, radius=0.05, flicker=True, unseen=True),       # Zaal 1, out through its two round windows
+        light("spot", [5.45, 1.55, 13.8], FILM, 520, 0.0, 13.0, look_at=[6.8, 0.0, 7.4], spot_angle=46, radius=0.05, flicker=True, unseen=True),
+        light("area", [7.4, 2.5, 0.25], [1.0, 0.76, 0.46], 200, 1.6, 8.0, look_at=[7.4, 0.2, 4.0], size=5.0, unseen=True),                  # the marquee's bulbs, in through the doors
         light("point", [8.42, 1.35, 11.16], GOLD, 0, 1.0, 5.0, radius=0.1, unseen=True),                                      # the ticket girl's lamp
+        light("point", [13.5, 2.5, 7.0], [1.0, 0.86, 0.62], 26, 0.0, 4.0, radius=0.1, unseen=True),                                      # and one for the tower
     ]
     s["world"] = {"color": [0.014, 0.017, 0.024], "strength": 0.7}
     s["render"] = {"exposure": 1.05, "air": 0.006, "bloom": {"threshold": 1.0, "strength": 0.35, "size": 0.55}}
@@ -57,7 +58,7 @@ def bioscoop(s):
     s["shots"] = [
         shot("a", [9.9, 1.5, 0.3], [7.7, 1.75, 12.0], 56, [0.0, 4.6], [12.8, D]),             # the moon, twice; the booth; the light under Zaal 1
         shot("b", [13.4, 2.6, 12.2], [6.4, 1.2, 0.4], 50, [0.0, 0.0], [W, 6.8]),               # in from the street, its lights behind him
-        shot("c", [7.1, 1.6, 9.0], [14.6, 1.4, 6.5], 56, [10.0, 3.2], [W, D], 2),              # the bar and its tower
+        shot("c", [8.6, 1.6, 9.3], [14.5, 1.35, 6.5], 56, [10.0, 3.2], [W, D], 2),              # the bar and its tower
         shot("d", [9.4, 1.6, 6.4], [3.5, 1.4, 12.6], 52, [0.0, 7.6], [6.0, D], 2),              # Zaal 1 and the coats
     ]
     interactable(s, "cloakroom", pos=[2.6, 1.0, 10.4], radius=1.3)

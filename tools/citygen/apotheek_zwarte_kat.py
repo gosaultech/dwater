@@ -41,12 +41,12 @@ def apotheek(s):
         ph("mantel_clock_01", [6.2, 1.0, 2.5], 172, 1.0),
     ]
     s["lights"] = [
-        light("spot", [3.6, 3.0, 10.9], GOLD, 5200, 20, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.5, shadow=3.0),        # the marquee, in from across the street
-        light("spot", [0.7, 3.5, 10.4], GREEN, 900, 3.5, 11.0, look_at=[5.0, 0.4, 4.4], spot_angle=60, radius=0.25),                   # the shop's own cross
-        light("point", [3.55, 1.32, 2.61], LAMP, 26, 1.8, 6.0, radius=0.05),                                                        # the lamp on the counter
-        light("area", [0.7, 2.3, 4.9], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[3.0, 0.6, 4.9], size=2.4),
-        light("area", [8.7, 2.3, 5.6], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[6.4, 0.6, 5.6], size=2.4),
-        light("area", [4.7, 3.7, 4.6], [0.62, 0.76, 0.9], 50, 0.9, 9.0, look_at=[4.7, 0.0, 4.0], size=3.6),
+        light("spot", [3.6, 3.0, 10.9], GOLD, 5200, 20, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.5, shadow=3.0, unseen=True),        # the marquee, in from across the street
+        light("spot", [0.7, 3.5, 10.4], GREEN, 900, 3.5, 11.0, look_at=[5.0, 0.4, 4.4], spot_angle=60, radius=0.25, unseen=True),                   # the shop's own cross
+        light("point", [3.55, 1.32, 2.61], LAMP, 26, 1.8, 6.0, radius=0.05, unseen=True),                                                        # the lamp on the counter
+        light("area", [0.7, 2.3, 4.9], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[3.0, 0.6, 4.9], size=2.4, unseen=True),
+        light("area", [8.7, 2.3, 5.6], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[6.4, 0.6, 5.6], size=2.4, unseen=True),
+        light("area", [4.7, 3.7, 4.6], [0.62, 0.76, 0.9], 50, 0.9, 9.0, look_at=[4.7, 0.0, 4.0], size=3.6, unseen=True),
     ]
     s["world"] = {"color": [0.014, 0.019, 0.02], "strength": 0.9}
     s["render"] = {"exposure": 1.1, "air": 0.008, "bloom": {"threshold": 1.1, "strength": 0.32, "size": 0.55}}

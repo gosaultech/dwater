@@ -82,12 +82,12 @@ def capitonne(n, out, k):
 
 def sterrenhemel(n, out, k):
     """The ceiling's night: midnight blue, distempered by hand, and stars in silver leaf, thicker toward one side."""
-    col = n.mix((0.0035, 0.011, 0.034), (0.008, 0.026, 0.062), n.ss(n.noise(0.7, 6.0), 0.3, 0.7))
+    col = n.mix((0.004, 0.016, 0.055), (0.01, 0.038, 0.1), n.ss(n.noise(0.7, 6.0), 0.3, 0.7))
     v = n.node("ShaderNodeTexVoronoi", feature="F1")
-    v.inputs["Scale"].default_value = 2.7
+    v.inputs["Scale"].default_value = 1.9
     n.nt.links.new(n.P, v.inputs["Vector"])
-    big = n.mul(n.grey(v.outputs["Color"]), 0.034)
-    star = n.mul(n.ss(n.sub(v.outputs["Distance"], big), 0.012, 0.0), n.ss(n.noise(0.35, 3.0), 0.36, 0.55))
+    big = n.mul(n.math("POWER", n.grey(v.outputs["Color"]), 2.0), 0.13)
+    star = n.mul(n.ss(n.sub(v.outputs["Distance"], big), 0.014, 0.0), n.ss(n.noise(0.35, 3.0), 0.36, 0.55))
     dirt = n.mul(n.ss(n.noise(1.6, 8.0, rough=0.65), 0.5, 0.7), 0.6)
     col = n.mix(n.mix(col, (0.66, 0.7, 0.74), star), (0.02, 0.018, 0.014), dirt)
     return n.shader(out, col, n.sub(0.6, n.mul(star, 0.4)), n.bump(n.noise(9.0, 5.0), 0.1, 0.004), n.mul(star, 0.9))
@@ -122,7 +122,7 @@ def shell(spec):
     rail, top = 3.0, min(4.1, h - 1.3)
     for side, wall in builders.wall_segments(spec).items():
         at, length = manor.wall_at(spec, side)
-        if wall.get("facade"):                             # (its street front stands there: paleis.py)
+        if (spec.get("walls") or {}).get(side, {}).get("facade"):                             # (its street front stands there: paleis.py)
             front_inside(at, length, h, rail, top, wall, m, x0)
             continue
         tw = t / 2 if side in shared else t
@@ -475,7 +475,7 @@ def garderobe(root, p, w, h, d):
     manor.run(face, -w / 2, w / 2, 0.0, [(0.0, 0.0), (0.05, 0.0), (0.05, 0.18), (0.03, 0.21), (0.0, 0.22)], m["marble"], "plint", root)
     kit.soft(root, "blad", (0, 1.025, 0.0), (w + 0.08, 0.05, d + 0.12), m["marble"], 0.016, 4)
     kit.soft(root, "bel", (w * 0.32, 1.075, 0.05), (0.09, 0.05, 0.09), m["gilt"], 0.024, 4)
-    street.text(root, "GARDEROBE", (0, 2.72, d / 2 - 0.1), 0.26, m["gilt"], "DejaVuSerif-Bold.ttf", 0.02)
+    street.text(root, "GARDEROBE", (0, 2.72, d / 2 - 0.04), 0.26, m["milk"], "DejaVuSerif-Bold.ttf", 0.02)
     for s in (-1, 1):
         kit.soft(root, "stijl", (s * (w / 2 - 0.05), 1.75, d / 2 - 0.1), (0.1, 1.45, 0.1), m["bronze"], 0.012, 2)
     kit.soft(root, "bovendorpel", (0, 2.5, d / 2 - 0.1), (w, 0.1, 0.12), m["bronze"], 0.014, 3)
