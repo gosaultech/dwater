@@ -97,7 +97,7 @@ def rembrandtplein(s):
     o["ground"], o["parks"] = ground(), []
     o["facades"] = fronts(o)
     o["tracks"] = [{"from": [-14.0, 7.0], "to": [74.0, 7.0], "y": 0.0}]
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "water_hole": list(HOLE), "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=7.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bag = lambda x, z, yaw, scale=1.0, **k: ph("vintage_suitcase", [x, 0.0, z], yaw, scale, **k)
@@ -114,9 +114,9 @@ def rembrandtplein(s):
         hek(24.0, 17.2, 90), hek(24.0, 24.8, 90, down=[2]), hek(23.2, 28.7, 4, 2.5), hek(28.4, 17.6, 90, down=[1], ribbon=-3.2),
         bag(25.6, 14.6, 20), bag(27.2, 15.9, 104), bag(25.5, 17.6, 250, 1.0, roll=90), bag(27.0, 19.0, 40), bag(25.4, 20.4, 300),
         # ── the hole ──
-        {"type": "kuil", "pos": [(HOLE[0] + HOLE[2]) / 2, 0.0, (HOLE[1] + HOLE[3]) / 2], "size": [HOLE[2] - HOLE[0], 0.1, HOLE[3] - HOLE[1]], "deep": 2.2, "seed": 3, "level": -0.012, "sewer": 205, "drain": 150, "cables": 178,
+        {"type": "kuil", "pos": [(HOLE[0] + HOLE[2]) / 2, 0.0, (HOLE[1] + HOLE[3]) / 2], "size": [HOLE[2] - HOLE[0], 0.1, HOLE[3] - HOLE[1]], "deep": 3.1, "seed": 3, "level": -0.012, "water": WATER, "sewer": 20, "drain": 60, "cables": 330, "pillars": [[40, 1.0], [285, 1.3]],
          "material": {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}},
-        loose("vehicle", [48.6, -0.75, 23.0], [4.6, 1.5, 1.8], 152, livery="police", roll=-21, pitch=7, after=True),
+        loose("politieauto", [51.2, -1.55, 23.5], [4.6, 1.5, 1.8], 194, roll=-44, pitch=-7),
         hek(EAST, 13.0, 90, ribbon=2.0), hek(EAST, 20.6, 90, down=[1]), hek(EAST, 28.2, 90, down=[0, 2]),
         {"type": "rubble", "pos": [43.0, 0, 33.6], "yaw": 84, "size": [4.6, 0.8, 1.7], "seed": 29, "beams": 6},
         # ── the south side: the flower stall, benches, the trees; the corral the queue came in by ──
@@ -160,8 +160,7 @@ def rembrandtplein(s):
         light("point", [56.6, 5.0, 43.5], VIOLET, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 33.4], GOLD, 480, 0.0, 18.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 24.0], RED, 760, 2.6, 24.0, radius=0.8, unseen=True),
         light("point", [56.8, 5.0, 14.4], PINK, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 4.6, 5.0], CYAN, 560, 0.0, 18.0, radius=0.8, unseen=True),
         light("area", [58.4, 15.6, 24.0], RED, 2600, 0.8, 50.0, look_at=[34.0, 0.0, 26.0], size=9.0),                                      # the beer sign, over everything
-        light("point", [50.4, 1.0, 21.8], [0.05, 0.2, 1.0], 520, 0.0, 14.0, radius=0.12, unseen=True),                                      # the police car's bar
-        light("spot", [46.2, -0.2, 24.3], [1.0, 0.92, 0.75], 900, 0.0, 12.0, look_at=[43.6, -1.6, 25.8], spot_angle=70, radius=0.05),    # and one headlamp, under water
+        light("point", [47.6, -2.1, 24.4], [1.0, 0.9, 0.7], 120, 0.0, 9.0, radius=0.08, unseen=True),                                      # its headlamps, down in the dark, still on
         light("spot", [3.4, 7.4, 27.6], TUBE, 2600, 0.0, 20.0, look_at=[0.0, 4.4, 15.0], spot_angle=54, radius=0.08, unseen=True),        # raking along the west fronts
         light("spot", [19.0, 7.4, 3.2], TUBE, 3000, 0.0, 22.0, look_at=[5.0, 5.0, 0.0], spot_angle=54, radius=0.08, unseen=True),          # and the north
         light("point", [4.2, 1.5, 16.4], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
@@ -170,20 +169,21 @@ def rembrandtplein(s):
         light("area", [28.0, 18.0, 30.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[28.0, 0.0, 26.0], size=16.0),                        # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (24.0, 36.0, 34.0, 30.0, 420.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
+    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (30.0, 34.0, 39.0, 27.0, 420.0), (38.0, 39.0, 29.0, 32.0, 380.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 14, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[0, 0.9, [0.55, 0.045, 0.07]], [40, 0.4, [0.3, 0.06, 0.3]], [180, 0.35, [0.5, 0.17, 0.05]], [270, 0.35]], "moon": [305, 0.42], "light": 0.95}}
     s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0022, "air_box": [[0.4, 0.05, 0.6], [58.5, 8.6, 49.5]]}
-    s["fx"] = [{"kind": "strobe", "pos": [50.4, 1.0, 21.8], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
+    s["fx"] = [{"kind": "strobe", "pos": [49.8, 0.4, 23.8], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [32.4, 2.2, 57.4], [30.6, 2.7, 26.0], 44, [20.0, 38.0], [44.0, D]),            # in: the queue's lanes, Rembrandt black against the tram
-        zoned("b", [18.4, 2.0, 41.0], [46.0, 1.5, 25.4], 46, [20.0, 28.0], [44.0, 41.0]),          # the hole, the police car, the whole wall of neon in the water
-        zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [44.0, 29.6]),          # Rembrandt, close, the tram lit behind him
+        zoned("a", [32.4, 2.2, 57.4], [30.6, 2.7, 26.0], 44, [20.0, 33.8], [44.0, D]),            # in: the queue's lanes, Rembrandt black against the tram
+        zoned("i", [41.3, 2.4, 41.0], [26.0, 1.7, 29.5], 44, [20.0, 28.4], [34.8, 38.4], 2),          # back across the lanes, to the dark side of the square
+        zoned("b", [26.4, 4.6, 33.6], [45.4, -0.2, 23.8], 44, [33.6, 15.4], [44.0, 34.0]),         # down into the hole, the neon over it and in the water
+        zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [35.0, 29.8]),          # Rembrandt, close, the tram lit behind him
         zoned("d", [46.4, 2.1, 17.2], [28.4, 1.5, 8.7], 45, [22.4, 8.0], [44.0, 16.0]),          # along its side: the hands on the windows
         zoned("e", [3.6, 1.5, 15.2], [18.0, 1.7, 6.0], 46, [8.6, 0.0], [24.0, 16.2]),             # its nose, its headlamps, him against them
         zoned("f", [10.4, 1.9, 26.8], [0.8, 1.6, 12.6], 52, [0.0, 10.4], [10.4, 26.0]),            # the terrace under its bulbs

@@ -132,6 +132,11 @@ def finish(m, name):
         col = n.mix(n.mix(col, (0.45, 0.42, 0.38), 1.0, "MULTIPLY"), (0.05, 0.04, 0.027), n.mul(filth, 0.92))
         rough = n.add(0.24, n.mul(filth, 0.45))
         wear.update(grime=1.5, streaks=1.3)
+    elif name == "politieauto" and "glass" not in low and "chrome" not in low:
+        filth = n.math("MAXIMUM", n.ss(n.noise(5.5, 12.0, stretch=(1, 1, 0.6), rough=0.72), 0.5, 0.6), n.mul(n.ss(n.noise(38.0, 6.0, rough=0.7), 0.55, 0.62), 0.8))      # it came through the canals too, and then down a hole
+        col = n.mix(n.mix(col, (0.62, 0.6, 0.56), 1.0, "MULTIPLY"), (0.052, 0.042, 0.029), n.mul(filth, 0.93))
+        rough = n.add(0.22, n.mul(filth, 0.4))
+        wear.update(grime=1.4, streaks=1.2, silt=0.7)
     elif name == "sandbags_burlap":
         g = n.grey(col)
         jute = n.node("ShaderNodeCombineColor")

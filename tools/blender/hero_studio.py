@@ -37,7 +37,7 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "tram": ([{"type": "city_tram", "pos": [0, 0, 0], "yaw": 0, "size": [30.0, 3.4, 2.4], "board": "4  CENTRAAL", "open": [0], "jammed": [1]}], (-9.5, 1.5, 0), 13.0, 140, 1.7),
     "tram_doors": ([{"type": "city_tram", "pos": [0, 0, 0], "yaw": 0, "size": [30.0, 3.4, 2.4], "board": "4  CENTRAAL", "open": [0], "jammed": [1], "gone": [[0, 1, 2]]}], (-9.2, 1.4, 1.2), 6.5, 78, 1.65),
     "halte": ([{"type": "halte", "pos": [0, 0, 0], "yaw": 180, "size": [12.0, 0.2, 2.6], "board": "4  CENTRAAL", "shelter": -1.0, "post": 3.6}], (0.0, 1.4, 0), 10.0, 60, 1.7),
-    "kuil": ([{"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "deep": 2.2, "level": -0.012, "sewer": 205, "drain": 150, "cables": 178}, {"type": "vehicle", "pos": [-0.9, -0.75, -1.0], "size": [4.6, 1.5, 1.8], "yaw": 152, "livery": "police", "roll": -21, "pitch": 7, "after": True}], (0, 0.2, 0), 14.0, 160, 2.2),
+    "kuil": ([{"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "level": -0.012, "sewer": 20, "drain": 60, "cables": 330}, {"type": "politieauto", "pos": [1.7, -1.55, -0.5], "size": [4.6, 1.5, 1.8], "yaw": 194, "roll": -44, "pitch": -7}], (0.6, -0.6, 0), 15.0, 158, 5.4),
     "hek": ([{"type": "hek", "pos": [0, 0, 0], "yaw": 20, "size": [5.0, 1.1, 0.5], "down": [1], "ribbon": -2.0}], (0, 0.5, 0), 5.0, 60, 1.5),
     "neon": ([{"type": "neon", "pos": [-3.6 + 1.8 * i, 1.7, 0], "yaw": 0, "size": [1.6, 1.6, 0.3], "shape": q, "color": c, "light": 40.0} for i, (q, c) in enumerate((("moon", [[0.5, 0.2, 1.0], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("calf", [[1.0, 0.5, 0.08], [1.0, 0.07, 0.04], [1.0, 0.85, 0.6]]), ("arrow", [[1.0, 0.07, 0.04], [1.0, 0.5, 0.08]]), ("star", [[1.0, 0.1, 0.42], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("glass", [[0.08, 0.7, 1.0], [1.0, 0.1, 0.42], [1.0, 0.07, 0.04]])))], (0, 1.5, 0), 11.0, 84, 1.5),
     "feest": ([{"type": "feest", "pos": [0, 0, 0], "size": [3.0, 0.8, 1.4]}], (0, 0.95, 0), 4.0, 74, 1.6),
@@ -62,8 +62,10 @@ def shoot(name, out):
     import hero_props
     hero_props._LIB.clear()
     builders.FLOOD, builders.OUTDOOR = 0.35, True
-    manor.sunk("road", [-14, -14], [14, 14], -0.016, 0.014, builders.material({"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}))
-    builders.box_aabb("film", (-14, -0.02, -14), (14, 0.0, 14), builders.material({"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}))
+    hole = next((q["size"] for q in props if q["type"] == "kuil"), None)       # (it brings its own piece of road)
+    for k, (lo, hi) in enumerate([([-14, -14], [14, 14])] if not hole else [([-14, -14], [-hole[0] / 2, 14]), ([hole[0] / 2, -14], [14, 14]), ([-hole[0] / 2, -14], [hole[0] / 2, -hole[2] / 2]), ([-hole[0] / 2, hole[2] / 2], [hole[0] / 2, 14])]):
+        manor.sunk(f"road{k}", lo, hi, -0.016, 0.014, builders.material({"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}))
+        builders.box_aabb("film", (lo[0], -0.02, lo[1]), (hi[0], 0.0, hi[1]), builders.material({"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}))
     for p in props:
         builders.build_prop(dict(p), 8.0)
     sc = bpy.context.scene

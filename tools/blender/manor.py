@@ -678,5 +678,9 @@ def film(spec, cfg):
         return
     (x0, z0), (x1, z1) = cfg.get("water_box") or (spec["bounds"]["min"], spec["bounds"]["max"])
     x0, x1, z0, z1 = x0 - 0.15, x1 + 0.15, z0 - 0.15, z1 + 0.15
-    ob = fab("water_film", [(x0, level, z0), (x0, level, z1), (x1, level, z1), (x1, level, z0)], [(0, 1, 2, 3)], cfg.get("film", FILM))
+    vs, hole = [(x0, level, z0), (x0, level, z1), (x1, level, z1), (x1, level, z0)], cfg.get("water_hole")
+    if hole:                                    # ([x0, z0, x1, z1]: a piece of it somebody else lays, round a hole in the street)
+        a, b, c, d = hole
+        vs = [(x, level, z) for u0, v0, u1, v1 in ((x0, z0, a, z1), (c, z0, x1, z1), (a, z0, c, b), (a, d, c, z1)) for x, z in ((u0, v0), (u0, v1), (u1, v1), (u1, v0))]
+    ob = fab("water_film", vs, [tuple(range(q, q + 4)) for q in range(0, len(vs), 4)], cfg.get("film", FILM))
     ob.pass_index = WET_INDEX
