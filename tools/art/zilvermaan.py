@@ -119,6 +119,59 @@ def tile(px: int = 1024) -> tuple[Image.Image, Image.Image]:
     return Image.fromarray((np.clip(C, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)), Image.fromarray((H * 65535).astype(np.uint16))
 
 
+# ── The lobby's floor ────────────────────────────────────────────────────────────
+def inlay(w_m: float = 15.95, h_m: float = 14.0, at: tuple[float, float] = (7.98, 7.0), px: int = 120) -> tuple[Image.Image, Image.Image]:
+    """Terrazzo in four colours, brass strips between them: the moon under its lamp, rays out to the walls, waves for a
+    border. The colours, and where the brass is."""
+    w, h, k = int(w_m * px), int(h_m * px), 2                            # (drawn at twice the size, then shrunk: clean edges)
+    W, H, u = w * k, h * k, px * k
+    im, brass = Image.new("RGB", (W, H), (24, 26, 28)), Image.new("L", (W, H), 0)
+    d, q = ImageDraw.Draw(im), ImageDraw.Draw(brass)
+    cx, cy = at[0] * u, at[1] * u
+    bone, black, sea, wine = (176, 164, 138), (22, 23, 25), (26, 66, 62), (92, 22, 20)
+    n = 32
+    for i in range(n):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        d.polygon([(cx, cy)] + [(cx + math.cos(a) * 14 * u, cy + math.sin(a) * 14 * u) for a in (a0, a1)], fill=(bone, sea, black, sea)[i % 4])
+        q.line([(cx, cy), (cx + math.cos(a0) * 14 * u, cy + math.sin(a0) * 14 * u)], 255, int(0.012 * u))
+    for r0, ink in ((3.3, black), (3.05, bone), (2.45, sea), (2.3, black)):
+        d.ellipse([cx - r0 * u, cy - r0 * u, cx + r0 * u, cy + r0 * u], fill=ink)
+        q.ellipse([cx - r0 * u, cy - r0 * u, cx + r0 * u, cy + r0 * u], outline=255, width=int(0.014 * u))
+    inner = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(inner).ellipse([cx - 2.3 * u, cy - 2.3 * u, cx + 2.3 * u, cy + 2.3 * u], fill=255)
+    brass.paste(0, (0, 0), Image.fromarray(np.where(np.asarray(inner) > 0, 255, 0).astype(np.uint8)))
+    q = ImageDraw.Draw(brass)
+    q.ellipse([cx - 2.3 * u, cy - 2.3 * u, cx + 2.3 * u, cy + 2.3 * u], outline=255, width=int(0.014 * u))
+    R, o, b = 1.75 * u, 0.72 * u, 1.5 * u                                # the crescent
+    moon, bite = Image.new("L", (W, H), 0), Image.new("L", (W, H), 0)
+    ImageDraw.Draw(moon).ellipse([cx - R, cy - R, cx + R, cy + R], fill=255)
+    ImageDraw.Draw(bite).ellipse([cx + o - b, cy - b, cx + o + b, cy + b], fill=255)
+    shape = np.where((np.asarray(moon) > 0) & (np.asarray(bite) == 0), 255, 0).astype(np.uint8)
+    im.paste((206, 202, 190), (0, 0), Image.fromarray(shape))
+    fat = np.asarray(Image.fromarray(shape).filter(ImageFilter.MaxFilter(5)), int) - np.asarray(Image.fromarray(shape).filter(ImageFilter.MinFilter(5)), int)
+    brass.paste(255, (0, 0), Image.fromarray((fat > 0).astype(np.uint8) * 255))
+    m = 0.95 * u                                                         # the border: wine, then black with waves in bone
+    for grow, ink in ((m, black), (m * 0.86, wine), (m * 0.74, black)):
+        for box in ([0, 0, W, grow], [0, H - grow, W, H], [0, 0, grow, H], [W - grow, 0, W, H]):
+            d.rectangle(box, fill=ink)
+            q.rectangle(box, fill=0)
+    for grow in (m, m * 0.86, m * 0.74):
+        q.rectangle([grow, grow, W - grow, H - grow], outline=255, width=int(0.012 * u))
+    s = 0.36 * u
+    for i in range(-1, int(max(W, H) / s) + 1):
+        for x, y, a0 in ((i * s + s / 2, m * 0.62, 180), (i * s + s / 2, H - m * 0.14, 180), (m * 0.62, i * s + s / 2, 90), (W - m * 0.14, i * s + s / 2, 90)):
+            for f, ink in ((0.5, bone), (0.38, black), (0.26, sea), (0.13, bone)):
+                d.pieslice([x - s * f, y - s * f, x + s * f, y + s * f], a0, a0 + 180, fill=ink)
+            q.arc([x - s * 0.5, y - s * 0.5, x + s * 0.5, y + s * 0.5], a0, a0 + 180, 255, int(0.008 * u))
+    im, brass = im.resize((w, h), Image.LANCZOS), brass.resize((w, h), Image.LANCZOS)
+    rng = np.random.default_rng(7)                                       # chips of marble in the cement
+    chips = np.asarray(Image.fromarray((rng.random((h // 3 + 1, w // 3 + 1)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC), np.float32) / 255
+    fine = rng.random((h, w))
+    a = np.asarray(im, np.float32)
+    a = a * (0.86 + 0.26 * chips[..., None]) + ((chips > 0.86) * 34.0 * fine)[..., None] - ((chips < 0.1) * 12.0)[..., None]
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), brass
+
+
 # ── The letterboard ──────────────────────────────────────────────────────────────
 def board(lines: list[tuple[str, tuple[int, int, int]]], w_m: float, h_m: float, seed: int, gone: tuple[int, ...] = (), px: int = 190) -> Image.Image:
     """Opal glass on its rails, loose letters hung on it by a boy on a ladder; `gone`: letters the wind had."""
@@ -249,7 +302,8 @@ def paint() -> list[Path]:
     ART.mkdir(parents=True, exist_ok=True)
     glass, lead = window()
     colour, height = tile()
-    out = {"zm_glas": glass, "zm_lood": lead, "zm_tegel": colour, "zm_tegel_h": height, "zm_bord": board(FRONT, 9.6, 1.5, 5, (27, 38)), "zm_bord_l": board(SIDE, 2.9, 1.5, 6), "zm_bord_r": board(SIDE, 2.9, 1.5, 7, (9,))}
+    floor, brass = inlay()
+    out = {"zm_vloer": floor, "zm_messing": brass, "zm_glas": glass, "zm_lood": lead, "zm_tegel": colour, "zm_tegel_h": height, "zm_bord": board(FRONT, 9.6, 1.5, 5, (27, 38)), "zm_bord_l": board(SIDE, 2.9, 1.5, 6), "zm_bord_r": board(SIDE, 2.9, 1.5, 7, (9,))}
     out |= {f"zm_affiche{i}": poster(i) for i in range(3)}
     for k, im in out.items():
         im.save(ART / f"{k}.png")

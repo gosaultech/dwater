@@ -47,6 +47,7 @@ THINGS = {
     "statue_scholar": dict(key="statue_scholar", length=1.25, keep=160000, pca=False),
     "statue_painter": dict(key="statue_painter", length=1.6, keep=190000, pca=False, px=2048, weld=True, beret=True),
     "showcar": dict(key="showcar", length=5.3, keep=520000, px=1024),
+    "grand_piano": dict(key="grand_piano", length=1.52, keep=115000, pca=False, px=1024),
     "bistro_chair": dict(key="bistro_chair", length=0.475, keep=17000, pca=False, px=1024),
     "patio_heater": dict(key="patio_heater", length=0.483, keep=60000, pca=False, px=1024, drop=("italia_logo", "architecture_logo")),
     "life_vest": dict(key="life_vest", length=0.454, keep=21000, pca=False, px=1024, patch=("basecolor", (0.115, 0.21, 0.23, 0.25), (0.125, 0.145, 0.24, 0.205))),

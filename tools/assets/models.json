@@ -186,6 +186,17 @@
   "uid": "fb2fe10ba9b14982b5785d73d7155daa",
   "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa"
  },
+ "grand_piano": {
+  "author": "Rocco Sengers",
+  "author_url": "https://sketchfab.com/RoccoSengers",
+  "faces": 111192,
+  "licence": "CC BY 4.0",
+  "role": "the lobby of Theater de Zilvermaan",
+  "title": "Grand Piano",
+  "uid": "eb8242e116134db3891602434d6b55a9",
+  "url": "https://sketchfab.com/3d-models/grand-piano-eb8242e116134db3891602434d6b55a9",
+  "full": true
+ },
  "hurricane_lamp": {
   "author": "Chris Torres",
   "author_url": "https://sketchfab.com/ctorre",
@@ -318,12 +329,12 @@
   "author": "Juliko Banditto",
   "author_url": "https://sketchfab.com/juliko_banditto",
   "faces": 1593455,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the star's car at the premiere, Reguliersbreestraat",
   "title": "Aeronette V12 Roadster.",
   "uid": "a85e9923c00842799863cabfc3423d40",
-  "url": "https://sketchfab.com/3d-models/aeronette-v12-roadster-a85e9923c00842799863cabfc3423d40",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/aeronette-v12-roadster-a85e9923c00842799863cabfc3423d40"
  },
  "statue_painter": {
   "author": "meemoo, Flemish institute for archives",

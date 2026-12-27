@@ -504,6 +504,10 @@ def build_shell(spec):
         import manor
         manor.shell(spec)
         return
+    if spec.get("style") == "deco":   # the picture palace's lobby (deco.py)
+        import deco
+        deco.shell(spec)
+        return
     if spec.get("style") == "cellar":   # under it: brick vaults, piers, standing water (cellar.py)
         import cellar
         cellar.shell(spec)
@@ -657,7 +661,7 @@ def _build_opening(spec, side, op, live=False):
 
 def build_water(spec):
     w = spec.get("water")
-    if not w or spec.get("style") == "cellar":   # (a cellar lays its own)
+    if not w or spec.get("style") in ("cellar", "deco"):   # (a cellar lays its own)
         return
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
     z_far = z0 - 9.0 if spec.get("exterior") == "north_canal" else z0
@@ -729,6 +733,7 @@ def build_prop(p, room_h):
     import tram  # noqa: F401  (the city tram you can see into, and its stop)
     import square  # noqa: F401  (Rembrandtplein: the hole, the crowd barriers, neon shapes, a birthday)
     import premiere  # noqa: F401  (the red carpet, its ropes, searchlights and photographers)
+    import deco  # noqa: F401  (the cinema lobby's bar, booth, padded doors, cloakroom)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)

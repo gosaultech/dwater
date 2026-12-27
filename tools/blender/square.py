@@ -448,12 +448,12 @@ def koffer(root, r, x, z, yaw, lying=False, small=False):
             u = (i - 3) * w * 0.115
             kit.soft(e, "rib", (u, y0 + h / 2, s * d / 2), (w * 0.05, h * 0.84, 0.014), shell, 0.006, 3)
         kit.soft(e, "band", (0, y0 + h * 0.5, s * d * 0.03), (w + 0.006, h + 0.006, 0.006), black, 0.003, 1)
+    up = y0 + h + (0.38 * k if r.random() < 0.7 else 0.02)
     for sx in (-1, 1):
         for sz in (-1, 1):
             kit.soft(e, "wielhuis", (sx * w * 0.4, 0.052, sz * d * 0.34), (0.05, 0.036, 0.045), black, 0.01, 2)
             kit.soft(e, "wiel", (sx * w * 0.4, 0.024, sz * d * 0.34), (0.022, 0.046, 0.046), black, 0.02, 3)
-        manor.tube([(sx * w * 0.24, y0 + h - 0.03, -d * 0.3), (sx * w * 0.24, y0 + h + 0.38 * k, -d * 0.3)], 0.007, alu, 8, "stang").parent = e
-    up = y0 + h + (0.38 * k if r.random() < 0.7 else 0.02)
+        manor.tube([(sx * w * 0.24, y0 + h - 0.03, -d * 0.3), (sx * w * 0.24, up, -d * 0.3)], 0.007, alu, 8, "stang").parent = e
     kit.soft(e, "greep", (0, up, -d * 0.3), (w * 0.5, 0.03, 0.03), black, 0.012, 3)
     manor.tube([(-0.09, y0 + h - 0.01, 0.0), (-0.075, y0 + h + 0.03, 0.0), (0.075, y0 + h + 0.03, 0.0), (0.09, y0 + h - 0.01, 0.0)], 0.011, black, 8, "handvat").parent = e
     tag = builders.material({"color": [0.42, 0.37, 0.27], "rough": 0.8, "noise": 0.6, "bevel": 0.0})
