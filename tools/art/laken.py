@@ -29,8 +29,11 @@ def paint(text: str) -> Image.Image:
     d = ImageDraw.Draw(im)
     rows = text.split("|")
     for j, line in enumerate(rows):
-        size = int(min(560 / len(rows), 1500 / max(3, len(line))))
+        size = int(560 / len(rows))
         font = ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+        while d.textlength(line, font) + 3 * len(line) > 930:
+            size -= 6
+            font = ImageFont.truetype("DejaVuSans-Bold.ttf", size)
         x, y = 512 - d.textlength(line, font) / 2, 60 + j * 600 / len(rows)
         for ch in line:
             d.text((x + r.uniform(-6, 6), y + r.uniform(-14, 14)), ch, 255, font)

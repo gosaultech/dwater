@@ -102,7 +102,7 @@ def thorbeckeplein(s):
     o["canal"].update(water=CANAL, lit=0.35, far_span=[-50.0, 80.0], far_lamp_power=0.0)
     for r in o["rows"]:
         r.update(lit=0.08, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 2.9], [W, 65.85]], "film": {"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.08, "rain": 1.0, "rough": 0.03, "mud": 0.06}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, SHORE - 2.9], [W, 65.85]], "film": {"manor": "film", "tint": [0.24, 0.25, 0.22], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     # ── the canal's end: the boat, and Thorbecke, who has it by the rope ──
     boat = dict(type="glass_boat", pos=[17.1, -0.06, 47.2], yaw=117.0, roll=4.5, size=[16.0, 2.6, 3.9], name="JACOBA", broken=[3, 4], broken_side=-1, seed=4, lamps=60.0, power=320.0)
@@ -168,9 +168,12 @@ def thorbeckeplein(s):
     o["lamps"], o["lamp_power"] = [[7.8, 38.6], [16.2, 14.6], [2.0, 63.2]], 150.0
 
     s["lights"] = [
-        light("spot", [21.0, 7.1, 60.6], TOWER, 15000, 17, 26.0, look_at=[9.6, 2.2, 55.2], spot_angle=58, radius=0.12, shadow=5.0),
+        light("spot", [21.0, 7.1, 60.6], TOWER, 9000, 17, 26.0, look_at=[9.6, 2.2, 55.2], spot_angle=58, radius=0.12, shadow=5.0),
         light("spot", [18.35, 1.25, 7.45], TOWER, 2600, 13, 26.0, look_at=[14.6, 0.75, 27.0], spot_angle=46, radius=0.07, shadow=3.0),
         light("spot", [19.75, 1.25, 7.45], TOWER, 1500, 0.0, 20.0, look_at=[19.4, 0.75, 27.0], spot_angle=44, radius=0.07),
+        light("spot", [2.6, 7.0, 62.6], TOWER, 5200, 0.0, 20.0, look_at=[0.0, 4.2, 47.0], spot_angle=52, radius=0.08),            # along the hotel's side: every brick has its shadow
+        light("spot", [21.6, 7.2, 38.6], TOWER, 4200, 0.0, 20.0, look_at=[24.0, 4.4, 24.0], spot_angle=56, radius=0.08),         # and along Bar Zeven's
+        light("spot", [3.4, 6.4, 1.2], TOWER, 2600, 0.0, 18.0, look_at=[0.0, 4.0, 13.0], spot_angle=56, radius=0.08),            # and the club's
         light("point", [1.0, 3.3, 14.0], PINK, 260, 2.4, 9.0, radius=0.5, unseen=True),
         light("point", [22.9, 3.2, 22.6], [1.0, 0.3, 0.55], 170, 1.6, 8.0, radius=0.5, unseen=True),
         light("point", [12.2, 1.5, 28.2], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
@@ -186,9 +189,10 @@ def thorbeckeplein(s):
     for x, z, tx, tz, power in ((10.6, 46.4, 5.0, 58.0, 520.0), (2.2, 33.0, 6.0, 44.0, 420.0), (21.8, 37.0, 13.0, 29.0, 420.0), (11.2, 6.2, 17.0, 17.0, 420.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
-    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120}
+    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120,
+                "storm": {"seed": 9, "glow": [[100, 0.8], [150, 0.5], [275, 0.6]], "moon": [60, 0.45], "light": 1.0}}
     s["render"] = {"exposure": 1.2, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.034, 0.042], "start": 20.0, "depth": 210.0, "strength": 0.6}},
-                   "air": 0.007, "air_box": [[0.4, 0.05, 6.0], [23.8, 7.6, 63.0]]}
+                   "air": 0.0032, "air_box": [[0.4, 0.05, 6.0], [23.8, 7.6, 63.0]]}
     s["fx"] = []
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
