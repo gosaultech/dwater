@@ -31,6 +31,9 @@ pictures is looked at at full size beside one of theirs, and anything that would
    books and the good chairs on the table, sandbags at a door that held.
 7. **Black is a choice.** Where he can walk, you can see the floor.
 
+**The film look stays** (the game's own grade: deep blacks, vignette, grain). The user, 2026-12-27: "this is looking
+great so far. I think the film look really sets it off too." Judge a picture with it on, and show it that way.
+
 ## Nothing near the lens is a smooth box
 The user, on the street's first ambulance, posts and body bags: "fake claymation" beside backgrounds that
 "look so good". A thing within about fifteen metres of a camera is a **hero prop**, and must have what a clay
