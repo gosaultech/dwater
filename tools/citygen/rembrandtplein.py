@@ -65,7 +65,7 @@ def fronts(o):
     for q, sign, seed in ((0, CYAN, 1), (10, PINK, 2), (19, RED, 3), (29, GOLD, 4), (38, VIOLET, 5)):       # the night side: every tube of it
         east(q)["shop"].update(neon=True, sign=sign, sign_strength=8.0, glow=0.2, power=20.0, window_neon=True, light=sign, smashed=[seed % 3])
         east(q)["lit"] = 0.12
-    west(10)["shop"].update(glow=1.9, power=150.0, sign_strength=2.4, party=6, door_bay=3, awning=None, smashed=[])
+    west(10)["shop"].update(glow=1.6, power=130.0, sign_strength=2.4, party=6, door_bay=3, awning=None, smashed=[])
     west(22)["shop"].update(awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=1.2, smashed=[0])
     west(31)["shop"].update(awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]], awning_fallen=0.4)
     west(40)["shop"].update(neon=True, sign=GREEN, sign_strength=6.0, glow=0.1, power=10.0)
@@ -121,7 +121,7 @@ def rembrandtplein(s):
         {"type": "rubble", "pos": [43.0, 0, 33.6], "yaw": 84, "size": [4.6, 0.8, 1.7], "seed": 29, "beams": 6},
         # ── the south side: the flower stall, benches, the trees; the corral the queue came in by ──
         {"type": "kiosk", "pos": [39.6, 0.0, 45.6], "yaw": -90, "size": [2.6, 3.2, 2.6], "name": "BLOEMEN"},
-        hek(38.4, 48.6, 90, 3.0), hek(38.2, 43.5, 14, 2.5), {"type": "sandbags", "pos": [39.4, 0, 41.4], "yaw": 38, "size": [5.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [42.2, 0, 37.8], "yaw": 78, "size": [4.4, 0.72, 0.45]},
+        hek(36.6, 48.9, 94, 2.8), hek(37.6, 47.3, 8, 2.4), hek(38.2, 43.5, 14, 2.5), {"type": "sandbags", "pos": [39.4, 0, 41.4], "yaw": 38, "size": [5.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [42.2, 0, 37.8], "yaw": 78, "size": [4.4, 0.72, 0.45]},
         hek(26.6, 46.2, 90, ribbon=-1.0), hek(24.6, 40.0, 122, 5.0), {"type": "jam", "pos": [22.4, 0.0, 36.2], "yaw": 78, "size": [3.6, 1.15, 2.4], "seed": 8, "chairs": 13, "tables": 2}, hek(22.6, 31.6, 90, 5.4, down=[1]),
         # and across the west side of the square, from the lanes to the terraces
         hek(20.4, 14.4, 6), {"type": "jam", "pos": [15.0, 0.0, 15.4], "yaw": 20, "size": [3.4, 1.1, 2.2], "seed": 3, "chairs": 12, "tables": 3}, hek(11.6, 16.6, 12, 5.0), hek(9.2, 21.2, 90), {"type": "jam", "pos": [7.6, 0.0, 25.6], "yaw": 30, "size": [3.6, 1.1, 2.2], "seed": 5, "chairs": 11, "tables": 2},
@@ -156,7 +156,7 @@ def rembrandtplein(s):
         light("spot", [20.7, 0.95, 6.35], TUBE, 4000, 14, 26.0, look_at=[3.0, 0.4, 5.6], spot_angle=44, radius=0.06, shadow=3.0),       # its headlamps, down the way out
         light("spot", [20.7, 0.95, 7.65], TUBE, 4000, 0.0, 26.0, look_at=[3.0, 0.4, 7.8], spot_angle=44, radius=0.06),
         light("area", [26.4, 1.7, 8.7], TUBE, 260, 2.6, 9.0, look_at=[26.4, 0.4, 13.0], size=1.6),                                        # what falls out of its doors
-        light("area", [36.0, 1.8, 8.5], TUBE, 420, 2.2, 10.0, look_at=[36.0, 0.6, 14.0], size=3.0),
+        light("area", [36.0, 1.8, 8.5], TUBE, 170, 2.2, 10.0, look_at=[36.0, 0.6, 14.0], size=3.0),
         light("point", [56.6, 5.0, 43.5], VIOLET, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 33.4], GOLD, 480, 0.0, 18.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 24.0], RED, 760, 2.6, 24.0, radius=0.8, unseen=True),
         light("point", [56.8, 5.0, 14.4], PINK, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 4.6, 5.0], CYAN, 560, 0.0, 18.0, radius=0.8, unseen=True),
         light("area", [58.4, 15.6, 24.0], RED, 2600, 0.8, 50.0, look_at=[34.0, 0.0, 26.0], size=9.0),                                      # the beer sign, over everything
@@ -165,7 +165,8 @@ def rembrandtplein(s):
         light("spot", [19.0, 7.4, 3.2], TUBE, 3000, 0.0, 22.0, look_at=[5.0, 5.0, 0.0], spot_angle=54, radius=0.08, unseen=True),          # and the north
         light("point", [3.2, 1.5, 24.3], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
         light("area", [0.5, 1.7, 13.0], LAMP, 260, 1.8, 8.0, look_at=[5.0, 0.6, 13.6], size=2.4),                                           # the birthday's window
-        light("point", [3.4, 2.7, 18.0], BULBS, 60, 0.8, 9.0, radius=0.5, unseen=True),
+        light("spot", [37.2, 7.0, 53.0], [0.74, 0.88, 1.0], 11000, 3.0, 34.0, look_at=[30.0, 0.4, 36.0], spot_angle=54, radius=0.12, shadow=3.0, unseen=True),      # the army's floodlight, still on the queue
+        light("point", [3.4, 2.7, 18.0], BULBS, 110, 0.8, 9.0, radius=0.5, unseen=True),
         light("area", [28.0, 18.0, 30.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[28.0, 0.0, 26.0], size=16.0),                        # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
@@ -180,13 +181,13 @@ def rembrandtplein(s):
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [34.4, 2.3, 57.2], [31.4, 3.1, 26.0], 43, [20.0, 33.8], [44.0, D]),            # in: the queue's lanes, Rembrandt black against the tram
+        dict(zoned("a", [32.0, 2.1, 57.0], [31.2, 2.9, 26.0], 42, [20.0, 29.4], [44.0, D]), clear=[[29.4, 52.2, 2.4], [28.5, 56.2, 1.7], [29.5, 54.9, 1.6], [36.2, 51.4, 1.8]]),            # in: the queue's lanes, Rembrandt black against the tram
         zoned("i", [19.4, 2.3, 42.4], [35.0, 3.0, 24.0], 46, [20.0, 28.4], [34.8, 38.4], 2),          # across the lanes: his back, the painter's, and all the tubes there are
-        zoned("b", [26.4, 6.3, 33.8], [45.2, -0.4, 23.4], 44, [33.6, 15.4], [44.0, 34.0]),         # down into the hole, the neon over it and in the water
-        zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [35.0, 29.8]),          # Rembrandt, close, the tram lit behind him
+        zoned("b", [51.4, 3.3, 32.6], [42.6, -0.2, 20.6], 50, [36.0, 15.4], [44.0, 30.6]),         # from over the hole: the car, its lights going round, and him at the edge
+        zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [37.2, 29.8]),          # Rembrandt, close, the tram lit behind him
         zoned("d", [46.4, 2.1, 17.2], [28.4, 1.5, 8.7], 45, [22.4, 8.0], [44.0, 16.0]),          # along its side: the hands on the windows
         zoned("e", [3.6, 1.5, 15.2], [18.0, 1.7, 6.0], 46, [8.6, 0.0], [24.0, 16.2]),             # its nose, its headlamps, him against them
-        zoned("f", [10.4, 1.9, 26.8], [0.8, 1.6, 12.6], 52, [0.0, 10.4], [11.0, 26.0]),            # the terrace under its bulbs
+        zoned("f", [6.8, 2.2, 28.6], [2.6, 1.6, 13.0], 50, [0.0, 10.4], [11.0, 26.0]),            # the terrace under its bulbs
         zoned("h", [5.0, 1.55, 15.4], [-0.6, 1.35, 11.4], 46, [0.0, 10.6], [3.6, 14.0], 2),          # the birthday in the window
         zoned("g", [-4.2, 2.1, 5.4], [12.0, 1.5, 6.6], 48, [0.0, 0.0], [10.0, 11.0]),             # out, his back to the light
     ]

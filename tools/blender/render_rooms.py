@@ -684,8 +684,29 @@ def shots_of(spec):
         s = dict(shot)
         s["pos"] = [shot["pos"][0] + ox, shot["pos"][1], shot["pos"][2] + oz]
         s["look_at"] = [shot["look_at"][0] + ox, shot["look_at"][1], shot["look_at"][2] + oz]
+        if shot.get("clear"):
+            s["clear"] = [[x + ox, z + oz, r] for x, z, r in shot["clear"]]
         out.append(s)
     return out
+
+
+def clear_the_lens(shot, room_id):
+    """What of the *next* room's stands between this shot and its picture is carried off the set while it is taken
+    ("clear": [[x, z, radius], ...], in the room's own metres). Gives back what to put back."""
+    off = []
+    if not shot.get("clear"):
+        return off
+    bpy.context.view_layer.update()
+    mine = set(bpy.data.collections["room_" + room_id].all_objects)
+    for o in bpy.context.scene.objects:
+        if o in mine or o.hide_render or o.type != "MESH":
+            continue
+        b = [o.matrix_world @ Vector(c) for c in o.bound_box]
+        x, z = sum(v.x for v in b) / 8, -sum(v.y for v in b) / 8
+        if max(v.x for v in b) - min(v.x for v in b) < 12 and any(math.hypot(x - cx, z - cz) < r for cx, cz, r in shot["clear"]):
+            o.hide_render = True
+            off.append(o)
+    return off
 
 
 def main():
@@ -727,11 +748,14 @@ def main():
         for shot in shots_of(spec):
             if shots_wanted and shot["id"] not in shots_wanted:
                 continue
+            off = clear_the_lens(shot, room_id)
             if real and "zone" in shot:
                 t0 = time.time()
                 render_probe(s, spec, shot, out_dir / f"{shot['id']}_probe.png", [haze] if haze else [])
                 print(f"[light] {room_id}/{shot['id']} probe in {time.time() - t0:.1f}s")
             if a.light_only:
+                for o in off:
+                    o.hide_render = False
                 continue
             s.camera = add_camera(shot)
             film_fills(shot.get("film_fills", True))
@@ -743,6 +767,8 @@ def main():
             render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, [haze] if haze else [])
             if spec.get("manor", {}).get("water") is not None:
                 render_depth(s, out_dir / f"{shot['id']}_wet.png", wet_material(), white_world(0.0), [haze] if haze else [], "8")
+            for o in off:
+                o.hide_render = False
             print(f"[render] {room_id}/{shot['id']} {a.quality} {res[0]}x{res[1]} in {time.time() - t0:.1f}s")
 
 
