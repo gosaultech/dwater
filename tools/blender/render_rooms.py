@@ -699,11 +699,13 @@ def clear_the_lens(shot, room_id):
     bpy.context.view_layer.update()
     mine = set(bpy.data.collections["room_" + room_id].all_objects)
     for o in bpy.context.scene.objects:
-        if o in mine or o.hide_render or o.type != "MESH":
+        if o in mine or o.hide_render or o.type not in ("MESH", "FONT", "CURVE", "LIGHT"):
             continue
         b = [o.matrix_world @ Vector(c) for c in o.bound_box]
         x, z = sum(v.x for v in b) / 8, -sum(v.y for v in b) / 8
-        if max(v.x for v in b) - min(v.x for v in b) < 12 and any(math.hypot(x - cx, z - cz) < r for cx, cz, r in shot["clear"]):
+        if o.type == "LIGHT":
+            x, z = o.matrix_world.translation.x, -o.matrix_world.translation.y
+        if (o.type == "LIGHT" or max(v.x for v in b) - min(v.x for v in b) < 12) and any(math.hypot(x - cx, z - cz) < r for cx, cz, r in shot["clear"]):
             o.hide_render = True
             off.append(o)
     return off
