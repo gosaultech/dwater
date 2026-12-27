@@ -11,7 +11,7 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **The parlour door: fixed and played through with real keys** (`tools/dev/play_keys.py`; 16/16, was
   stuck). Cause: walking into a door only leaned it ajar and braced him. Walking and running open doors now;
   only sneaking leans.
-- **The new street props are approved, "mostly"** (the user, 2026-12-27; which ones fall short: asked). The level of
+- **The new street props are approved** (the user, 2026-12-27: "mostly" great, then "fine for now"). The level of
   the slice is now the bar for the whole game: `docs/art_direction.md`, "The bar".
 - **He and the three target frames are approved** (the user, 2026-12-26: "Approve him and frames"): parlour `a`,
   hall `b`, Herengracht `c`.

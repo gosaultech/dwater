@@ -23,7 +23,9 @@ import sketchfab  # noqa: E402
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # name: the model, its real length (m), how many triangles to keep, a half turn if its nose came out at -x,
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
-# "px": its pictures no wider than this (small things in a room that has no memory to spare)
+# "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material
+# whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
+# maker's name, both as fractions (left, top, right, bottom)
 THINGS = {
     "wreck_blue": dict(key="wreck_blue", length=3.75, keep=420000, flip=True),
     "wreck_wagon": dict(key="wreck_pair", length=4.2, keep=320000, side=1),
@@ -36,6 +38,9 @@ THINGS = {
     "sandbags_burlap": dict(key="sandbags_burlap", length=None, keep=190000, pca=False),
     "writing_desk": dict(key="writing_desk", length=1.46, keep=130000, pca=False, px=1024),
     "typewriter": dict(key="typewriter", length=0.42, keep=10000, pca=False, px=1024),
+    "rowboat": dict(key="rowboat", length=3.3, keep=20000, px=2048),
+    "wine_cask": dict(key="wine_cask", length=0.62, keep=20000, pca=False, px=1024, drop="tile", patch=("basecolor", (0.012, 0.225, 0.29, 0.5), (0.31, 0.225, 0.59, 0.5))),
+    "hurricane_lamp": dict(key="hurricane_lamp", length=0.2, keep=30000, pca=False, px=1024),
     "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=32000, pca=False, px=1024),
 }
 
@@ -59,7 +64,7 @@ def slim(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(sketchfab.model_path(t["key"], CACHE)))
     bpy.context.view_layer.update()
-    ms = [o for o in bpy.data.objects if o.type == "MESH"]
+    ms = [o for o in bpy.data.objects if o.type == "MESH" and not (t.get("drop") and o.data.materials and o.data.materials[0].name.startswith(t["drop"]))]
     for o in ms:
         o.data.transform(o.matrix_world)
         o.parent, o.matrix_world = None, Matrix()
@@ -142,6 +147,18 @@ def slim(name):
         bmesh.ops.delete(bm, geom=list(set(kill)), context="FACES")
         bm.to_mesh(ob.data)
         bm.free()
+    for im in bpy.data.images if t.get("patch") else ():
+        if t["patch"][0] in im.name.lower():
+            w, h = im.size
+            px = np.empty(w * h * 4, np.float32)
+            im.pixels.foreach_get(px)
+            px = px.reshape(h, w, 4)[::-1].copy()
+            (a, b, c, d), (e, f, g, i) = t["patch"][1:]
+            H, W = int((i - f) * h), int((g - e) * w)
+            rows, cols = np.linspace(b * h, d * h - 1, H).astype(int), np.linspace(a * w, c * w - 1, W).astype(int)
+            px[int(f * h):int(f * h) + H, int(e * w):int(e * w) + W] = px[np.ix_(rows, cols)]
+            im.pixels.foreach_set(px[::-1].ravel())
+            im.pack()
     for im in bpy.data.images if t.get("px") else ():
         if max(im.size) > t["px"]:
             im.scale(*(int(s * t["px"] / max(im.size)) for s in tuple(im.size)))

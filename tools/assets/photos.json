@@ -335,5 +335,23 @@
       1.0,
       1.0
     ]
+  },
+  "frozen_river": {
+    "title": "Frozen river with skaters near a town",
+    "creator": "Aert van der Neer",
+    "license": "pdm",
+    "license_version": "1.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Aert_van_der_Neer_001.jpg/960px-Aert_van_der_Neer_001.jpg",
+    "landing": "https://commons.wikimedia.org/wiki/File:Aert_van_der_Neer_001.jpg",
+    "size": [
+      960,
+      772
+    ],
+    "panel": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ]
   }
 }

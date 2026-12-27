@@ -25,12 +25,12 @@
   "author": "Noah",
   "author_url": "https://sketchfab.com/Noahouou",
   "faces": 134272,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "desk lamp",
   "title": "vintage desk lamp",
   "uid": "b8e13a49528e4231a0512bb5f18f07e5",
-  "url": "https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5"
  },
  "barge": {
   "author": "gogiart",
@@ -175,6 +175,17 @@
   "uid": "fb2fe10ba9b14982b5785d73d7155daa",
   "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa"
  },
+ "hurricane_lamp": {
+  "author": "Chris Torres",
+  "author_url": "https://sketchfab.com/ctorre",
+  "faces": 26909,
+  "licence": "CC BY 4.0",
+  "role": "cellar lantern",
+  "title": "Vintage Hurricane Lantern",
+  "uid": "7ef16d15f5274ca3b2863c58bd5aed3e",
+  "url": "https://sketchfab.com/3d-models/vintage-hurricane-lantern-7ef16d15f5274ca3b2863c58bd5aed3e",
+  "full": true
+ },
  "jackets_wall": {
   "author": "Kv3D",
   "author_url": "https://sketchfab.com/Kv3Design",
@@ -216,6 +227,17 @@
   "title": "Beretta M9",
   "uid": "348015284eca46fe8e1822508381dfd8",
   "url": "https://sketchfab.com/3d-models/beretta-m9-348015284eca46fe8e1822508381dfd8"
+ },
+ "rowboat": {
+  "author": "donnichols",
+  "author_url": "https://sketchfab.com/donnichols",
+  "faces": 8358,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "swamped rowing boat",
+  "title": "Old Boat",
+  "uid": "a9ce4ca0cac14f448c72bb94ad193437",
+  "url": "https://sketchfab.com/3d-models/old-boat-a9ce4ca0cac14f448c72bb94ad193437"
  },
  "sandbags": {
   "author": "Evan",
@@ -282,12 +304,12 @@
   "author": "landout",
   "author_url": "https://sketchfab.com/landout",
   "faces": 6556,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "typewriter (save point)",
   "title": "Typewriter",
   "uid": "4954fbf220d748ecbd82005f31d29f15",
-  "url": "https://sketchfab.com/3d-models/typewriter-4954fbf220d748ecbd82005f31d29f15",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/typewriter-4954fbf220d748ecbd82005f31d29f15"
  },
  "van_euro": {
   "author": "Evan Hiltz",
@@ -318,6 +340,17 @@
   "title": "wheelie bin game asset",
   "uid": "390046444cab4de0b668fe702269b5c1",
   "url": "https://sketchfab.com/3d-models/wheelie-bin-game-asset-390046444cab4de0b668fe702269b5c1"
+ },
+ "wine_cask": {
+  "author": "kolya5561",
+  "author_url": "https://sketchfab.com/kolya5561",
+  "faces": 1502,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "cellar cask",
+  "title": "Old wine barrel",
+  "uid": "8e739f1dadd9476b8cc8405206dee758",
+  "url": "https://sketchfab.com/3d-models/old-wine-barrel-8e739f1dadd9476b8cc8405206dee758"
  },
  "wreck_blue": {
   "author": "Renafox",
@@ -375,11 +408,11 @@
   "author": "journeyk",
   "author_url": "https://sketchfab.com/journeyk",
   "faces": 539107,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "writing desk",
   "title": "Antique-desk",
   "uid": "6e25d5b95ab541ac89950259ffceb342",
-  "url": "https://sketchfab.com/3d-models/antique-desk-6e25d5b95ab541ac89950259ffceb342",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/antique-desk-6e25d5b95ab541ac89950259ffceb342"
  }
 }

@@ -435,7 +435,7 @@ def film(n, out, k):
     tr = n.node("ShaderNodeBsdfTransparent")
     n.put(k.get("tint", [0.86, 0.82, 0.7]), tr.inputs["Color"])
     df = n.node("ShaderNodeBsdfDiffuse")
-    df.inputs["Color"].default_value = (0.13, 0.12, 0.095, 1)
+    df.inputs["Color"].default_value = (*k.get("silt", (0.13, 0.12, 0.095)), 1)
     m0, m1 = n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
     nt.links.new(n.add(n.mul(scum, 0.3), k.get("mud", 0.0)), m0.inputs[0])
     nt.links.new(tr.outputs[0], m0.inputs[1])

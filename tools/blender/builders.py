@@ -504,6 +504,10 @@ def build_shell(spec):
         import manor
         manor.shell(spec)
         return
+    if spec.get("style") == "cellar":   # under it: brick vaults, piers, standing water (cellar.py)
+        import cellar
+        cellar.shell(spec)
+        return
     mats = spec["materials"]
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
     h, t = spec["height"], WALL_T
@@ -653,7 +657,7 @@ def _build_opening(spec, side, op, live=False):
 
 def build_water(spec):
     w = spec.get("water")
-    if not w:
+    if not w or spec.get("style") == "cellar":   # (a cellar lays its own)
         return
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
     z_far = z0 - 9.0 if spec.get("exterior") == "north_canal" else z0

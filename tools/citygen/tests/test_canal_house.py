@@ -15,7 +15,8 @@ sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[2] / "pipeline")]
 import canal_house  # noqa: E402
 import roomspec  # noqa: E402
 
-BASE = {r: json.loads((canal_house.ROOMS / f"{r}.json").read_text(encoding="utf-8")) for r in canal_house.MAKERS}
+ROOMS = ("voorkamer", "gang", "bibliotheek", "herengracht")      # (what lies under them: test_canal_cellars.py)
+BASE = {r: json.loads((canal_house.ROOMS / f"{r}.json").read_text(encoding="utf-8")) for r in ROOMS}
 MADE = {r: canal_house.make(copy.deepcopy(BASE[r])) for r in BASE}
 
 
