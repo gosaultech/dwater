@@ -22,7 +22,8 @@ import sketchfab  # noqa: E402
 
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # name: the model, its real length (m), how many triangles to keep, a half turn if its nose came out at -x,
-# and which half of the scan ("side": the sign of what's across the middle) when there are two things in it
+# and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
+# "px": its pictures no wider than this (small things in a room that has no memory to spare)
 THINGS = {
     "wreck_blue": dict(key="wreck_blue", length=3.75, keep=420000, flip=True),
     "wreck_wagon": dict(key="wreck_pair", length=4.2, keep=320000, side=1),
@@ -33,9 +34,9 @@ THINGS = {
     "barge": dict(key="barge", length=21.0, keep=420000),
     "light_tower_site": dict(key="light_tower_site", length=None, keep=60000, pca=False),
     "sandbags_burlap": dict(key="sandbags_burlap", length=None, keep=190000, pca=False),
-    "writing_desk": dict(key="writing_desk", length=1.46, keep=260000, pca=False),
-    "typewriter": dict(key="typewriter", length=0.42, keep=10000, pca=False),
-    "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=90000, pca=False),
+    "writing_desk": dict(key="writing_desk", length=1.46, keep=130000, pca=False, px=1024),
+    "typewriter": dict(key="typewriter", length=0.42, keep=10000, pca=False, px=1024),
+    "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=32000, pca=False, px=1024),
 }
 
 
@@ -141,6 +142,10 @@ def slim(name):
         bmesh.ops.delete(bm, geom=list(set(kill)), context="FACES")
         bm.to_mesh(ob.data)
         bm.free()
+    for im in bpy.data.images if t.get("px") else ():
+        if max(im.size) > t["px"]:
+            im.scale(*(int(s * t["px"] / max(im.size)) for s in tuple(im.size)))
+            im.pack()
     f = CACHE / t["key"] / f"{name}.blend"
     bpy.data.libraries.write(str(f), {ob}, path_remap="ABSOLUTE", compress=True)
     size = [round((hi[i] - lo[i]) * k, 2) for i in range(3)]
