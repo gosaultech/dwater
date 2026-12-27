@@ -105,8 +105,9 @@ Missing today, checked in the code on 2026-12-26:
 - **No credits screen.** The CC BY photos, models and motion capture require credit; today it is
   only in `docs/`. This is needed before anyone outside gets a copy.
 - **No saves** or Continue (the typewriter is there but does nothing yet).
-- **All sound is synthesized** (`tools/audio/synth_sfx.py`): no recorded effects or voices, and
-  very little music.
+- **Nearly all sound is synthesized** (`tools/audio/build_sounds.py`; `docs/sound_design.md`): one real
+  recording (a 9 mm shot, CC0), no voices, and very little music. The sound libraries refuse automated
+  downloads, so real layers wait for files the user fetches by hand (the list is in `docs/sound_design.md`).
 - **The licensed cars** follow real makes, with badges covered. Have someone qualified check this
   before selling, or replace them with our own designs.
 - **The ending** is a "to be continued" card at Station Noord. Decide what the paid game contains.
