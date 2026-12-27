@@ -52,8 +52,8 @@ def kelder(s):
     s["world"] = {"color": [0.012, 0.016, 0.02], "strength": 0.8}
     s["render"] = {"exposure": 1.75, "air": 0.0065, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     s["shots"] = [
-        {"id": "a", "pos": [2.35, 1.78, 0.28], "look_at": [2.3, 0.72, 6.6], "fov": 58, "zone": {"min": [0.0, 0.0], "max": [W, 4.6]}, "priority": 1, "zoom": 1.0, "film_fills": False},
-        {"id": "b", "pos": [3.7, 0.95, 7.8], "look_at": [1.45, 1.02, 0.8], "fov": 54, "zone": {"min": [0.0, 4.3], "max": [W, D]}, "priority": 1, "zoom": 1.0, "film_fills": False}]
+        {"id": "a", "pos": [2.35, 1.78, 0.28], "look_at": [2.3, 0.72, 6.6], "fov": 58, "zone": {"min": [0.0, 4.0], "max": [W, D]}, "priority": 1, "zoom": 1.0, "film_fills": False},
+        {"id": "b", "pos": [3.7, 0.95, 7.8], "look_at": [1.45, 1.02, 0.8], "fov": 54, "zone": {"min": [0.0, 0.0], "max": [W, 4.4]}, "priority": 1, "zoom": 1.0, "film_fills": False}]
     return s
 
 
@@ -83,8 +83,8 @@ def waterpoort(s):
     s["world"] = {"color": [0.012, 0.016, 0.026], "strength": 0.9}
     s["render"] = {"exposure": 1.3, "air": 0.01, "bloom": {"threshold": 1.2, "strength": 0.3, "size": 0.55}}
     s["shots"] = [
-        {"id": "a", "pos": [1.5, 1.62, 0.35], "look_at": [1.12, 0.95, 7.9], "fov": 54, "zone": {"min": [0.0, 0.0], "max": [2.4, 4.5]}, "priority": 1, "zoom": 1.0, "film_fills": False},
-        {"id": "b", "pos": [0.42, 1.5, 7.25], "look_at": [1.62, 0.78, 0.2], "fov": 60, "zone": {"min": [0.0, 4.5], "max": [2.4, 7.9]}, "priority": 1, "zoom": 1.0, "film_fills": False}]
+        {"id": "a", "pos": [1.5, 1.62, 0.35], "look_at": [1.12, 0.95, 7.9], "fov": 54, "zone": {"min": [0.0, 4.0], "max": [2.4, 7.9]}, "priority": 1, "zoom": 1.0, "film_fills": False},
+        {"id": "b", "pos": [0.42, 1.5, 7.25], "look_at": [1.62, 0.78, 0.2], "fov": 60, "zone": {"min": [0.0, 0.0], "max": [2.4, 4.4]}, "priority": 1, "zoom": 1.0, "film_fills": False}]
     interactable(s, "mouth", text="The flood door, shut and barred. The whole canal is leaning on the other side. Something out there leans on it too.")
     return s
 

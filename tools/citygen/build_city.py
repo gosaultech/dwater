@@ -57,6 +57,7 @@ def main(argv=None):
         catastrophe.foreground(spec)
         catastrophe.slumped(spec)
         f.write_text(json.dumps(spec, indent=2, ensure_ascii=True) + "\n")
+    import canal_cellars  # noqa: F401  (the basement under it, added to its makers)
     import canal_house   # last, over all of that: the canal house and its street, dressed by hand
     canal_house.main([], common.R)
 

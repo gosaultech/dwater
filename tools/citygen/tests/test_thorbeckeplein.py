@@ -4,18 +4,15 @@
 # pick up, read or fight stands where he can get at it, and some camera sees every step of the way.
 import copy
 import json
-import math
 import sys
 import unittest
 from pathlib import Path
-
-import numpy as np
 
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent)]
 import canal_house  # noqa: E402
 import thorbeckeplein  # noqa: E402
-from test_canal_house import inside  # noqa: E402
+from test_canal_house import framed, inside  # noqa: E402
 
 SPEC = json.loads((canal_house.ROOMS / "thorbeckeplein.json").read_text(encoding="utf-8"))
 MADE = canal_house.make(copy.deepcopy(SPEC))
@@ -38,22 +35,6 @@ def flood(x, z):
                 seen.add(q)
                 todo.append(q)
     return seen
-
-
-def framed(c, x, z):
-    """Is all of him in this camera's picture, stood at (x, z)?"""
-    e = np.array(c["pos"], float)
-    f = np.array(c["look_at"]) - e
-    f /= np.linalg.norm(f)
-    r = np.cross(f, [0, 1, 0])
-    r /= np.linalg.norm(r)
-    u, t = np.cross(r, f), math.tan(math.radians(c["fov"]) / 2)
-    for h in (0.02, 1.8):
-        d = np.array([x, h, z]) - e
-        w = d @ f
-        if w < 0.2 or abs(d @ r) / w / t > 16 / 9 or not -1.03 < (d @ u) / w / t < 1.0:
-            return False
-    return True
 
 
 WAY = flood(*(MADE["spawns"]["from_herengracht"]["pos"][k] for k in (0, 2)))

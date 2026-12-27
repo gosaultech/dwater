@@ -15,7 +15,7 @@ sys.path[:0] = [str(HERE.parent), str(HERE.parents[1]), str(HERE.parents[2] / "p
 import canal_cellars  # noqa: E402
 import canal_house  # noqa: E402
 import roomspec  # noqa: E402
-from test_canal_house import inside  # noqa: E402
+from test_canal_house import framed, inside  # noqa: E402
 
 ROOMS = ("souterrain", "kelder", "waterpoort")
 BASE = {r: json.loads((canal_house.ROOMS / f"{r}.json").read_text(encoding="utf-8")) for r in ROOMS}
@@ -70,6 +70,18 @@ class CanalCellarTests(unittest.TestCase):
             for p in s["props"]:
                 if p["type"] == "lantern":
                     self.assertTrue(any(q["kind"] == "point" and abs(q["pos"][0] - p["pos"][0]) < 0.05 and abs(q["pos"][2] - p["pos"][2]) < 0.05 for q in s["lights"]), r)
+
+    def test_he_is_in_the_picture_wherever_he_stands(self):
+        """Each camera films the far half of the room, not the half it hangs in."""
+        for r, s in MADE.items():
+            (x0, z0), (x1, z1) = s["bounds"]["min"], s["bounds"]["max"]
+            for i in range(int((x1 - x0) / 0.3)):
+                for j in range(int((z1 - z0) / 0.3)):
+                    x, z = x0 + 0.36 + i * 0.3, z0 + 0.36 + j * 0.3
+                    if x > x1 - 0.36 or z > z1 - 0.36 or any(inside(p, x, z, 0.34) for p in s["props"]):
+                        continue
+                    seen = [c for c in s["shots"] if all(c["zone"]["min"][k] <= v <= c["zone"]["max"][k] for k, v in enumerate((x, z)))]
+                    self.assertTrue(any(framed(c, x, z, crop=1.15) for c in seen), (r, x, z))
 
     def test_the_props_and_pictures_exist(self):
         src = (HERE.parents[2] / "blender" / "cellar.py").read_text(encoding="utf-8")

@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "assets"))
 import barricades  # noqa: E402
 import cameras  # noqa: E402
+import canal_cellars  # noqa: E402, F401  (adds the basement to its makers)
 import canal_house  # noqa: E402
 import catastrophe  # noqa: E402
 import decals  # noqa: E402

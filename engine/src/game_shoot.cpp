@@ -62,6 +62,7 @@ int Game::shoottest(const std::string& report, const std::string& room_id) {
                     e.brain.go(EState::Idle);
                     e.brain.hp = 1000;   // (it must stand there for every shot)
                     e.rise = -1;
+                    e.submerged = false;   // (the first of the basement lies under the water, where no shot finds him)
                     e.damage = {};
                     player_ = {px, pz, yaw};
                     vel_ = {};

@@ -10,6 +10,8 @@ import sys
 import unittest
 from pathlib import Path
 
+import numpy as np
+
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parents[2] / "pipeline")]
 import canal_house  # noqa: E402
@@ -28,6 +30,22 @@ def inside(p, x, z, grow=0.0):
     dx, dz = x - p["pos"][0], z - p["pos"][2]
     lx, lz = dx * math.cos(a) - dz * math.sin(a), dx * math.sin(a) + dz * math.cos(a)
     return abs(lx) < w / 2 + grow and abs(lz) < d / 2 + grow
+
+
+def framed(c, x, z, crop=1.03):
+    """Is all of him in this camera's picture, stood at (x, z)? (His boots may go under its edge by `crop`.)"""
+    e = np.array(c["pos"], float)
+    f = np.array(c["look_at"]) - e
+    f /= np.linalg.norm(f)
+    r = np.cross(f, [0, 1, 0])
+    r /= np.linalg.norm(r)
+    u, t = np.cross(r, f), math.tan(math.radians(c["fov"]) / 2)
+    for h in (0.02, 1.8):
+        d = np.array([x, h, z]) - e
+        w = d @ f
+        if w < 0.2 or abs(d @ r) / w / t > 16 / 9 or not -crop < (d @ u) / w / t < 1.0:
+            return False
+    return True
 
 
 class CanalHouseTests(unittest.TestCase):
