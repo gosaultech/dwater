@@ -31,6 +31,8 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "tower": ([{"type": "light_tower", "pos": [0, 0, 0], "yaw": 0, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]}], (0, 1.4, 0), 8.0, 38, 1.7),
     "boat": ([{"type": "glass_boat", "pos": [0, -0.04, 0], "yaw": 0, "roll": 4, "size": [16.0, 2.6, 3.9], "broken": [5, 6]}], (0.6, 1.0, 0), 15.0, 52, 1.9),
     "boat_bow": ([{"type": "glass_boat", "pos": [0, -0.04, 0], "yaw": 0, "size": [16.0, 2.6, 3.9]}], (4.2, 1.2, 0.6), 7.0, 30, 1.7),
+    "truck": ([{"type": "hero", "name": "truck_cargo", "pos": [0, -0.04, 0], "yaw": 0, "size": [6.7, 2.8, 2.4]}], (0, 1.3, 0), 12.0, 38, 1.7),
+    "truck_front": ([{"type": "hero", "name": "truck_cargo", "pos": [0, -0.04, 0], "yaw": 0, "size": [6.7, 2.8, 2.4]}], (2.0, 1.3, 0), 7.0, 14, 1.6),
     "statue": ([{"type": "hero", "name": "statue_scholar", "pos": [0, 0, 0], "yaw": -90}], (0, 1.75, 0), 7.4, 60, 1.6),
     "terrace": ([{"type": "hero", "name": "bistro_chair", "pos": [-0.7, 0, 0.2], "yaw": 30}, {"type": "hero", "name": "patio_heater", "pos": [0.5, 0, -0.5], "yaw": 0}, {"type": "hero", "name": "life_vest", "pos": [-0.1, 0, 0.7], "yaw": 40},
                  {"type": "hero", "name": "bistro_chair", "pos": [0.9, 0, 0.4], "yaw": 200}], (0, 1.1, 0), 5.6, 60, 1.4),
