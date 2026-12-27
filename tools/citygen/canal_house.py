@@ -325,6 +325,7 @@ def herengracht(s):
     front[37.95]["fine"] = {"arch": "segment", "pipe": ["r"], "drawn": 0.6, "broken": 0.2}
     front[22.45].update(brick="medieval_red_brick", tint=[0.5, 0.45, 0.42])
     front[30.05].update(brick="dark_brick_wall", tint=[0.7, 0.64, 0.58])
+    front[37.95]["shop"].update(frame=[0.03, 0.008, 0.007], glow=0.8)
     front[37.95].update(brick="red_brick_03", tint=[0.5, 0.45, 0.43])
     front[-6.0].update(brick="red_brick_03", tint=[0.54, 0.49, 0.46])
     front[22.45]["shop"].update(awning_fallen=0.8, glow=0.95)
@@ -368,6 +369,7 @@ def herengracht(s):
     s["lights"][0]["blender_power"] = 0.08
     s["lights"].insert(0, light("spot", [12.5, 7.3, 7.4], TOWER, 4200, 16, 14.0, look_at=[18.4, 0.4, 4.4], spot_angle=66, radius=0.12, shadow=5.0))
     s["lights"].insert(1, light("spot", [12.7, 7.2, 5.6], TOWER, 5200, 0.0, 16.0, look_at=[21.5, 3.6, 0.0], spot_angle=74, radius=0.08))      # one of its lamps knocked round, along the fronts: every brick has its shadow
+    s["lights"].insert(1, light("spot", [12.2, 7.0, 5.4], TOWER, 3000, 0.0, 14.0, look_at=[6.2, 5.2, 0.0], spot_angle=66, radius=0.08))       # and another the other way: HELP, and the ivy
     s["lights"].insert(1, light("point", [-9.0, 6.0, 3.0], [1.0, 0.4, 0.1], 2600, 7.0, 46.0, radius=0.8, flicker=True, unseen=True))        # the fire's light down the street
     s["lights"] += [light("point", [17.0, 1.9, -2.6], LAMP, 160, 0.0, 4.0, radius=0.2),                                         # the lamp he left burning
                     light("point", [42.9, 4.6, 10.4], [1.0, 0.76, 0.48], 1500, 3.0, 14.0, radius=0.12, unseen=True)]     # the lamp at the bridge's foot, behind the lens
@@ -388,7 +390,7 @@ def herengracht(s):
                 "storm": {"seed": 4, "glow": [[186, 1.0], [232, 0.4]], "moon": [214, 0.42], "light": 1.0}}
     s["walls"]["south"]["openings"][0] = {"kind": "passage", "center": 20.0, "width": 1.0, "height": 1.0}
     s["render"] = {"exposure": 0.95, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.045, 0.034, 0.034], "start": 18.0, "depth": 230.0, "strength": 0.66}},
-                   "air": 0.0045, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
+                   "air": 0.0028, "air_box": [[11.5, 0.05, 0.2], [23.0, 8.2, 9.0]]}
     # The painted blaze breathes, and its smoke drifts. The depth plates end at 32 m and the burning house
     # stands at 38, so they hang nearer on the same line of sight, and smaller by as much.
     eye, k = (24.8, 1.75, 10.9), 0.74
