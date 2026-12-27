@@ -9,6 +9,12 @@ straight, a clock on the mantel. Two worlds in every picture, with a line betwee
 
 ELI5: a tide mark on a bath, on a whole city.
 
+## The bar
+The user (2026-12-27), on the canal house and the Herengracht: "it needs to stay at this level, or better, for the
+duration of the game development", and as the example, "the painstaking attention to detail you've given the
+clothes". So the four rooms of the slice are the yardstick. Before a room goes into the game, every one of its
+pictures is looked at at full size beside one of theirs, and anything that would look out of place there is redone.
+
 ## The rules
 
 1. **The line.** 0.6 m, the same in every room and on every street front (`"flood"`). Paint blisters off
