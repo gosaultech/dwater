@@ -109,10 +109,10 @@ def slim(name):
     if len(ms) > 1:
         bpy.ops.object.join()
     ob = bpy.context.view_layer.objects.active
-    ob.name = ob.data.name = name
     for o in list(bpy.data.objects):
         if o is not ob:
             bpy.data.objects.remove(o)
+    ob.name = ob.data.name = name      # (only now: a leftover of the same name would make it "name.001")
     if t.get("strip"):   # the maker's star and name: small bright things of a given material, near a given place
         import bmesh
         bm = bmesh.new()
