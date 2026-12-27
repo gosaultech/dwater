@@ -422,4 +422,82 @@ def feesttafel(root, p, w, h, d):
     feest(root, 0.0, 0.0, 0.0, -w / 2, w / 2, 2.1, random.Random(p.get("seed", 8)))
 
 
-kit.PROPS.update({"feest": feesttafel, "kuil": kuil, "hek": hek, "neon": neon, "politieauto": politieauto})
+# ── One bag each ─────────────────────────────────────────────────────────────────
+SHELLS = [[0.02, 0.055, 0.06], [0.085, 0.012, 0.014], [0.014, 0.015, 0.018], [0.2, 0.2, 0.195], [0.03, 0.035, 0.075], [0.13, 0.085, 0.02], [0.05, 0.065, 0.04]]
+
+
+def koffer(root, r, x, z, yaw, lying=False, small=False):
+    """A hard-shell case on wheels: ribbed, its zip round the middle, its handle left up, a label tied to it."""
+    k = r.uniform(0.94, 1.12) * (0.72 if small else 1.0)
+    w, h, d = 0.43 * k, 0.62 * k, 0.25 * k
+    shell = builders.material({"color": r.choice(SHELLS), "rough": 0.32, "noise": 0.5, "noise_scale": 20.0, "grime": 0.8, "streaks": 0.7, "silt": 0.8, "bevel": 0.0})
+    black = builders.material({"color": [0.012, 0.012, 0.013], "rough": 0.5, "noise": 0.4, "grime": 0.6, "silt": 0.7, "bevel": 0.0})
+    alu = builders.material({"color": [0.45, 0.45, 0.46], "rough": 0.25, "metal": 1.0, "noise": 0.3, "bevel": 0.0})
+    e = builders.empty_at("koffer", (0, 0, 0), 0)
+    e.parent, e.location = root, builders.g2b((x, 0.0, z))
+    e.rotation_euler = (0, 0, math.radians(yaw))
+    if lying:
+        e.rotation_euler = (math.radians(90), 0, math.radians(yaw))
+        e.location.z = d / 2 + 0.01
+    elif r.random() < 0.3:
+        e.rotation_euler = (math.radians(r.uniform(-7, 7)), 0, math.radians(yaw))
+    y0 = 0.055
+    kit.soft(e, "schaal", (0, y0 + h / 2, 0), (w, h, d), shell, 0.055 * k, 5)
+    for s in (-1, 1):                                        # ribs down its faces, bumpers at the corners
+        for i in range(7):
+            u = (i - 3) * w * 0.115
+            kit.soft(e, "rib", (u, y0 + h / 2, s * d / 2), (w * 0.05, h * 0.84, 0.014), shell, 0.006, 3)
+        kit.soft(e, "band", (0, y0 + h * 0.5, s * d * 0.03), (w + 0.006, h + 0.006, 0.006), black, 0.003, 1)
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            kit.soft(e, "wielhuis", (sx * w * 0.4, 0.052, sz * d * 0.34), (0.05, 0.036, 0.045), black, 0.01, 2)
+            kit.soft(e, "wiel", (sx * w * 0.4, 0.024, sz * d * 0.34), (0.022, 0.046, 0.046), black, 0.02, 3)
+        manor.tube([(sx * w * 0.24, y0 + h - 0.03, -d * 0.3), (sx * w * 0.24, y0 + h + 0.38 * k, -d * 0.3)], 0.007, alu, 8, "stang").parent = e
+    up = y0 + h + (0.38 * k if r.random() < 0.7 else 0.02)
+    kit.soft(e, "greep", (0, up, -d * 0.3), (w * 0.5, 0.03, 0.03), black, 0.012, 3)
+    manor.tube([(-0.09, y0 + h - 0.01, 0.0), (-0.075, y0 + h + 0.03, 0.0), (0.075, y0 + h + 0.03, 0.0), (0.09, y0 + h - 0.01, 0.0)], 0.011, black, 8, "handvat").parent = e
+    tag = builders.material({"color": [0.42, 0.37, 0.27], "rough": 0.8, "noise": 0.6, "bevel": 0.0})
+    kit.mesh("label", [(0.03, y0 + h - 0.02, d / 2 + 0.012), (0.1, y0 + h - 0.03, d / 2 + 0.02), (0.09, y0 + h - 0.15, d / 2 + 0.016), (0.02, y0 + h - 0.14, d / 2 + 0.01)], [(0, 1, 2, 3)], tag, e)
+
+
+def weekendtas(root, r, x, z, yaw):
+    """A soft holdall, sagging, its straps fallen over it."""
+    c = r.choice(SHELLS)
+    cloth = builders.material({"color": [v * 0.8 for v in c], "rough": 0.75, "noise": 0.8, "noise_scale": 60.0, "grime": 0.7, "silt": 0.8, "bevel": 0.0})
+    strap = builders.material({"color": [0.014, 0.013, 0.012], "rough": 0.6, "noise": 0.4, "silt": 0.7, "bevel": 0.0})
+    e = builders.empty_at("tas", (0, 0, 0), 0)
+    e.parent, e.location, e.rotation_euler = root, builders.g2b((x, 0.0, z)), (0, 0, math.radians(yaw))
+    L, W2, H = r.uniform(0.5, 0.66), r.uniform(0.13, 0.17), r.uniform(0.24, 0.31)
+    n, m, seed = 28, 13, r.random() * 50
+    V = []
+    for i in range(m):
+        t = i / (m - 1)
+        end = (1 - abs(2 * t - 1) ** 7) ** 0.5
+        for j in range(n):
+            a = 2 * math.pi * j / n
+            y = 0.5 + 0.5 * math.sin(a)
+            fat = 1.0 - 0.32 * y ** 2                         # (flat on the ground, drawn in to the zip)
+            q = noise.noise((t * 4, math.cos(a) * 2, seed + y * 2)) * 0.028
+            sag = 0.045 * math.sin(t * math.pi) * y
+            V.append(((t - 0.5) * L, max(0.004, (y * H - sag + q) * (0.35 + 0.65 * end)), (math.cos(a) * W2 * fat + q) * end))
+    F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
+    kit.mesh("tas", V, F, cloth, e, smooth=True)
+    for s in (-1, 1):
+        P = [(-L * 0.24, H * 0.2, s * W2 * 0.96), (-L * 0.22, H * 0.7, s * W2 * 0.86), (-L * 0.12, H * 1.02, s * W2 * 0.5), (0.0, H * 1.05 - 0.02, s * W2 * 0.2), (L * 0.13, H * 1.0, s * W2 * 0.52), (L * 0.22, H * 0.7, s * W2 * 0.86), (L * 0.24, H * 0.2, s * W2 * 0.96)]
+        manor.tube(P, 0.011, strap, 7, "hengsel").parent = e
+
+
+def koffers(root, p, w, h, d):
+    """The luggage of a queue, left where each of them stood: "line": metres of it along local x, "count", "seed"."""
+    r = random.Random(f"{p.get('seed', 1)} koffers")
+    n, L = p.get("count", 8), p.get("line", w)
+    for i in range(n):
+        x, z = (i + 0.5) / n * L - L / 2 + r.uniform(-0.18, 0.18), r.uniform(-0.5, 0.5) * p.get("wide", d or 0.8)
+        q = r.random()
+        if q < 0.62:
+            koffer(root, r, x, z, r.uniform(0, 360) if r.random() < 0.35 else r.gauss(90, 22), lying=r.random() < 0.28, small=r.random() < 0.2)
+        else:
+            weekendtas(root, r, x, z, r.uniform(0, 180))
+
+
+kit.PROPS.update({"koffers": koffers, "feest": feesttafel, "kuil": kuil, "hek": hek, "neon": neon, "politieauto": politieauto})

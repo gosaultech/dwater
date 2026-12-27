@@ -65,7 +65,7 @@ def fronts(o):
     for q, sign, seed in ((0, CYAN, 1), (10, PINK, 2), (19, RED, 3), (29, GOLD, 4), (38, VIOLET, 5)):       # the night side: every tube of it
         east(q)["shop"].update(neon=True, sign=sign, sign_strength=8.0, glow=0.2, power=20.0, window_neon=True, light=sign, smashed=[seed % 3])
         east(q)["lit"] = 0.12
-    west(10)["shop"].update(glow=1.0, power=70.0, sign_strength=2.4, party=6, door_bay=3, awning=None, smashed=[])
+    west(10)["shop"].update(glow=1.9, power=150.0, sign_strength=2.4, party=6, door_bay=3, awning=None, smashed=[])
     west(22)["shop"].update(awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=1.2, smashed=[0])
     west(31)["shop"].update(awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]], awning_fallen=0.4)
     west(40)["shop"].update(neon=True, sign=GREEN, sign_strength=6.0, glow=0.1, power=10.0)
@@ -100,11 +100,11 @@ def rembrandtplein(s):
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "water_hole": list(HOLE), "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=7.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
-    bag = lambda x, z, yaw, scale=1.0, **k: ph("vintage_suitcase", [x, 0.0, z], yaw, scale, **k)
+    bags = lambda x, z, yaw, line, count, seed, wide=1.0: loose("koffers", [x, 0.0, z], [line, 0.7, wide], yaw, count=count, seed=seed)
     s["props"] = [
         # ── tram 4: the last one. It never left ──
         {"type": "city_tram", "pos": [36.0, 0.0, 7.0], "yaw": 0, "size": [30.0, 3.4, 2.5], "board": "4  CENTRAAL", "number": "2041", "open": [0, 1], "jammed": [2], "dark": [4], "gone": [[2, 1, 0], [4, 1, 2]], "power": 420.0, "seed": 4},
-        {"type": "halte", "pos": [36.6, 0.0, 9.95], "yaw": 0, "size": [11.0, 0.2, 2.5], "board": "4  CENTRAAL", "shelter": 1.6, "post": -4.2, "gone": [1]},
+        {"type": "halte", "pos": [36.6, 0.0, 9.95], "yaw": 0, "size": [11.0, 0.2, 2.5], "board": "4  CENTRAAL", "shelter": 1.6, "post": -4.2, "gone": [1], "power": 26.0},
         # the way round behind it is shut: the army's flood wall, and the bicycles the water stacked on it
         {"type": "sandbags", "pos": [23.4, 0, 2.7], "yaw": 88, "size": [5.6, 0.95, 0.45]}, {"type": "sandbags", "pos": [24.0, 0, 2.4], "yaw": 92, "size": [4.6, 0.6, 0.45]},
         {"type": "bike", "pos": [22.3, -0.02, 1.4], "yaw": 62, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [22.6, 0.02, 3.6], "yaw": 100, "size": [1.8, 1.1, 0.5]}, loose("bike", [22.0, 0.05, 2.6], [1.8, 1.1, 0.5], 80, roll=70),
@@ -112,7 +112,7 @@ def rembrandtplein(s):
         {"type": "monument", "pos": [30.0, 0.0, 26.0], "yaw": 0, "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17},
         # ── the queue: two lanes of barriers to the front door of the tram, and what people were told to leave ──
         hek(24.0, 17.2, 90), hek(24.0, 24.8, 90, down=[2]), hek(23.2, 28.7, 4, 2.5), hek(28.4, 17.6, 90, down=[1], ribbon=-3.2),
-        bag(25.6, 14.6, 20), bag(27.2, 15.9, 104), bag(25.5, 17.6, 250, 1.0, roll=90), bag(27.0, 19.0, 40), bag(25.4, 20.4, 300),
+        bags(26.2, 17.4, 84, 8.6, 15, 3, 1.7), bags(29.4, 13.2, 6, 3.4, 5, 5),
         # ── the hole ──
         {"type": "kuil", "pos": [(HOLE[0] + HOLE[2]) / 2, 0.0, (HOLE[1] + HOLE[3]) / 2], "size": [HOLE[2] - HOLE[0], 0.1, HOLE[3] - HOLE[1]], "deep": 3.1, "seed": 3, "level": -0.012, "water": WATER, "sewer": 20, "drain": 60, "cables": 330, "pillars": [[40, 1.0], [285, 1.3]],
          "material": {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}},
@@ -120,20 +120,20 @@ def rembrandtplein(s):
         hek(EAST, 13.0, 90, ribbon=2.0), hek(EAST, 20.6, 90, down=[1]), hek(EAST, 28.2, 90, down=[0, 2]),
         {"type": "rubble", "pos": [43.0, 0, 33.6], "yaw": 84, "size": [4.6, 0.8, 1.7], "seed": 29, "beams": 6},
         # ── the south side: the flower stall, benches, the trees; the corral the queue came in by ──
-        {"type": "kiosk", "pos": [37.9, 0.0, 44.6], "yaw": -90, "size": [2.6, 3.2, 2.6], "name": "BLOEMEN"},
-        hek(37.4, 48.2, 90, 5.0), {"type": "sandbags", "pos": [39.4, 0, 41.4], "yaw": 38, "size": [5.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [42.2, 0, 37.8], "yaw": 78, "size": [4.4, 0.72, 0.45]},
+        {"type": "kiosk", "pos": [39.6, 0.0, 45.6], "yaw": -90, "size": [2.6, 3.2, 2.6], "name": "BLOEMEN"},
+        hek(38.4, 48.6, 90, 3.0), hek(38.2, 43.5, 14, 2.5), {"type": "sandbags", "pos": [39.4, 0, 41.4], "yaw": 38, "size": [5.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [42.2, 0, 37.8], "yaw": 78, "size": [4.4, 0.72, 0.45]},
         hek(26.6, 46.2, 90, ribbon=-1.0), hek(24.6, 40.0, 122, 5.0), {"type": "jam", "pos": [22.4, 0.0, 36.2], "yaw": 78, "size": [3.6, 1.15, 2.4], "seed": 8, "chairs": 13, "tables": 2}, hek(22.6, 31.6, 90, 5.4, down=[1]),
         # and across the west side of the square, from the lanes to the terraces
         hek(20.4, 14.4, 6), {"type": "jam", "pos": [15.0, 0.0, 15.4], "yaw": 20, "size": [3.4, 1.1, 2.2], "seed": 3, "chairs": 12, "tables": 3}, hek(11.6, 16.6, 12, 5.0), hek(9.2, 21.2, 90), {"type": "jam", "pos": [7.6, 0.0, 25.6], "yaw": 30, "size": [3.6, 1.1, 2.2], "seed": 5, "chairs": 11, "tables": 2},
         hek(4.2, 25.8, 2, 5.0), {"type": "jam", "pos": [0.9, 0.0, 25.7], "yaw": 5, "size": [2.4, 1.2, 2.2], "seed": 21, "chairs": 12, "tables": 3},
-        hek(30.6, 40.8, 90, 5.0), hek(30.4, 34.2, 90, 5.0, down=[0]), bag(28.4, 43.4, 12), bag(27.6, 38.0, 200), bag(29.4, 36.2, 96, roll=90), bag(31.6, 39.4, 330),
+        hek(30.6, 40.8, 90, 5.0), hek(30.4, 34.2, 90, 5.0, down=[0]), bags(28.8, 39.6, 88, 9.0, 13, 7, 1.6), bags(32.0, 44.6, 70, 4.0, 5, 9),
         {"type": "evac_board", "pos": [33.6, 0.0, 33.4], "yaw": 8, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         tree(25.4, 30.2, 401), tree(36.6, 19.4, 402), tree(37.4, 34.6, 403), tree(14.6, 21.4, 404), tree(16.4, 35.0, 405), tree(11.6, 44.0, 406), tree(47.6, 39.6, 407), tree(22.8, 45.6, 408),
         {"type": "bench", "pos": [33.6, 0.0, 28.6], "yaw": 90, "size": [1.8, 0.85, 0.5]},
         # ── the terrace of De Lantaarn ──
         {"type": "bistro", "pos": [2.6, 0.0, 16.0], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [1], "turn": 40, "lit": True},
         {"type": "bistro", "pos": [2.4, 0.0, 18.2], "size": [0.7, 0.75, 0.7], "chairs": 3, "turn": 10}, {"type": "bistro", "pos": [2.7, 0.0, 21.6], "size": [0.7, 0.75, 0.7], "chairs": 3, "over": [0, 2], "turn": 80, "lit": True},
-        hero("parasol", [5.0, 0.0, 20.0], 200, [0.6, 2.6, 0.6], collide=False), hero("patio_heater", [4.2, 0.0, 16.4], 20, [0.5, 2.25, 0.5]),
+        hero("parasol", [5.0, 0.0, 20.0], 200, [0.6, 2.6, 0.6], collide=False), hero("patio_heater", [3.2, 0.0, 24.3], 20, [0.5, 2.25, 0.5]),
         hero("wreck_blue", [17.6, -0.05, 20.4], 24, [3.75, 1.5, 1.75]),
         # ── the way out west ──
         {"type": "sandbags", "pos": [1.7, 0, 0.9], "yaw": 6, "size": [3.2, 0.72, 0.4]}, {"type": "bike", "pos": [9.6, -0.02, 1.0], "yaw": 6, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [11.5, -0.02, 1.1], "yaw": -8, "size": [1.8, 1.1, 0.5]},
@@ -149,27 +149,27 @@ def rembrandtplein(s):
                    drift(22.0, 24.4, 5.0, 3.2, 7), drift(31.6, 13.8, 5.2, 2.6, 8, -8), drift(39.4, 14.4, 4.0, 2.8, 9), drift(19.4, 10.4, 5.0, 2.6, 10), drift(12.6, 17.0, 4.4, 3.6, 11), drift(6.6, 11.4, 4.6, 2.6, 12), drift(4.4, 3.0, 5.0, 2.6, 13), drift(14.0, 4.0, 5.0, 2.4, 14)]
     s["props"] += [{"type": "bollard", "pos": [x, 0.0, z], "size": [0.2, 0.9, 0.2]} for x, z in ((0.5, 9.6), (1.9, 9.9), (3.4, 10.1), (26.2, 49.6), (38.0, 49.6))]
     o["strings"] = [[[0.5, 3.7, 10.8], [5.0, 3.0, 16.0], 0.35, 0.45], [[5.0, 3.0, 16.0], [0.5, 3.7, 21.4], 0.35, 0.45], [[0.5, 3.7, 21.4], [5.4, 3.0, 26.0], 0.4, 0.45], [[5.4, 3.0, 26.0], [0.5, 3.7, 31.0], 0.4, 0.45]]
-    o["lamps"], o["lamp_power"] = [[9.4, 14.0], [22.6, 27.4], [38.2, 27.0], [34.4, 47.6]], 150.0
+    o["lamps"], o["lamp_power"] = [[13.6, 14.6], [20.2, 31.0], [38.2, 27.0], [30.6, 48.6]], 150.0
     o["rooftop_signs"] = [{"at": [62.5, 15.6, 24.0], "text": "ZILVERMEEUW BIER", "color": RED, "size": 1.7, "yaw": -90.0, "strength": 9.0}, {"at": [30.0, 16.8, -1.5], "text": "GRAND CAF\u00c9", "color": GOLD, "size": 1.3, "yaw": 0.0}]
 
     s["lights"] = [
-        light("spot", [20.7, 0.95, 6.35], TUBE, 5200, 14, 26.0, look_at=[3.0, 0.4, 5.6], spot_angle=44, radius=0.06, shadow=3.0),       # its headlamps, down the way out
-        light("spot", [20.7, 0.95, 7.65], TUBE, 5200, 0.0, 26.0, look_at=[3.0, 0.4, 7.8], spot_angle=44, radius=0.06),
+        light("spot", [20.7, 0.95, 6.35], TUBE, 4000, 14, 26.0, look_at=[3.0, 0.4, 5.6], spot_angle=44, radius=0.06, shadow=3.0),       # its headlamps, down the way out
+        light("spot", [20.7, 0.95, 7.65], TUBE, 4000, 0.0, 26.0, look_at=[3.0, 0.4, 7.8], spot_angle=44, radius=0.06),
         light("area", [26.4, 1.7, 8.7], TUBE, 260, 2.6, 9.0, look_at=[26.4, 0.4, 13.0], size=1.6),                                        # what falls out of its doors
         light("area", [36.0, 1.8, 8.5], TUBE, 420, 2.2, 10.0, look_at=[36.0, 0.6, 14.0], size=3.0),
         light("point", [56.6, 5.0, 43.5], VIOLET, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 33.4], GOLD, 480, 0.0, 18.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 24.0], RED, 760, 2.6, 24.0, radius=0.8, unseen=True),
         light("point", [56.8, 5.0, 14.4], PINK, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 4.6, 5.0], CYAN, 560, 0.0, 18.0, radius=0.8, unseen=True),
         light("area", [58.4, 15.6, 24.0], RED, 2600, 0.8, 50.0, look_at=[34.0, 0.0, 26.0], size=9.0),                                      # the beer sign, over everything
-        light("point", [47.6, -2.1, 24.4], [1.0, 0.9, 0.7], 120, 0.0, 9.0, radius=0.08, unseen=True),                                      # its headlamps, down in the dark, still on
+        light("point", [47.6, -2.0, 24.2], [1.0, 0.88, 0.66], 420, 0.0, 9.0, radius=0.12, unseen=True), light("point", [53.4, -1.6, 20.4], [0.2, 0.45, 1.0], 260, 0.0, 9.0, radius=0.3, unseen=True),                                      # its headlamps, down in the dark, still on
         light("spot", [3.4, 7.4, 27.6], TUBE, 2600, 0.0, 20.0, look_at=[0.0, 4.4, 15.0], spot_angle=54, radius=0.08, unseen=True),        # raking along the west fronts
         light("spot", [19.0, 7.4, 3.2], TUBE, 3000, 0.0, 22.0, look_at=[5.0, 5.0, 0.0], spot_angle=54, radius=0.08, unseen=True),          # and the north
-        light("point", [4.2, 1.5, 16.4], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
-        light("area", [0.5, 1.7, 13.0], LAMP, 130, 1.4, 8.0, look_at=[5.0, 0.6, 13.6], size=2.4),                                           # the birthday's window
+        light("point", [3.2, 1.5, 24.3], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
+        light("area", [0.5, 1.7, 13.0], LAMP, 260, 1.8, 8.0, look_at=[5.0, 0.6, 13.6], size=2.4),                                           # the birthday's window
         light("point", [3.4, 2.7, 18.0], BULBS, 60, 0.8, 9.0, radius=0.5, unseen=True),
         light("area", [28.0, 18.0, 30.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[28.0, 0.0, 26.0], size=16.0),                        # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (30.0, 34.0, 39.0, 27.0, 420.0), (38.0, 39.0, 29.0, 32.0, 380.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
+    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (30.0, 34.0, 39.0, 27.0, 420.0), (21.4, 40.6, 28.0, 32.0, 560.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
@@ -180,14 +180,14 @@ def rembrandtplein(s):
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [32.4, 2.2, 57.4], [30.6, 2.7, 26.0], 44, [20.0, 33.8], [44.0, D]),            # in: the queue's lanes, Rembrandt black against the tram
-        zoned("i", [41.3, 2.4, 41.0], [26.0, 1.7, 29.5], 44, [20.0, 28.4], [34.8, 38.4], 2),          # back across the lanes, to the dark side of the square
-        zoned("b", [26.4, 4.6, 33.6], [45.4, -0.2, 23.8], 44, [33.6, 15.4], [44.0, 34.0]),         # down into the hole, the neon over it and in the water
+        zoned("a", [34.4, 2.3, 57.2], [31.4, 3.1, 26.0], 43, [20.0, 33.8], [44.0, D]),            # in: the queue's lanes, Rembrandt black against the tram
+        zoned("i", [19.4, 2.3, 42.4], [35.0, 3.0, 24.0], 46, [20.0, 28.4], [34.8, 38.4], 2),          # across the lanes: his back, the painter's, and all the tubes there are
+        zoned("b", [26.4, 6.3, 33.8], [45.2, -0.4, 23.4], 44, [33.6, 15.4], [44.0, 34.0]),         # down into the hole, the neon over it and in the water
         zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [35.0, 29.8]),          # Rembrandt, close, the tram lit behind him
         zoned("d", [46.4, 2.1, 17.2], [28.4, 1.5, 8.7], 45, [22.4, 8.0], [44.0, 16.0]),          # along its side: the hands on the windows
         zoned("e", [3.6, 1.5, 15.2], [18.0, 1.7, 6.0], 46, [8.6, 0.0], [24.0, 16.2]),             # its nose, its headlamps, him against them
-        zoned("f", [10.4, 1.9, 26.8], [0.8, 1.6, 12.6], 52, [0.0, 10.4], [10.4, 26.0]),            # the terrace under its bulbs
-        zoned("h", [5.6, 1.6, 17.0], [-0.4, 1.3, 11.6], 48, [0.0, 10.6], [3.6, 14.0], 2),          # the birthday in the window
+        zoned("f", [10.4, 1.9, 26.8], [0.8, 1.6, 12.6], 52, [0.0, 10.4], [11.0, 26.0]),            # the terrace under its bulbs
+        zoned("h", [5.0, 1.55, 15.4], [-0.6, 1.35, 11.4], 46, [0.0, 10.6], [3.6, 14.0], 2),          # the birthday in the window
         zoned("g", [-4.2, 2.1, 5.4], [12.0, 1.5, 6.6], 48, [0.0, 0.0], [10.0, 11.0]),             # out, his back to the light
     ]
     interactable(s, "statue", pos=[30.0, 1.0, 27.9], radius=1.7)
