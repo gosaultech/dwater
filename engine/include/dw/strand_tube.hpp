@@ -34,6 +34,11 @@ struct Ring {
     float along;      // metres from the root
 };
 
+// Has the head been put somewhere else since the last frame (a cut, a door), rather than moved there? No run
+// or spin takes a hair's root this far in a frame, and hair dragged after a jump flies out like a flag.
+constexpr float LEAP = 0.35f;   // metres
+inline bool leapt(Vector3 was, Vector3 is) { return Vector3DistanceSqr(was, is) > LEAP * LEAP; }
+
 // Rings drawn for a strand of n points: the curve's, plus the cap's.
 inline int rings(int n, int sub) { return (n - 1) * sub + 1 + CAP; }
 

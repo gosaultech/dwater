@@ -136,3 +136,9 @@ TEST(StrandTube, ACuffIsClaspedWhereItWasAskedFor) {
     for (size_t m = 0; m < size_t(c); ++m) EXPECT_NEAR(Vector3Distance(r[m].c, bare[m].c), 0, 1e-6f);
     for (const auto& g : r) EXPECT_NEAR(Vector3DotProduct(g.x, g.y), 0, 1e-4f);
 }
+
+// A sprint on a slow machine (6 m/s at 20 frames a second) with a spin on top is still a move; a cut is a leap.
+TEST(StrandTube, OnlyACutIsALeap) {
+    EXPECT_FALSE(strand::leapt({0, 1.7f, 0}, {6.0f / 20.0f, 1.7f, 0.1f}));
+    EXPECT_TRUE(strand::leapt({0.6f, 1.7f, 0.75f}, {0.95f, 1.7f, 1.6f}));
+}

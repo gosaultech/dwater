@@ -298,6 +298,7 @@ void Character::step_strands(float dt) {
         // hair falls where gravity takes it, and lies on the floor).
         const float upright = std::clamp(W.m5, 0.0f, 1.0f), hold = upright * upright * (3 - 2 * upright);
         const float floor_y = pos_.y;
+        if (s.live && count > 0 && strand::leapt(s.p[0], Vector3Transform(s.rest[0], W))) s.live = false;   // (put somewhere else: it comes along)
         for (int k = 0; k < count; ++k) {
             Vector3* p = &s.p[size_t(k) * s.n];
             Vector3* q = &s.prev[size_t(k) * s.n];
