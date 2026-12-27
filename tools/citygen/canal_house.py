@@ -387,9 +387,9 @@ def herengracht(s):
     s["fx"] = [{"kind": "blaze", "pos": near(q), "radius": 9.0, "seed": i} for i, q in enumerate(((-11.0, 5.0, 1.0), (-11.0, 10.0, 1.0)))] + \
               [{"kind": "smoke", "pos": near((-12.5, 14.0, 0.0)), "size": 4.5, "seed": 9}] + \
               [{"kind": "strobe", "pos": [34.9 + 0.5 * k, 2.55, 2.35 + 0.7 * k], "color": [0.15, 0.35, 1.0], "rate": 1.3, "seed": 3 + k} for k in (0, 1)]
-    c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [0.0, 0.0], "max": [23.6, 8.7]}, "priority": 1, "zoom": 1.0}
+    c = {"id": "c", "pos": [24.8, 1.75, 10.9], "look_at": [12.5, 2.35, 6.3], "fov": 42, "zone": {"min": [0.0, 0.0], "max": [17.2, 8.7]}, "priority": 1, "zoom": 1.0}      # (past there he walks out of its right side)
     # Every camera stands out over the canal and looks back toward the floodlight, so left stays left all the way.
-    b = {"id": "b", "pos": [36.2, 1.7, 11.4], "look_at": [25.4, 2.25, 5.3], "fov": 44, "zone": {"min": [22.9, 0.0], "max": [31.2, 8.7]}, "priority": 1, "zoom": 1.0}
+    b = {"id": "b", "pos": [36.2, 1.7, 11.4], "look_at": [25.4, 2.25, 5.3], "fov": 44, "zone": {"min": [16.5, 0.0], "max": [31.2, 8.7]}, "priority": 1, "zoom": 1.0}
     a = {"id": "a", "pos": [43.4, 3.2, 12.0], "look_at": [32.6, 1.35, 4.2], "fov": 46, "zone": {"min": [30.5, 0.0], "max": [40.0, 8.7]}, "priority": 1, "zoom": 1.0}
     s["shots"] = [a, b, c]
     interactable(s, "houseboat", pos=[11.0, 1.0, 7.4], radius=1.7)

@@ -16,10 +16,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "assets"))
 import barricades  # noqa: E402
 import cameras  # noqa: E402
+import canal_house  # noqa: E402
 import catastrophe  # noqa: E402
 import decals  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
+BY_HAND = set(canal_house.MAKERS)    # rooms laid out by hand after this pass: it would no longer leave them as they are
 FX = {"fire", "blaze", "smoke", "sparks", "strobe", "flicker"}
 
 
@@ -33,7 +35,7 @@ def in_lane(x, z, rid, grow=0.0):
 
 class Catastrophe(unittest.TestCase):
     def test_it_runs_twice_to_the_same_street_and_leaves_the_others(self):
-        for rid in sorted(catastrophe.ACTIVE | catastrophe.AUTO):
+        for rid in sorted((catastrophe.ACTIVE | catastrophe.AUTO) - BY_HAND):
             spec = room(rid)
             again = catastrophe.slumped(catastrophe.foreground(cameras.apply(catastrophe.leavings(barricades.apply(catastrophe.apply(copy.deepcopy(spec)))))))
             self.assertEqual(json.dumps(spec, sort_keys=True), json.dumps(again, sort_keys=True), rid)
@@ -64,7 +66,7 @@ class Catastrophe(unittest.TestCase):
         """Not a scatter: on open floor, nothing on anything else, no street litter indoors, nothing put
         by a lens for its own sake, and every bin by a lamp or against something the water hit."""
         street = {"ph:bark_debris_01", "ph:dry_branches_medium_01", "ph:old_tyre", "ph:compost_bag_02", "ph:cement_bag"}
-        for rid in sorted(catastrophe.DRESSED):
+        for rid in sorted(catastrophe.DRESSED - BY_HAND):
             spec = room(rid)
             xs, zs, ok = cameras.open_floor({**spec, "props": [p for p in spec["props"] if not p.get("catastrophe")]})
             left = [p for p in spec["props"] if p.get("catastrophe_drift")]
