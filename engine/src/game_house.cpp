@@ -167,6 +167,7 @@ bool Game::load_house(const std::string& start) {
 
 void Game::build_storey(int storey) {
     storey_ = storey;
+    sfx_.quiet(0.3f);   // (whoever was groaning up there stays up there)
     statics_.clear();
     sight_.clear();
     Rect2 all{1e9f, 1e9f, -1e9f, -1e9f};
