@@ -9,6 +9,7 @@ ELI5: the words as the family wrote them, before the cloth gets wet.
 from __future__ import annotations
 
 import json
+import os
 import random
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "pipeline_out" / "assets" / "dutch"
+ROOMS = Path(os.environ.get("DW_ROOMS") or REPO / "game" / "data" / "rooms")
 SAMPLES = ["HELP|4 PERS.", "3 KINDEREN|HIER", "WATER?"] + [f"EVACUATIE|{a}|{to}" for a in "^<>" for to in ("CENTRAAL", "DAM", "NOORD")]      # (the last: the army's signs)
 
 
@@ -54,7 +56,7 @@ def paint(text: str) -> Image.Image:
 
 def asked() -> set[str]:
     out = set(SAMPLES)
-    for f in sorted((REPO / "game" / "data" / "rooms").glob("*.json")):
+    for f in sorted(ROOMS.glob("*.json")):
         for h in json.loads(f.read_text(encoding="utf-8")).get("outdoor", {}).get("facades", []):
             if isinstance(h.get("fine"), dict):
                 out |= {s["text"] for s in h["fine"].get("sheets", ())}

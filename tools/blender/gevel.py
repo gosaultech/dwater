@@ -618,7 +618,7 @@ def pui(root, f, W, s0, r, stone, glass):
             street.text(root, sh["blade"], (c + s * 0.0185, y + 0.02, 0.64), min(0.13, 0.8 / len(sh["blade"])), gilt, "DejaVuSerif-Bold.ttf", 0.004, yaw=90 * s)
             manor.tube([(c, y + 0.24, 0.64 + s * 0.24), (c, y + 0.36, 0.64 + s * 0.24)], 0.004, iron, 5, "ketting").parent = root
     street.awning(root, sh, u0, u1, top_v, r)
-    inside(root, u0, u1, top_v, r, sh)
+    inside(root, u0, u1, top_v, r, sh, n)
 
 
 def leaded(root, a, b, v0, v1, w, lead, glass, r):
@@ -665,7 +665,7 @@ def porch(root, a, b, top_v, light, wood, stone, glass, lead, r, sh):
     manor.tube([(w - 0.05, 0.85, 0.0), (w - 0.05, 0.87, 0.05), (w - 0.05, 1.2, 0.05), (w - 0.05, 1.22, 0.0)], 0.011, brass, 10, "deurgreep").parent = h
 
 
-def inside(root, u0, u1, top_v, r, sh):
+def inside(root, u0, u1, top_v, r, sh, n=3):
     """The room behind a shopfront: boards, a panelled wall with its bar and bottles at the back, tables as they were
     left, lamps on their cords, as many of them still burning as "glow" says."""
     import hero_props
@@ -696,6 +696,11 @@ def inside(root, u0, u1, top_v, r, sh):
                 k, rr = r.uniform(0.2, 0.31), r.uniform(0.031, 0.043)
                 kit.lathe(root, "fles", [(0.0, 0.0), (rr, 0.0), (rr, k * 0.6), (rr * 0.38, k * 0.78), (rr * 0.36, k), (0.0, k)], r.choice(cols), back(q, y, 0.11), 12)
             q += r.uniform(0.085, 0.13)
+    party = sh.get("party")                            # the bay (counted from the left) with a birthday in its window
+    if party is not None:
+        import square
+        p0, p1 = u0 + (u1 - u0) * party / n, u0 + (u1 - u0) * (party + 1) / n
+        square.feest(root, (p0 + p1) / 2, z0 - 0.95, 0.045, p0 - 0.3, p1 + 0.3, top_v - 0.72, r)
     m = max(2, int((b - a) / 1.9))
     lamp = builders.material({"color": [0.02, 0.05, 0.03], "rough": 0.3, "metal": 0.4, "noise": 0.3, "bevel": 0.0})
     for i in range(m):
@@ -710,6 +715,8 @@ def inside(root, u0, u1, top_v, r, sh):
             ob = bpy.data.objects.new("cafe_lamp", ld)
             bpy.context.scene.collection.objects.link(ob)
             ob.parent, ob.location = root, builders.g2b((cx, 1.95, cz))
+        if party is not None and p0 - 0.8 < cx < p1 + 0.8:
+            continue
         t = builders.empty_at("tafel", (0, 0, 0), 0)
         t.parent, t.location = root, builders.g2b((cx + r.uniform(-0.2, 0.2), 0.045, cz))
         hero_props.bistro(t, {"pos": [cx + root.location.x, 0.0, cz], "chairs": 3, "turn": r.uniform(0, 120), "over": [0] if r.random() < 0.5 else [], "lit": burning and r.random() < 0.6}, 0.7, 0.75, 0.7)

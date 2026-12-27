@@ -144,7 +144,8 @@ def sky_world(nt, sky, out):
 def storm(nt, seen, cfg, col):
     """What the camera sees of the sky: torn storm cloud, its bellies lit by the city's fires low down where they burn,
     a colder break where the moon stands behind it. cfg: {"seed", "glow": [[azimuth, strength], ..], "moon": [azimuth,
-    height], "light": how bright}. (Azimuths in degrees from the room's +x toward +z.)"""
+    height], "light": how bright, "cloud": [its hollows, its bellies] (colours)}. A glow can bring its own colour as a third
+    item: the red of a neon sign instead of fire. (Azimuths in degrees from the room's +x toward +z.)"""
     from manor_mats import Net
     n = Net(nt)
     tc = nt.nodes.new("ShaderNodeTexCoord")
@@ -171,7 +172,8 @@ def storm(nt, seen, cfg, col):
     body = n.ss(thick, 0.4, 0.62)
     lip = n.mul(n.ss(thick, 0.42, 0.5), n.ss(thick, 0.6, 0.5))      # (where it thins, light comes through)
     k = cfg.get("light", 1.0)
-    out = n.mix((0.0075 * k, 0.0095 * k, 0.0155 * k), (0.034 * k, 0.036 * k, 0.045 * k), body)
+    dark, pale = cfg.get("cloud", ((0.0075, 0.0095, 0.0155), (0.034, 0.036, 0.045)))
+    out = n.mix(tuple(q * k for q in dark), tuple(q * k for q in pale), body)
     ma, mh = cfg.get("moon", [200, 0.5])
     a = math.radians(ma)
     dot = nt.nodes.new("ShaderNodeVectorMath")
@@ -181,12 +183,12 @@ def storm(nt, seen, cfg, col):
     dot.inputs[1].default_value = (math.cos(a) * up, -math.sin(a) * up, mh)
     near = n.ss(dot.outputs["Value"], 0.72, 0.995)
     out = n.mix(out, (0.21 * k, 0.24 * k, 0.32 * k), n.mul(near, n.add(n.mul(lip, 0.85), 0.1)))
-    for az, power in cfg.get("glow", []):
+    for az, power, *own in cfg.get("glow", []):
         a = math.radians(az)
         d = n.add(n.mul(x, math.cos(a)), n.mul(y, -math.sin(a)))
         side = n.ss(d, 0.25, 0.98)
         low = n.math("POWER", n.sub(1.0, n.math("MINIMUM", n.mul(h, 1.55), 1.0)), 2.2)
-        out = n.mix(out, (0.62 * k, 0.2 * k, 0.055 * k), n.mul(n.mul(side, low), n.mul(n.add(0.12, n.mul(body, 0.75)), power)))
+        out = n.mix(out, tuple(q * k for q in (own[0] if own else (0.62, 0.2, 0.055))), n.mul(n.mul(side, low), n.mul(n.add(0.12, n.mul(body, 0.75)), power)))
     n.put(out, seen.inputs["Color"])
     seen.inputs["Strength"].default_value = 1.0
 

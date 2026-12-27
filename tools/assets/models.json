@@ -314,6 +314,16 @@
   "uid": "2ed20e236b9742dab476216f6d98b6a3",
   "url": "https://sketchfab.com/3d-models/remington-870-wingmaster-1978-deluxe-2ed20e236b9742dab476216f6d98b6a3"
  },
+ "statue_painter": {
+  "author": "meemoo, Flemish institute for archives",
+  "author_url": "https://sketchfab.com/meemoo",
+  "faces": 1996315,
+  "licence": "CC BY 4.0",
+  "role": "Rembrandt on his square",
+  "title": "P.P. Rubens",
+  "uid": "83a9dd400bfd42be8aa5b388bba30ffc",
+  "url": "https://sketchfab.com/3d-models/pp-rubens-83a9dd400bfd42be8aa5b388bba30ffc"
+ },
  "statue_scholar": {
   "author": "City Museum Berlin",
   "author_url": "https://sketchfab.com/stadtmuseumBLN",
@@ -359,12 +369,12 @@
   "author": "Renafox",
   "author_url": "https://sketchfab.com/kryik1023",
   "faces": 2500000,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "an army cargo truck",
   "title": "M35 2½-ton Cargo Truck (Raw Scan)",
   "uid": "10d8bfecd24c48519d4fd327b905edb0",
-  "url": "https://sketchfab.com/3d-models/m35-212-ton-cargo-truck-raw-scan-10d8bfecd24c48519d4fd327b905edb0",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/m35-212-ton-cargo-truck-raw-scan-10d8bfecd24c48519d4fd327b905edb0"
  },
  "typewriter": {
   "author": "landout",
