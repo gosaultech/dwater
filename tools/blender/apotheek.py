@@ -2,7 +2,8 @@
 # Purpose: the fittings of Apotheek de Zwarte Kat, a chemist's on the Reguliersbreestraat since 1784: a wall of small oak
 # drawers with enamel labels, porcelain jars painted in Delft blue over them, a counter with its scales, glass cases of
 # packets; and what was left of it all after the night's customers.
-#   {"type": "ladenkast", "size": [w, h, d], "open": how many drawers stand open, "gone": how many are out, "seed"}
+#   {"type": "ladenkast", "size": [w, h, d], "open": how many drawers stand open, "gone": how many are out (all of them
+#   poisons: the only ones anybody came for), "seed"}
 #   {"type": "toonbank"} {"type": "vitrine", "broken": [doors]} {"type": "doosjes", "size": [w, 0, d], "count"}
 #   {"type": "laatjes", "count"} {"type": "ehbo_kast", "ajar": degrees}
 # Its lettering is painted by tools/art/apotheek.py.
@@ -24,6 +25,8 @@ from manor_mats import ART
 from paleis import hung
 
 COLS, ROWS = 6, 6                                         # labels a sheet (tools/art/apotheek.py)
+RED = (12, 24, 32)                                        # the poisons on it: opium, digitalis, strychnine
+PLAIN = [i for i in range(COLS * ROWS) if i not in RED]
 OAK = {"manor": "wood", "ph": "dark_wood", "tint": [0.56, 0.42, 0.3], "gloss": 0.55, "scale": 1.0, "bevel": 0.002}
 BRASS = {"color": [0.5, 0.33, 0.11], "rough": 0.26, "metal": 1.0, "noise": 0.5, "grime": 0.7, "silt": 0.6, "bevel": 0.0}
 
@@ -159,6 +162,10 @@ def ladenkast(root, p, w, h, d):
     face = lambda u, v, q: (u, v, zf - 0.05 + q)
     manor.run(face, -w / 2, w / 2, 0.0, [(0.0, 0.0), (0.05, 0.0), (0.05, 0.13), (0.035, 0.16), (0.0, 0.17)], m["oak"], "plint", root)
     slots = []
+    for b in range(bays + 1):
+        x = -w / 2 + b * bw
+        manor.slab(face, max(-w / 2, x - 0.055), min(w / 2, x + 0.055), 0.17, top, -0.03, 0.014, m["oak"], "tussenstijl", root)
+        manor.run(lambda u, v, q, x=x: face(x + v, u, q), 0.24, top - 0.06, 0.0, [(0.014, -0.02), (0.022, -0.014), (0.026, 0.0), (0.022, 0.014), (0.014, 0.02)], m["oak"], "kraal", root)
     for b in range(bays):
         x0 = -w / 2 + b * bw + 0.055
         cols = max(3, round((bw - 0.11) / 0.255))
@@ -173,7 +180,7 @@ def ladenkast(root, p, w, h, d):
         if i in gone:
             manor.slab(face, x + 0.004, x + cw - 0.004, y + 0.004, y + rh - 0.004, -0.02, -0.012, m["dark"], "gat", root)
             continue
-        lade(root, lambda u, v, q, x=x, y=y: face(x + u, y + v, q), cw, rh, m, plates, i * 7 + r.randrange(3), r.uniform(0.05, 0.22) if i in out else 0.0)
+        lade(root, lambda u, v, q, x=x, y=y: face(x + u, y + v, q), cw, rh, m, plates, r.choice(RED) if i in out else PLAIN[(i * 7 + r.randrange(3)) % len(PLAIN)], r.uniform(0.05, 0.22) if i in out else 0.0)
     manor.run(face, -w / 2 - 0.03, w / 2 + 0.03, top, [(-d + 0.1, 0.0), (0.03, 0.0), (0.05, 0.015), (0.05, 0.035), (0.03, 0.05), (-d + 0.1, 0.05)], m["oak"], "richel", root)
     zb = -d / 2 + 0.02                                      # the shelves stand back from the drawers
     deep, high = 0.24, h - 0.3
@@ -375,7 +382,7 @@ def laatjes(root, p, w, h, d):
         e.location = builders.g2b((r.uniform(-0.5, 0.5) * w, 0.02, r.uniform(-0.5, 0.5) * d))
         e.rotation_euler = (math.radians(r.choice((0, 0, 178, 86)) + r.uniform(-6, 6)), math.radians(r.uniform(-8, 8)), r.uniform(0, 6.28))
         sheet = Sheet()
-        lade(e, lambda u, v, q: (u - 0.127, v, q), 0.254, 0.172, m, sheet, r.randrange(36), 0.021, 0.3)
+        lade(e, lambda u, v, q: (u - 0.127, v, q), 0.254, 0.172, m, sheet, r.choice(RED), 0.021, 0.3)
         manor.slab(lambda u, v, q: (u - 0.127, v, q), 0.012, 0.242, 0.01, 0.13, -0.285, -0.277, m["oak"], "achter", e)
         sheet.build("naamplaatje", m["plate"], e)
 

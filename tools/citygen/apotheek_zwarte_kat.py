@@ -59,7 +59,7 @@ def apotheek(s):
     ]
     interactable(s, "ehbo_case", pos=[8.3, 1.5, 0.45], radius=1.1)
     interactable(s, "first_aid_counter", pos=[3.0, 1.02, 2.6], radius=1.0)
-    interactable(s, "dispensary", pos=[4.4, 1.0, 1.0], radius=1.4, text="Three hundred drawers. The ones that are out are all from the same row. Whoever it was could read Latin.")
+    interactable(s, "dispensary", pos=[4.4, 1.0, 1.0], radius=1.4, text="Two hundred drawers, and the only ones that are out have red labels. Whoever it was knew what they came for.")
     interactable(s, "back_door", pos=[0.9, 1.0, 0.35], radius=1.0)
     if not any(i["id"] == "zwarte_kat" for i in s["interactables"]):
         s["interactables"].append({"id": "zwarte_kat", "kind": "examine", "pos": [5.2, 1.6, 0.9], "radius": 1.3,

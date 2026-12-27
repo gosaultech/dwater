@@ -61,7 +61,7 @@ def jars(w: int = 300, h: int = 200) -> tuple[Image.Image, Image.Image]:
             t = a + math.pi / 2 + 0.5
             P = [(ex, ey), (ex + 13 * math.cos(t) + 6 * math.cos(t + 1.57), ey + 13 * math.sin(t) + 6 * math.sin(t + 1.57)), (ex + 25 * math.cos(t), ey + 25 * math.sin(t)), (ex + 13 * math.cos(t) - 6 * math.cos(t + 1.57), ey + 13 * math.sin(t) - 6 * math.sin(t + 1.57))]
             d.polygon(P, fill=150 + 60 * (k % 2))
-        d.ellipse([cx - w * 0.4, cy - h * 0.29, cx + w * 0.4, cy + h * 0.29], outline=235, width=4)
+        d.ellipse([cx - w * 0.4, cy - h * 0.29, cx + w * 0.4, cy + h * 0.29], outline=235, width=6)
         for k in range(-2, 3):                               # a tulip or two on top
             q = math.radians(-90 + 20 * k)
             d.line([(cx, cy - h * 0.28), (cx + math.cos(q) * 34, cy - h * 0.28 + math.sin(q) * 34)], 220, 3)

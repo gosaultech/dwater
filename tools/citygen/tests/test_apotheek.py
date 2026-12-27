@@ -39,6 +39,9 @@ class ApotheekTests(unittest.TestCase):
         self.assertEqual(len(lettering.NAMES), lettering.COLS * lettering.ROWS)
         self.assertEqual(len(set(lettering.NAMES)), len(lettering.NAMES))
         self.assertTrue(lettering.POISON <= set(lettering.NAMES))
+        built = (HERE.parents[2] / "blender" / "apotheek.py").read_text(encoding="utf-8")
+        red = tuple(sorted(lettering.NAMES.index(n) for n in lettering.POISON))
+        self.assertIn(f"RED = {red}", built)                 # (the builder knows which ones they are)
         self.assertEqual(len(lettering.MADE_UP), 12)
 
 
