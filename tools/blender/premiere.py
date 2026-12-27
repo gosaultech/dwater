@@ -41,8 +41,8 @@ def tapijt(n, out, k):
     mud = n.mul(n.ss(n.noise(1.3, 9.0, rough=0.66), 0.5, 0.64), 0.85)
     col = n.mix(col, (0.035, 0.024, 0.015), mud)
     wet = n.ss(n.noise(3.0, 4.0), 0.38, 0.62)
-    b = n.shader(out, col, n.sub(0.62, n.mul(wet, 0.38)), n.bump(n.noise(520.0, 2.0), 0.35, 0.002, n.normal(nor, 0.6)), **{"Sheen Weight": 0.08, "Sheen Roughness": 0.4, "Sheen Tint": (0.8, 0.12, 0.1, 1.0)})
-    b.inputs["Specular IOR Level"].default_value = 0.6
+    b = n.shader(out, col, n.sub(0.7, n.mul(wet, 0.3)), n.bump(n.noise(520.0, 2.0), 0.35, 0.002, n.normal(nor, 0.6)), **{"Sheen Weight": 0.08, "Sheen Roughness": 0.4, "Sheen Tint": (0.8, 0.12, 0.1, 1.0)})
+    b.inputs["Specular IOR Level"].default_value = 0.28
     return b
 
 
@@ -52,7 +52,7 @@ def bundel(n, out, k):
     nt = n.nt
     lw = n.node("ShaderNodeLayerWeight")
     lw.inputs["Blend"].default_value = 0.5
-    middle = n.math("POWER", n.sub(1.0, lw.outputs["Facing"]), 2.6)
+    middle = n.math("POWER", n.sub(1.0, lw.outputs["Facing"]), 4.0)
     sep = n.node("ShaderNodeSeparateXYZ")
     tc = n.node("ShaderNodeTexCoord")
     nt.links.new(tc.outputs["UV"], sep.inputs[0])
