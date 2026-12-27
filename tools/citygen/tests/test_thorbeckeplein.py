@@ -78,6 +78,9 @@ class ThorbeckepleinTests(unittest.TestCase):
             lost += not any(framed(c, x, z) for c in seen)
         self.assertLess(lost, 0.002 * len(WAY))      # (a corner behind a table)
 
+    def test_the_dead_are_where_they_can_be_seen(self):
+        self.assertEqual(Walk("thorbeckeplein", "from_herengracht").bodies(), [])
+
     def test_no_camera_stands_in_anything(self):
         for c in MADE["shots"]:
             for p in SOLID:

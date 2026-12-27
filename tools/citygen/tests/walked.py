@@ -9,6 +9,7 @@ import json
 import math
 
 import canal_house
+import catastrophe
 from test_canal_house import framed, inside
 
 STEP, BODY = 0.25, 0.36                    # the grid he's walked over, and half his width
@@ -46,6 +47,21 @@ class Walk:
     def lost(self):
         """Spots where whichever camera has him doesn't have all of him in its picture."""
         return [(i * STEP, j * STEP) for i, j in self.way if not any(framed(c, i * STEP, j * STEP) for c in self.cameras(i * STEP, j * STEP))]
+
+    def bodies(self):
+        """What's wrong with where the dead are: out of every picture, in something, or off the ground. (On a tram stop's
+        island is on something, not in it.)"""
+        wrong = []
+        for b in self.made.get("dead", []):
+            x, y, z = b["pos"]
+            on = [p for p in self.solid if p["type"] == "halte" and inside(p, x, z, 0.0)]
+            if not catastrophe._seen(self.made, x, y + 0.4, z):
+                wrong.append(("nobody sees", b["pos"]))
+            if any(inside(p, x, z, -0.12) for p in self.solid if p not in on):
+                wrong.append(("in a", [p["type"] for p in self.solid if inside(p, x, z, -0.12)], b["pos"]))
+            if self.made.get("outdoor") and not on and abs(y - catastrophe.ground_y(self.made, x, z)) > 0.02:
+                wrong.append(("off the ground", b["pos"]))
+        return wrong
 
     def out_of_reach(self):
         far = [i["id"] for i in self.made["interactables"] if not self.near(i["pos"][0], i["pos"][2], i["radius"] * 0.9)]

@@ -108,7 +108,7 @@ class Catastrophe(unittest.TestCase):
                     self.assertLessEqual(cameras._segment_hits(np.array(s["pos"], float), pts, box).mean(), 0.02, (rid, s["id"]))
 
     def test_the_dead_lie_in_the_street_not_in_a_wall(self):
-        for rid in sorted(catastrophe.ACTIVE | catastrophe.AUTO):
+        for rid in sorted((catastrophe.ACTIVE | catastrophe.AUTO) - BY_HAND):       # (those: walked.Walk.bodies)
             spec = room(rid)
             self.assertTrue(spec.get("dead"), rid)
             xs, zs, ok = cameras.open_floor(spec)
@@ -126,7 +126,7 @@ class Catastrophe(unittest.TestCase):
 
     def test_the_seated_dead_sit_against_a_wall_or_a_car_facing_away(self):
         seated = 0
-        for rid in sorted(catastrophe.ACTIVE | catastrophe.AUTO):
+        for rid in sorted((catastrophe.ACTIVE | catastrophe.AUTO) - BY_HAND):       # (those: walked.Walk.bodies)
             spec = room(rid)
             for b in [b for b in spec.get("dead", []) if b.get("sitting")]:
                 seated += 1

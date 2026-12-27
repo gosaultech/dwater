@@ -170,7 +170,7 @@ def rembrandtplein(s):
         light("area", [28.0, 18.0, 30.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[28.0, 0.0, 26.0], size=16.0),                        # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (30.0, 34.0, 39.0, 27.0, 420.0), (21.4, 40.6, 28.0, 32.0, 560.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
+    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (48.6, 29.6, 40.0, 23.0, 1300.0), (21.4, 40.6, 28.0, 32.0, 560.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
@@ -207,7 +207,7 @@ def rembrandtplein(s):
             if e["id"] == i:
                 e["pos"] = at
                 e.pop("pos0", None)
-    s["dead"] = [{"pos": [34.6, 0.2, 10.5], "yaw": 180.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [20.6, 0.0, 17.4], "yaw": 62, "variant": 0, "prone": True, "blood": 0.5}]
+    s["dead"] = [{"pos": [34.6, 0.2, 10.5], "yaw": 180.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [31.6, -0.012, 19.6], "yaw": 62, "variant": 0, "prone": True, "blood": 0.5}]
     return s
 
 

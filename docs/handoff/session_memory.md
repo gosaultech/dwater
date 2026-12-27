@@ -22,9 +22,23 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   A street costs about 11.3 GB and 17 to 18 min a shot at full quality; a room without the street beside it, under 4 GB.
 - **Show every picture with the film look** (the user asked for nothing else to change about it): `python3 tools/art/filmlook.py
   in.png out.jpg` puts the game's own on a draft or a studio photo. In-game stills have it already.
-- **Rembrandtplein** (`tools/citygen/rembrandtplein.py`, laid out and tested, not painted or in the game yet): the power never went, so
-  neon, tram 4 (`tram.py`, fogged windows from `tools/art/adem.py`), a hole into the garage (`square.py`), a birthday in a café
-  window. Still to do: unpack `statue_painter` (`hero_slim.py`) for Rembrandt and give him his beret; then draft all nine views.
+- **Thorbeckeplein is in the game** (2026-12-27, all engine tests passed, on the playtest branch). To redo when Rembrandtplein is
+  in: its view `f` (looks out onto that square), and `c`, `f`, `g` for their leaves (rectangles up close; `street.Acc.leaf` now makes real ones).
+- **Rembrandtplein** (`tools/citygen/rembrandtplein.py`): drafted three times, at full quality now. The power never went, so neon,
+  tram 4 (`tram.py`), a hole into the garage (`square.py`), a birthday in a cafe window, a queue's luggage (`koffers`). Next: its
+  finals into the game (generator, `depth_pack.py --src`), its name in `by_hand.py`, engine tests, playtest branch.
+- **Reguliersbreestraat** (`tools/citygen/reguliersbreestraat.py`): premiere night at Theater de Zilvermaan. The cinema is `paleis.py`, its
+  artwork `tools/art/zilvermaan.py`; carpet, ropes, searchlights and press cameras are `premiere.py`; the star's car is `showcar` (an invented make).
+  Drafted once, changed after. Leave `rembrandtplein` and `bloemenmarkt` out (`DW_SKIP`): nothing looks that way and it peaks at 9.6 GB as a draft.
+- **Its two rooms**: the lobby (`tools/citygen/bioscoop.py`, `deco.py`: "style": "deco") and the pharmacy (`apotheek_zwarte_kat.py`, `apotheek.py`,
+  lettering in `tools/art/apotheek.py`). Both drafted and good; a final needs the street built too (you see it through the glass).
+- **Rooms laid out by hand are listed in `tools/citygen/by_hand.py`** once their pictures are in the game: `build_city.py`'s automatic passes and
+  their tests then leave them alone.
+- **`kit.lathe` puts a lid on both ends**: a ring needs `caps=False` (or `premiere.hoop`), or it's a disc.
+- **An indoor lamp needs `unseen=True`**, or its panel is mirrored in the water as a white square.
+- **A shot can have the next room's things carried off the set** (`"clear": [[x, z, radius]]`, `render_rooms.clear_the_lens`).
+- **In-game stills**: `--still` wants house metres (a room's origin minus (3.0, 0.3)), not the room's own.
+- **Check his light in every view with a still** before a street goes in: he was a black shape in three of Thorbeckeplein's seven.
 - `tools/citygen/tests/walked.py` walks any hand-laid street on paper: ways through, reach, camera cover, his place in the frame.
 - **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.
   Send frames from the game (`--still ... --cast`), staged like the approved one, and put each new plate beside the

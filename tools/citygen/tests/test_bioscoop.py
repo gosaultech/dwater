@@ -33,6 +33,9 @@ class BioscoopTests(unittest.TestCase):
             self.assertGreater(least, 0.11, c)
             self.assertGreater(middle, 0.17, c)
 
+    def test_the_dead_are_where_they_can_be_seen(self):
+        self.assertEqual(W.bodies(), [])
+
     def test_no_camera_stands_in_anything(self):
         self.assertEqual(W.buried_cameras(), [])
 

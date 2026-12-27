@@ -78,7 +78,7 @@ dark, and a press goes back to the title screen. (Like a play's last scene: the 
   light on the walls round them; smoke rises and spreads, lit orange from
   below; a beacon flashes its double flash and sweeps the street blue; a snapped tram wire throws
   sparks that fall, skip on the wet road and cool from white to red; a tram's last tube flickers
-  and dies. Each one's light is the change from the light the painting was rendered with (the
+  and dies; a press camera left in the rain fires its flash at nobody, once every few seconds and never on the beat ("flash", `every`). Each one's light is the change from the light the painting was rendered with (the
   plate shader adds it round its spot, brighter or darker), and all of it is depth-tested against
   the painted depth, so a wall still hides a fire. Like the stagehands behind a painted backdrop:
   one waving a torch behind the cut-out flames, one working the blue lamp, one striking sparks.

@@ -177,7 +177,7 @@ def reguliersbreestraat(s):
         for e in s["enemies"]:
             if e["id"] == i:
                 e["pos"] = at
-    s["dead"] = [{"pos": [31.6, 0.0, 6.9], "yaw": 240, "variant": 2, "prone": True, "blood": 0.5}, {"pos": [55.0, 0.0, 0.52], "yaw": 4.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}]
+    s["dead"] = [{"pos": [31.6, -0.012, 6.9], "yaw": 240, "variant": 2, "prone": True, "blood": 0.5}, {"pos": [50.4, -0.012, 0.52], "yaw": 4.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}]
     return s
 
 
