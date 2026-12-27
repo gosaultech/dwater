@@ -16,6 +16,10 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   (`tools/citygen/canal_cellars.py`), then Thorbeckeplein (`tools/citygen/thorbeckeplein.py`: a glass canal boat on the
   square, moored to Thorbecke), then the rest in play order. The user (2026-12-27): "please move on from this room. it
   looks good enough and theres still so much work to do". So: don't polish a room past good; keep the rooms coming.
+- **The rebuilt Herengracht is the approved standard for every street** (the user, 2026-12-27: "Yes, this standard").
+  How it is made: `"fine"` fronts (`tools/blender/gevel.py`), `"storm"` skies, spots raking along the fronts, clear dark
+  water, scans that take the light (`hero_props.lit`), and no prop without a reason (they singled out "random orange vests").
+  A street costs about 11.3 GB and 17 to 18 min a shot at full quality; a room without the street beside it, under 4 GB.
 - **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.
   Send frames from the game (`--still ... --cast`), staged like the approved one, and put each new plate beside the
   approved one before it goes in: five regressions had crept into the parlour that way.

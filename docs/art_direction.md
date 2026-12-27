@@ -57,6 +57,9 @@ mud to the waterline.
   barriers, stalls and tents.
 
 ## Out of doors, to the rooms' standard
+**Approved as the standard for every street** (the user, 2026-12-27, on the rebuilt Herengracht: "Yes, this standard").
+Its three views in the game are what each new street is compared with.
+
 The user (2026-12-27): "the outdoor renders still don't have the same level of detail, polish and professional
 atmospheric art design as the indoor rooms... still not acceptable", and of the props: "random orange vests placed in
 various placements". Every street is held beside the library before it is shown.
