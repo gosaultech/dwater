@@ -165,7 +165,23 @@
      "v": 3.05
     },
     "lean": 4.6,
-    "tilt": -3.4
+    "tilt": -3.4,
+    "fine": {
+     "stone": true,
+     "arch": "flat",
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.4,
+     "broken": 0.5,
+     "pipe_gone": 1
+    },
+    "brick": "red_brick_03",
+    "tint": [
+     0.54,
+     0.49,
+     0.46
+    ]
    },
    {
     "x0": 3.45,
@@ -190,7 +206,34 @@
      0.62,
      0.58,
      0.55
-    ]
+    ],
+    "fine": {
+     "arch": "segment",
+     "pipe": [
+      "l"
+     ],
+     "ivy": [
+      0.3,
+      3.4,
+      9.5
+     ],
+     "sheets": [
+      {
+       "u": 7.6,
+       "v": 7.1,
+       "text": "HELP|4 PERS."
+      }
+     ],
+     "drawn": 0.6,
+     "broken": 0.3,
+     "pipe_gone": 2,
+     "lit": {
+      "4": [
+       "warm_bar",
+       0.55
+      ]
+     }
+    }
    },
    {
     "x0": 12.72,
@@ -243,7 +286,21 @@
      0.82,
      0.76,
      0.72
-    ]
+    ],
+    "fine": {
+     "stone": true,
+     "arch": "flat",
+     "pipe": [
+      "l"
+     ],
+     "drawn": 0.75,
+     "broken": 0.2,
+     "door": [
+      0.012,
+      0.02,
+      0.018
+     ]
+    }
    },
    {
     "x0": 22.45,
@@ -268,33 +325,48 @@
      "kind": "restaurant",
      "room": "warm_restaurant_night",
      "frame": [
-      0.04,
-      0.09,
-      0.06
+      0.012,
+      0.024,
+      0.018
      ],
      "sign": [
-      1.0,
-      0.86,
-      0.62
+      0.75,
+      0.6,
+      0.38
      ],
      "awning": [
       [
-       0.45,
-       0.06,
-       0.05
+       0.09,
+       0.018,
+       0.015
       ],
       [
-       0.78,
-       0.74,
-       0.66
+       0.19,
+       0.17,
+       0.13
       ]
      ],
      "blade": "HET ANKER",
      "door_bay": 1,
      "power": 70.0,
-     "glow": 0.42,
-     "awning_fallen": 1.35
-    }
+     "glow": 0.95,
+     "awning_fallen": 0.8,
+     "sign_strength": 0.8
+    },
+    "fine": {
+     "arch": "segment",
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.7,
+     "broken": 0.2
+    },
+    "brick": "medieval_red_brick",
+    "tint": [
+     0.5,
+     0.45,
+     0.42
+    ]
    },
    {
     "x0": 30.05,
@@ -314,7 +386,27 @@
     "gable_h": 3.8,
     "door_bay": 0,
     "stoop": 0.75,
-    "lit": 0.12
+    "lit": 0.12,
+    "fine": {
+     "stone": true,
+     "arch": "flat",
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.7,
+     "broken": 0.25,
+     "ivy": [
+      0.3,
+      1.6,
+      6.5
+     ]
+    },
+    "brick": "dark_brick_wall",
+    "tint": [
+     0.7,
+     0.64,
+     0.58
+    ]
    },
    {
     "x0": 37.95,
@@ -339,9 +431,9 @@
      "kind": "cafe",
      "room": "warm_bar",
      "frame": [
-      0.2,
-      0.045,
-      0.035
+      0.03,
+      0.008,
+      0.007
      ],
      "sign": [
       1.0,
@@ -352,13 +444,27 @@
      "door_bay": 0,
      "power": 95.0,
      "font": "DejaVuSerif-BoldItalic.ttf",
-     "glow": 0.5
+     "glow": 0.8
     },
     "street_sign": {
      "text": "HERENGRACHT",
      "u": 1.2,
      "v": 3.15
-    }
+    },
+    "fine": {
+     "arch": "segment",
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.2
+    },
+    "brick": "red_brick_03",
+    "tint": [
+     0.5,
+     0.45,
+     0.43
+    ]
    },
    {
     "x0": 46.05,
@@ -1707,20 +1813,6 @@
    "by": "house"
   },
   {
-   "type": "model",
-   "model": "ph:trashbag",
-   "pos": [
-    30.4,
-    -0.05,
-    2.6
-   ],
-   "yaw": 200,
-   "scale": 1.0,
-   "weather": {},
-   "collide": false,
-   "by": "house"
-  },
-  {
    "type": "sandbags",
    "pos": [
     26.2,
@@ -1969,64 +2061,6 @@
     7.4,
     1.2
    ],
-   "by": "house"
-  },
-  {
-   "type": "hero",
-   "name": "wreck_white",
-   "pos": [
-    14.3,
-    -1.0,
-    10.9
-   ],
-   "yaw": 24,
-   "roll": 11,
-   "size": [
-    3.95,
-    1.4,
-    1.9
-   ],
-   "collide": false,
-   "by": "house"
-  },
-  {
-   "type": "model",
-   "model": "ph:vintage_suitcase",
-   "pos": [
-    13.3,
-    -0.08,
-    4.2
-   ],
-   "yaw": 60,
-   "scale": 0.8,
-   "weather": {},
-   "roll": 78,
-   "tint": [
-    0.4,
-    0.36,
-    0.3
-   ],
-   "collide": false,
-   "by": "house"
-  },
-  {
-   "type": "model",
-   "model": "ph:vintage_suitcase",
-   "pos": [
-    14.7,
-    -0.1,
-    5.1
-   ],
-   "yaw": 205,
-   "scale": 0.75,
-   "weather": {},
-   "roll": 70,
-   "tint": [
-    0.45,
-    0.4,
-    0.34
-   ],
-   "collide": false,
    "by": "house"
   },
   {
@@ -2281,50 +2315,6 @@
    "yaw": 0,
    "collide": false,
    "by": "house"
-  },
-  {
-   "type": "model",
-   "model": "ph:plastic_jerrycan",
-   "pos": [
-    20.6,
-    -0.02,
-    6.6
-   ],
-   "yaw": 70,
-   "scale": 1.0,
-   "weather": {},
-   "roll": 70,
-   "collide": false,
-   "by": "house"
-  },
-  {
-   "type": "model",
-   "model": "ph:GreenChair_01",
-   "pos": [
-    14.3,
-    -0.12,
-    3.3
-   ],
-   "yaw": 40,
-   "scale": 1.0,
-   "weather": {},
-   "roll": 62,
-   "collide": false,
-   "by": "house"
-  },
-  {
-   "type": "model",
-   "model": "ph:trashbag",
-   "pos": [
-    13.7,
-    -0.05,
-    2.2
-   ],
-   "yaw": 30,
-   "scale": 1.0,
-   "weather": {},
-   "collide": false,
-   "by": "house"
   }
  ],
  "lights": [
@@ -2371,6 +2361,54 @@
    "radius": 0.8,
    "flicker": true,
    "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    12.2,
+    7.0,
+    5.4
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 3000,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    6.2,
+    5.2,
+    0.0
+   ],
+   "spot_angle": 66,
+   "radius": 0.08,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    12.7,
+    7.2,
+    5.6
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 5200,
+   "godot_energy": 0.0,
+   "range": 16.0,
+   "look_at": [
+    21.5,
+    3.6,
+    0.0
+   ],
+   "spot_angle": 74,
+   "radius": 0.08,
    "by": "house"
   },
   {
@@ -2847,7 +2885,7 @@
     "strength": 0.66
    }
   },
-  "air": 0.009,
+  "air": 0.0028,
   "air_box": [
    [
     11.5,
@@ -2870,7 +2908,25 @@
    0.66,
    0.86
   ],
-  "rotation": 120
+  "rotation": 120,
+  "storm": {
+   "seed": 4,
+   "glow": [
+    [
+     186,
+     1.0
+    ],
+    [
+     232,
+     0.4
+    ]
+   ],
+   "moon": [
+    214,
+    0.42
+   ],
+   "light": 1.0
+  }
  },
  "fx": [
   {
@@ -2991,14 +3047,14 @@
   "film": {
    "manor": "film",
    "tint": [
-    0.42,
-    0.4,
-    0.31
+    0.24,
+    0.25,
+    0.22
    ],
-   "ripple": 0.09,
-   "rain": 1.0,
-   "rough": 0.03,
-   "mud": 0.06
+   "ripple": 0.1,
+   "rain": 1.6,
+   "rough": 0.02,
+   "mud": 0.018
   }
  }
 }
