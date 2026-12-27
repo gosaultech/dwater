@@ -28,6 +28,10 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   street out: it can't be seen from there.
 - **What a final costs here** (2048x1152, 44 samples, 4 cores): a street shot 11 to 13 min, a library shot 20, a
   light grid 3 to 7 a room. `DW_NO_GRID=1` skips the grid while looking.
+- **The parlour is as heavy as a street** (13.3 GB: its windows show the Herengracht). A numpy script of 0.7 GB
+  beside it was enough to kill it. While it or the hall renders, run nothing bigger than a unit test.
+- **The hall's coats** are two scans off Sketchfab: `sketchfab.py fetch clothes_hanging jackets_wall`, then
+  `python3 tools/art/coats.py` (`--look <prefix>` draws a scan flat with a grid, to see where to cut).
 - **Look at finals at full size before packing:** the pale tide line, the split trunk and the confetti only showed there.
 - **Plates are JPEG now** (`<shot>_color.jpg`, quality 95, 4:4:4; about a quarter of the PNG): the engine reads
   either, JPEG first. `depth_pack.py --png` for lossless, `--prune` drops what the spec no longer names.
@@ -196,7 +200,8 @@ this look like an Amsterdam tram... it will look goofy and out of place otherwis
   - To render again: `tools/dev/render_queue.sh <specs dir> <queue file>` and
     `tools/dev/auto_commit.sh <queue log> "<what>"`, detached with `setsid nohup`, plus one tracked
     background waiter (2 h limit; re-arm it). A replaced container loses `pipeline_out/`: refill it
-    with `polyhaven.py fetch`, `photos.py fetch`, `sketchfab.py fetch`, `decals.py make`.
+    with `polyhaven.py fetch`, `photos.py fetch`, `sketchfab.py fetch`, `decals.py make`,
+    `python3 tools/art/coats.py`.
 - **Still open:** Dutch number plates (the licensed cars carry foreign ones); the city bus says
   "TOWN BUS"; abandoned cars along the streets (RE3 has them everywhere); the Beurs mortuary's rows
   of bags are still our own; the army truck's badge cap is unverified; textures at 2k need a

@@ -66,8 +66,7 @@ def voorkamer(s):
     W, D, H = 6.68, 7.43, 3.85
     velvet = {"manor": "velvet", "color": [0.23, 0.115, 0.022]}
     s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
-             manor={"wainscot": 0.9, "crown": 3.42, "water": FILM, "beams": {"count": 5},
-                    "peel": [{"side": "west", "u": 4.1, "v": 1.75, "w": 0.8, "h": 1.0}]})
+             manor={"wainscot": 0.9, "crown": 3.42, "water": FILM, "beams": {"count": 5}})
     win = dict(kind="window", width=1.3, sill=0.42, height=2.72)
     s["walls"] = {"south": {"openings": [dict(win, center=1.15, shutter=[80, 58]), dict(win, center=3.34, tape=True),
                                           dict(win, center=5.53, missing=[[1, 0, True], [2, 1, True]], shutter=[74, 80])]},
@@ -96,6 +95,7 @@ def voorkamer(s):
         {"type": "candlestick", "pos": [5.79, 1.24, 2.93], "size": [0.11, 0.46, 0.11], "collide": False},
         # the kaststel on the cupboard
         ph("ceramic_vase_02", [0.42, 2.4, 2.55], 0, 1.35), ph("ceramic_vase_01", [0.4, 2.4, 1.95], 0, 0.95), ph("ceramic_vase_01", [0.4, 2.4, 3.15], 40, 0.95),
+        ph("fancy_picture_frame_02", [0.022, 1.62, 4.75], 90, 1.5, roll=-6),          # (the picture went with them; its frame did not)
         # the sofa on its bricks
         ph("Sofa_01", [0.62, 0.115, 5.3], 90, 1.15, [1.85, 0.95, 0.78]),
         loose("bricks", [0.32, 0, 4.55], [0.2, 0.11, 0.2]), loose("bricks", [0.86, 0, 4.57], [0.2, 0.11, 0.2], 8, seed=2),
@@ -105,7 +105,7 @@ def voorkamer(s):
         loose("papers", [3.5, 0, 4.7], [2.6, 0.02, 1.9], 0, count=15, seed=1),
         loose("papers", [5.0, 0, 6.6], [2.2, 0.02, 1.0], 0, count=12, seed=2),
         loose("papers", [1.9, 0, 3.4], [1.4, 0.02, 1.8], 0, count=12, seed=3),
-        ph("dry_branches_medium_01", [4.7, 0.0, 6.95], 20, 0.8),
+        loose("flotsam", [4.6, 0.004, 6.4], [1.8, 0.02, 1.2], 0, count=70, planks=0, seed=7),
         ph("bark_debris_01", [5.6, 0.0, 6.9], 80, 0.8), ph("bark_debris_01", [3.0, 0.0, 5.75], 190, 0.5),
         ph("wooden_bucket_01", [2.95, 0, 6.9], 40, 1.0, [0.32, 0.35, 0.32]),
         ph("rubber_boots", [6.38, 0, 4.78], -60, 1.0),
@@ -140,6 +140,9 @@ def voorkamer(s):
     interactable(s, "door_gang", peek={"pos": [6.23, 1.62, 5.95], "look_at": [8.84, 1.15, 3.9], "fov": 44})
     interactable(s, "note_marit", pos=[3.62, 0.83, 2.6])
     interactable(s, "cellar_key", pos=[5.76, 1.27, 2.32])
+    if not any(i["id"] == "empty_frame" for i in s["interactables"]):
+        s["interactables"].append({"id": "empty_frame", "kind": "examine", "pos": [1.15, 1.4, 4.85], "radius": 0.9,
+                                   "text": "A gilt frame, hung back on its nail with nothing in it. The canvas came out clean, along the edge. Somebody took their time over it, and took it with them."})
     return s
 
 
@@ -176,7 +179,7 @@ def gang(s):
         loose("sandbags", [1.05, 0, 9.72], [1.5, 0.42, 0.3], 180),
         loose("papers", [1.0, 0, 7.6], [1.5, 0.02, 3.0], 0, count=14, seed=4),
         loose("papers", [0.9, 0, 5.2], [1.0, 0.02, 1.6], 0, count=6, seed=6),
-        ph("bark_debris_01", [1.75, 0, 9.1], 60, 0.5), ph("dry_branches_medium_01", [0.4, 0, 9.0], 110, 0.55),
+        ph("bark_debris_01", [1.75, 0, 9.1], 60, 0.5), loose("flotsam", [1.0, 0.004, 9.0], [1.7, 0.02, 1.0], 0, count=70, planks=0, seed=5),
         ph("fancy_picture_frame_01", [0.012, 1.72, 2.4], 90, 1.0), ph("hanging_picture_frame_02", [0.018, 1.85, 5.0], 90, 0.8),
     ]
     s["lights"] = [
@@ -208,7 +211,6 @@ def bibliotheek(s):
     s.update(style="manor", flood=FLOOD, height=H, lighting="physical",
              manor={"wainscot": 1.12, "crown": 4.9, "water": 0.0052, "paint": joinery, "leaf": [66, 45, 34], "beams": {"count": 4},
                     "hanging": {"manor": "damask", "color": [0.07, 0.026, 0.02], "figure": [0.17, 0.075, 0.05]},
-                    "peel": [{"side": "south", "u": 5.25, "v": 2.9, "w": 0.55, "h": 0.8}],
                     "floor": {"kind": "parquet", "ridge": [3.1, 4.5, 24, 3.2], "holes": [[1.5, 4.4, 0.32], [5.0, 5.0, 0.24], [2.3, 2.6, 0.2]]}})
     win = dict(kind="window", width=1.25, sill=0.42, height=4.1)
     s["walls"] = {"north": {"openings": [dict(win, center=1.55, shutter=[80, 70]), dict(win, center=3.34, missing=[[1, 1, True]]), dict(win, center=5.13, tape=True, shutter=[62, 82])]},
@@ -244,7 +246,7 @@ def bibliotheek(s):
         # what came off the shelves, and what the water carried
         loose("book_heap", [0.98, 0, 2.95], [0.95, 0.2, 2.3], 0, count=64, seed=21, sheets=10), loose("book_heap", [1.35, 0, 4.7], [1.5, 0.05, 1.0], 0, count=22, seed=5, sheets=8),
         loose("book_heap", [3.0, 0, 5.2], [2.6, 0.012, 1.2], 0, count=12, seed=31, sheets=10), loose("papers", [4.6, 0, 3.2], [2.0, 0.02, 2.4], 0, count=12, seed=14),
-        ph("dry_branches_medium_01", [4.9, 0, 0.75], 200, 0.7), ph("bark_debris_01", [2.0, 0, 0.8], 20, 0.6), ph("bark_debris_01", [5.4, 0, 4.4], 120, 0.5),
+        ph("bark_debris_01", [2.0, 0, 0.8], 20, 0.6), ph("bark_debris_01", [5.4, 0, 4.4], 120, 0.5),
     ]
     rod = 4.62
     for c in (1.55, 3.34, 5.13):

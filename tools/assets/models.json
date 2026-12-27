@@ -14,23 +14,23 @@
   "author": "solid3DDD",
   "author_url": "https://sketchfab.com/solid3ddd",
   "faces": 584348,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "an ambulance",
   "title": "Mercedes Vito Ambulanta",
   "uid": "c72f3a8962d847949e607e12fb18600f",
-  "url": "https://sketchfab.com/3d-models/mercedes-vito-ambulanta-c72f3a8962d847949e607e12fb18600f",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/mercedes-vito-ambulanta-c72f3a8962d847949e607e12fb18600f"
  },
  "barge": {
   "author": "gogiart",
   "author_url": "https://sketchfab.com/agt14032013",
   "faces": 548305,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "a houseboat",
   "title": "Houseboat \"Rozalind\"",
   "uid": "8693f3fc397343209d36a4cfa5018b5b",
-  "url": "https://sketchfab.com/3d-models/houseboat-rozalind-8693f3fc397343209d36a4cfa5018b5b",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/houseboat-rozalind-8693f3fc397343209d36a4cfa5018b5b"
  },
  "barriers": {
   "author": "Sabri Ayeş",
@@ -142,27 +142,49 @@
   "uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
   "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5"
  },
+ "clothes_hanging": {
+  "author": "nillenice45",
+  "author_url": "https://sketchfab.com/nillenice45",
+  "faces": 1000080,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the family's coats on their pegs (scan)",
+  "title": "Clothes Hanging, FREE",
+  "uid": "a67252c4863f48fbaf69b12a4366a66c",
+  "url": "https://sketchfab.com/3d-models/clothes-hanging-free-a67252c4863f48fbaf69b12a4366a66c"
+ },
  "corpse_bag": {
   "author": "Dennis",
   "author_url": "https://sketchfab.com/dennis.hafemann",
   "faces": 277900,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the dead, wrapped",
   "title": "Corpse in a black body bag with ropes",
   "uid": "fb2fe10ba9b14982b5785d73d7155daa",
-  "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa"
+ },
+ "jackets_wall": {
+  "author": "Kv3D",
+  "author_url": "https://sketchfab.com/Kv3Design",
+  "faces": 343486,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the family's coats on their pegs (scan)",
+  "title": "jackets 8k",
+  "uid": "05b4af2706c743399a6b60989273768a",
+  "url": "https://sketchfab.com/3d-models/jackets-8k-05b4af2706c743399a6b60989273768a"
  },
  "light_tower_site": {
   "author": "krambulini",
   "author_url": "https://sketchfab.com/krambulini",
   "faces": 14534,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "a mobile light tower",
   "title": "Light Tower",
   "uid": "9addea6a4129438b83a1fc3ed4a784ec",
-  "url": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec"
  },
  "moped": {
   "author": "Scanamatics",
@@ -198,12 +220,12 @@
   "author": "Mehdi Shahsavan",
   "author_url": "https://sketchfab.com/ahmagh2e",
   "faces": 186732,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "sandbags against the doors",
   "title": "Sandbag Wall - 24MB",
   "uid": "35f39f3b391040169eb04d9a339d88a5",
-  "url": "https://sketchfab.com/3d-models/sandbag-wall-24mb-35f39f3b391040169eb04d9a339d88a5",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/sandbag-wall-24mb-35f39f3b391040169eb04d9a339d88a5"
  },
  "shotgun": {
   "author": "deadcomrade",
@@ -279,12 +301,12 @@
   "author": "Renafox",
   "author_url": "https://sketchfab.com/kryik1023",
   "faces": 2500000,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "a wrecked hatchback (scan)",
   "title": "Destroyed Car 07 (Raw Scan)",
   "uid": "916b51c7e5644eb2a6c9b3797ebb08cf",
-  "url": "https://sketchfab.com/3d-models/destroyed-car-07-raw-scan-916b51c7e5644eb2a6c9b3797ebb08cf",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/destroyed-car-07-raw-scan-916b51c7e5644eb2a6c9b3797ebb08cf"
  },
  "wreck_crashed": {
   "author": "Rashad Ibrahimli",
@@ -310,12 +332,12 @@
   "author": "Renafox",
   "author_url": "https://sketchfab.com/kryik1023",
   "faces": 2500000,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "two wrecked cars (scan)",
   "title": "Two Tercels (Free Raw Scan)",
   "uid": "541d954fe91c44fc9aa2ced4e3d4e3b7",
-  "url": "https://sketchfab.com/3d-models/two-tercels-free-raw-scan-541d954fe91c44fc9aa2ced4e3d4e3b7",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/two-tercels-free-raw-scan-541d954fe91c44fc9aa2ced4e3d4e3b7"
  },
  "wrecks_burnt": {
   "author": "Renafox",

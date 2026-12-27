@@ -27,6 +27,9 @@ RED_MARBLE = {"manor": "marble", "color": [0.1, 0.018, 0.014], "vein": [0.6, 0.5
 PAPER = {"color": [0.26, 0.23, 0.17], "rough": 0.8, "noise": 0.35, "noise_scale": 14.0, "bevel": 0.0, "grime": 0.5}
 
 
+COATS = Path(__file__).resolve().parents[2] / "pipeline_out" / "assets" / "coats"
+
+
 def seeded(p, salt=""):
     return random.Random("%s %s %s %s" % (p["type"], p["pos"], p.get("seed", 0), salt))
 
@@ -353,10 +356,28 @@ def book_stack(root, p, w, h, d):
         y += t + 0.0008
 
 
+def floor_under(root):
+    """How high the floor stands under a spot (x, z) in a prop's own frame, 0 where there is none: slabs
+    and blocks lie uneven, and what lies on them must not be cut by their corners."""
+    from mathutils.bvhtree import BVHTree
+    trees = []
+    for ob in bpy.context.scene.objects:
+        if ob.type == "MESH" and ob.data.name.split(".")[0] in ("slabs", "parquet", "planks") and ob.parent is None:
+            trees.append(BVHTree.FromPolygons([v.co[:] for v in ob.data.vertices], [q.vertices[:] for q in ob.data.polygons]))
+    yaw, at = root.rotation_euler.z, root.location
+    c, s = math.cos(yaw), math.sin(yaw)
+
+    def height(x, z):
+        gx, gy = at.x + x * c + z * s, at.y + x * s - z * c
+        hit = [t.ray_cast((gx, gy, 0.3), (0, 0, -1))[0] for t in trees]
+        return max([q.z - at.z for q in hit if q is not None], default=0.0)
+    return height
+
+
 def papers(root, p, w, h, d):
     """Sheets the water carried off and set down: flat where they lie wet, curled where they've begun to
     dry, thick in the middle of the patch. "count"; w by d the patch."""
-    r = seeded(p)
+    r, under = seeded(p), floor_under(root)
     mats = [builders.material(dict(PAPER, color=c)) for c in ([0.28, 0.25, 0.18], [0.2, 0.17, 0.12], [0.17, 0.16, 0.14])]
     ink = {"manor": "letter", "bevel": 0.0, "grime": 0.4}
     for i in range(p.get("count", 24)):
@@ -365,12 +386,16 @@ def papers(root, p, w, h, d):
         a, curl = r.uniform(0, 2 * math.pi), max(0.0, r.gauss(-0.004, 0.022))
         c, s = math.cos(a), math.sin(a)
         n = 7
+        at = lambda u, v: (x + u * L * c - v * W * s, z + u * L * s + v * W * c)
+        rest = [[under(*at(a2 / 16 - 0.5, b2 / 16 - 0.5)) for b2 in range(17)] for a2 in range(17)]
         vs = []
         for ii in range(n + 1):
             for jj in range(n + 1):
                 u, v = ii / n - 0.5, jj / n - 0.5
-                y = 0.0055 + 0.0006 * (i % 9) + curl * (abs(u + 0.12) * 1.6) ** 2.2 * (0.6 + v) + 0.0025 * noise.noise((u * 5 + i, v * 5, 1))
-                vs.append((x + u * L * c - v * W * s, y, z + u * L * s + v * W * c))
+                ci, cj = round((u + 0.5) * 16), round((v + 0.5) * 16)     # (wet paper bridges the dips: it lies on the highest thing near)
+                y = max(rest[a2][b2] for a2 in range(max(0, ci - 3), min(17, ci + 4)) for b2 in range(max(0, cj - 3), min(17, cj + 4)))
+                y += 0.0035 + 0.0006 * (i % 9) + curl * (abs(u + 0.12) * 1.6) ** 2.2 * (0.6 + v) + 0.0025 * noise.noise((u * 5 + i, v * 5, 1))
+                vs.append((at(u, v)[0], y, at(u, v)[1]))
         ob = manor.fab("sheet", vs, [(ii * (n + 1) + jj, (ii + 1) * (n + 1) + jj, (ii + 1) * (n + 1) + jj + 1, ii * (n + 1) + jj + 1) for ii in range(n) for jj in range(n)],
                        mats[i % 3] if r.random() < 0.4 else ink, root, 180)
         uv = ob.data.uv_layers[0].data
@@ -444,40 +469,35 @@ def staircase(root, p, w, h, d):
         o.rotation_euler = (0, math.radians(90), 0)
 
 
-# (what each is made of; how it takes the light)
-CLOTHS = {"overcoat": {"color": [0.034, 0.03, 0.029], "rough": 0.94}, "parka": {"color": [0.036, 0.045, 0.027], "rough": 0.62},
-          "cardigan": {"color": [0.15, 0.036, 0.024], "rough": 0.96}, "raincoat": {"color": [0.5, 0.26, 0.014], "rough": 0.3}}
-
-
 def coats(root, p, w, h, d):
-    """The family's coats on their pegs, w wide, hung at h: real garments let fall (tools/art/coats.py). The
-    child's hangs on a peg of its own, lower. "row": which, left to right."""
+    """The family's coats on their pegs, w wide, hung at h: real ones, scanned where they hung and cut off
+    their wall (tools/art/coats.py). "row": [which, metres from the middle, 1 or -1 (turned over)]."""
     import numpy as np
-    r = seeded(p)
     oak, brass = builders.material(TABLE_OAK), builders.material(kit.BRASS)
-    row = p.get("row", ["parka", "raincoat", "cardigan", "overcoat"])
     kit.soft(root, "peg_board", (0, h, 0.012), (w, 0.12, 0.024), oak, 0.006)
     kit.soft(root, "hat_shelf", (0, h + 0.16, 0.11), (w, 0.022, 0.22), oak, 0.005)
     for s in (-1, 1):
         kit.soft(root, "shelf_bracket", (s * (w / 2 - 0.08), h + 0.1, 0.07), (0.022, 0.1, 0.12), oak, 0.005)
-    for k, name in enumerate(row):
-        x, low = -w / 2 + w * (k + 0.5) / len(row), p.get("low", 0.52) if name == "raincoat" else 0.0
-        if low:
-            kit.soft(root, "peg_block", (x, h - low, 0.01), (0.1, 0.1, 0.02), oak, 0.006)
-        kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], brass, (0, 0, 0), 12)
-        pg = bpy.context.scene.collection.objects[-1]
-        pg.rotation_euler, pg.location = (math.radians(68), 0, 0), (x, -0.02, h - low)
-        f = Path(builders.__file__).resolve().parents[2] / "pipeline_out" / "assets" / "coats" / f"{name}.npz"
+    for name, x, way in p.get("row", [["quilted", -0.41, 1], ["family", 0.19, -1]]):
+        f = COATS / f"{name}.npz"
         if not f.exists():
-            raise FileNotFoundError(f"{f}: hang the coats first (blender -b --factory-startup -P tools/art/coats.py)")
+            raise FileNotFoundError(f"{f}: cut the coats out first (python3 tools/art/coats.py)")
         q = np.load(f)
-        flip = -1 if p.get("seed", 0) + k & 1 else 1
-        V = q["pos"] * [flip, 1, 1] + [x, h - low + 0.012, 0.012]
-        F = q["quads"][:, ::flip]
-        c = CLOTHS[name]
-        cloth = {"ph": "rough_linen", "mono": 1.0, "tint": c["color"], "value": 1.5, "scale": 0.5, "bump": 1.4, "rough": c["rough"], "bevel": 0.0} if c["rough"] > 0.5 else dict(c, noise=0.25, noise_scale=9.0, bevel=0.0)
-        ob = manor.fab("coat", V.tolist(), F.tolist(), cloth, root, 180)
-        ob.modifiers.new("thick", "SOLIDIFY").thickness = 0.0035
+        for u, v in q["pegs"]:
+            if v < -0.05:
+                kit.soft(root, "peg_block", (x + way * u, h + v, 0.01), (0.1, 0.1, 0.02), oak, 0.006)
+            kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], brass, (0, 0, 0), 12)
+            pg = bpy.context.scene.collection.objects[-1]
+            pg.rotation_euler, pg.location = (math.radians(68), 0, 0), (x + way * u, -0.02, h + v)
+        V, T = q["pos"] * [way, 1, 1] + [x, h, 0.024], q["tris"][:, ::way]
+        me = bpy.data.meshes.new("coat")
+        me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist())   # (six hundred thousand triangles: no loops over them)
+        me.uv_layers.new(name="UVMap").data.foreach_set("uv", (q["uv"][T.ravel()] * [1, -1] + [0, 1]).astype(np.float32).ravel())
+        me.polygons.foreach_set("use_smooth", np.ones(len(T), bool))
+        me.materials.append(builders.material({"manor": "garment", "image": str(q["picture"]), "value": 0.62, "bevel": 0.0}))
+        ob = bpy.data.objects.new("coat", me)
+        bpy.context.scene.collection.objects.link(ob)
+        ob.parent = root
     felt = builders.material({"color": [0.045, 0.034, 0.025], "rough": 0.95, "noise": 0.3, "noise_scale": 40.0, "bevel": 0.0})
     kit.lathe(root, "hat", [(0.155, 0.02), (0.158, 0.026), (0.13, 0.014), (0.092, 0.012), (0.09, 0.04), (0.084, 0.09), (0.07, 0.112), (0.04, 0.108), (0.0, 0.092)], felt, (w * 0.2, h + 0.171, 0.115), 40)
     kit.lathe(root, "hat_band", [(0.0915, 0.014), (0.0925, 0.042), (0.0905, 0.044)], builders.material({"color": [0.012, 0.01, 0.01], "rough": 0.6, "noise": 0.2, "bevel": 0.0}), (w * 0.2, h + 0.171, 0.115), 40)

@@ -13,6 +13,7 @@
 #   {"manor": "planks"}                                       the wet floor (UVs run along each plank)
 #   {"manor": "marble", "color": ..., "vein": ...}            a polished stone, veined
 #   {"manor": "delft"}                                        tiles 13 cm square, drawn by tools/art/dutch.py
+#   {"manor": "garment", "image": "jackets_wall"}             a scanned coat's own cloth (tools/art/coats.py)
 #   {"manor": "picture", "image": "breach"}                   an oil painting (UVs 0..1): ours, or a photo's id
 #   {"manor": "film"}                                         standing water, a few millimetres deep
 #   {"manor": "pane"}, {"manor": "letter"}                    old window glass in the rain; a written sheet
@@ -29,6 +30,7 @@ import surfaces
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "pipeline_out" / "assets" / "dutch"
 PHOTOS = REPO / "pipeline_out" / "assets" / "photos"
+COATS = REPO / "pipeline_out" / "assets" / "coats"
 
 
 class Net:
@@ -160,6 +162,16 @@ class Net:
         z = self.add(self.z, self.mul(self.sub(self.noise(1.7, 3.0), 0.5), waver))
         return self.ss(z, top + soft, top - soft)
 
+    def wicked(self, seed, high=0.05):
+        """Height above the floor, bent to the edge that damp draws as it climbs a wall: near enough level,
+        a hand's breadth up here and down there, and frayed where the plaster drank unevenly."""
+        m = self.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+        self.nt.links.new(self.P, m.inputs[0])
+        m.inputs[1].default_value, m.inputs[2].default_value = (1.0, 1.0, 0.45), (seed * 3.7, seed * 1.9, 0.0)
+        slow = self.mul(self.sub(self.noise(0.7, 1.0, vec=m.outputs["Vector"]), 0.5), high * 5.0)
+        frayed = self.mul(self.sub(self.noise(3.4, 9.0, vec=m.outputs["Vector"], rough=0.62), 0.5), high * 3.4)
+        return self.add(self.z, self.add(slow, frayed))
+
     def shader(self, out, color, rough, normal=None, metal=0.0, **more):
         b = self.node("ShaderNodeBsdfPrincipled")
         self.put(color, b.inputs["Base Color"])
@@ -229,8 +241,8 @@ def damask(n, out, k):
     rough = n.sub(0.62, n.mul(fig, 0.24))
     f = _flood()
     if f > 0:
-        wick = n.add(n.z, n.mul(n.sub(n.noise(2.1, 2.0, stretch=(1, 1, 0.25)), 0.5), 0.75))
-        for top, dark in ((f + 1.0, 0.6), (f + 0.66, 0.45)):
+        for top, dark, seed in ((f + 1.0, 0.6, 1), (f + 0.66, 0.45, 2)):
+            wick = n.wicked(seed)
             wet = n.ss(wick, top + 0.012, top - 0.03)
             col = n.mix(col, (dark, dark * 0.93, dark * 0.8), wet, "MULTIPLY")
             rim = n.mul(n.ss(wick, top - 0.09, top - 0.012), n.ss(wick, top + 0.014, top))
@@ -252,12 +264,14 @@ def lime(n, out, k):
     rough = n.add(0.7, n.mul(trowel, 0.15))
     height = n.mul(trowel, 0.5)
     if f > 0:
-        wick = n.add(n.z, n.mul(n.sub(n.noise(1.9, 3.0, stretch=(1, 1, 0.35)), 0.5), 0.8))
-        for top, dark in ((f + 1.15, 0.7), (f + 0.85, 0.62)):
-            wet = n.ss(wick, top + 0.02, top - 0.04)
-            col = n.mix(col, (dark, dark * 0.9, dark * 0.72), wet, "MULTIPLY")
-            rim = n.mul(n.ss(wick, top - 0.1, top - 0.012), n.ss(wick, top + 0.018, top))
-            col = n.mix(col, (0.1, 0.07, 0.035), n.mul(rim, 0.6))
+        for top, dark, line, seed in ((f + 1.12, 0.8, 0.45, 3), (f + 0.74, 0.7, 0.3, 4)):
+            wick = n.wicked(seed)
+            wet = n.ss(wick, top + 0.015, top - 0.16)                                # (darkest a little below its edge, never a cut-out)
+            col = n.mix(col, (dark, dark * 0.92, dark * 0.78), wet, "MULTIPLY")
+            rim = n.mul(n.mul(n.ss(wick, top - 0.05, top - 0.004), n.ss(wick, top + 0.012, top)), n.ss(n.noise(2.7, 5.0), 0.38, 0.62))
+            col = n.mix(col, (0.12, 0.085, 0.045), n.mul(rim, line))
+            salt = n.mul(n.mul(n.ss(wick, top, top + 0.02), n.ss(wick, top + 0.12, top + 0.03)), n.ss(n.noise(21.0, 6.0), 0.5, 0.68))
+            col = n.mix(col, (0.62, 0.6, 0.54), n.mul(salt, 0.35))
             rough = n.sub(rough, n.mul(wet, 0.1))
         brick, _, bn = n.scan("damaged_plaster", 0.9)
         blown = n.mul(n.ss(n.noise(1.35, 7.0, rough=0.6), 0.56, 0.6), n.ss(wick, f + 1.2, f + 0.75))
@@ -377,6 +391,19 @@ def delft(n, out, k):
     rough = n.add(n.add(0.1, n.mul(mort, 0.7)), n.mul(n.noise(9.0, 5.0), 0.1))
     tilt = n.mul(n.sub(wn.outputs["Value"], 0.5), 0.0)
     return n.shader(out, col, rough, n.bump(n.add(n.mul(mort, -1.0), tilt), 0.5, 0.003), **{"Coat Weight": 0.3, "Coat Roughness": 0.05})
+
+
+def garment(n, out, k):
+    """Cloth as it was photographed (tools/art/coats.py): the hem drank, and went dark and close; dry above."""
+    col = n.image(COATS / f"{k['image']}.jpg", n.uv(), ext="EXTEND")
+    h = n.grey(col)
+    col = n.mix(n.mix(col, n.grey(col), 0.18), [k.get("value", 1.0)] * 3, 1.0, "MULTIPLY")      # (its dyes a little tired)
+    rough, f = 0.86, _flood()
+    if f > 0:
+        wet = n.flooded(f + 0.3, 0.3, 0.09)
+        col = n.mix(col, (0.42, 0.39, 0.34), wet, "MULTIPLY")
+        rough = n.sub(rough, n.mul(wet, 0.34))
+    return n.shader(out, col, rough, n.bump(h, 0.12, 0.002), **{"Specular IOR Level": 0.35, "Sheen Weight": 0.12, "Sheen Roughness": 0.5})
 
 
 def picture(n, out, k):
@@ -573,10 +600,10 @@ def letter(n, out, k):
     return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, garment, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
 WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
-        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "spines": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "greenglass": {"bevel": 0.0, "grime": 0.2, "silt": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
+        "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "garment": {"bevel": 0.0, "grime": 0.15, "silt": 0.0}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "spines": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "greenglass": {"bevel": 0.0, "grime": 0.2, "silt": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
 
 
 def build(nt, out, key):

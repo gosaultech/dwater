@@ -36,7 +36,12 @@ mud to the waterline.
   and places them.
 - **No maker's badge:** taken off (`strip`) or under a slap of mud (`MUD_ON`).
 - **Look at each one alone first**, under the street's own light: `tools/blender/hero_studio.py`.
-- **Cloth is hung, not modelled:** `tools/art/coats.py` lets a real garment fall.
+- **Cloth near the lens is somebody's real cloth.** Even a garment left to fall by a cloth solver read as
+  melted leather. The hall's coats are scans of real ones on their pegs, cut off their wall with
+  `tools/art/coats.py`, any maker's mark painted out.
+- **Damp climbs a wall nearly level**, frayed, darkest a little below its edge, with a bloom of salt above.
+  Peaks read as mountains, round lobes as clouds.
+- **What lies on an uneven floor is draped over it** (`manor_props.floor_under`), or its corners get cut off.
 - **What floats is mostly leaves** (`tools/blender/wrack.py`): brown, curled, leaf-shaped, with twigs, snapped
   boards and a few soaked sheets. Bright flat chips read as confetti.
 - **One body, not parts pushed together:** a tree's trunk and limbs are melted into one skin (`street.one_skin`).
