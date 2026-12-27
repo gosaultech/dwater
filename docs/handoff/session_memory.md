@@ -20,6 +20,12 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   How it is made: `"fine"` fronts (`tools/blender/gevel.py`), `"storm"` skies, spots raking along the fronts, clear dark
   water, scans that take the light (`hero_props.lit`), and no prop without a reason (they singled out "random orange vests").
   A street costs about 11.3 GB and 17 to 18 min a shot at full quality; a room without the street beside it, under 4 GB.
+- **Show every picture with the film look** (the user asked for nothing else to change about it): `python3 tools/art/filmlook.py
+  in.png out.jpg` puts the game's own on a draft or a studio photo. In-game stills have it already.
+- **Rembrandtplein** (`tools/citygen/rembrandtplein.py`, laid out and tested, not painted or in the game yet): the power never went, so
+  neon, tram 4 (`tram.py`, fogged windows from `tools/art/adem.py`), a hole into the garage (`square.py`), a birthday in a café
+  window. Still to do: unpack `statue_painter` (`hero_slim.py`) for Rembrandt and give him his beret; then draft all nine views.
+- `tools/citygen/tests/walked.py` walks any hand-laid street on paper: ways through, reach, camera cover, his place in the frame.
 - **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.
   Send frames from the game (`--still ... --cast`), staged like the approved one, and put each new plate beside the
   approved one before it goes in: five regressions had crept into the parlour that way.
