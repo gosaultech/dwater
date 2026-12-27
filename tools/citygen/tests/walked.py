@@ -6,6 +6,8 @@
 import copy
 import json
 
+import math
+
 import canal_house
 from test_canal_house import framed, inside
 
@@ -51,3 +53,20 @@ class Walk:
 
     def buried_cameras(self):
         return [(c["id"], p["type"]) for c in self.made["shots"] for p in self.solid if p["pos"][1] + p["size"][1] > c["pos"][1] and inside(p, c["pos"][0], c["pos"][2], 0.15)]
+
+    def tall(self):
+        """How big he is in each camera's picture (share of its height), over every spot of its zone he can reach."""
+        out = {}
+        for c in self.made["shots"]:
+            (x0, z0), (x1, z1) = c["zone"]["min"], c["zone"]["max"]
+            f = [a - b for a, b in zip(c["look_at"], c["pos"])]
+            n = math.sqrt(sum(v * v for v in f))
+            size = []
+            for i, j in self.way:
+                x, z = i * STEP, j * STEP
+                if x0 <= x <= x1 and z0 <= z <= z1:
+                    depth = sum((a - b) * v / n for a, b, v in zip((x, 0.9, z), c["pos"], f))
+                    size.append(1.8 / depth / (2 * math.tan(math.radians(c["fov"]) / 2)) if depth > 0 else 0.0)
+            size.sort()
+            out[c["id"]] = (size[len(size) // 20], size[len(size) // 2])       # (nearly the smallest, and the middle)
+        return out

@@ -206,7 +206,8 @@ def thorbeckeplein(s):
         dict(light("area", [23.6, 1.6, 22.6], LAMP, 0.0, 0.0, 9.0, look_at=[17.0, 1.0, 22.6]), people_power=200.0),
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((10.6, 46.4, 5.0, 58.0, 520.0), (2.2, 33.0, 6.0, 44.0, 420.0), (21.8, 37.0, 13.0, 29.0, 420.0), (11.2, 6.2, 17.0, 17.0, 420.0)):
+    for x, z, tx, tz, power in ((10.6, 46.4, 5.0, 58.0, 520.0), (3.4, 32.6, 7.4, 43.0, 1000.0), (10.4, 35.4, 4.0, 28.0, 700.0), (9.0, 19.4, 15.6, 29.0, 1000.0),
+                                (13.0, 5.6, 17.0, 17.0, 560.0), (6.4, 13.4, 13.0, 4.0, 700.0), (5.2, 0.4, 3.6, 10.0, 700.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120,
@@ -239,7 +240,7 @@ def thorbeckeplein(s):
         for e in s["enemies"]:
             if e["id"] == i:
                 e["pos"] = at
-    s["dead"] = [{"pos": [1.05, 0.0, 53.6], "yaw": 100.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [22.0, 0.0, 13.4], "yaw": 62, "variant": 0, "prone": True, "blood": 0.5}]
+    s["dead"] = [{"pos": [0.5, -0.042, 55.6], "yaw": 92.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [20.8, -0.012, 13.8], "yaw": 62, "variant": 0, "prone": True, "blood": 0.5}]
     s["spawns"]["from_rembrandtplein"] = {"pos": [6.0, 0.0, 3.6], "yaw": 180}
     return s
 

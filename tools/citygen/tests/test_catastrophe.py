@@ -17,12 +17,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "assets"))
 import barricades  # noqa: E402
 import cameras  # noqa: E402
 import canal_cellars  # noqa: E402, F401  (adds the basement to its makers)
-import canal_house  # noqa: E402
+import by_hand  # noqa: E402
 import catastrophe  # noqa: E402
 import decals  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
-BY_HAND = set(canal_house.MAKERS)    # rooms laid out by hand after this pass: it would no longer leave them as they are
+BY_HAND = set(by_hand.ROOMS)    # rooms laid out by hand after this pass: it would no longer leave them as they are
 FX = {"fire", "blaze", "smoke", "sparks", "strobe", "flicker"}
 
 

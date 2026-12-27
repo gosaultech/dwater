@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent)]
 import canal_house  # noqa: E402
 import thorbeckeplein  # noqa: E402
+from walked import Walk  # noqa: E402
 from test_canal_house import framed, inside  # noqa: E402
 
 SPEC = json.loads((canal_house.ROOMS / "thorbeckeplein.json").read_text(encoding="utf-8"))
@@ -57,6 +58,11 @@ class ThorbeckepleinTests(unittest.TestCase):
             self.assertTrue(near(i["pos"][0], i["pos"][2], i["radius"] * 0.9), i["id"])
         for e in MADE["enemies"]:
             self.assertTrue(near(e["pos"][0], e["pos"][2], 0.3), e["id"])
+
+    def test_he_stands_big_enough_in_every_picture(self):
+        for c, (least, middle) in Walk("thorbeckeplein", "from_herengracht").tall().items():
+            self.assertGreater(least, 0.08, c)
+            self.assertGreater(middle, 0.11, c)
 
     def test_a_camera_sees_every_step(self):
         zones = [(c["zone"]["min"], c["zone"]["max"]) for c in MADE["shots"]]

@@ -67,7 +67,7 @@ def fronts(o):
     left(30)["shop"].update(awning=red, awning_fallen=0.4, smashed=[0])
     left(0)["shop"].update(awning=green, awning_fallen=1.1, smashed=[0, 1, 3])
     left(14)["shop"].update(name="KASSA")
-    left(14)["deco"] = {"palace": True, "height": 15.5, "tower_w": 3.2, "name": "ZILVERMAAN", "sign": 0, "dead": [3, 7], "power": 430.0, "tiles": {"ph": "rectangular_facade_tiles", "tint": [0.2, 0.34, 0.32], "scale": 1.0}}
+    left(14)["deco"] = {"palace": True, "height": 15.5, "tower_w": 3.2, "name": "ZILVERMAAN", "blade": 0, "dead": [3, 7], "power": 430.0, "tiles": {"ph": "rectangular_facade_tiles", "tint": [0.2, 0.34, 0.32], "scale": 1.0}}
     plain = [f for f in o["facades"] if not f.get("deco")]
     for i, f in enumerate(plain):              # built to be looked at (tools/blender/gevel.py)
         f["fine"] = {"arch": "segment" if i % 3 else "flat", "stone": i % 3 == 0, "pipe": ["r"], "drawn": 0.62, "broken": 0.22, "pipe_gone": 1 if i % 4 == 1 else None}
@@ -175,7 +175,7 @@ def reguliersbreestraat(s):
         for e in s["enemies"]:
             if e["id"] == i:
                 e["pos"] = at
-    s["dead"] = [{"pos": [31.6, 0.0, 6.9], "yaw": 240, "variant": 2, "prone": True, "blood": 0.5}, {"pos": [54.9, 0.0, 1.3], "yaw": 0.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}]
+    s["dead"] = [{"pos": [31.6, 0.0, 6.9], "yaw": 240, "variant": 2, "prone": True, "blood": 0.5}, {"pos": [55.0, 0.0, 0.52], "yaw": 4.0, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}]
     return s
 
 

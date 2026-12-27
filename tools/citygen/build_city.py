@@ -45,9 +45,10 @@ def main(argv=None):
         interiors.apply(spec)
         f.write_text(json.dumps(spec, indent=2, ensure_ascii=True) + "\n")
     import barricades
+    import by_hand
     import cameras
     import catastrophe
-    for rid in list(barricades.LANES) + [r for r in cameras.ROOMS if r not in barricades.LANES]:
+    for rid in [r for r in dict.fromkeys([*barricades.LANES, *cameras.ROOMS]) if r not in by_hand.ROOMS]:
         f = Path(common.R) / f"{rid}.json"   # the cordons through the wide rooms, what the night did there,
         spec = json.loads(f.read_text())    # the cameras that film them, and something by each lens
         catastrophe.apply(spec)
@@ -57,9 +58,7 @@ def main(argv=None):
         catastrophe.foreground(spec)
         catastrophe.slumped(spec)
         f.write_text(json.dumps(spec, indent=2, ensure_ascii=True) + "\n")
-    import canal_cellars  # noqa: F401  (the basement under it, added to its makers)
-    import canal_house   # last, over all of that: the canal house and its street, dressed by hand
-    canal_house.main([], common.R)
+    by_hand.canal_house.main(by_hand.ROOMS, common.R)   # last: the rooms laid out by hand
 
 
 if __name__ == "__main__":

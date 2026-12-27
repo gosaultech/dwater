@@ -13,10 +13,14 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import barricades  # noqa: E402
+import by_hand  # noqa: E402
 import cameras  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
 REACH = 1.0   # m: how near he must get to a thing to use it (or to a Drowned's spot for it to reach him)
+
+
+LANED = [r for r in barricades.LANES if r not in by_hand.ROOMS]     # (the squares laid out by hand shut their own ways)
 
 
 def room(rid):
@@ -32,13 +36,13 @@ def reachable(spec, seed):
 
 class CordonTests(unittest.TestCase):
     def test_runs_twice_to_the_same_room(self):
-        for rid in barricades.LANES:
+        for rid in LANED:
             a = room(rid)
             b = barricades.apply(copy.deepcopy(a))
             self.assertEqual(a, b, rid)
 
     def test_everything_is_on_one_walkable_network(self):
-        for rid in barricades.LANES:
+        for rid in LANED:
             spec = room(rid)
             first = next(iter(spec["spawns"].values()))["pos"]
             fx, fz = reachable(spec, first)
@@ -50,7 +54,7 @@ class CordonTests(unittest.TestCase):
                     self.assertLess(float(np.min(np.hypot(fx - x, fz - z))), REACH)
 
     def test_nobody_walks_outside_the_lanes(self):
-        for rid in barricades.LANES:
+        for rid in LANED:
             spec = room(rid)
             xs, zs, m = cameras.floor_grid(spec)
             X, Z = np.meshgrid(xs, zs, indexing="ij")
@@ -71,7 +75,7 @@ class CordonTests(unittest.TestCase):
         specs = {p.stem: json.loads(p.read_text()) for p in ROOMS.glob("*.json")}
         g = 0.45   # m: past the wall's thickness (0.3) between rooms on a floor plan
         checked = 0
-        for rid in barricades.LANES:
+        for rid in LANED:
             a = specs[rid]
             ox, oz = a.get("origin", [0, 0])
             (x0, z0), (x1, z1) = a["bounds"]["min"], a["bounds"]["max"]

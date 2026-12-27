@@ -19,7 +19,7 @@ import kit  # noqa: E402
 import manor  # noqa: E402
 
 PALEIS = [{"type": "facade", "facing": "south", "x0": -7.975, "x1": 7.975, "z": 0.0, "storeys": [4.6, 3.6, 3.4, 3.2], "bays": 4, "gable": "cornice", "seed": 313, "lean": 0.0,
-           "shop": {"name": "KASSA", "kind": "cinema", "door_bay": 3, "enter": True}, "deco": {"palace": True, "height": 15.5, "tower_w": 3.2, "sign": 0, "dead": [3, 7], "power": 420.0}}]
+           "shop": {"name": "KASSA", "kind": "cinema", "door_bay": 3, "enter": True}, "deco": {"palace": True, "height": 15.5, "tower_w": 3.2, "blade": 0, "dead": [3, 7], "power": 420.0}}]
 SHOTS = {   # name: (props, what to look at, how far off, which way round, how high)
     "ambulance": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 0}], (0.2, 1.05, 0), 9.2, 38, 1.7),
     "ambulance_back": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 180}], (0.2, 1.05, 0), 9.2, 38, 1.7),

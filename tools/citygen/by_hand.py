@@ -1,0 +1,13 @@
+# damned_waters/tools/citygen/by_hand.py
+"""Purpose: which rooms in the game are laid out by hand (docs/art_direction.md), so the passes that dress a room by
+rule (catastrophe, barricades, cameras) leave them be, and the tests of those passes too: these have their own tests.
+A street joins the list when its pictures go into the game.
+
+ELI5: a "please don't tidy" note for the cleaners.
+"""
+import canal_cellars  # noqa: F401  (each adds its rooms to canal_house.MAKERS)
+import canal_house
+import thorbeckeplein  # noqa: F401
+
+ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein"]
+assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"

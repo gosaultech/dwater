@@ -33,6 +33,11 @@ class RembrandtpleinTests(unittest.TestCase):
         self.assertEqual(W.unseen(), [])
         self.assertLess(len(W.lost()), 0.002 * len(W.way), W.lost()[:12])      # (a corner behind a table)
 
+    def test_he_stands_big_enough_in_every_picture(self):
+        for c, (least, middle) in W.tall().items():
+            self.assertGreater(least, 0.08, c)
+            self.assertGreater(middle, 0.11, c)
+
     def test_no_camera_stands_in_anything(self):
         self.assertEqual(W.buried_cameras(), [])
 

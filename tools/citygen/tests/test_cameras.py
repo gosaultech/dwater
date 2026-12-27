@@ -13,7 +13,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import cameras  # noqa: E402
-import canal_house  # noqa: E402  (its rooms, the street outside included, are composed by hand)
+import by_hand  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
 
@@ -22,9 +22,13 @@ def room(rid):
     return json.loads((ROOMS / f"{rid}.json").read_text())
 
 
+# (a square laid out by hand is judged by its own tests, walked.py: these ask for a street's close cameras)
+FILMED = [r for r in cameras.ROOMS if r not in by_hand.ROOMS or r == "herengracht"]
+
+
 class CameraPassTests(unittest.TestCase):
     def test_every_spot_he_can_reach_is_in_a_shot(self):
-        for rid in cameras.ROOMS:
+        for rid in FILMED:
             spec = room(rid)
             xs, zs, mask = cameras.floor_grid(spec)
             X, Z = np.meshgrid(xs, zs, indexing="ij")
@@ -35,7 +39,7 @@ class CameraPassTests(unittest.TestCase):
             self.assertEqual(int((mask & ~covered).sum()), 0, rid)
 
     def test_he_stands_big_enough_in_every_shot(self):
-        for rid in cameras.ROOMS:
+        for rid in FILMED:
             spec = room(rid)
             xs, zs, mask = cameras.floor_grid(spec)
             X, Z = np.meshgrid(xs, zs, indexing="ij")
@@ -62,8 +66,8 @@ class CameraPassTests(unittest.TestCase):
                 tall = (hyn - fyn) / 2
                 with self.subTest(room=rid, shot=s["id"]):
                     self.assertGreaterEqual(float(np.quantile(tall, 0.05)), cameras.STANDARD["p05"] - 0.005)
-                    self.assertGreaterEqual(float(np.median(tall)), cameras.STANDARD["floor"] - (0.03 if rid in canal_house.MAKERS else 0.02))   # (the old shots: 0.05 to 0.12)
-                    edge = 1.03 if rid in canal_house.MAKERS else 1.0        # (a composed picture may crop a boot against a wall)
+                    self.assertGreaterEqual(float(np.median(tall)), cameras.STANDARD["floor"] - (0.03 if rid in by_hand.ROOMS else 0.02))   # (the old shots: 0.05 to 0.12)
+                    edge = 1.03 if rid in by_hand.ROOMS else 1.0        # (a composed picture may crop a boot against a wall)
                     self.assertLessEqual(float(np.abs(fxn).max()), edge)     # all of him in the picture, everywhere in the zone
                     self.assertGreaterEqual(float(fyn.min()), -edge)
                     self.assertLessEqual(float(hyn.max()), edge)
@@ -71,7 +75,7 @@ class CameraPassTests(unittest.TestCase):
                     self.assertTrue(lens[0] - 0.1 <= s["fov"] <= lens[1] + 0.1)
 
     def test_no_camera_stands_in_anything(self):
-        for rid in cameras.ROOMS:
+        for rid in FILMED:
             spec = room(rid)
             circles, boxes, things = cameras._avoid(spec, cameras.HALL if cameras.ROOMS[rid].get("hall") else cameras.OUT)
             for s in spec["shots"]:

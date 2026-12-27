@@ -3,7 +3,7 @@
 # bronze fins and lanterns of lit glass, between them a wall of peacock scales round a stained-glass moon, a
 # marquee with its letterboard and four hundred bulbs, the name in silver tubes on top of it, a sign down the
 # tower you can read from the square, and brass doors. Its artwork is drawn by tools/art/zilvermaan.py.
-#   an outdoor facade with "deco": {"palace": true, "height", "tower_w", "sign": the tower it hangs on (0 | 1),
+#   an outdoor facade with "deco": {"palace": true, "height", "tower_w", "blade": the tower its sign hangs on (0 | 1),
 #   "dead": letters of that sign gone out, "power": what the marquee throws on the street}
 #
 # ELI5: a wedding cake built by a jeweller, for selling tickets.
@@ -423,7 +423,7 @@ def front(root, f, W, s0, rng):
         tower(root, u, H, tw, s0, m, r, (0, 1)[i])
     middle(root, W, H, tw, s0, m, k.get("glass", 2.2))
     marquee(root, W, tw, s0, m, r, k)
-    side = k.get("sign", 1)
+    side = k.get("blade", 1)
     blade(root, tw / 2 if side == 0 else W - tw / 2, s0, m, r, set(k.get("dead", ())), side)
     doors(root, f, tw, W - tw, s0, m, r)
     kit.mesh("achtergevel", [(0.0, 0.0, -0.41), (W, 0.0, -0.41), (W, H + 1.0, -0.41), (0.0, H + 1.0, -0.41), (0.0, H + 1.0, -9.0), (W, H + 1.0, -9.0)], [(3, 2, 5, 4)], m["dark"], root)
