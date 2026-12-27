@@ -75,7 +75,7 @@ class CanalCellarTests(unittest.TestCase):
         src = (HERE.parents[2] / "blender" / "cellar.py").read_text(encoding="utf-8")
         ours = set(re.findall(r'"(\w+)": \w+[,}\n]', src[src.index("PROPS = {"):]))
         ledger = json.loads((HERE.parents[2] / "assets" / "photos.json").read_text(encoding="utf-8"))
-        elsewhere = {"model", "flotsam", "sandbags", "towels", "papers"}
+        elsewhere = {"model", "flotsam", "sandbags", "towels", "papers", "hung_picture"}
         for r, s in MADE.items():
             self.assertLessEqual({p["type"] for p in s["props"]}, ours | elsewhere, r)
             for p in s["props"]:

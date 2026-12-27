@@ -405,6 +405,14 @@ def papers(root, p, w, h, d):
                 uv[li].uv = (vi // (n + 1) / n, vi % (n + 1) / n)
 
 
+def hung_picture(root, p, w, h, d):
+    """A real picture ("image": its name in the photo ledger) in a plain black frame, w by h, facing local +z."""
+    at = manor.face_at(0, 0, 0)
+    black = builders.material({"color": [0.012, 0.011, 0.01], "rough": 0.3, "noise": 0.2, "bevel": 0.002})
+    manor.rings(at, -w / 2, w / 2, -h / 2, h / 2, [(0, 0), (0, 0.045), (0.008, 0.05), (0.05, 0.034), (0.06, 0.022), (0.066, 0.022)], black, "frame", root,
+                cap_mat={"manor": "picture", "image": p["image"], "value": p.get("value", 0.8), "bevel": 0.0, "grime": 0.0})
+
+
 def bricks(root, p, w, h, d):
     """Street clinkers fetched in and stacked two by two, to stand a leg on."""
     r = seeded(p)
@@ -643,5 +651,5 @@ def pleated_lamp(root, p, w, h, d):
         kit.lathe(root, "shade_rim", [(R - 0.004, -0.004), (R + 0.003, -0.004), (R + 0.003, 0.006), (R - 0.004, 0.006)], builders.material({"manor": "velvet", "color": [0.2, 0.11, 0.03]}), (0, y, 0), 72).visible_shadow = False
 
 
-PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, bricks, pleated_lamp, staircase, coats, bulb, rubble, flotsam, spill, church_tower)}
+PROPS = {f.__name__: f for f in (chimneypiece, kussenkast, bolpoot, drape, carpet_roll, towels, book_stack, papers, hung_picture, bricks, pleated_lamp, staircase, coats, bulb, rubble, flotsam, spill, church_tower)}
 kit.PROPS.update(PROPS)

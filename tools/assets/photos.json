@@ -353,5 +353,23 @@
       1.0,
       1.0
     ]
+  },
+  "evening_lake": {
+    "title": "Landscape with a lake in evening light",
+    "creator": "Aert van der Neer",
+    "license": "pdm",
+    "license_version": "1.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Aert_van_der_Neer_002.jpg/1280px-Aert_van_der_Neer_002.jpg",
+    "landing": "https://commons.wikimedia.org/wiki/File:Aert_van_der_Neer_002.jpg",
+    "size": [
+      1280,
+      1372
+    ],
+    "panel": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ]
   }
 }

@@ -182,7 +182,9 @@ def gang(s):
         loose("papers", [1.0, 0, 7.6], [1.5, 0.02, 3.0], 0, count=14, seed=4),
         loose("papers", [0.9, 0, 5.2], [1.0, 0.02, 1.6], 0, count=6, seed=6),
         ph("bark_debris_01", [1.75, 0, 9.1], 60, 0.5), loose("flotsam", [1.0, 0.004, 9.0], [1.7, 0.02, 1.0], 0, count=70, planks=0, seed=5),
-        ph("fancy_picture_frame_01", [0.012, 1.72, 2.4], 90, 1.0), ph("hanging_picture_frame_02", [0.018, 1.85, 5.0], 90, 0.8),
+        loose("hung_picture", [0.004, 1.76, 2.46], [0.64, 0.68, 0.05], 90, image="evening_lake", value=1.2),
+        loose("papers", [1.15, 0, 1.25], [1.0, 0.02, 1.5], 0, count=5, seed=9), loose("flotsam", [1.2, 0.004, 0.9], [1.6, 0.02, 1.3], 0, count=46, planks=0, seed=8),
+        ph("hanging_picture_frame_02", [0.018, 1.85, 5.0], 90, 0.8),
     ]
     s["lights"] = [
         light("point", [1.05, 2.86, 7.2], [1.0, 0.58, 0.27], 48, 1.8, 6.0, radius=0.05, flicker=True),

@@ -6,7 +6,7 @@
 # Props: "wine_bins", "brick_pier", "still" (a cask on its cradle), "lantern", "rowing_boat", "bar_shadow",
 # "flood_door" (the canal leaning on it, coming through its seams). "finish": "plaster" makes the souterrain, the
 # half-basement somebody did up: plastered walls, a concrete floor, a steel window on a light well ("well": {...}).
-# Its props: "oak_stair", "plinth", "hung_picture".
+# Its props: "oak_stair", "plinth".
 #
 # ELI5: a cellar is a row of bridges laid side by side to carry the house. Build one arch, repeat it,
 # and let the damp decorate.
@@ -444,14 +444,6 @@ def plinth(root, p, w, h, d):
     kit.soft(root, "plinth", (0, h / 2, 0), (w, h, d), builders.material({"manor": "marble", "color": [0.34, 0.31, 0.26], "vein": [0.2, 0.17, 0.13], "veins": 0.35}), 0.004)
 
 
-def hung_picture(root, p, w, h, d):
-    """A real picture ("image": its name in the photo ledger) in a plain black frame, w by h, facing local +z."""
-    at = manor.face_at(0, 0, 0)
-    black = builders.material({"color": [0.012, 0.011, 0.01], "rough": 0.3, "noise": 0.2, "bevel": 0.002})
-    manor.rings(at, -w / 2, w / 2, -h / 2, h / 2, [(0, 0), (0, 0.045), (0.008, 0.05), (0.05, 0.034), (0.06, 0.022), (0.066, 0.022)], black, "frame", root,
-                cap_mat={"manor": "picture", "image": p["image"], "value": p.get("value", 0.8), "bevel": 0.0, "grime": 0.0})
-
-
 def flood_door(root, p, w, h, d):
     """Two leaves of ship's oak shut against the canal, strapped and barred, bowed inward by it; it comes through
     every seam in jets. Faces local +z, its foot in the water ("water": the level inside)."""
@@ -540,5 +532,5 @@ def bar_shadow(root, p, w, h, d):
 
 
 PROPS = {"wine_bins": wine_bins, "brick_pier": brick_pier, "still": still, "lantern": lantern, "rowing_boat": rowing_boat, "bar_shadow": bar_shadow, "flood_door": flood_door,
-         "oak_stair": oak_stair, "plinth": plinth, "hung_picture": hung_picture}
+         "oak_stair": oak_stair, "plinth": plinth}
 kit.PROPS.update(PROPS)

@@ -9,6 +9,7 @@ used as published, cropped and lit within the scene.
 - **clothes_closet**: "Closet" by Sofy Marquez, CC BY 2.0, <https://www.flickr.com/photos/69593795@N06/6334619144>
 - **clothes_hangers**: "Clothing By Iris" by FeatheredTar, CC BY 2.0, <https://www.flickr.com/photos/55915190@N00/2298993649>
 - **dike_breach**: "The Breach of the St Anthony's Dike at Houtewael, near Amsterdam, in the night of 5 March 1651 (Amsterdam Museum, SA 2481)" by Jan Asselijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:SA_2481-De_doorbraak_van_de_St._Anthonisdijk_in_1651-De_doorbraak_van_de_St._Anthonisdijk_bij_Houtewael_in_de_nacht_van_5_op_6_maart_1651.jpg>
+- **evening_lake**: "Landscape with a lake in evening light" by Aert van der Neer, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Aert_van_der_Neer_002.jpg>
 - **frozen_river**: "Frozen river with skaters near a town" by Aert van der Neer, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Aert_van_der_Neer_001.jpg>
 - **health_wall**: "mbk drugstore stand" by goodiesfirst, CC BY 2.0, <https://www.flickr.com/photos/49215102@N00/4430525627>
 - **italian_ruin**: "Italian landscape with a ruined bridge and travellers" by Jan Asselijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Jan_Asselijn_001.jpg>

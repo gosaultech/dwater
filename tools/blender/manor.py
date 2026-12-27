@@ -640,7 +640,7 @@ def marble_floor(spec, cfg):
     for i in range(nx):
         for j in range(nz):
             a, c = ox + i * s, z0 - 0.15 + j * s
-            tx, tz, dy = r.gauss(0, 0.0011), r.gauss(0, 0.0011), r.gauss(0, 0.0012)     # (any more and what it mirrors breaks into shards)
+            tx, tz, dy = r.gauss(0, 0.0006), r.gauss(0, 0.0006), r.gauss(0, 0.0012)     # (any more and what it mirrors breaks into shards)
             v, fc = sets[(i + j) % 2]
             b = len(v)
             low = lambda x, z: 0.006 * noise.noise((x * 0.6, z * 0.5, 2.0))
