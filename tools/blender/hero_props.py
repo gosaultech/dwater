@@ -81,9 +81,12 @@ def finish(m, name):
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.6}.get(name, 0.78)
+        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.4}.get(name, 0.78)
         col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
-        film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.55)        # canal mud dried and wetted again
+        grey = n.node("ShaderNodeRGBToBW")
+        n.nt.links.new(col, grey.inputs[0])
+        col = n.mix(col, grey.outputs[0], {"wreck_blue": 0.62, "wreck_wagon": 0.3}.get(name, 0.0))      # (its paint gone dull)
+        film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.72)        # canal mud dried and wetted again
         col = n.mix(col, (0.055, 0.043, 0.029), film)
         lum = n.grey(col)
         rough = n.add(0.26, n.mul(n.ss(lum, 0.06, 0.3), 0.2))
@@ -108,7 +111,10 @@ def finish(m, name):
         n.put(0.0, b.inputs["Metallic"])
         n.put(0.8, b.inputs["Coat Weight"])
         n.put(0.05, b.inputs["Coat Roughness"])
-        wear.update(grime=1.1, streaks=0.7)
+        filth = n.mul(n.ss(n.noise(1.7, 8.0, rough=0.64), 0.36, 0.62), n.ss(n.z, 2.6, 0.5))      # driven through the canal to get here
+        col = n.mix(n.mix(col, (0.62, 0.6, 0.56), 1.0, "MULTIPLY"), (0.05, 0.04, 0.027), n.mul(filth, 0.85))
+        rough = n.add(0.24, n.mul(filth, 0.45))
+        wear.update(grime=1.5, streaks=1.3)
     elif name == "sandbags_burlap":
         g = n.grey(col)
         jute = n.node("ShaderNodeCombineColor")
