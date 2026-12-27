@@ -24,13 +24,13 @@ def apotheek(s):
                   "Its front wall is the street's (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/apotheek_zwarte_kat.py.")
     s.update(style="manor", flood=house.FLOOD, height=H, lighting="physical", footsteps="marble",
              manor={"wainscot": 1.05, "crown": 3.62, "water": LIES, "hanging": None, "paint": {"manor": "paint", "color": [0.055, 0.105, 0.078]}, "plaster": {"manor": "lime"},
-                    "beams": {"count": 3, "depth": 0.2, "width": 0.2, "corbels": False}, "floor": {"kind": "marble", "slab": 0.45}, "film": {"manor": "film", "tint": [0.7, 0.72, 0.64], "ripple": 0.05, "mud": 0.02}})
+                    "beams": {"count": 3, "depth": 0.2, "width": 0.2, "corbels": False}, "floor": {"kind": "marble", "slab": 0.45}, "film": {"manor": "film", "tint": [0.88, 0.89, 0.83], "ripple": 0.045, "mud": 0.008}})
     for k in ("ceiling_beams", "exterior"):
         s.pop(k, None)
     s["props"] = [
         {"type": "ladenkast", "pos": [4.72, 0.0, 0.3], "size": [5.2, 3.5, 0.55], "name": "ANNO 1784", "open": 12, "gone": 7, "seed": 4},
         {"type": "toonbank", "pos": [4.5, 0.0, 2.65], "size": [4.2, 1.0, 0.7]},
-        {"type": "vitrine", "pos": [0.23, 0.0, 4.9], "yaw": 90, "size": [3.7, 2.5, 0.42], "broken": [1, 4], "seed": 1}, {"type": "vitrine", "pos": [9.22, 0.0, 5.6], "yaw": -90, "size": [3.1, 2.5, 0.42], "broken": [0, 2, 3], "seed": 2},
+        {"type": "vitrine", "pos": [0.23, 0.0, 4.9], "yaw": 90, "size": [3.7, 2.5, 0.42], "broken": [1, 4], "seed": 1}, {"type": "vitrine", "pos": [9.22, 0.0, 5.6], "yaw": -90, "size": [3.1, 2.5, 0.42], "broken": [3, 4], "seed": 2},
         loose("ehbo_kast", [8.3, 1.25, 0.03], [0.5, 0.6, 0.17], 0, ajar=62),
         ph("gallinera_chair", [8.95, 0.0, 2.9], -80, 1.0, [0.55, 1.0, 0.55]), ph("gallinera_chair", [7.7, 0.22, 7.2], 200, 1.0, [0.9, 0.6, 0.6], roll=-90),
         {"type": "sandbags", "pos": [3.0, 0.0, 8.3], "yaw": 4, "size": [2.6, 0.62, 0.45]}, {"type": "sandbags", "pos": [8.0, 0.0, 8.35], "yaw": -3, "size": [2.2, 0.62, 0.45]},
@@ -41,12 +41,13 @@ def apotheek(s):
         ph("mantel_clock_01", [6.2, 1.0, 2.5], 172, 1.0),
     ]
     s["lights"] = [
-        light("spot", [3.6, 3.0, 10.9], GOLD, 5200, 20, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.5, shadow=3.0, unseen=True),        # the marquee, in from across the street
+        light("spot", [3.6, 3.0, 10.9], GOLD, 7000, 22, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.5, shadow=3.0, unseen=True),        # the marquee, in from across the street
         light("spot", [0.7, 3.5, 10.4], GREEN, 900, 3.5, 11.0, look_at=[5.0, 0.4, 4.4], spot_angle=60, radius=0.25, unseen=True),                   # the shop's own cross
-        light("point", [3.55, 1.32, 2.61], LAMP, 26, 1.8, 6.0, radius=0.05, unseen=True),                                                        # the lamp on the counter
+        light("point", [3.55, 1.32, 2.61], LAMP, 58, 2.0, 6.0, radius=0.05, unseen=True),                                                        # the lamp on the counter
         light("area", [0.7, 2.3, 4.9], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[3.0, 0.6, 4.9], size=2.4, unseen=True),
         light("area", [8.7, 2.3, 5.6], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[6.4, 0.6, 5.6], size=2.4, unseen=True),
         light("area", [4.7, 3.7, 4.6], [0.62, 0.76, 0.9], 50, 0.9, 9.0, look_at=[4.7, 0.0, 4.0], size=3.6, unseen=True),
+        light("spot", [4.5, 3.4, 1.9], [0.75, 0.9, 1.0], 60, 0.0, 4.0, look_at=[4.72, 2.25, 0.2], spot_angle=34, radius=0.04, unseen=True),       # a cold edge on the cat
     ]
     s["world"] = {"color": [0.014, 0.019, 0.02], "strength": 0.9}
     s["render"] = {"exposure": 1.1, "air": 0.008, "bloom": {"threshold": 1.1, "strength": 0.32, "size": 0.55}}
