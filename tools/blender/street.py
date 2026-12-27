@@ -960,7 +960,7 @@ def plane_tree(root, p, w, h, d):
     the limbs into branches, thinning to fine twigs against the sky; with "leaves" a scatter of
     October's last leaves near the tips (lamplight shines through them)."""
     rng = random.Random(p.get("seed", 7))
-    bark = M(p.get("material", {"ph": "bark_willow", "tint": [0.5, 0.5, 0.5], "scale": 1.0}))
+    bark = M(p.get("material", {"ph": "bark_willow", "tint": [0.5, 0.5, 0.5], "scale": 1.0} if FAR else {"manor": "bark", "tint": [0.62, 0.58, 0.54]}))
     wood, twigs, bole = Acc(), Acc(), Acc()
     trunk_h = h * rng.uniform(0.32, 0.4)
     pts = [(0.0, -0.05, 0.0)]

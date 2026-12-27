@@ -604,9 +604,44 @@ def letter(n, out, k):
     return n.shader(out, n.mix(base, (0.05, 0.05, 0.06), n.mul(ink, 0.85)), 0.6)
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, garment, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
+def bark(n, out, k):
+    """An old street tree's bark: the scan for its colour, furrows a finger deep running up it, their ridges broken
+    into plates, black with rain on one side and green on the other. (UVs: x round the limb, y along it, in metres.)"""
+    col, rough, nor = n.scan(k.get("ph", "bark_willow"), k.get("scale", 1.0))
+    t = k.get("tint", [0.5, 0.5, 0.5])
+    uv = n.uv()
+    warp = n.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
+    w = n.node("ShaderNodeTexNoise")
+    w.inputs["Scale"].default_value, w.inputs["Detail"].default_value = 5.0, 4.0
+    n.nt.links.new(uv, w.inputs["Vector"])
+    n.nt.links.new(w.outputs["Color"], warp.inputs[0])
+    warp.inputs[1].default_value = (0.05, 0.16, 0.0)
+    n.nt.links.new(uv, warp.inputs[2])
+    st = n.node("ShaderNodeVectorMath", operation="MULTIPLY")
+    n.nt.links.new(warp.outputs[0], st.inputs[0])
+    st.inputs[1].default_value = (24.0, 4.6, 1.0)
+    v = n.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE", voronoi_dimensions="2D")
+    v.inputs["Scale"].default_value = 1.0
+    n.nt.links.new(st.outputs[0], v.inputs["Vector"])
+    plate = n.ss(v.outputs["Distance"], 0.0, 0.3)
+    fine = n.noise(42.0, 8.0, vec=warp.outputs[0], stretch=(1.0, 0.3, 1.0), rough=0.66)
+    c = n.mix(col, t, 1.0, "MULTIPLY")
+    c = n.mix(n.mix(c, (0.16, 0.14, 0.13), 1.0, "MULTIPLY"), c, n.ss(plate, 0.05, 0.6))
+    c = n.mix(c, (0.62, 0.62, 0.62), n.mul(n.ss(fine, 0.35, 0.7), 0.35), "OVERLAY")
+    side = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(n.N, side.inputs[0])
+    moss = n.mul(n.ss(side.outputs["Y"], 0.1, 0.8), n.mul(n.ss(n.noise(3.0, 7.0, rough=0.62), 0.44, 0.62), n.ss(n.z, 6.5, 1.0)))
+    c = n.mix(c, n.mix((0.03, 0.042, 0.012), (0.075, 0.09, 0.025), fine), n.mul(moss, 0.75))
+    wet = n.ss(n.noise(1.1, 5.0, stretch=(1, 1, 0.3)), 0.45, 0.65)
+    c = n.mix(c, (0.5, 0.48, 0.46), wet, "MULTIPLY")
+    h = n.add(n.mul(plate, 1.0), n.mul(fine, 0.35))
+    normal = n.bump(h, 1.0, k.get("deep", 0.016), n.normal(nor, 1.4))
+    return n.shader(out, c, n.sub(0.88, n.mul(wet, 0.38)), normal, **{"Specular IOR Level": 0.4})
+
+
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, garment, bark, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
-WEAR = {"paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
+WEAR = {"bark": {"bevel": 0.0, "silt": 0.35, "grime": 0.0}, "paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
         "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "garment": {"bevel": 0.0, "grime": 0.15, "silt": 0.0}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "spines": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "greenglass": {"bevel": 0.0, "grime": 0.2, "silt": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
 
 
