@@ -61,7 +61,7 @@ def waterpoort(s):
     """The tunnel to the canal, and the reason the house is still standing: the flood door is shut, with the whole
     Herengracht leaning on it. Steps up to the street, the floodlight coming down them with the water."""
     s.update(style="cellar", flood=FULL, height=2.8, lighting="physical", manor={"water": STANDS}, water={"y": STANDS},
-             cellar={"water": STANDS, "tunnel": {"spring": 1.6}, "wall": {"lime": 0.0}})
+             cellar={"water": STANDS, "tunnel": {"spring": 1.6}, "wall": {"lime": 0.2}})
     s["walls"] = {"north": {"openings": [{"kind": "door", "style": "grate", "center": 1.2, "width": 1.6, "height": 1.9, "hinge": "left"}]},
                   "south": {"openings": []},
                   "east": {"openings": [{"kind": "door", "style": "grate", "center": 6.6, "width": 1.0, "height": 2.0, "hinge": "left", "stairs": "up", "steps": 11, "rise": 0.27}]}}
@@ -114,7 +114,7 @@ def souterrain(s):
         ph("bark_debris_01", [0.75, 0.0, 1.1], 40, 0.6),
     ]
     s["lights"] = [
-        light("spot", [-4.0, 9.6, 1.9], TOWER, 60000, 30, 14.0, look_at=[0.35, 0.3, 2.9], spot_angle=26, radius=0.1, stand_in=[-0.9, 3.2, 2.4], shadow=5.0),
+        light("spot", [-4.0, 9.6, 1.9], TOWER, 60000, 30, 14.0, look_at=[0.35, 0.3, 3.15], spot_angle=20, radius=0.1, stand_in=[-0.9, 3.2, 2.4], shadow=5.0),
         light("point", [0.24, 1.9, 5.9], LAMP, 26, 1.2, 6.0, radius=0.03),
         light("point", [4.36, 1.9, 6.4], LAMP, 20, 1.0, 6.0, radius=0.03),
         light("area", [-0.95, 4.0, 2.8], [0.55, 0.68, 0.95], 90, 1.2, 7.0, look_at=[-0.6, 0.0, 2.8], size=1.4),
