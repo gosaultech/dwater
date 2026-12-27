@@ -58,8 +58,8 @@ void Game::fx_plate() {
         if (f.kind == "fire" || f.kind == "blaze") {   // (a blaze: fire that's painted in; only its light breathes)
             const float b = (fxlive::fire(time_, f.seed) - 1.0f) * 1.6f;
             d = {b, b * 0.45f, b * 0.12f};
-        } else if (f.kind == "strobe") {
-            const float s = fxlive::strobe(time_, f.rate, f.seed) * 1.2f;
+        } else if (f.kind == "strobe" || f.kind == "flash") {
+            const float s = f.kind == "flash" ? fxlive::flash(time_, f.every, f.seed) * 2.6f : fxlive::strobe(time_, f.rate, f.seed) * 1.2f;
             d = {f.color.x * s, f.color.y * s, f.color.z * s};
         } else if (f.kind == "flicker") {
             const float s = (fxlive::flicker(time_, f.seed) - 1.0f) * f.amount * 2.0f;
@@ -131,15 +131,16 @@ void Game::draw_fx() const {
             }
             EndShaderMode();
             EndBlendMode();
-        } else if (f.kind == "strobe") {
-            const float s = fxlive::strobe(time_, f.rate, f.seed);
+        } else if (f.kind == "strobe" || f.kind == "flash") {
+            const float s = f.kind == "flash" ? fxlive::flash(time_, f.every, f.seed) : fxlive::strobe(time_, f.rate, f.seed);
             if (s < 0.02f) continue;
             BeginBlendMode(BLEND_ADDITIVE);
             BeginShaderMode(glow_sh_);
             const float c[3] = {f.color.x, f.color.y, f.color.z};
             SetShaderValue(glow_sh_, l_glow_[0], c, SHADER_UNIFORM_VEC3);
             SetShaderValue(glow_sh_, l_glow_[1], &s, SHADER_UNIFORM_FLOAT);
-            card({f.pos.x, f.pos.y, f.pos.z}, 1.1f, 1.1f, false);
+            const float wide = f.kind == "flash" ? 2.4f : 1.1f;
+            card({f.pos.x, f.pos.y, f.pos.z}, wide, wide, false);
             rlDrawRenderBatchActive();
             EndShaderMode();
             EndBlendMode();

@@ -671,6 +671,9 @@ def deco(root, f, W, s0, rng):
     width, so its door bay is facade.shop_door(W - 2 * tower_w) along from the first tower), the tiled
     wall round them up to the marquee, the rest landmarks.deco_front."""
     import landmarks
+    if f["deco"].get("palace") and not FAR:      # (one that is stood in front of)
+        import paleis
+        return paleis.front(root, f, W, s0, rng)
     tw = f["deco"].get("tower_w", 3.2)
     tiles = M(f["deco"].get("tiles", {"color": [0.62, 0.66, 0.56], "rough": 0.35, "noise": 0.1}))
     top_v = layout.shop_bays(W - 2 * tw, s0, f["shop"].get("top", 2.8))[3]

@@ -137,6 +137,21 @@ def finish(m, name):
         col = n.mix(n.mix(col, (0.62, 0.6, 0.56), 1.0, "MULTIPLY"), (0.052, 0.042, 0.029), n.mul(filth, 0.93))
         rough = n.add(0.22, n.mul(filth, 0.4))
         wear.update(grime=1.4, streaks=1.2, silt=0.7)
+    elif name == "showcar":            # black lacquer and chrome, polished that afternoon; then the river came up the street
+        plain = lambda v: v if hasattr(v, "node") else v
+        filth = n.math("MAXIMUM", n.mul(n.ss(n.noise(4.6, 11.0, stretch=(1, 1, 0.5), rough=0.7), 0.5, 0.62), n.ss(n.z, 1.25, 0.35)), n.ss(n.z, 0.62, 0.42))
+        rough = n.mul(plain(src("Roughness") or b.inputs["Roughness"].default_value), 0.7)
+        if low.startswith("main_bulb"):
+            b.inputs["Emission Color"].default_value = (1.0, 0.72, 0.4, 1.0)
+            b.inputs["Emission Strength"].default_value = 60.0
+            filth = 0.0
+        if any(q in low for q in ("body", "door", "arms_1")) and "chrom" not in low:
+            col = n.mix(col, (0.006, 0.0065, 0.008), 0.6)
+            n.put(1.0, b.inputs["Coat Weight"])
+            n.put(0.03, b.inputs["Coat Roughness"])
+        col = n.mix(col, (0.05, 0.04, 0.027), n.mul(filth, 0.9))
+        rough = n.add(rough, n.mul(filth, 0.4))
+        wear.update(grime=0.8, streaks=0.9, silt=0.7)
     elif name == "sandbags_burlap":
         g = n.grey(col)
         jute = n.node("ShaderNodeCombineColor")

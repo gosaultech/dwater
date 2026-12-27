@@ -4,6 +4,7 @@
 #   blender -b --factory-startup -P tools/blender/hero_studio.py -- <out dir> [name ...]
 # ELI5: the lay-by where the props truck is unloaded and everything is looked over under the real lamps.
 import math
+import random
 import sys
 from pathlib import Path
 
@@ -17,6 +18,8 @@ import canalboat  # noqa: E402, F401  (its props)
 import kit  # noqa: E402
 import manor  # noqa: E402
 
+PALEIS = [{"type": "facade", "facing": "south", "x0": -7.975, "x1": 7.975, "z": 0.0, "storeys": [4.6, 3.6, 3.4, 3.2], "bays": 4, "gable": "cornice", "seed": 313, "lean": 0.0,
+           "shop": {"name": "KASSA", "kind": "cinema", "door_bay": 3, "enter": True}, "deco": {"palace": True, "height": 15.5, "tower_w": 3.2, "sign": 0, "dead": [3, 7], "power": 420.0}}]
 SHOTS = {   # name: (props, what to look at, how far off, which way round, how high)
     "ambulance": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 0}], (0.2, 1.05, 0), 9.2, 38, 1.7),
     "ambulance_back": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 180}], (0.2, 1.05, 0), 9.2, 38, 1.7),
@@ -40,6 +43,14 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "kuil": ([{"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "level": -0.012, "sewer": 20, "drain": 60, "cables": 330}, {"type": "politieauto", "pos": [1.7, -1.55, -0.5], "size": [4.6, 1.5, 1.8], "yaw": 194, "roll": -44, "pitch": -7}], (0.6, -0.6, 0), 15.0, 158, 5.4),
     "rembrandt": ([{"type": "monument", "pos": [0, 0, 0], "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17}], (0, 3.6, 0), 11.0, 66, 1.7),
     "rembrandt_head": ([{"type": "monument", "pos": [0, -3, 0], "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17}], (0, 2.3, 0), 3.0, 66, 2.3),
+    "showcar": ([{"type": "hero", "name": "showcar", "pos": [0, 0, 0], "yaw": 0}], (0, 0.6, 0), 8.0, 38, 1.5),
+    "showcar_face": ([{"type": "hero", "name": "showcar", "pos": [0, 0, 0], "yaw": 0}], (2.2, 0.75, 0), 3.4, 14, 0.9),
+    "paleis": (PALEIS, (0.0, 6.6, 0), 24.0, 62, 1.6),
+    "paleis_deur": (PALEIS, (-1.0, 3.0, 0), 11.0, 72, 1.5),
+    "paleis_top": (PALEIS, (0.0, 13.0, 0), 22.0, 70, 9.0),
+    "loper": ([{"type": "loper", "pos": [0, 0, 0], "path": [[-3.6, -2.6], [-2.2, -1.2], [0.2, -0.6], [2.4, 0.4], [3.4, 2.6]], "wide": 1.9, "float": 0.045, "seed": 4}, {"type": "koord", "pos": [0, 0, 0], "posts": [[-2.6, 0.7], [-1.0, 1.1], [0.6, 1.5], [2.0, 2.5]], "down": [3], "slack": [2]},
+               {"type": "statief", "pos": [1.3, 0, -2.0], "yaw": -20}, {"type": "statief", "pos": [2.9, 0, -1.4], "yaw": 40, "down": True}, {"type": "trapje", "pos": [0.4, 0, -2.4], "yaw": 15}, {"type": "trapje", "pos": [-1.0, 0, 2.2], "yaw": 70, "down": True}], (0, 0.45, 0), 6.6, 74, 1.7),
+    "schijnwerper": ([{"type": "schijnwerper", "pos": [-0.9, 0, 0], "yaw": 24, "tilt": 22}, {"type": "schijnwerper", "pos": [1.4, 0, 0.4], "yaw": -60, "tilt": 40, "beam": 0, "down": True}], (0, 1.1, 0), 7.0, 66, 1.4),
     "leaves": ([{"type": "plane_tree", "pos": [0, -4.6, 0], "size": [0.4, 7.0, 0.4], "seed": 317, "depth": 4, "leaves": 5, "leaf_color": [0.4, 0.27, 0.07]}], (0, 1.0, 0), 5.0, 60, 1.5),
     "hek": ([{"type": "hek", "pos": [0, 0, 0], "yaw": 20, "size": [5.0, 1.1, 0.5], "down": [1], "ribbon": -2.0}], (0, 0.5, 0), 5.0, 60, 1.5),
     "neon": ([{"type": "neon", "pos": [-3.6 + 1.8 * i, 1.7, 0], "yaw": 0, "size": [1.6, 1.6, 0.3], "shape": q, "color": c, "light": 40.0} for i, (q, c) in enumerate((("moon", [[0.5, 0.2, 1.0], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("calf", [[1.0, 0.5, 0.08], [1.0, 0.07, 0.04], [1.0, 0.85, 0.6]]), ("arrow", [[1.0, 0.07, 0.04], [1.0, 0.5, 0.08]]), ("star", [[1.0, 0.1, 0.42], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("glass", [[0.08, 0.7, 1.0], [1.0, 0.1, 0.42], [1.0, 0.07, 0.04]])))], (0, 1.5, 0), 11.0, 84, 1.5),
@@ -70,6 +81,10 @@ def shoot(name, out):
         manor.sunk(f"road{k}", lo, hi, -0.016, 0.014, builders.material({"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}))
         builders.box_aabb("film", (lo[0], -0.02, lo[1]), (hi[0], 0.0, hi[1]), builders.material({"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}))
     for p in props:
+        if p["type"] == "facade":                # (a whole front: street.py's own keys)
+            import street
+            street.facade(dict(p), random.Random(p.get("seed", 1)))
+            continue
         builders.build_prop(dict(p), 8.0)
     sc = bpy.context.scene
     w = bpy.data.worlds.new("night")

@@ -19,6 +19,9 @@ namespace dw::fxlive {
 float fire(float t, int seed);
 // A beacon: 0 dark .. 1 lit; two quick flashes each turn, `rate` turns a second.
 float strobe(float t, float rate, int seed);
+// A photographer's flash that goes off by itself: 0 dark, 1 at the pop and gone in a quarter of a second, once in
+// every `every` seconds (never twice at the same beat), a weaker pop just before it.
+float flash(float t, float every, int seed);
 // A tube that's failing: mostly on (1), buzzing, now and then out for a moment (near 0).
 float flicker(float t, int seed);
 

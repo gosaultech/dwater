@@ -35,6 +35,15 @@ float strobe(float t, float rate, int seed) {
     return std::min(1.0f, pulse(f, 0.08f) + pulse(f, 0.26f));
 }
 
+float flash(float t, float every, int seed) {
+    const float len = std::max(every, 0.5f);
+    const float turn = std::floor(t / len);
+    const float h = std::sin(turn * 91.7f + float(seed) * 47.3f) * 43758.5453f;
+    const float since = t - turn * len - (0.4f + (h - std::floor(h)) * (len - 0.9f));   // since this turn's pop
+    auto pop = [](float x) { return x < 0 ? 0.0f : std::min(1.0f, x / 0.008f) * std::exp(-std::max(0.0f, x - 0.008f) / 0.055f); };
+    return std::min(1.0f, 0.3f * pop(since + 0.3f) + pop(since));
+}
+
 float flicker(float t, int seed) {
     const float buzz = 0.93f + 0.07f * std::sin(t * 2.0f * 3.14159265f * 50.0f);   // the mains in it
     const float w = wander(t, 3.0f, seed);

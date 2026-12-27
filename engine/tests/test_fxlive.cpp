@@ -2,6 +2,7 @@
 // Purpose: the live effects over the painted streets (dw/fxlive.hpp): a fire breathes round its
 // average and never jumps; a beacon flashes twice a turn and is dark between; a failing tube is
 // mostly on but does go out; sparks burst, fall, never go through the road, and burn out.
+#include <algorithm>
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -40,6 +41,28 @@ TEST(FxLive, ABeaconFlashesTwiceATurnAndIsDarkBetween) {
     EXPECT_EQ(flashes, 2);
     EXPECT_GT(dark_time, 0.6f);
     EXPECT_LE(strobe(0.08f, 1.0f, 0), 1.0f);
+}
+
+TEST(FxLive, ACameraFlashPopsOnceATurnAndLeavesTheDarkAlone) {
+    int pops = 0, turns = 40;
+    bool on = false;
+    float lit = 0, last = -1, shortest = 1e9f, longest = 0;
+    for (int i = 0; i < turns * 6 * 500; ++i) {   // every 6 s, sampled at 500 Hz
+        const float t = float(i) / 500, s = flash(t, 6.0f, 3);
+        ASSERT_GE(s, 0.0f);
+        ASSERT_LE(s, 1.0f);
+        if (s > 0.8f && !on) {
+            ++pops;
+            if (last >= 0) shortest = std::min(shortest, t - last), longest = std::max(longest, t - last);
+            last = t;
+        }
+        on = s > 0.8f;
+        lit += s > 0.05f ? 0.002f : 0.0f;
+    }
+    EXPECT_EQ(pops, turns);
+    EXPECT_LT(lit / float(turns), 0.4f);        // gone before you can look at it
+    EXPECT_GT(longest - shortest, 1.5f);        // nobody could set a watch by it
+    EXPECT_GT(shortest, 0.4f);
 }
 
 TEST(FxLive, AFailingTubeIsMostlyOnButGoesOut) {
