@@ -23,7 +23,7 @@ LIES = 0.012             # m: the water still standing on the floor
 def bioscoop(s):
     s["_file"] = ("damned_waters/game/data/rooms/bioscoop.json \u2014 RoomSpec for Theater de Zilvermaan (the city, district 2: the Munt): the picture palace's lobby on the night of "
                   "a premiere. Its front wall is the street's (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/bioscoop.py.")
-    s.update(style="deco", flood=house.FLOOD, height=H, lighting="physical", deco={"moon": [7.98, 7.0], "water": LIES}, manor={"water": LIES}, footsteps="marble")
+    s.update(style="deco", flood=house.FLOOD, height=H, lighting="physical", deco={"moon": [7.98, 7.0], "water": LIES, "film": {"manor": "film", "tint": [0.86, 0.85, 0.78], "ripple": 0.045, "rough": 0.015, "mud": 0.012}}, manor={"water": LIES}, footsteps="marble")
     s["props"] = [
         {"type": "kassahuisje", "pos": [8.0, 0.0, 11.5], "yaw": 0, "size": [2.2, 3.3, 2.2], "open": 5},
         loose("zaaldeur", [5.0, 0.0, 13.97], [1.8, 2.4, 0.2], 180, text="ZAAL 1", film=1.0, hands=True), loose("zaaldeur", [11.0, 0.0, 13.97], [1.8, 2.4, 0.2], 180, text="ZAAL 2"),
@@ -35,17 +35,15 @@ def bioscoop(s):
         loose("koord", [0.0, 0.0, 0.0], [0.1, 1.0, 0.1], 0, posts=[[5.6, 1.4], [4.4, 2.3], [2.9, 3.6]], slack=[1]),
         {"type": "ezel", "pos": [2.0, 0.0, 1.5], "yaw": 38, "size": [0.9, 2.0, 0.8], "art": "zm_affiche0"}, {"type": "ezel", "pos": [12.3, 0.0, 1.3], "yaw": -24, "size": [0.9, 2.0, 0.8], "art": "zm_affiche1"},
         {"type": "hero", "name": "grand_piano", "pos": [14.2, 0.0, 12.0], "yaw": 214, "size": [1.6, 1.0, 2.2]}, {"type": "collider", "pos": [14.6, 0.0, 13.0], "size": [2.7, 1.0, 2.0]},
-        ph("ArmChair_01", [13.0, 0.05, 11.1], 24, 1.0, [0.8, 0.7, 0.8], roll=78),
         ph("ArmChair_01", [14.9, 0.0, 2.7], -110, 1.0, [0.8, 1.05, 0.8]), ph("ArmChair_01", [14.5, 0.0, 1.1], -40, 1.0, [0.8, 1.05, 0.8]), ph("side_table_tall_01", [15.4, 0.0, 1.7], 0, 1.0, [0.38, 0.8, 0.38]),
         {"type": "collider", "pos": [15.1, 0.0, 1.7], "size": [1.7, 1.0, 3.4]},
-        ph("vintage_suitcase", [3.3, 0.0, 6.9], 24, 1.0),
         *[loose("wandlamp", [x, 2.05, z], [0.5, 0.3, 0.25], yaw) for x, z, yaw in ((0.03, 2.33, 90), (0.03, 7.0, 90), (0.03, 11.66, 90), (15.92, 2.33, -90), (15.92, 9.33, -90), (15.92, 11.66, -90), (2.28, 13.97, 180), (13.67, 13.97, 180))],
         loose("papers", [7.6, 0.0, 6.2], [4.4, 0.02, 3.4], 0, count=13, seed=21), loose("papers", [11.2, 0.0, 9.4], [3.6, 0.02, 3.0], 0, count=9, seed=22), loose("papers", [5.0, 0.0, 12.2], [2.6, 0.02, 1.6], 0, count=8, seed=23),
         loose("flotsam", [7.4, LIES, 1.5], [3.6, 0.02, 1.6], 0, count=70, planks=0, seed=24), loose("flotsam", [12.6, LIES, 8.6], [2.6, 0.02, 1.8], 0, count=36, planks=0, seed=25),
     ]
     s["lights"] = [
-        light("point", [7.98, 4.35, 7.0], MOON, 300, 3.0, 14.0, radius=0.9, shadow=2.0),                                      # the moon
-        light("area", [7.98, 5.0, 7.0], GOLD, 420, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0),                            # the rings and the coves round it
+        light("point", [7.98, 4.35, 7.0], MOON, 420, 3.0, 14.0, radius=0.9, shadow=2.0),                                      # the moon
+        light("area", [7.98, 5.0, 7.0], GOLD, 230, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0),                            # the rings and the coves round it
         light("area", [14.0, 1.9, 6.4], GOLD, 60, 1.6, 7.0, look_at=[10.0, 0.7, 6.4], size=2.6),                              # the bar
         light("spot", [4.55, 1.55, 13.8], FILM, 520, 2.6, 13.0, look_at=[4.0, 0.0, 7.2], spot_angle=46, radius=0.05, flicker=True),       # Zaal 1, out through its two round windows
         light("spot", [5.45, 1.55, 13.8], FILM, 520, 0.0, 13.0, look_at=[6.8, 0.0, 7.4], spot_angle=46, radius=0.05, flicker=True),
@@ -57,7 +55,7 @@ def bioscoop(s):
     s["fx"] = [{"kind": "flicker", "pos": [5.0, 1.4, 13.4], "amount": 0.55, "radius": 5.0, "seed": 9}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [9.9, 1.5, 0.3], [7.7, 2.0, 12.0], 58, [0.0, 4.6], [12.8, D]),             # the moon, twice; the booth; the light under Zaal 1
+        shot("a", [9.9, 1.5, 0.3], [7.7, 1.75, 12.0], 56, [0.0, 4.6], [12.8, D]),             # the moon, twice; the booth; the light under Zaal 1
         shot("b", [13.4, 2.6, 12.2], [6.4, 1.2, 0.4], 50, [0.0, 0.0], [W, 6.8]),               # in from the street, its lights behind him
         shot("c", [7.1, 1.6, 9.0], [14.6, 1.4, 6.5], 56, [10.0, 3.2], [W, D], 2),              # the bar and its tower
         shot("d", [9.4, 1.6, 6.4], [3.5, 1.4, 12.6], 52, [0.0, 7.6], [6.0, D], 2),              # Zaal 1 and the coats

@@ -68,8 +68,9 @@ def soft(parent, name, center, size, m, r=0.02, segs=3, rot_x=0.0, profile=0.5):
     return bevel(ob, r, segs, profile)
 
 
-def lathe(parent, name, profile, m, at=(0, 0, 0), segments=32, smooth=True):
-    """A turned piece (candlestick, baluster, vase): profile [(radius, height)] bottom to top."""
+def lathe(parent, name, profile, m, at=(0, 0, 0), segments=32, smooth=True, caps=True):
+    """A turned piece (candlestick, baluster, vase): profile [(radius, height)] bottom to top. Its two ends are closed
+    with a disc each, unless it's a ring ("caps" false)."""
     verts, faces = [], []
     n = len(profile)
     for i in range(segments):
@@ -80,6 +81,8 @@ def lathe(parent, name, profile, m, at=(0, 0, 0), segments=32, smooth=True):
         j = (i + 1) % segments
         for k in range(n - 1):
             faces.append((i * n + k, i * n + k + 1, j * n + k + 1, j * n + k))
+    if not caps:
+        return mesh(name, verts, faces, m, parent, smooth)
     verts.append((at[0], at[1] + profile[0][1], at[2]))
     verts.append((at[0], at[1] + profile[-1][1], at[2]))
     b, t = len(verts) - 2, len(verts) - 1

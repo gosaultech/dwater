@@ -497,13 +497,16 @@ def coats(root, p, w, h, d):
             kit.lathe(root, "peg", [(0.01, 0), (0.008, 0.05), (0.016, 0.07), (0.013, 0.085), (0.001, 0.088)], brass, (0, 0, 0), 12)
             pg = bpy.context.scene.collection.objects[-1]
             pg.rotation_euler, pg.location = (math.radians(68), 0, 0), (x + way * u, -0.02, h + v)
-        V, T = q["pos"] * [way, 1, 1] + [x, h, 0.024], q["tris"][:, ::way]
-        me = bpy.data.meshes.new("coat")
-        me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist())   # (six hundred thousand triangles: no loops over them)
-        me.uv_layers.new(name="UVMap").data.foreach_set("uv", (q["uv"][T.ravel()] * [1, -1] + [0, 1]).astype(np.float32).ravel())
-        me.polygons.foreach_set("use_smooth", np.ones(len(T), bool))
-        me.materials.append(builders.material({"manor": "garment", "image": str(q["picture"]), "value": 0.62, "bevel": 0.0}))
+        me = bpy.data.meshes.get(f"coat_{name}_{way}")       # (one mesh however many hang: six hundred thousand triangles each)
+        if me is None:
+            V, T = q["pos"] * [way, 1, 1], q["tris"][:, ::way]
+            me = bpy.data.meshes.new(f"coat_{name}_{way}")
+            me.from_pydata(np.stack([V[:, 0], -V[:, 2], V[:, 1]], 1).tolist(), [], T.tolist())   # (no loops over them)
+            me.uv_layers.new(name="UVMap").data.foreach_set("uv", (q["uv"][T.ravel()] * [1, -1] + [0, 1]).astype(np.float32).ravel())
+            me.polygons.foreach_set("use_smooth", np.ones(len(T), bool))
+            me.materials.append(builders.material({"manor": "garment", "image": str(q["picture"]), "value": 0.62, "bevel": 0.0}))
         ob = bpy.data.objects.new("coat", me)
+        ob.location = (x, -0.024, h)
         bpy.context.scene.collection.objects.link(ob)
         ob.parent = root
     felt = builders.material({"color": [0.045, 0.034, 0.025], "rough": 0.95, "noise": 0.3, "noise_scale": 40.0, "bevel": 0.0})

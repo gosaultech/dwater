@@ -176,7 +176,7 @@ def tower(root, u0, H, tw, s0, m, r, which):
         q = 2 * math.pi * i / 12
         kit.soft(root, "stijl", (c + rr * math.cos(q), y + 0.85, cz + rr * math.sin(q)), (0.045, 1.72, 0.045), m["bronze"], 0.008, 2)
     for v in (0.55, 1.12):
-        kit.lathe(root, "ring", [(rr + 0.01, 0.0), (rr + 0.035, 0.0), (rr + 0.035, 0.05), (rr + 0.01, 0.05), (rr + 0.01, 0.0)], m["bronze"], (c, y + v, cz), 24)
+        kit.lathe(root, "ring", [(rr + 0.01, 0.0), (rr + 0.035, 0.0), (rr + 0.035, 0.05), (rr + 0.01, 0.05), (rr + 0.01, 0.0)], m["bronze"], (c, y + v, cz), 24, caps=False)
     kit.lathe(root, "koepel", [(rr + 0.22, 0.0), (rr + 0.24, 0.07), (rr + 0.12, 0.13), (rr + 0.06, 0.34), (rr * 0.82, 0.7), (rr * 0.5, 1.0), (rr * 0.22, 1.18), (0.07, 1.3), (0.045, 1.75), (0.0, 1.77)], m["copper"], (c, y + 1.68, cz), 32)
     for i in range(12):
         q = 2 * math.pi * i / 12
@@ -286,7 +286,7 @@ def marquee(root, W, tw, s0, m, r, sh):
     for i in range(nu):
         for j in range(nw):
             u, w = a + 0.35 + (b - a - 0.7) * (i + 0.5) / nu, 0.2 + (out - 0.4) * (j + 0.5) / nw
-            kit.lathe(root, "schoteltje", [(0.17, -0.02), (0.185, 0.0), (0.12, 0.05), (0.03, 0.07)], m["gilt"], (u, y0 - 0.075, w), 20)
+            kit.lathe(root, "schoteltje", [(0.17, -0.02), (0.185, 0.0), (0.12, 0.05), (0.03, 0.07)], m["gilt"], (u, y0 - 0.075, w), 20, caps=False)
             (cups if r.random() > 0.1 else dead).append((u, y0 - 0.09, w))
     bulbs(root, cups, m["bulb"], 0.036).visible_shadow = False
     bulbs(root, dead, m["glassy"], 0.036)

@@ -81,6 +81,16 @@ def turned(root, name, profile, m, at, seg=24, about="x", deg=90):
     return kit.lathe(e, name, profile, m, (0, 0, 0), seg)
 
 
+def hoop(root, name, profile, m, at, seg=40):
+    """A ring turned from a closed profile (r, out), standing, facing +z: a porthole's rim. Nothing fills its middle."""
+    n, V = len(profile), []
+    for i in range(seg):
+        a = 2 * math.pi * i / seg
+        V += [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + y) for r, y in profile]
+    F = [(i * n + j, ((i + 1) % seg) * n + j, ((i + 1) % seg) * n + (j + 1) % n, i * n + (j + 1) % n) for i in range(seg) for j in range(n)]
+    return kit.mesh(name, V, F, m, root, smooth=True)
+
+
 # ── The carpet ───────────────────────────────────────────────────────────────────
 def spline(P, step):
     """Catmull-Rom through the points, a sample every `step` metres."""

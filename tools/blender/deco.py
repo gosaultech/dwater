@@ -37,7 +37,7 @@ def terrazzo(n, out, k):
     g = n.node("ShaderNodeGamma")
     n.put(col, g.inputs[0])
     g.inputs[1].default_value = 1.12
-    col = n.mix(g.outputs[0], (0.62, 0.6, 0.56), 1.0, "MULTIPLY")
+    col = n.mix(g.outputs[0], (0.8, 0.77, 0.72), 1.0, "MULTIPLY")
     dirt = n.mul(n.ss(n.noise(0.9, 9.0, rough=0.64), 0.44, 0.66), 0.7)
     col = n.mix(n.mix(col, (0.5, 0.33, 0.12), brass), (0.05, 0.042, 0.03), dirt)
     crack = n.node("ShaderNodeTexVoronoi", feature="DISTANCE_TO_EDGE")
@@ -80,9 +80,22 @@ def capitonne(n, out, k):
     return n.shader(out, col, n.add(0.34, n.mul(n.noise(7.0, 5.0), 0.16)), n.bump(grain, 0.2, 0.0015), **{"Coat Weight": 0.25, "Coat Roughness": 0.2})
 
 
-for q in (terrazzo, melkglas, capitonne):
+def sterrenhemel(n, out, k):
+    """The ceiling's night: midnight blue, distempered by hand, and stars in silver leaf, thicker toward one side."""
+    col = n.mix((0.0035, 0.011, 0.034), (0.008, 0.026, 0.062), n.ss(n.noise(0.7, 6.0), 0.3, 0.7))
+    v = n.node("ShaderNodeTexVoronoi", feature="F1")
+    v.inputs["Scale"].default_value = 2.7
+    n.nt.links.new(n.P, v.inputs["Vector"])
+    big = n.mul(n.grey(v.outputs["Color"]), 0.034)
+    star = n.mul(n.ss(n.sub(v.outputs["Distance"], big), 0.012, 0.0), n.ss(n.noise(0.35, 3.0), 0.36, 0.55))
+    dirt = n.mul(n.ss(n.noise(1.6, 8.0, rough=0.65), 0.5, 0.7), 0.6)
+    col = n.mix(n.mix(col, (0.66, 0.7, 0.74), star), (0.02, 0.018, 0.014), dirt)
+    return n.shader(out, col, n.sub(0.6, n.mul(star, 0.4)), n.bump(n.noise(9.0, 5.0), 0.1, 0.004), n.mul(star, 0.9))
+
+
+for q in (terrazzo, melkglas, capitonne, sterrenhemel):
     manor_mats.RECIPES[q.__name__] = q
-manor_mats.WEAR["terrazzo"] = manor_mats.WEAR["melkglas"] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
+manor_mats.WEAR["terrazzo"] = manor_mats.WEAR["melkglas"] = manor_mats.WEAR["sterrenhemel"] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
 manor_mats.WEAR["capitonne"] = {"bevel": 0.0, "grime": 0.6, "silt": 0.6}
 
 
@@ -94,8 +107,8 @@ def stuff():
         "gilt": m({"color": [0.66, 0.43, 0.15], "rough": 0.24, "metal": 1.0, "noise": 0.5, "grime": 0.4, "silt": 0.5, "bevel": 0.0}),
         "black": m({"color": [0.009, 0.0095, 0.011], "color2": [0.016, 0.017, 0.019], "rough": 0.1, "noise": 0.5, "grime": 0.4, "silt": 0.7, "bevel": 0.0}),
         "marble": m({"manor": "marble", "color": [0.018, 0.019, 0.02], "vein": [0.42, 0.33, 0.2], "veins": 0.6}),
-        "scales": m({"manor": "faience", "scale": 0.72, "tint": [0.95, 0.8, 0.5]}), "plaster": m({"color": [0.2, 0.155, 0.095], "color2": [0.15, 0.115, 0.07], "rough": 0.62, "noise": 0.5, "grime": 0.6, "streaks": 0.4, "bevel": 0.0}),
-        "night": m({"color": [0.012, 0.028, 0.045], "color2": [0.008, 0.018, 0.032], "rough": 0.45, "noise": 0.6, "grime": 0.4, "bevel": 0.0}),
+        "scales": m({"manor": "faience", "scale": 0.72, "tint": [1.5, 1.2, 0.7]}), "plaster": m({"color": [0.2, 0.155, 0.095], "color2": [0.15, 0.115, 0.07], "rough": 0.62, "noise": 0.5, "grime": 0.6, "streaks": 0.4, "bevel": 0.0}),
+        "night": m({"manor": "sterrenhemel"}),
         "strip": m({"manor": "melkglas", "color": [1.0, 0.58, 0.25], "strength": 2.6}), "milk": m({"manor": "melkglas", "color": [1.0, 0.72, 0.44], "strength": 1.7}), "moon": m({"manor": "melkglas", "color": [0.8, 0.88, 1.0], "strength": 3.0}),
         "leather": m({"manor": "capitonne"}), "glass": combino._glass("deco_glas", (0.88, 0.92, 0.9), 0.06), "silver": m({"color": [0.62, 0.65, 0.68], "rough": 0.16, "metal": 1.0, "noise": 0.3, "bevel": 0.0}),
     }
@@ -208,15 +221,16 @@ def ceiling(spec, c, m, x0, x1, z0, z1, h, top):
     yy = 0.0
     while r > 1.7:                                         # rings, each a step up and in, light on every shelf
         ceil += [(r + 0.05, yy), (r + 0.05, yy + 0.2), (r - 0.34, yy + 0.2)]
-        kit.lathe(None, "ringlicht", [(r + 0.02, 0.0), (r + 0.045, 0.0), (r + 0.045, 0.03), (r + 0.02, 0.03)], m["strip"], (cx, flat + yy + 0.1, cz), 72)
-        kit.lathe(None, "ringbies", [(r - 0.345, -0.012), (r - 0.325, -0.012), (r - 0.325, 0.012), (r - 0.345, 0.012)], m["gilt"], (cx, flat + yy + 0.2, cz), 72)
+        kit.lathe(None, "ringlicht", [(r + 0.02, 0.0), (r + 0.045, 0.0), (r + 0.045, 0.03), (r + 0.02, 0.03), (r + 0.02, 0.0)], m["strip"], (cx, flat + yy + 0.1, cz), 72, caps=False)
+        kit.lathe(None, "ringbies", [(r - 0.345, -0.012), (r - 0.325, -0.012), (r - 0.325, 0.012), (r - 0.345, 0.012), (r - 0.345, -0.012)], m["gilt"], (cx, flat + yy + 0.2, cz), 72, caps=False)
         r, yy = r - 0.36, yy + 0.2
     ceil += [(r, yy), (r, yy + 0.35), (0.0, yy + 0.35)]
-    kit.lathe(None, "ringen", ceil, m["plaster"], (cx, flat, cz), 96)
+    kit.lathe(None, "ringen", ceil, m["plaster"], (cx, flat, cz), 96, caps=False)
+    # (it ends at r = 0: closed at the top, open below)
     # the moon: a dish of milk glass on three rods, a crescent of silver laid over it
     my = flat + yy - 0.55
     kit.lathe(None, "maanlamp", [(0.0, -0.3), (0.5, -0.26), (0.95, -0.13), (1.18, 0.0), (1.2, 0.05), (1.1, 0.07), (0.0, 0.05)], m["moon"], (cx, my, cz), 72)
-    kit.lathe(None, "maanrand", [(1.17, -0.03), (1.25, -0.03), (1.28, 0.03), (1.25, 0.09), (1.17, 0.09)], m["silver"], (cx, my, cz), 72)
+    kit.lathe(None, "maanrand", [(1.17, -0.03), (1.25, -0.03), (1.28, 0.03), (1.25, 0.09), (1.17, 0.09), (1.17, -0.03)], m["silver"], (cx, my, cz), 72, caps=False)
     for i in range(3):
         q = 2 * math.pi * i / 3 + 0.4
         manor.tube([(cx + math.cos(q) * 1.2, my + 0.05, cz + math.sin(q) * 1.2), (cx + math.cos(q) * 0.5, flat + yy + 0.34, cz + math.sin(q) * 0.5)], 0.014, m["silver"], 8, "stang")
@@ -268,7 +282,7 @@ def bar(root, p, w, h, d):
     # the tower
     cx, cz, R, H = p.get("tower_at", 0.0), 0.06, 0.05, 0.118
     prof, levels = coupe(), p.get("levels", 6)
-    fizz = combino._glass("champagne", (0.86, 0.62, 0.26), 0.3)
+    fizz = builders.material({"color": [0.66, 0.42, 0.12], "rough": 0.06, "noise": 0.2, "bevel": 0.0, "grime": 0.0})
     for k in range(levels):
         q = levels - k
         for i in range(q):
@@ -295,7 +309,7 @@ def bar(root, p, w, h, d):
         kit.lathe(root, "knopje", [(0.0, 0.0), (0.014, 0.004), (0.016, 0.016), (0.0, 0.024)], m["gilt"], (a + w / 12, 0.6, zb + 0.43), 12)
     kit.mesh("spiegel", [back(-w / 2, 1.0, 0.02), back(w / 2, 1.0, 0.02), back(w / 2, 2.75, 0.02), back(-w / 2, 2.75, 0.02)], [(0, 1, 2, 3)], builders.material({"color": [0.5, 0.47, 0.42], "rough": 0.05, "metal": 1.0, "bevel": 0.0}), root)
     manor.rings(back, -w / 2 - 0.08, w / 2 + 0.08, 0.96, 2.84, [(0.0, 0.0), (0.0, 0.05), (0.02, 0.07), (0.06, 0.07), (0.08, 0.03)], m["gilt"], "spiegellijst", root, cap=False)
-    cols = [(0.02, 0.06, 0.02), (0.22, 0.09, 0.012), (0.3, 0.3, 0.27), (0.12, 0.012, 0.01), (0.015, 0.03, 0.06), (0.26, 0.16, 0.02)]
+    cols = [(0.05, 0.2, 0.06), (0.62, 0.27, 0.04), (0.8, 0.8, 0.74), (0.42, 0.04, 0.03), (0.05, 0.1, 0.26), (0.72, 0.5, 0.1), (0.04, 0.09, 0.05)]
     for v in (1.3, 1.78, 2.26):
         manor.slab(back, -w / 2 + 0.06, w / 2 - 0.06, v - 0.014, v, 0.03, 0.26, m["glass"], "glasplank", root)
         manor.slab(back, -w / 2 + 0.06, w / 2 - 0.06, v - 0.03, v - 0.016, 0.03, 0.05, m["strip"], "planklicht", root)
@@ -401,27 +415,28 @@ def zaaldeur(root, p, w, h, d):
                 u, v = a + 0.05 + (W2 - 0.1) * i / gu, 0.3 + (h - 0.36) * j / gv
                 fu, fv = (i / k) % 1.0, (j / k) % 1.0
                 puff = math.sin(math.pi * fu) ** 0.6 * math.sin(math.pi * fv) ** 0.6 if 0 < fu < 1 and 0 < fv < 1 else 0.0
-                hole = max(0.0, 1.0 - math.hypot(u - c, v - 1.55) / 0.24)
+                hole = max(0.0, 1.0 - math.hypot(u - c, v - 1.55) / 0.2)
                 V.append((u, v, 0.02 + (0.034 * puff if not hole else 0.0)))
         F = [(j * (gu + 1) + i, j * (gu + 1) + i + 1, (j + 1) * (gu + 1) + i + 1, (j + 1) * (gu + 1) + i) for j in range(gv) for i in range(gu)]
         kit.mesh("capitonne", V, F, m["leather"], root, smooth=True)
-        studs = [(a + 0.05 + (W2 - 0.1) * i / nu, 0.3 + (h - 0.36) * j / nv, 0.028) for i in range(nu + 1) for j in range(nv + 1) if math.hypot(a + 0.05 + (W2 - 0.1) * i / nu - c, 0.3 + (h - 0.36) * j / nv - 1.55) > 0.25]
+        studs = [(a + 0.05 + (W2 - 0.1) * i / nu, 0.3 + (h - 0.36) * j / nv, 0.028) for i in range(nu + 1) for j in range(nv + 1) if math.hypot(a + 0.05 + (W2 - 0.1) * i / nu - c, 0.3 + (h - 0.36) * j / nv - 1.55) > 0.29]
         bulbs(root, studs, m["gilt"], 0.011)
         manor.slab(at, a + 0.03, b - 0.03, 0.05, 0.27, 0.02, 0.028, m["gilt"], "schopplaat", root)
-        premiere.turned(root, "patrijspoort", [(0.155, 0.0), (0.21, 0.0), (0.215, 0.03), (0.2, 0.05), (0.17, 0.052), (0.155, 0.03)], m["gilt"], (c, 1.55, 0.02), 40)
-        premiere.turned(root, "ruitje", [(0.0, 0.02), (0.16, 0.02)], light, (c, 1.55, 0.02), 40)
+        premiere.hoop(root, "patrijspoort", [(0.152, -0.02), (0.262, -0.02), (0.268, 0.02), (0.25, 0.05), (0.19, 0.058), (0.162, 0.045)], m["gilt"], (c, 1.55, 0.02), 56)
+        disc = [(c + 0.16 * math.cos(2 * math.pi * i / 40), 1.55 + 0.16 * math.sin(2 * math.pi * i / 40), 0.042) for i in range(40)]
+        kit.mesh("ruitje", disc, [tuple(range(40))], light, root)
         if p.get("hands") and film:                          # what's pressed against it from the other side
             dark = builders.material({"color": [0.004, 0.005, 0.007], "rough": 0.9, "bevel": 0.0})
-            palm(root, (c - s * 0.045, 1.53, 0.046), 0.115, dark, s * 9.0)
+            palm(root, (c - s * 0.045, 1.53, 0.0435), 0.115, dark, s * 9.0)
             if s > 0:
-                palm(root, (c + 0.07, 1.62, 0.046), 0.1, dark, -24.0)
+                palm(root, (c + 0.07, 1.62, 0.0435), 0.1, dark, -24.0)
         e = s * 0.09
         manor.tube([(e, 1.0, 0.03), (e, 1.02, 0.1), (e, 1.34, 0.1), (e, 1.36, 0.03)], 0.015, m["gilt"], 12, "greep").parent = root
     if film:                                                 # and under them, and between them
         manor.slab(at, -w / 2, w / 2, 0.004, 0.026, -0.02, 0.0, light, "kier", root)
         street.area_light(root, (0, 0.05, 0.05), w - 0.1, 0.05, 26.0 * film, (0.6, 0.78, 1.0), "filmlicht")
         for s in (-1, 1):
-            ob = street.area_light(root, (s * w / 4, 1.55, 0.09), 0.26, 0.26, 40.0 * film, (0.6, 0.78, 1.0), "filmlicht")
+            ob = street.area_light(root, (s * w / 4, 1.55, 0.09), 0.26, 0.26, 14.0 * film, (0.6, 0.78, 1.0), "filmlicht")
     kit.soft(root, "naambak", (0, h + 0.62, 0.1), (w * 0.72, 0.3, 0.16), m["black"], 0.03, 3)
     import city
     t = city.neon_text(root, p.get("text", "ZAAL 1"), (0, h + 0.62, 0.2), 0.21, (1.0, 0.62, 0.26), 5.0, font="DejaVuSerif-Bold.ttf", tube=0.006)
@@ -464,8 +479,8 @@ def garderobe(root, p, w, h, d):
     for s in (-1, 1):
         kit.soft(root, "stijl", (s * (w / 2 - 0.05), 1.75, d / 2 - 0.1), (0.1, 1.45, 0.1), m["bronze"], 0.012, 2)
     kit.soft(root, "bovendorpel", (0, 2.5, d / 2 - 0.1), (w, 0.1, 0.12), m["bronze"], 0.014, 3)
-    n = max(1, int((w - 0.3) / 1.45))                        # the coats, on their pegs along the back
-    row = [[("quilted", "family")[(i + j) % 2], -w / 2 + 0.55 + 0.72 * (2 * i + j), 1 if (i + j) % 2 else -1] for i in range(n) for j in range(2)]
+    n = int((w - 0.5) / 0.33)                                # the coats, shoulder to shoulder on their pegs along the back
+    row = [[("quilted", "family")[i % 2], -w / 2 + 0.4 + 0.33 * i + r.uniform(-0.03, 0.03), r.choice((1, -1))] for i in range(n) if i != n // 2]       # (41 is down on the counter)
     z = -d / 2 - p.get("room", 1.25)
     manor_props.coats(root_at(root, (0, 0, z)), {"row": row}, w, 1.72, 0.2)
     for i in range(int(w / 0.2)):
