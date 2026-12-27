@@ -190,7 +190,9 @@ def thorbeckeplein(s):
         light("spot", [2.6, 7.0, 62.6], TOWER, 1900, 0.0, 20.0, look_at=[0.0, 4.2, 47.0], spot_angle=52, radius=0.08, unseen=True),            # along the hotel's side: every brick has its shadow
         light("spot", [21.6, 7.2, 38.6], TOWER, 4200, 0.0, 20.0, look_at=[24.0, 4.4, 24.0], spot_angle=56, radius=0.08, unseen=True),         # and along Bar Zeven's
         light("spot", [3.4, 6.4, 1.2], TOWER, 3400, 0.0, 18.0, look_at=[0.6, 2.4, 13.0], spot_angle=56, radius=0.08, unseen=True),            # and the club's
+        light("spot", [3.4, 7.0, 40.6], TOWER, 2300, 0.0, 18.0, look_at=[0.0, 4.6, 28.0], spot_angle=54, radius=0.08, unseen=True),            # along number 28 and the coffeeshop
         light("point", [0.72, 0.95, 31.75], FLAME, 85, 1.8, 5.0, radius=0.02, flicker=True), light("point", [-1.3, 1.9, 30.9], FLAME, 60, 0.0, 4.0, radius=0.15, unseen=True),       # number 28: its step, its hall
+        light("spot", [5.4, 7.4, -1.6], TOWER, 5200, 9.0, 24.0, look_at=[4.7, 0.0, 12.0], spot_angle=64, radius=0.12, shadow=4.0, unseen=True),      # down the club's road, from Rembrandtplein: you see where you walk
         light("point", [1.0, 3.3, 14.0], PINK, 260, 2.4, 9.0, radius=0.5, unseen=True),
         light("point", [22.9, 3.2, 22.6], [1.0, 0.3, 0.55], 170, 1.6, 8.0, radius=0.5, unseen=True),
         light("point", [12.2, 1.5, 28.2], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
