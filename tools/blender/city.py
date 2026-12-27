@@ -60,6 +60,9 @@ def rooftop_sign(spec, s):
 
 
 # ── Strings of lights ────────────────────────────────────────────────────────────────
+BULB = [(0.048, 0.013), (0.06, 0.02), (0.075, 0.028), (0.09, 0.03), (0.105, 0.025), (0.114, 0.014), (0.118, 0.001)]   # (down from the wire, how thick)
+
+
 def string_lights(strings):
     """Bulbs on a sagging wire between pairs of points (the trees of a terrace square):
     [[[x, y, z], [x, y, z], sag, spacing], ...]."""
@@ -74,7 +77,9 @@ def string_lights(strings):
         for p, q in zip(pts, pts[1:]):
             wire.rod(p, q, 0.006, 0.006, 4)
         for p in pts[1:-1]:
-            bulbs.rod((p[0], p[1] - 0.02, p[2]), (p[0], p[1] - 0.09, p[2]), 0.028, 0.02, 6)
+            wire.rod((p[0], p[1] + 0.004, p[2]), (p[0], p[1] - 0.05, p[2]), 0.015, 0.017, 10)      # its holder, then the glass
+            for (y0, r0), (y1, r1) in zip(BULB, BULB[1:]):
+                bulbs.rod((p[0], p[1] - y0, p[2]), (p[0], p[1] - y1, p[2]), r0, r1, 12)
     wire.build("light_wire", M({"color": [0.02, 0.02, 0.02], "rough": 0.6}), None)
     bulbs.build("light_bulbs", emit((1.0, 0.72, 0.38), 9.0, "string_bulb"), None)
 

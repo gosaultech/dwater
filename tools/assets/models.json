@@ -73,6 +73,17 @@
   "uid": "1967bfe65c164c589351985e7becc8b8",
   "url": "https://sketchfab.com/3d-models/dutch-bicycle-1967bfe65c164c589351985e7becc8b8"
  },
+ "bistro_chair": {
+  "author": "DELTAHEDRA",
+  "author_url": "https://sketchfab.com/deltahedra",
+  "faces": 17246,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a terrace chair",
+  "title": "Free 3D French Bistro Chair",
+  "uid": "6b0a51cfa9784a60ae82e05db38f9ec0",
+  "url": "https://sketchfab.com/3d-models/free-3d-french-bistro-chair-6b0a51cfa9784a60ae82e05db38f9ec0"
+ },
  "bodybags": {
   "author": "honky",
   "author_url": "https://sketchfab.com/smartinius",
@@ -179,12 +190,12 @@
   "author": "Chris Torres",
   "author_url": "https://sketchfab.com/ctorre",
   "faces": 26909,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "cellar lantern",
   "title": "Vintage Hurricane Lantern",
   "uid": "7ef16d15f5274ca3b2863c58bd5aed3e",
-  "url": "https://sketchfab.com/3d-models/vintage-hurricane-lantern-7ef16d15f5274ca3b2863c58bd5aed3e",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/vintage-hurricane-lantern-7ef16d15f5274ca3b2863c58bd5aed3e"
  },
  "jackets_wall": {
   "author": "Kv3D",
@@ -196,6 +207,17 @@
   "title": "jackets 8k",
   "uid": "05b4af2706c743399a6b60989273768a",
   "url": "https://sketchfab.com/3d-models/jackets-8k-05b4af2706c743399a6b60989273768a"
+ },
+ "life_vest": {
+  "author": "DPMA",
+  "author_url": "https://sketchfab.com/DanTronMcTronDan",
+  "faces": 21164,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a life vest",
+  "title": "Life Vest / Life Jacket",
+  "uid": "8481ac383f5348529d366c99cf86ab8e",
+  "url": "https://sketchfab.com/3d-models/life-vest-life-jacket-8481ac383f5348529d366c99cf86ab8e"
  },
  "light_tower_site": {
   "author": "krambulini",
@@ -217,6 +239,28 @@
   "title": "MOPED 1978 Puch Moped Hero",
   "uid": "b6c212a12d85425bb166f43cd3d70248",
   "url": "https://sketchfab.com/3d-models/moped-1978-puch-moped-hero-b6c212a12d85425bb166f43cd3d70248"
+ },
+ "parasol": {
+  "author": "k3v1nc0",
+  "author_url": "https://sketchfab.com/k3v1nc0",
+  "faces": 20008,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a terrace parasol",
+  "title": "Floating Parasol Sunshade Patio Umbrella",
+  "uid": "280a65bca20b425e96617b0dd78cce21",
+  "url": "https://sketchfab.com/3d-models/floating-parasol-sunshade-patio-umbrella-280a65bca20b425e96617b0dd78cce21"
+ },
+ "patio_heater": {
+  "author": "LavaHeatItalia",
+  "author_url": "https://sketchfab.com/LavaHeatItalia",
+  "faces": 351998,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a terrace heater, still burning",
+  "title": "Patio Heat Lamp",
+  "uid": "cf1907ee6681495a9ef698ec6a0cb1bb",
+  "url": "https://sketchfab.com/3d-models/patio-heat-lamp-cf1907ee6681495a9ef698ec6a0cb1bb"
  },
  "pistol": {
   "author": "eNse7en",
@@ -270,6 +314,17 @@
   "uid": "2ed20e236b9742dab476216f6d98b6a3",
   "url": "https://sketchfab.com/3d-models/remington-870-wingmaster-1978-deluxe-2ed20e236b9742dab476216f6d98b6a3"
  },
+ "statue_scholar": {
+  "author": "City Museum Berlin",
+  "author_url": "https://sketchfab.com/stadtmuseumBLN",
+  "faces": 677549,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "Thorbecke on his square",
+  "title": "Carl Ritter",
+  "uid": "fc7b8f4d6a99492ea5343c057122dab2",
+  "url": "https://sketchfab.com/3d-models/carl-ritter-fc7b8f4d6a99492ea5343c057122dab2"
+ },
  "street_pack": {
   "author": "vmatthew",
   "author_url": "https://sketchfab.com/vmatthew",
@@ -299,6 +354,17 @@
   "title": "Unimog U1350l (WARNO)",
   "uid": "6348951a604144f084ae059dfd227b6b",
   "url": "https://sketchfab.com/3d-models/unimog-u1350l-warno-6348951a604144f084ae059dfd227b6b"
+ },
+ "truck_cargo": {
+  "author": "Renafox",
+  "author_url": "https://sketchfab.com/kryik1023",
+  "faces": 2500000,
+  "licence": "CC BY 4.0",
+  "role": "an army cargo truck",
+  "title": "M35 2½-ton Cargo Truck (Raw Scan)",
+  "uid": "10d8bfecd24c48519d4fd327b905edb0",
+  "url": "https://sketchfab.com/3d-models/m35-212-ton-cargo-truck-raw-scan-10d8bfecd24c48519d4fd327b905edb0",
+  "full": true
  },
  "typewriter": {
   "author": "landout",

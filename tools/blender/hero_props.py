@@ -118,6 +118,37 @@ def finish(m, name):
         col = n.mix(col, (0.62, 0.6, 0.56), n.mul(n.ss(n.noise(2.6, 4.0), 0.4, 0.62), 0.8), "MULTIPLY")      # soaked in patches
         rough = 0.9
         wear.update(silt=0.7, grime=0.8)
+    elif name == "statue_scholar":     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
+        g = n.ss(n.grey(col), 0.05, 0.42)
+        up = n.node("ShaderNodeSeparateXYZ")
+        n.nt.links.new(n.N, up.inputs[0])
+        run = n.ss(n.noise(5.0, 6.0, stretch=(1, 1, 0.16), rough=0.62), 0.42, 0.62)
+        green = n.math("MAXIMUM", n.mul(n.ss(up.outputs["Z"], -0.1, 0.5), 0.95), n.add(0.25, n.mul(run, 0.6)))
+        col = n.mix(n.mix((0.018, 0.013, 0.008), (0.105, 0.07, 0.036), g), n.mix((0.035, 0.07, 0.056), (0.17, 0.29, 0.23), g), green)
+        rough = n.add(0.34, n.mul(green, 0.36))
+        n.put(n.mul(n.sub(1.0, green), 0.85), b.inputs["Metallic"])
+        wear.update(silt=0.0, grime=0.3, streaks=0.3)
+    elif name == "life_vest":          # orange nylon, however the scan's was dyed: its dark straps stay dark
+        sep = n.node("ShaderNodeSeparateColor")
+        n.put(col, sep.inputs[0])
+        dye = n.ss(n.sub(sep.outputs[2], sep.outputs[0]), 0.04, 0.2)
+        weave = n.mul(n.noise(420.0, 2.0), n.noise(7.0, 4.0))
+        col = n.mix(col, n.mix((0.42, 0.075, 0.008), (0.72, 0.16, 0.018), weave), dye)
+        rough = 0.62
+        n.put(0.0, b.inputs["Metallic"])
+        normal = n.bump(weave, 0.3, 0.001, normal)
+    elif name == "patio_heater":
+        rough = n.mul(src("Roughness") or b.inputs["Roughness"].default_value, 0.75)
+        if low.startswith("translucent_glass_gray_"):     # its flame, standing in the glass: white at the foot, orange, then nothing much
+            fl = n.add(n.mul(n.sub(n.z, 0.75), 0.72), n.mul(n.sub(n.noise(14.0, 4.0, stretch=(1, 1, 0.3)), 0.5), 0.5))
+            n.put(n.mix(n.mix((1.0, 0.42, 0.1), (1.0, 0.16, 0.02), n.ss(fl, 0.05, 0.5)), (0.2, 0.01, 0.0), n.ss(fl, 0.45, 0.95)), b.inputs["Emission Color"])
+            n.put(n.mul(n.ss(fl, 1.0, 0.1), 16.0), b.inputs["Emission Strength"])
+            col = (0.02, 0.01, 0.01)
+    elif name == "parasol" and "fabric" in low:      # canvas the colour of old bottles, soaked, darker down its seams
+        col = n.mix(n.mix((0.012, 0.03, 0.02), (0.03, 0.062, 0.04), n.noise(2.6, 5.0)), n.grey(col), 0.06)
+        rough = n.add(0.7, n.mul(n.noise(3.0, 4.0), 0.25))
+        n.put(0.0, b.inputs["Metallic"])
+        n.put(0.2, b.inputs["Specular IOR Level"])
     else:
         if name == "light_tower_site":
             n.put(n.mix(col, (0.66, 0.6, 0.5), 1.0, "MULTIPLY"), b.inputs["Base Color"])
@@ -219,6 +250,71 @@ def save_desk(root, p, w, h, d):
     place(root, "writing_desk")
     place(root, "typewriter", at=(-0.12, top, 0.02), yaw=4)
     place(root, "bankers_lamp", at=(0.56, top, -0.12), yaw=-24)
+
+
+def monument(root, p, w, h, d):
+    """A bronze on its plinth, the name in raised letters: three granite steps, a die with a sunk panel, a cap.
+    w: the die's width; "plinth": how high it stands; "name"."""
+    top = p.get("plinth", 2.3)
+    stone = builders.material({"color": [0.17, 0.155, 0.145], "color2": [0.1, 0.092, 0.088], "rough": 0.34, "noise": 0.9, "noise_scale": 60.0, "grime": 1.0, "streaks": 0.9, "silt": 0.5, "bevel": 0.006})
+    base = builders.material({"color": [0.2, 0.195, 0.18], "rough": 0.7, "noise": 0.7, "grime": 1.1, "streaks": 0.5, "silt": 0.8, "bevel": 0.008})
+    y = 0.0
+    for grow, t in ((1.3, 0.2), (0.86, 0.2), (0.44, 0.24)):
+        kit.soft(root, "step", (0, y + t / 2, 0), (w + grow, t, w + grow), base, 0.018, 3)
+        y += t
+    die = top - y - 0.34
+    kit.soft(root, "die", (0, y + die / 2, 0), (w, die, w), stone, 0.012, 3)
+    for k, (dx, dz, yaw) in enumerate(((0, 1, 0), (1, 0, 90), (0, -1, 180), (-1, 0, 270))):   # a raised frame on each face
+        for u, v, a, b in ((0, die - 0.12, w - 0.2, 0.05), (0, 0.12, w - 0.2, 0.05), (-w / 2 + 0.12, die / 2, 0.05, die - 0.2), (w / 2 - 0.12, die / 2, 0.05, die - 0.2)):
+            size = (a, b, 0.05) if dz else (0.05, b, a)
+            kit.soft(root, "frame", (dx * w / 2 + (u if dz else 0), y + v, dz * w / 2 + (u if dx else 0)), size, stone, 0.012, 3)
+    for grow, t, up in ((0.1, 0.08, 0.0), (0.26, 0.1, 0.08), (0.16, 0.16, 0.18)):
+        kit.soft(root, "cap", (0, top - 0.34 + up + t / 2, 0), (w + grow, t, w + grow), stone, 0.026, 4)
+    import street
+    bronze = builders.material({"color": [0.16, 0.13, 0.07], "rough": 0.4, "metal": 0.9, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
+    street.text(root, p.get("name", ""), (0, y + die * 0.62, w / 2 + 0.002), p.get("letters", 0.19), bronze, "DejaVuSerif-Bold.ttf", 0.014)
+    place(root, p.get("figure", "statue_scholar"), at=(0, top, 0), yaw=-90, scale=p.get("scale", 1.0))
+
+
+def bistro(root, p, w, h, d):
+    """A terrace table as they left it: a marble top on a cast foot, its glasses, a candle in a jar ("lit"),
+    "chairs" round it, some of them "over"."""
+    r = random.Random("%s bistro" % p["pos"])
+    iron = builders.material({"color": [0.016, 0.018, 0.017], "rough": 0.42, "metal": 0.6, "noise": 0.4, "grime": 0.8, "silt": 0.7, "bevel": 0.0})
+    marble = builders.material({"color": [0.5, 0.49, 0.46], "color2": [0.3, 0.3, 0.3], "rough": 0.16, "noise": 0.5, "grime": 0.7, "bevel": 0.0})
+    brass = builders.material({"color": [0.4, 0.27, 0.1], "rough": 0.3, "metal": 1.0, "noise": 0.3, "bevel": 0.0})
+    import combino
+    glass = combino._glass("beer_glass", (0.97, 0.98, 0.98), 0.0)
+    R, top = w / 2, 0.74
+    if not p.get("down"):
+        kit.lathe(root, "foot", [(0.0, 0.0), (0.2, 0.0), (0.215, 0.012), (0.2, 0.03), (0.09, 0.05), (0.045, 0.09), (0.032, 0.16), (0.045, 0.2), (0.03, 0.25), (0.027, 0.55), (0.04, 0.6), (0.03, 0.66), (0.11, 0.71), (0.0, 0.712)], iron, (0, 0, 0), 40)
+        kit.lathe(root, "top", [(0.0, top - 0.028), (R - 0.006, top - 0.028), (R - 0.002, top - 0.004), (R - 0.008, top), (0.0, top)], marble, (0, 0, 0), 72)
+        kit.lathe(root, "rim", [(R - 0.003, top - 0.03), (R + 0.004, top - 0.028), (R + 0.004, top - 0.004), (R - 0.003, top - 0.002)], brass, (0, 0, 0), 72)
+        for i in range(p.get("glasses", 2)):
+            a, q = r.uniform(0, 2 * math.pi), R * r.uniform(0.35, 0.7)
+            x, z, tall = q * math.cos(a), q * math.sin(a), r.uniform(0.11, 0.17)
+            kit.lathe(root, "glass", [(0.027, 0.0), (0.036, tall), (0.034, tall), (0.025, 0.008), (0.0, 0.008)], glass, (x, top, z), 24)
+            fill = tall * r.uniform(0.15, 0.6)
+            kit.lathe(root, "beer", [(0.0, 0.009), (0.0245, 0.009), (0.0245 + 0.008 * fill / tall, fill), (0.0, fill)], builders.material({"color": [0.35, 0.16, 0.02], "rough": 0.06, "bevel": 0.0}), (x, top, z), 24)
+        x, z = R * 0.2, -R * 0.12
+        kit.lathe(root, "jar", [(0.036, 0.0), (0.04, 0.02), (0.04, 0.085), (0.037, 0.085), (0.035, 0.01), (0.0, 0.01)], glass, (x, top, z), 24)
+        kit.lathe(root, "candle", [(0.0, 0.01), (0.03, 0.01), (0.03, 0.045), (0.0, 0.043)], builders.material({"color": [0.55, 0.48, 0.36], "rough": 0.5, "bevel": 0.0}), (x, top, z), 20)
+        if p.get("lit"):
+            kit.lathe(root, "flame", [(0.0, 0.045), (0.006, 0.055), (0.004, 0.07), (0.0, 0.085)], builders.material({"manor": "flame"}) if "flame" in manor_mats.RECIPES else builders.emissive("table_flame", (1.0, 0.45, 0.12), 60.0), (x, top, z), 10).visible_shadow = False
+            ld = bpy.data.lights.new("table_candle", "POINT")
+            ld.energy, ld.color, ld.shadow_soft_size = 1.4, (1.0, 0.5, 0.18), 0.012
+            ob = bpy.data.objects.new("table_candle", ld)
+            bpy.context.scene.collection.objects.link(ob)
+            ob.parent, ob.location = root, builders.g2b((x, top + 0.075, z))
+    n, over = p.get("chairs", 3), set(p.get("over", ()))
+    for i in range(n):
+        a = 2 * math.pi * (i + r.uniform(-0.12, 0.12)) / n + math.radians(p.get("turn", 0))
+        q = R + r.uniform(0.2, 0.34)
+        x, z, face = q * math.cos(a), q * math.sin(a), math.degrees(-a) + 180 + r.gauss(0, 14)
+        if i in over:
+            place(root, "bistro_chair", at=(x * 1.35, 0.2, z * 1.35), yaw=r.uniform(0, 360), roll=r.choice((-1, 1)) * r.uniform(86, 94), pitch=r.uniform(-8, 8))
+        else:
+            place(root, "bistro_chair", at=(x, 0.0, z), yaw=face)
 
 
 def pieces(name, words=None):
@@ -361,5 +457,5 @@ def castpaint(n, out, k):
 import manor_mats  # noqa: E402
 manor_mats.RECIPES["castpaint"] = castpaint
 manor_mats.WEAR["castpaint"] = {"bevel": 0.0, "silt": 0.06, "grime": 0.9, "streaks": 0.3, "rust": 0.0, "crust": 0.22}
-PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower}
+PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower, "monument": monument, "bistro": bistro}
 kit.PROPS.update(PROPS)

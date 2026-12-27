@@ -13,6 +13,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve()
 sys.path[:0] = [str(HERE.parent), str(HERE.parents[1] / "pipeline"), str(HERE.parents[1] / "assets")]
 import builders  # noqa: E402
+import canalboat  # noqa: E402, F401  (its props)
 import kit  # noqa: E402
 import manor  # noqa: E402
 
@@ -28,6 +29,15 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "flotsam": ([{"type": "flotsam", "pos": [0, 0.004, 0], "size": [4.0, 0, 2.6], "seed": 16}], (0, 0, 0), 4.2, 60, 1.7),
     "elm": ([{"type": "elm", "pos": [0, 0, 0], "size": [0.55, 13.0, 0.55], "seed": 23, "depth": 4}], (0, 3.0, 0), 11.0, 60, 1.6),
     "tower": ([{"type": "light_tower", "pos": [0, 0, 0], "yaw": 0, "size": [1.6, 7.4, 1.2], "color": [0.1, 0.105, 0.06]}], (0, 1.4, 0), 8.0, 38, 1.7),
+    "boat": ([{"type": "glass_boat", "pos": [0, -0.04, 0], "yaw": 0, "roll": 4, "size": [16.0, 2.6, 3.9], "broken": [5, 6]}], (0.6, 1.0, 0), 15.0, 52, 1.9),
+    "boat_bow": ([{"type": "glass_boat", "pos": [0, -0.04, 0], "yaw": 0, "size": [16.0, 2.6, 3.9]}], (4.2, 1.2, 0.6), 7.0, 30, 1.7),
+    "statue": ([{"type": "hero", "name": "statue_scholar", "pos": [0, 0, 0], "yaw": -90}], (0, 1.75, 0), 7.4, 60, 1.6),
+    "terrace": ([{"type": "hero", "name": "bistro_chair", "pos": [-0.7, 0, 0.2], "yaw": 30}, {"type": "hero", "name": "patio_heater", "pos": [0.5, 0, -0.5], "yaw": 0}, {"type": "hero", "name": "life_vest", "pos": [-0.1, 0, 0.7], "yaw": 40},
+                 {"type": "hero", "name": "bistro_chair", "pos": [0.9, 0, 0.4], "yaw": 200}], (0, 1.1, 0), 5.6, 60, 1.4),
+    "monument": ([{"type": "monument", "pos": [0, 0, 0], "name": "THORBECKE", "size": [1.25, 5.3, 1.25]}, {"type": "mooring", "pos": [0.7, 1.9, 0.0], "to": [5.0, 1.0, -2.0], "round": 1.25, "post": [-0.7, 0.0]},
+                  {"type": "hero", "name": "life_vest", "pos": [0.8, 0.64, 0.75], "yaw": 60, "size": [0.5, 0.6, 0.3]}], (0, 2.7, 0), 11.0, 66, 1.6),
+    "bistro": ([{"type": "bistro", "pos": [0, 0, 0], "size": [0.7, 0.75, 0.7], "lit": True, "over": [1]}, {"type": "bistro", "pos": [1.6, 0, -0.8], "size": [0.7, 0.75, 0.7], "chairs": 2}], (0.4, 0.55, 0), 4.2, 60, 1.35),
+    "parasol": ([{"type": "hero", "name": "parasol", "pos": [0, 0, 0], "yaw": 0}], (0, 1.2, 0), 8.0, 50, 1.7),
     "barge": ([{"type": "hero", "name": "barge", "pos": [0, -1.0, 0], "yaw": 0}], (0, 1.4, 0), 27.0, 38, 4.0),
 }
 

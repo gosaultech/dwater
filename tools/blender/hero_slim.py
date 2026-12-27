@@ -23,7 +23,7 @@ import sketchfab  # noqa: E402
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # name: the model, its real length (m), how many triangles to keep, a half turn if its nose came out at -x,
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
-# "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material
+# "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
 # whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
 # maker's name, both as fractions (left, top, right, bottom)
 THINGS = {
@@ -41,6 +41,11 @@ THINGS = {
     "rowboat": dict(key="rowboat", length=3.3, keep=20000, px=2048),
     "wine_cask": dict(key="wine_cask", length=0.62, keep=20000, pca=False, px=1024, drop="tile", patch=("basecolor", (0.012, 0.225, 0.29, 0.5), (0.31, 0.225, 0.59, 0.5))),
     "hurricane_lamp": dict(key="hurricane_lamp", length=0.2, keep=30000, pca=False, px=1024),
+    "statue_scholar": dict(key="statue_scholar", length=1.25, keep=160000, pca=False),
+    "bistro_chair": dict(key="bistro_chair", length=0.475, keep=17000, pca=False, px=1024),
+    "patio_heater": dict(key="patio_heater", length=0.483, keep=60000, pca=False, px=1024, drop=("italia_logo", "architecture_logo")),
+    "life_vest": dict(key="life_vest", length=0.454, keep=21000, pca=False, px=1024, patch=("basecolor", (0.115, 0.21, 0.23, 0.25), (0.125, 0.145, 0.24, 0.205))),
+    "parasol": dict(key="parasol", length=None, keep=20000, pca=False, px=1024),
     "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=32000, pca=False, px=1024),
 }
 
