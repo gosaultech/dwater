@@ -1,428 +1,638 @@
 {
-  "_file": "damned_waters/game/data/rooms/kelder.json \u2014 RoomSpec (turned to face the canal: its water gate south) for the flooded cellar. Emerging enemy, water gate ends the demo.",
-  "id": "kelder",
-  "display_name": "Flooded Cellar",
-  "bounds": {
+ "_file": "damned_waters/game/data/rooms/kelder.json — RoomSpec (turned to face the canal: its water gate south) for the flooded cellar. Emerging enemy, water gate ends the demo.",
+ "id": "kelder",
+ "display_name": "Flooded Cellar",
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
+  ],
+  "max": [
+   4.4,
+   8.2
+  ]
+ },
+ "height": 2.5,
+ "storey": -1,
+ "origin": [
+  -4.3,
+  2.3
+ ],
+ "materials": {
+  "floor": "stone_floor",
+  "wall": {
+   "ph": "brick_wall_003",
+   "tint": [
+    0.32,
+    0.31,
+    0.29
+   ],
+   "rough": 0.6
+  },
+  "wainscot": "",
+  "wainscot_height": 0.0,
+  "ceiling": {
+   "ph": "brick_wall_003",
+   "tint": [
+    0.25,
+    0.24,
+    0.23
+   ]
+  }
+ },
+ "water": {
+  "y": 0.28
+ },
+ "footsteps": "water",
+ "ambience": "amb_cellar",
+ "move_scale": 0.75,
+ "world": {
+  "color": [
+   0.012,
+   0.016,
+   0.02
+  ],
+  "strength": 0.8
+ },
+ "walls": {
+  "south": {
+   "openings": [
+    {
+     "kind": "door",
+     "style": "grate",
+     "center": 2.2,
+     "width": 1.6,
+     "height": 1.9,
+     "hinge": "left"
+    }
+   ]
+  },
+  "north": {
+   "openings": [
+    {
+     "kind": "door",
+     "center": 2.2,
+     "width": 0.9,
+     "height": 2.05,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "brick_pier",
+   "pos": [
+    1.4,
+    0.0,
+    4.1
+   ],
+   "size": [
+    0.42,
+    2.08,
+    0.42
+   ],
+   "water": 0.28,
+   "by": "house"
+  },
+  {
+   "type": "brick_pier",
+   "pos": [
+    3.0,
+    0.0,
+    4.1
+   ],
+   "size": [
+    0.42,
+    2.08,
+    0.42
+   ],
+   "water": 0.28,
+   "by": "house"
+  },
+  {
+   "type": "wine_bins",
+   "pos": [
+    4.13,
+    0.0,
+    2.55
+   ],
+   "yaw": -90,
+   "size": [
+    2.35,
+    1.86,
+    0.52
+   ],
+   "bays": 3,
+   "tiers": 2,
+   "full": 0.8,
+   "water": 0.28,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "wine_bins",
+   "pos": [
+    0.24,
+    0.0,
+    2.75
+   ],
+   "yaw": 90,
+   "size": [
+    1.6,
+    1.86,
+    0.46
+   ],
+   "bays": 2,
+   "tiers": 2,
+   "full": 0.42,
+   "water": 0.28,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:wine_barrel_01",
+   "pos": [
+    0.4,
+    0.0,
+    5.6
+   ],
+   "yaw": 141,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "by": "house"
+  },
+  {
+   "type": "still",
+   "pos": [
+    0.5,
+    0.0,
+    4.72
+   ],
+   "yaw": 90,
+   "size": [
+    0.75,
+    0.94,
+    0.95
+   ],
+   "scale": 1.2,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:wine_barrel_01",
+   "pos": [
+    3.95,
+    0.0,
+    5.3
+   ],
+   "yaw": 235,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.6,
+    0.9,
+    0.6
+   ],
+   "by": "house"
+  },
+  {
+   "type": "still",
+   "pos": [
+    3.92,
+    0.0,
+    6.15
+   ],
+   "yaw": -90,
+   "size": [
+    0.75,
+    0.94,
+    0.95
+   ],
+   "scale": 1.2,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:wooden_crate_01",
+   "pos": [
+    3.8,
+    0.0,
+    0.62
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.7,
+    0.6,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:wooden_crate_01",
+   "pos": [
+    3.86,
+    0.6,
+    0.58
+   ],
+   "yaw": -160,
+   "scale": 0.85,
+   "weather": {},
+   "size": [
+    0.5,
+    0.45,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:wooden_crate_02",
+   "pos": [
+    0.45,
+    0.02,
+    7.55
+   ],
+   "yaw": 24,
+   "scale": 0.8,
+   "weather": {},
+   "pitch": 9,
+   "roll": -6,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "lantern",
+   "pos": [
+    0.72,
+    2.08,
+    1.367
+   ],
+   "size": [
+    0.2,
+    0.6,
+    0.2
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "drop": 0.14,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    3.3,
+    0.28400000000000003,
+    7.3
+   ],
+   "size": [
+    1.6,
+    0.02,
+    1.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 60,
+   "planks": 2,
+   "seed": 11,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    0.9,
+    0.28400000000000003,
+    6.7
+   ],
+   "size": [
+    1.1,
+    0.02,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 50,
+   "planks": 1,
+   "seed": 12,
+   "by": "house"
+  },
+  {
+   "type": "bar_shadow",
+   "pos": [
+    2.2,
+    0.0,
+    8.33
+   ],
+   "size": [
+    1.6,
+    1.9,
+    0.05
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    2.95,
+    2.32,
+    15.4
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 6500,
+   "godot_energy": 26,
+   "range": 14.0,
+   "look_at": [
+    1.75,
+    0.12,
+    3.6
+   ],
+   "spot_angle": 22,
+   "radius": 0.06,
+   "stand_in": [
+    2.2,
+    1.6,
+    8.6
+   ],
+   "shadow": 5.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    0.72,
+    1.76,
+    1.367
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "blender_power": 34,
+   "godot_energy": 1.6,
+   "range": 6.0,
+   "radius": 0.018,
+   "flicker": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    2.2,
+    2.1,
+    7.4
+   ],
+   "color": [
+    0.55,
+    0.7,
+    0.86
+   ],
+   "blender_power": 16,
+   "godot_energy": 0.7,
+   "range": 6.0,
+   "look_at": [
+    2.2,
+    0.2,
+    3.0
+   ],
+   "size": 1.6,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    2.2,
+    2.2,
+    0.6
+   ],
+   "color": [
+    0.8,
+    0.72,
+    0.6
+   ],
+   "blender_power": 7,
+   "godot_energy": 0.3,
+   "range": 5.0,
+   "look_at": [
+    2.2,
+    0.3,
+    4.5
+   ],
+   "size": 1.4,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    2.35,
+    1.78,
+    0.28
+   ],
+   "look_at": [
+    2.3,
+    0.72,
+    6.6
+   ],
+   "fov": 58,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     0.0,
+     4.0
     ],
     "max": [
-      4.4,
-      8.2
+     4.4,
+     8.2
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 2.5,
-  "storey": -1,
-  "origin": [
-    -4.3,
-    2.3
-  ],
-  "materials": {
-    "floor": "stone_floor",
-    "wall": {
-      "ph": "brick_wall_003",
-      "tint": [
-        0.32,
-        0.31,
-        0.29
-      ],
-      "rough": 0.6
-    },
-    "wainscot": "",
-    "wainscot_height": 0.0,
-    "ceiling": {
-      "ph": "brick_wall_003",
-      "tint": [
-        0.25,
-        0.24,
-        0.23
-      ]
-    }
-  },
-  "ceiling_beams": {
-    "axis": "x",
-    "spacing": 1.4
-  },
-  "water": {
-    "y": 0.28
-  },
-  "footsteps": "water",
-  "ambience": "amb_cellar",
-  "move_scale": 0.75,
-  "world": {
-    "color": [
-      0.01,
-      0.02,
-      0.02
+  {
+   "id": "b",
+   "pos": [
+    3.7,
+    0.95,
+    7.8
+   ],
+   "look_at": [
+    1.45,
+    1.02,
+    0.8
+   ],
+   "fov": 54,
+   "zone": {
+    "min": [
+     0.0,
+     0.0
     ],
-    "strength": 0.8
-  },
-  "walls": {
-    "south": {
-      "openings": [
-        {
-          "kind": "door",
-          "style": "grate",
-          "center": 2.2,
-          "width": 1.6,
-          "height": 1.9,
-          "hinge": "left"
-        }
-      ]
-    },
-    "north": {
-      "openings": [
-        {
-          "kind": "door",
-          "center": 2.2,
-          "width": 0.9,
-          "height": 2.1,
-          "hinge": "left"
-        }
-      ]
-    }
-  },
-  "props": [
-    {
-      "type": "pillar",
-      "pos": [
-        3.0,
-        0.0,
-        4.0
-      ],
-      "size": [
-        0.45,
-        2.5,
-        0.45
-      ]
-    },
-    {
-      "type": "pillar",
-      "pos": [
-        1.4,
-        0.0,
-        4.0
-      ],
-      "size": [
-        0.45,
-        2.5,
-        0.45
-      ]
-    },
-    {
-      "type": "wine_rack",
-      "pos": [
-        4.1,
-        0.0,
-        2.7
-      ],
-      "yaw": -90,
-      "size": [
-        2.0,
-        1.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:wine_barrel_01",
-      "pos": [
-        0.4,
-        0.0,
-        5.6
-      ],
-      "yaw": 141,
-      "scale": 0.9,
-      "size": [
-        0.6,
-        0.9,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:wine_barrel_01",
-      "pos": [
-        0.45,
-        0.0,
-        4.85
-      ],
-      "yaw": 188,
-      "scale": 0.9,
-      "size": [
-        0.6,
-        0.9,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:wine_barrel_01",
-      "pos": [
-        3.95,
-        0.0,
-        5.3
-      ],
-      "yaw": 235,
-      "scale": 0.9,
-      "size": [
-        0.6,
-        0.9,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_crate_01",
-      "pos": [
-        3.8,
-        0.0,
-        0.8
-      ],
-      "yaw": 0,
-      "scale": 0.8,
-      "size": [
-        0.7,
-        0.6,
-        0.7
-      ],
-      "collide": true
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_crate_01",
-      "pos": [
-        3.85,
-        0.6,
-        0.75
-      ],
-      "yaw": -160,
-      "scale": 0.8,
-      "size": [
-        0.5,
-        0.45,
-        0.5
-      ],
-      "collide": false
-    },
-    {
-      "type": "pendant_lamp",
-      "pos": [
-        1.8,
-        2.1,
-        1.8
-      ],
-      "collide": false
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        2.2,
-        1.1,
-        9.6
-      ],
-      "look_at": [
-        2.2,
-        0.4,
-        4.7
-      ],
-      "size": 1.6,
-      "color": [
-        0.3,
-        0.9,
-        0.72
-      ],
-      "blender_power": 140,
-      "godot_energy": 0.9,
-      "range": 9.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        1.8,
-        2.03,
-        1.8
-      ],
-      "color": [
-        1.0,
-        0.62,
-        0.3
-      ],
-      "blender_power": 35,
-      "radius": 0.03,
-      "godot_energy": 0.8,
-      "range": 5.0,
-      "flicker": true
-    }
-  ],
-  "shots": [
-    {
-      "id": "a",
-      "pos": [
-        2.1,
-        2.2,
-        0.2
-      ],
-      "look_at": [
-        2.5,
-        0.2,
-        6.6
-      ],
-      "fov": 62,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          4.4,
-          4.6
-        ]
-      }
-    },
-    {
-      "id": "b",
-      "pos": [
-        3.85,
-        1.0,
-        7.75
-      ],
-      "look_at": [
-        1.4,
-        1.0,
-        0.6
-      ],
-      "fov": 56,
-      "zone": {
-        "min": [
-          0.0,
-          4.3
-        ],
-        "max": [
-          4.4,
-          8.2
-        ]
-      }
-    }
-  ],
-  "spawns": {
-    "from_souterrain": {
-      "pos": [
-        2.2,
-        0.0,
-        0.75
-      ],
-      "yaw": 180
-    },
-    "from_waterpoort": {
-      "pos": [
-        2.2,
-        0.0,
-        7.4
-      ],
-      "yaw": 0
-    }
-  },
-  "interactables": [
-    {
-      "id": "door_souterrain",
-      "kind": "door",
-      "pos": [
-        2.2,
-        1.0,
-        0.15
-      ],
-      "radius": 0.9,
-      "target_room": "souterrain",
-      "target_spawn": "from_kelder"
-    },
-    {
-      "id": "wine",
-      "kind": "examine",
-      "pos": [
-        3.8,
-        1.2,
-        2.7
-      ],
-      "radius": 0.9,
-      "text": "Empty bottles. Someone drank the good ones first."
-    },
-    {
-      "id": "ammo_kelder",
-      "kind": "pickup",
-      "item": "handgun_ammo",
-      "count": 15,
-      "pos": [
-        1.6,
-        0.3,
-        2.0
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "shells_kelder",
-      "kind": "pickup",
-      "item": "shotgun_shells",
-      "count": 4,
-      "pos": [
-        0.4,
-        0.92,
-        5.6
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "water_gate",
-      "kind": "door",
-      "pos": [
-        2.2,
-        1.0,
-        8.05
-      ],
-      "radius": 1.1,
-      "target_room": "waterpoort",
-      "target_spawn": "from_kelder"
-    }
-  ],
-  "enemies": [
-    {
-      "id": "kelder_drowned",
-      "kind": "verdronkene",
-      "pos": [
-        2.4,
-        0.0,
-        5.9
-      ],
-      "yaw": 0,
-      "emerge": true
-    },
-    {
-      "id": "kelder_drowned_2",
-      "kind": "verdronkene",
-      "pos": [
-        3.1,
-        0.0,
-        2.2
-      ],
-      "yaw": -90,
-      "emerge": true
-    },
-    {
-      "id": "grachtenvorst",
-      "kind": "grachtenvorst",
-      "pos": [
-        2.2,
-        0.0,
-        7.0
-      ],
-      "yaw": 0,
-      "requires_flag": "boss_awake"
-    }
-  ],
-  "render": {
-    "exposure": 0.7
+    "max": [
+     4.4,
+     4.4
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   }
+ ],
+ "spawns": {
+  "from_souterrain": {
+   "pos": [
+    2.2,
+    0.0,
+    0.75
+   ],
+   "yaw": 180
+  },
+  "from_waterpoort": {
+   "pos": [
+    2.2,
+    0.0,
+    7.4
+   ],
+   "yaw": 0
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_souterrain",
+   "kind": "door",
+   "pos": [
+    2.2,
+    1.0,
+    0.15
+   ],
+   "radius": 0.9,
+   "target_room": "souterrain",
+   "target_spawn": "from_kelder"
+  },
+  {
+   "id": "wine",
+   "kind": "examine",
+   "pos": [
+    3.8,
+    1.2,
+    2.7
+   ],
+   "radius": 0.9,
+   "text": "Empty bottles. Someone drank the good ones first."
+  },
+  {
+   "id": "ammo_kelder",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 15,
+   "pos": [
+    1.6,
+    0.3,
+    2.0
+   ],
+   "radius": 0.9
+  },
+  {
+   "id": "shells_kelder",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 4,
+   "pos": [
+    0.4,
+    0.92,
+    5.6
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "water_gate",
+   "kind": "door",
+   "pos": [
+    2.2,
+    1.0,
+    8.05
+   ],
+   "radius": 1.1,
+   "target_room": "waterpoort",
+   "target_spawn": "from_kelder"
+  }
+ ],
+ "enemies": [
+  {
+   "id": "kelder_drowned",
+   "kind": "verdronkene",
+   "pos": [
+    2.4,
+    0.0,
+    5.9
+   ],
+   "yaw": 0,
+   "emerge": true
+  },
+  {
+   "id": "kelder_drowned_2",
+   "kind": "verdronkene",
+   "pos": [
+    3.1,
+    0.0,
+    2.2
+   ],
+   "yaw": -90,
+   "emerge": true
+  },
+  {
+   "id": "grachtenvorst",
+   "kind": "grachtenvorst",
+   "pos": [
+    2.2,
+    0.0,
+    7.0
+   ],
+   "yaw": 0,
+   "requires_flag": "boss_awake"
+  }
+ ],
+ "render": {
+  "exposure": 1.75,
+  "air": 0.0065,
+  "bloom": {
+   "threshold": 1.2,
+   "strength": 0.3,
+   "size": 0.55
+  }
+ },
+ "style": "cellar",
+ "flood": 2.0,
+ "lighting": "physical",
+ "manor": {
+  "water": 0.28
+ },
+ "cellar": {
+  "water": 0.28,
+  "vaults": {
+   "count": 6,
+   "rise": 0.2
+  },
+  "wall": {
+   "lime": 0.72
+  }
+ }
 }

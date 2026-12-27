@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/kelder/b_color.png"
+source_file="res://assets/rooms/souterrain/b_color.jpg"
 
 [params]
 
