@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont
 REPO = Path(__file__).resolve().parents[2]
 ART = REPO / "pipeline_out" / "assets" / "dutch"
 ROOMS = Path(os.environ.get("DW_ROOMS") or REPO / "game" / "data" / "rooms")
-SAMPLES = ["HELP|4 PERS.", "3 KINDEREN|HIER", "WATER?"] + [f"EVACUATIE|{a}|{to}" for a in "^<>" for to in ("CENTRAAL", "DAM", "NOORD")]      # (the last: the army's signs)
+SAMPLES = ["HELP|4 PERS.", "3 KINDEREN|HIER", "WATER?"] + [f"EVACUATIE|{a}|{to}" for a in "^<>" for to in ("CENTRAAL", "DAM", "NOORD")]
 
 
 def path_of(text: str) -> Path:
@@ -57,9 +57,13 @@ def paint(text: str) -> Image.Image:
 def asked() -> set[str]:
     out = set(SAMPLES)
     for f in sorted(ROOMS.glob("*.json")):
-        for h in json.loads(f.read_text(encoding="utf-8")).get("outdoor", {}).get("facades", []):
+        room = json.loads(f.read_text(encoding="utf-8"))
+        for h in room.get("outdoor", {}).get("facades", []):
             if isinstance(h.get("fine"), dict):
                 out |= {s["text"] for s in h["fine"].get("sheets", ())}
+        for p in room.get("props", []):              # the army's signs, both faces (hero_props.evac_board)
+            if p["type"] == "evac_board":
+                out |= {f"EVACUATIE|{a}|{p.get('to', 'CENTRAAL')}" for a in {"up": "^", "left": "<>", "right": "<>"}[p.get("arrow", "up")]}
     return out
 
 
