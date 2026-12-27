@@ -53,6 +53,18 @@ class Scissors(unittest.TestCase):
         x, y = np.array([0.5, 1.5, 1.5, -0.1]), np.array([1.5, 0.5, 1.5, 0.5])
         self.assertEqual(coats.inside(ell, x, y).tolist(), [True, True, False, False])
 
+    def test_a_saw_toothed_edge_is_hemmed(self):
+        P, T = sheet(0, 0, 0.4, 0.4, 0.1)
+        m = P[T].mean(1)
+        T = T[m[:, 0] < 0.3 + 0.02 * (np.floor(m[:, 1] / 0.02) % 2)]                      # (its right edge in teeth)
+        row = lambda T, y: T[np.abs(P[T].mean(1)[:, 1] - y) < 0.01]
+        rough = lambda Q, T: np.ptp([Q[row(T, y)][:, :, 0].max() for y in np.arange(0.11, 0.3, 0.02)])
+        Q, S = coats.hem(P, T, T)
+        self.assertLess(rough(Q, S), 0.35 * rough(P, T))
+        self.assertGreater(coats.areas(Q, S).sum(), 0.8 * coats.areas(P, T).sum())
+        inner = (P[:, 0] < 0.17) & (P[:, 0] > 0.13) & (np.abs(P[:, 1] - 0.2) < 0.05)
+        self.assertLess(np.abs(Q - P)[inner].max(), 0.004)                                 # (the cloth away from it stays put)
+
     def test_only_the_coat_is_cut_out(self):
         coat, wall = sheet(-0.2, -1, 0.2, 0, 0.2), sheet(-1, -1.5, 1, 0.5, 0.0, 0.05)
         crumb, guess = sheet(0.24, -0.1, 0.28, -0.06, 0.1), (np.array([(-0.2, -1, 0.2), (0.2, -1, 0.2), (0.0, -1.3, 0.1)]), np.array([(0, 2, 1)]))

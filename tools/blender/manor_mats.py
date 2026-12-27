@@ -14,7 +14,7 @@
 #   {"manor": "marble", "color": ..., "vein": ...}            a polished stone, veined
 #   {"manor": "delft"}                                        tiles 13 cm square, drawn by tools/art/dutch.py
 #   {"manor": "garment", "image": "jackets_wall"}             a scanned coat's own cloth (tools/art/coats.py)
-#   {"manor": "picture", "image": "breach"}                   an oil painting (UVs 0..1): ours, or a photo's id
+#   {"manor": "picture", "image": "dike_breach"}              an oil painting (UVs 0..1): ours, or a photo's id
 #   {"manor": "film"}                                         standing water, a few millimetres deep
 #   {"manor": "pane"}, {"manor": "letter"}                    old window glass in the rain; a written sheet
 #   {"manor": "shade", "color": ..., "strength": s}           a pleated lampshade, lit from inside
@@ -406,9 +406,13 @@ def garment(n, out, k):
     return n.shader(out, col, rough, n.bump(h, 0.12, 0.002), **{"Specular IOR Level": 0.35, "Sheen Weight": 0.12, "Sheen Roughness": 0.5})
 
 
+def picture_file(image):
+    own = ART / f"{image}.png"        # (painted here, or a real one out of copyright: tools/assets/photos.json)
+    return own if own.exists() else PHOTOS / f"{image}.jpg"
+
+
 def picture(n, out, k):
-    own = ART / f"{k['image']}.png"        # (painted here, or a real one out of copyright: tools/assets/photos.json)
-    col = n.image(own if own.exists() else PHOTOS / f"{k['image']}.jpg", n.uv(), ext="EXTEND")
+    col = n.image(picture_file(k["image"]), n.uv(), ext="EXTEND")
     h = n.grey(col)
     return n.shader(out, n.mix(col, [k.get("value", 1.0)] * 3, 1.0, "MULTIPLY"), 0.3, n.bump(h, 0.25, 0.002), **{"Coat Weight": 0.35, "Coat Roughness": 0.12})
 

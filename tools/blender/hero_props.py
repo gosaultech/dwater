@@ -29,6 +29,7 @@ KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
 MUD_ON = {"wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
+INDOORS = {"writing_desk", "typewriter", "bankers_lamp"}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
 
 
@@ -43,6 +44,24 @@ def beads(n, base=None, strength=0.16):
     h = n.add(n.mul(drops, n.add(0.35, n.mul(flat, 0.65))), n.mul(runs, 0.6))
     wet = n.add(0.35, n.add(n.mul(flat, 0.4), n.mul(n.ss(n.noise(2.2, 4.0), 0.4, 0.65), 0.35)))
     return n.bump(h, strength, 0.0012, base), wet
+
+
+def stood(m):
+    """One of its own materials, after a night in the house: dark and swollen up to where the water stood,
+    with the tide's pale line on it."""
+    b = next((q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"), None)
+    f = builders.FLOOD
+    if b is None or f <= 0:
+        return
+    n = Net(m.node_tree)
+    src = lambda s: (b.inputs[s].links[0].from_socket if b.inputs[s].is_linked else b.inputs[s].default_value)
+    wet = n.flooded(f, 0.05, 0.012)
+    col, rough = src("Base Color"), src("Roughness")
+    col = tuple(col[:3]) if not hasattr(col, "node") else col
+    line = n.mul(wet, n.sub(1.0, n.flooded(f - 0.02, 0.05, 0.012)))
+    col = n.mix(col, (0.42, 0.39, 0.35), wet, "MULTIPLY")
+    n.put(n.mix(col, (0.2, 0.18, 0.14), n.mul(line, n.ss(n.noise(9.0, 4.0), 0.4, 0.7))), b.inputs["Base Color"])
+    n.put(n.add(rough, n.mul(wet, 0.12)), b.inputs["Roughness"])
 
 
 def finish(m, name):
@@ -169,6 +188,8 @@ def library(name):
                 continue
             if name == "ambulance" and s.material.name.lower().startswith("glass") and "girofar" not in s.material.name.lower() and "top" not in s.material.name.lower():
                 s.material = glass
+            elif name in INDOORS:
+                stood(s.material)
             else:
                 finish(s.material, name)
         _LIB[name] = ob
@@ -189,6 +210,15 @@ def place(root, name, data=None, at=(0, 0, 0), yaw=0.0, roll=0.0, pitch=0.0, sca
 
 def hero(root, p, w, h, d):
     place(root, p["name"], scale=p.get("scale", 1.0))
+
+
+def save_desk(root, p, w, h, d):
+    """The writing desk where the night gets typed up: a leather-topped desk, its typewriter with a sheet in
+    it, a green-shaded lamp. It faces local +z."""
+    top = 0.748
+    place(root, "writing_desk")
+    place(root, "typewriter", at=(-0.12, top, 0.02), yaw=4)
+    place(root, "bankers_lamp", at=(0.46, top, -0.06), yaw=-24)
 
 
 def pieces(name, words=None):
@@ -331,5 +361,5 @@ def castpaint(n, out, k):
 import manor_mats  # noqa: E402
 manor_mats.RECIPES["castpaint"] = castpaint
 manor_mats.WEAR["castpaint"] = {"bevel": 0.0, "silt": 0.06, "grime": 0.9, "streaks": 0.3, "rust": 0.0, "crust": 0.22}
-PROPS = {"hero": hero, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower}
+PROPS = {"hero": hero, "save_desk": save_desk, "bollard": bollard, "sandbags": sandbags, "light_tower": light_tower}
 kit.PROPS.update(PROPS)

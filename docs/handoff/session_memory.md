@@ -32,6 +32,12 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   beside it was enough to kill it. While it or the hall renders, run nothing bigger than a unit test.
 - **The hall's coats** are two scans off Sketchfab: `sketchfab.py fetch clothes_hanging jackets_wall`, then
   `python3 tools/art/coats.py` (`--look <prefix>` draws a scan flat with a grid, to see where to cut).
+- **The save desk** (`save_desk`, hero_props.py) is three models: `sketchfab.py fetch writing_desk typewriter
+  bankers_lamp`, then `blender -b --factory-startup -P tools/blender/hero_slim.py -- writing_desk typewriter bankers_lamp`.
+- **Pictures on the walls are real paintings out of copyright** (`photos.py fetch`): the 1651 dike breach over the
+  parlour's mantel, an Italian ruin over its door. Wikimedia blocks you after a handful of quick requests: fetch once.
+- **Pale sheets in a puddle** are a fill light's reflection (render_rooms leaves the water out of area lights' reach);
+  **pale shapes on the silk** were the wall showing through it. Look for both when a new manor room is drafted.
 - **Look at finals at full size before packing:** the pale tide line, the split trunk and the confetti only showed there.
 - **Plates are JPEG now** (`<shot>_color.jpg`, quality 95, 4:4:4; about a quarter of the PNG): the engine reads
   either, JPEG first. `depth_pack.py --png` for lossless, `--prune` drops what the spec no longer names.

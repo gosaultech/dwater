@@ -97,6 +97,14 @@ def post(at, u, v0, v1, profile, m, name="moulding", parent=None, flip=1):
     return fab(name, verts, faces, m, parent)
 
 
+def picture_cut(image, shape):
+    """How much of a picture to lose on each side (x, y: fractions) to fill a frame `shape` times as wide as high."""
+    import manor_mats
+    w, h = bpy.data.images.load(str(manor_mats.picture_file(image)), check_existing=True).size
+    k = shape / (w / h)
+    return ((0.5 - 0.5 * k, 0.0) if k < 1 else (0.0, 0.5 - 0.5 / k))
+
+
 def rings(at, u0, u1, v0, v1, steps, m, name="panel", parent=None, cap=True, sides="lrtb", cap_mat=None, dome=0.0):
     """A frame or a panel: rectangles inside each other, each at its own height, mitred at the corners.
     steps [(inset, out)]; sides: which of left, right, top, bottom to run (an architrave has no bottom);
@@ -117,7 +125,9 @@ def rings(at, u0, u1, v0, v1, steps, m, name="panel", parent=None, cap=True, sid
         else:
             fld = fab(name + "_field", [verts[k + i] for i in range(4)], [(0, 1, 2, 3)], cap_mat, parent)
             if isinstance(cap_mat, dict) and cap_mat.get("manor") == "picture":   # (a picture fills its frame)
-                for li, c in zip(fld.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+                a, b, c = (Vector(verts[k + i]) for i in (0, 1, 2))
+                x, y = picture_cut(cap_mat["image"], (b - a).length / max(1e-6, (c - b).length))
+                for li, c in zip(fld.data.polygons[0].loop_indices, ((x, y), (1 - x, y), (1 - x, 1 - y), (x, 1 - y))):
                     fld.data.uv_layers[0].data[li].uv = c
     ob = fab(name, verts, faces, m, parent)
     if cap and dome:
@@ -264,7 +274,7 @@ def hanging(at, a, b, v0, v1, m):
             u = a + (b - a) * i / n
             e = min(1.0, min(i, n - i) / 2.0) * min(1.0, min(j, rows - j) / 2.0)
             w = 0.006 + e * (0.004 + 0.018 * sag * (0.5 + noise.noise((u * 2.4, v * 0.9, ph))) + 0.004 * noise.noise((u * 9, v * 2, ph)) * sag)
-            verts.append(at(u, v, max(0.004, w)))
+            verts.append(at(u, v, 0.012 + max(0.0, w)))      # (clear of the wall behind it: nearer, and the wall shows through)
     c = n + 1
     faces = [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(rows) for i in range(n)]
     fab("hanging", verts, faces, m, None, 80)
@@ -363,7 +373,7 @@ def doorway(at, a, b, hi, deep, cfg, op, live):
         top = min(hi + 0.86, cfg.get("crown", 9) - 0.14)
         run(at, a - 0.18, b + 0.18, hi + 0.2, DADO, paint, "overdoor_shelf")
         rings(at, a - 0.06, b + 0.06, hi + 0.27, top, [(0, 0), (0, 0.03), (0.015, 0.036), (0.045, 0.02), (0.055, 0.02), (0.06, 0.012)], GILT, "overdoor_frame",
-              cap_mat=op.get("overdoor_picture", {"manor": "picture", "image": "breach", "value": 0.8}))
+              cap_mat=op.get("overdoor_picture", {"manor": "picture", "image": "italian_ruin", "value": 0.8}))
 
 
 def front_door(at, a, b, hi, deep, cfg, op):

@@ -52,8 +52,8 @@ mud to the waterline.
 
 ## The three frames it was set by (2026-12)
 
-- **The parlour:** what they saved, on the table under a lamp; the 1651 dike breach over the mantel; the
-  floodlight through three tall windows; the hall door between the two lights.
+- **The parlour:** what they saved, on the table under a lamp; Jan Asselijn's own 1651 dike breach over the
+  mantel; the floodlight through three tall windows; the hall door between the two lights.
 - **The hall:** marble and Delft to the front door, coats still on their pegs, the tree of life thrown down
   the corridor by the light behind it.
 - **The Herengracht:** the canal come up into the street. A houseboat on the quay, an elm through a front, a

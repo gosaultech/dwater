@@ -102,12 +102,12 @@ def chimneypiece(root, p, w, h, d):
     manor.wrap(root, mw, 0.16, mh - 0.1, shelf, st, "mantel_shelf", cz=d / 2 + 0.08)
     # the breast's joinery above the shelf: the picture let into it, a panel either side, the cornice carried round
     bh = p.get("crown", h - 0.42)
-    pw, ph = p.get("picture", [1.42, 0.92])
+    pw, ph = p.get("picture", [1.36, 0.983])
     y0 = mh + 0.3
     manor.rings(at, -pw / 2 - 0.09, pw / 2 + 0.09, y0 - 0.09, y0 + ph + 0.09,
                 [(0, 0), (0, 0.036), (0.012, 0.05), (0.03, 0.052), (0.05, 0.03), (0.062, 0.034), (0.074, 0.026), (0.09, 0.012)], manor.GILT, "picture_frame", root, cap=False)
     pic = manor.fab("picture", [at(-pw / 2, y0, 0.013), at(pw / 2, y0, 0.013), at(pw / 2, y0 + ph, 0.013), at(-pw / 2, y0 + ph, 0.013)], [(0, 1, 2, 3)],
-                    {"manor": "picture", "image": p.get("image", "breach"), "bevel": 0.0, "grime": 0.0, "value": p.get("picture_value", 1.2)}, root)
+                    {"manor": "picture", "image": p.get("image", "dike_breach"), "bevel": 0.0, "grime": 0.0, "value": p.get("picture_value", 1.2)}, root)
     for li, c in zip(pic.data.polygons[0].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
         pic.data.uv_layers[0].data[li].uv = c
     if y0 + ph + 0.4 < bh - 0.14:

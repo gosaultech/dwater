@@ -299,5 +299,41 @@
       1.0,
       1.0
     ]
+  },
+  "dike_breach": {
+    "title": "The Breach of the St Anthony's Dike at Houtewael, near Amsterdam, in the night of 5 March 1651 (Amsterdam Museum, SA 2481)",
+    "creator": "Jan Asselijn",
+    "license": "pdm",
+    "license_version": "1.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/00/SA_2481-De_doorbraak_van_de_St._Anthonisdijk_in_1651-De_doorbraak_van_de_St._Anthonisdijk_bij_Houtewael_in_de_nacht_van_5_op_6_maart_1651.jpg/960px-SA_2481-De_doorbraak_van_de_St._Anthonisdijk_in_1651-De_doorbraak_van_de_St._Anthonisdijk_bij_Houtewael_in_de_nacht_van_5_op_6_maart_1651.jpg",
+    "landing": "https://commons.wikimedia.org/wiki/File:SA_2481-De_doorbraak_van_de_St._Anthonisdijk_in_1651-De_doorbraak_van_de_St._Anthonisdijk_bij_Houtewael_in_de_nacht_van_5_op_6_maart_1651.jpg",
+    "size": [
+      960,
+      694
+    ],
+    "panel": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ]
+  },
+  "italian_ruin": {
+    "title": "Italian landscape with a ruined bridge and travellers",
+    "creator": "Jan Asselijn",
+    "license": "pdm",
+    "license_version": "1.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Jan_Asselijn_001.jpg/1280px-Jan_Asselijn_001.jpg",
+    "landing": "https://commons.wikimedia.org/wiki/File:Jan_Asselijn_001.jpg",
+    "size": [
+      1280,
+      1024
+    ],
+    "panel": [
+      0.0,
+      0.0,
+      1.0,
+      1.0
+    ]
   }
 }

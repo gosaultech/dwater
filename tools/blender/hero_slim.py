@@ -33,6 +33,9 @@ THINGS = {
     "barge": dict(key="barge", length=21.0, keep=420000),
     "light_tower_site": dict(key="light_tower_site", length=None, keep=60000, pca=False),
     "sandbags_burlap": dict(key="sandbags_burlap", length=None, keep=190000, pca=False),
+    "writing_desk": dict(key="writing_desk", length=1.46, keep=260000, pca=False),
+    "typewriter": dict(key="typewriter", length=0.42, keep=10000, pca=False),
+    "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=90000, pca=False),
 }
 
 

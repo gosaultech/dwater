@@ -3,8 +3,6 @@
 
 * delft.png: sixteen Delft tiles in cobalt on tin glaze (ships, mills, fishermen, fish, tulips), each
   with an ox-head in its corners, drawn with a shaky brush;
-* breach.png: an oil of the night the St Anthony's dike broke east of Amsterdam (5 March 1651), the
-  picture over the parlour's mantel: the last time the water came;
 * ambulance.png: the side of a Dutch ambulance, flat (hero_props.livery wraps it round the van);
 * wandkaart.png: the library's wall map, the city as its engravers drew it about 1675, and over it in
   red crayon what somebody marked that night: how far the water had come, and at what hour.
@@ -12,8 +10,8 @@
 Cached outside git (pipeline_out/assets/dutch), made in seconds:  python3 tools/art/dutch.py make
 Libraries: numpy (arrays), Pillow (drawing), scipy (blurs).
 
-ELI5: a forger's workshop with one apprentice: he can only make short brush marks, but he makes forty
-thousand of them, big ones first, then small ones on top.
+ELI5: a sign painter's bench: every line is drawn by rule, then given the wobble of a tired hand and
+the stains of a few hundred years.
 """
 from __future__ import annotations
 
@@ -197,7 +195,7 @@ def delft() -> Image.Image:
     return Image.fromarray(np.concatenate(rows).astype(np.uint8))
 
 
-# ── The breach, in oils ──────────────────────────────────────────────────────────
+# ── Noise ────────────────────────────────────────────────────────────────────────
 def fbm(h, w, base, seed, octaves=6):
     rng = np.random.default_rng(seed)
     out = np.zeros((h, w))
@@ -210,96 +208,6 @@ def fbm(h, w, base, seed, octaves=6):
         tot += amp
         amp *= 0.5
     return out / tot
-
-
-def breach_plan(h=560, w=880):
-    """The picture as blocks of light and dark, before a brush touches it: RGB 0..1, and the way the
-    strokes should run at each spot (radians)."""
-    y, x = np.mgrid[0:h, 0:w]
-    u, v = x / w, y / h
-    cl = fbm(h, w, 3, 1) + 0.5 * (fbm(h, w, 9, 2) - 0.5)
-    hor = 0.46
-    def lerp(a, b, t):
-        t = np.clip(t, 0, 1)[..., None]
-        return np.array(a) * (1 - t) + np.array(b) * t
-    sky = lerp((0.09, 0.1, 0.12), (0.38, 0.35, 0.3), (cl - 0.38) * 3.2)
-    glow = np.exp(-((u - 0.3) ** 2 / 0.03 + (v - 0.36) ** 2 / 0.012))
-    sky = sky + glow[..., None] * np.array([0.62, 0.42, 0.2]) * (0.5 + cl[..., None])
-    moon = np.exp(-((u - 0.3) ** 2 * 1.6 + (v - 0.17) ** 2) / 0.0006)
-    sky = sky + moon[..., None] * np.array([0.9, 0.85, 0.65])
-    img = sky
-    flow = np.full((h, w), 0.12) + 1.2 * (cl - 0.5)
-    # the far flat land, a church and mills on it, already under water
-    far = v > hor
-    img = np.where(far[..., None], lerp((0.3, 0.27, 0.2), (0.08, 0.1, 0.1), (v - hor) * 9), img)
-    for cx, wd, ht in ((0.16, 0.012, 0.11), (0.165, 0.004, 0.16), (0.2, 0.03, 0.04), (0.4, 0.01, 0.06), (0.52, 0.008, 0.045)):
-        m = (np.abs(u - cx) < wd) & (v < hor + 0.005) & (v > hor - ht)
-        img[m] = (0.07, 0.065, 0.06)
-    # the dike: a dark bank from the right, broken in the middle; what's left of it on the left
-    top_r = 0.40 + 0.05 * np.sin(u * 7) + 0.02 * (fbm(h, w, 14, 5) - 0.5) - 0.12 * (u - 0.62)
-    edge_r = 0.60 + 0.10 * (v - 0.4) + 0.05 * (fbm(h, w, 10, 6) - 0.5)
-    bank_r = (v > top_r) & (u > edge_r)
-    top_l = 0.56 + 0.02 * np.sin(u * 11)
-    edge_l = 0.27 - 0.22 * (v - 0.56) + 0.05 * (fbm(h, w, 10, 7) - 0.5)
-    bank_l = (v > top_l) & (u < edge_l)
-    earth = lerp((0.05, 0.042, 0.03), (0.27, 0.2, 0.11), fbm(h, w, 12, 8) * 1.7 - 0.55)
-    earth = earth + (np.clip(0.06 - np.abs(v - top_r), 0, 1) * 4)[..., None] * np.array([0.5, 0.42, 0.26]) * (u > 0.6)[..., None]
-    # the torrent through the gap, falling toward us
-    wat = fbm(h, w, 5, 9) + 0.8 * (fbm(h, w, 22, 10) - 0.5)
-    fall = np.clip((v - hor) * 2.2, 0, 1)
-    torrent = lerp((0.06, 0.09, 0.095), (0.72, 0.72, 0.64), (wat - 0.5) * 2.6 + 0.55 * np.exp(-((u - 0.43) ** 2) / 0.012) * np.exp(-((v - 0.66) ** 2) / 0.02))
-    water = v > hor + 0.03
-    img = np.where(water[..., None], torrent, img)
-    flow = np.where(water, 1.25 - 2.2 * (u - 0.43) + 0.9 * (wat - 0.5) - 0.9 * fall, flow)
-    img = np.where((bank_r | bank_l)[..., None], earth, img)
-    flow = np.where(bank_r, 0.9, np.where(bank_l, -0.7, flow))
-    # broken timbers, and people on what's left of the bank
-    for x0, y0, x1, y1, t in ((0.36, 0.8, 0.52, 0.7, 0.008), (0.47, 0.88, 0.5, 0.66, 0.007), (0.55, 0.83, 0.66, 0.74, 0.008), (0.3, 0.72, 0.38, 0.6, 0.006)):
-        dx, dy = x1 - x0, y1 - y0
-        tt = np.clip(((u - x0) * dx + (v - y0) * dy) / (dx * dx + dy * dy), 0, 1)
-        d = np.hypot(u - x0 - tt * dx, (v - y0 - tt * dy) * h / w)
-        img[d < t] = (0.05, 0.04, 0.03)
-        flow = np.where(d < t, math.atan2(dy * h, dx * w), flow)
-    for cx, k in ((0.70, 1.0), (0.725, 0.9), (0.80, 1.0), (0.83, 0.8)):
-        cy = 0.40 + 0.05 * math.sin(cx * 7) - 0.12 * (cx - 0.62)
-        body = ((u - cx) / 0.007) ** 2 + ((v - cy + 0.03 * k) / (0.035 * k)) ** 2 < 1
-        head = ((u - cx - 0.001) / 0.0045) ** 2 + ((v - cy + 0.073 * k) / 0.0085) ** 2 < 1
-        img[body] = (0.04, 0.035, 0.035)
-        img[head] = (0.4, 0.28, 0.2)
-    vig = 1 - 0.45 * ((u - 0.45) ** 2 * 1.6 + (v - 0.5) ** 2 * 1.4)
-    return np.clip(img * vig[..., None], 0, 1), flow
-
-
-def paint(plan, flow, scale=2, seed=4) -> Image.Image:
-    """Lay the plan down as brush strokes, broad to fine, then an old varnish and its crackle."""
-    h, w = plan.shape[:2]
-    H, W = h * scale, w * scale
-    rng = random.Random(seed)
-    im = Image.new("RGB", (W, H), (46, 36, 26))
-    d = ImageDraw.Draw(im)
-    for length, width, n, blur in ((70, 22, 2600, 7), (38, 11, 9000, 3), (20, 5, 26000, 1.2), (11, 2, 30000, 0.5)):
-        soft = np.stack([gaussian_filter(plan[..., c], blur) for c in range(3)], -1)
-        detail = gaussian_filter(np.abs(plan.mean(-1) - gaussian_filter(plan.mean(-1), 4)), 2)
-        cut = np.quantile(detail, 0.55)
-        for _ in range(n):
-            x, y = rng.random() * (w - 1), rng.random() * (h - 1)
-            iy, ix = int(y), int(x)
-            if width <= 5 and detail[iy, ix] < cut and rng.random() < 0.75:   # (fine strokes where there's something to say)
-                continue
-            a = flow[iy, ix] + rng.gauss(0, 0.22)
-            c = soft[iy, ix] * (1 + rng.gauss(0, 0.09)) + rng.gauss(0, 0.012)
-            col = tuple(int(255 * min(max(k, 0), 1)) for k in c)
-            L = length * scale / 2 * (0.6 + 0.8 * rng.random()) / 2
-            bend = rng.gauss(0, 0.25)
-            pts = [(x * scale + L * t * math.cos(a + bend * t), y * scale + L * t * math.sin(a + bend * t)) for t in (-1, -0.4, 0.2, 0.9)]
-            d.line(pts, fill=col, width=max(1, int(width * scale / 2 * (0.7 + 0.5 * rng.random()))), joint="curve")
-    a = np.asarray(im, float) / 255
-    lum = a.mean(-1)
-    relief = np.clip((lum - gaussian_filter(lum, 1.6)) * 1.3, -0.12, 0.12)                      # the paint stands up a little
-    crack = np.abs(fbm(H, W, 46, 11, 3) - 0.5) < 0.0075
-    a = (a + relief[..., None]) * np.array([1.0, 0.93, 0.78])                                   # varnish gone amber
-    a = np.where(crack[..., None], a * 0.62, a)
-    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
 def ambulance_side(w=2140, h=1004) -> Image.Image:
@@ -540,7 +448,7 @@ def wandkaart(w=2300, h=1610, seed=5) -> Image.Image:
 def make(out: Path = OUT) -> list[Path]:
     out.mkdir(parents=True, exist_ok=True)
     done = []
-    for name, fn in (("delft", delft), ("breach", lambda: paint(*breach_plan())), ("wandkaart", wandkaart), ("ambulance", ambulance_side)):
+    for name, fn in (("delft", delft), ("wandkaart", wandkaart), ("ambulance", ambulance_side)):
         p = out / f"{name}.png"
         if not p.exists():
             fn().save(p)

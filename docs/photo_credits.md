@@ -8,7 +8,9 @@ used as published, cropped and lit within the scene.
 - **candy_jars**: "Puestos típicos" by gobierno.edomex, CC BY 2.0, <https://www.flickr.com/photos/29804007@N07/6047193004>
 - **clothes_closet**: "Closet" by Sofy Marquez, CC BY 2.0, <https://www.flickr.com/photos/69593795@N06/6334619144>
 - **clothes_hangers**: "Clothing By Iris" by FeatheredTar, CC BY 2.0, <https://www.flickr.com/photos/55915190@N00/2298993649>
+- **dike_breach**: "The Breach of the St Anthony's Dike at Houtewael, near Amsterdam, in the night of 5 March 1651 (Amsterdam Museum, SA 2481)" by Jan Asselijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:SA_2481-De_doorbraak_van_de_St._Anthonisdijk_in_1651-De_doorbraak_van_de_St._Anthonisdijk_bij_Houtewael_in_de_nacht_van_5_op_6_maart_1651.jpg>
 - **health_wall**: "mbk drugstore stand" by goodiesfirst, CC BY 2.0, <https://www.flickr.com/photos/49215102@N00/4430525627>
+- **italian_ruin**: "Italian landscape with a ruined bridge and travellers" by Jan Asselijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Jan_Asselijn_001.jpg>
 - **pharmacy_drawers**: "untitled" by g_firkser, CC BY 2.0, <https://www.flickr.com/photos/38902313@N04/5671191923>
 - **souvenir_window**: "Seaside Souvenir Shop Window" by Nick Page Photos, CC BY 2.0, <https://www.flickr.com/photos/27506472@N04/6924730458>
 - **storm_galilee**: "Christ in the Storm on the Sea of Galilee (1633; stolen from the Isabella Stewart Gardner Museum, Boston, in 1990)" by Rembrandt van Rijn, Public Domain Mark, <https://commons.wikimedia.org/wiki/File:Rembrandt_Christ_in_the_Storm_on_the_Lake_of_Galilee.jpg>

@@ -59,7 +59,7 @@ class CanalHouseTests(unittest.TestCase):
         for r, s in MADE.items():
             for p in s["props"]:
                 if p["type"] == "chimneypiece":
-                    self.assertIn(p.get("image", "breach"), ours | ledger, r)
+                    self.assertIn(p.get("image", "dike_breach"), ours | ledger, r)
 
     def test_one_waterline(self):
         self.assertEqual({s["flood"] for s in MADE.values()}, {canal_house.FLOOD})

@@ -73,7 +73,7 @@ def voorkamer(s):
                   "east": {"openings": [{"kind": "door", "center": 5.6, "width": 0.95, "height": 2.45, "hinge": "left", "style": "manor"}]}}
     s.pop("ceiling_beams", None)
     p = [
-        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 1.7},
+        {"type": "chimneypiece", "pos": [6.28, 0, 2.6], "yaw": -90, "size": [2.9, H, 0.8], "crown": 3.42, "picture_value": 0.9},
         {"type": "kussenkast", "pos": [0.42, 0, 2.55], "yaw": 90, "size": [2.0, 2.4, 0.74]},
         {"type": "bolpoot", "pos": [4.1, 0, 1.95], "yaw": 90, "size": [1.95, 0.8, 1.0]},
         ph("ArmChair_01", [5.2, 0, 4.55], -150, 1.0, [0.8, 1.05, 0.8]),
@@ -112,7 +112,7 @@ def voorkamer(s):
         loose("towels", [6.32, 0, 6.5], [1.0, 0.13, 0.2], 78),
         loose("book_stack", [5.05, 0, 3.35], [0.2, 0.1, 0.28], 40, count=2, seed=9, grow=1.1),
         # the writing desk
-        {"type": "desk", "pos": [2.6, 0.0, 0.42], "yaw": 0, "size": [1.4, 0.78, 0.62], "typewriter": True},
+        {"type": "save_desk", "pos": [2.6, 0.0, 0.42], "yaw": 0, "size": [1.4, 0.78, 0.62]},
         ph("gallinera_chair", [2.72, 0, 1.18], 158, 1.0, [0.55, 1.0, 0.55]),
     ]
     rod = 3.24

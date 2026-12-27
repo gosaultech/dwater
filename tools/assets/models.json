@@ -21,6 +21,17 @@
   "uid": "c72f3a8962d847949e607e12fb18600f",
   "url": "https://sketchfab.com/3d-models/mercedes-vito-ambulanta-c72f3a8962d847949e607e12fb18600f"
  },
+ "bankers_lamp": {
+  "author": "Noah",
+  "author_url": "https://sketchfab.com/Noahouou",
+  "faces": 134272,
+  "licence": "CC BY 4.0",
+  "role": "desk lamp",
+  "title": "vintage desk lamp",
+  "uid": "b8e13a49528e4231a0512bb5f18f07e5",
+  "url": "https://sketchfab.com/3d-models/vintage-desk-lamp-b8e13a49528e4231a0512bb5f18f07e5",
+  "full": true
+ },
  "barge": {
   "author": "gogiart",
   "author_url": "https://sketchfab.com/agt14032013",
@@ -267,6 +278,17 @@
   "uid": "6348951a604144f084ae059dfd227b6b",
   "url": "https://sketchfab.com/3d-models/unimog-u1350l-warno-6348951a604144f084ae059dfd227b6b"
  },
+ "typewriter": {
+  "author": "landout",
+  "author_url": "https://sketchfab.com/landout",
+  "faces": 6556,
+  "licence": "CC BY 4.0",
+  "role": "typewriter (save point)",
+  "title": "Typewriter",
+  "uid": "4954fbf220d748ecbd82005f31d29f15",
+  "url": "https://sketchfab.com/3d-models/typewriter-4954fbf220d748ecbd82005f31d29f15",
+  "full": true
+ },
  "van_euro": {
   "author": "Evan Hiltz",
   "author_url": "https://sketchfab.com/evan.hiltz",
@@ -348,5 +370,16 @@
   "title": "Burned-out Cars",
   "uid": "701066df6b914fd08318524c7ccd96a7",
   "url": "https://sketchfab.com/3d-models/burned-out-cars-701066df6b914fd08318524c7ccd96a7"
+ },
+ "writing_desk": {
+  "author": "journeyk",
+  "author_url": "https://sketchfab.com/journeyk",
+  "faces": 539107,
+  "licence": "CC BY 4.0",
+  "role": "writing desk",
+  "title": "Antique-desk",
+  "uid": "6e25d5b95ab541ac89950259ffceb342",
+  "url": "https://sketchfab.com/3d-models/antique-desk-6e25d5b95ab541ac89950259ffceb342",
+  "full": true
  }
 }

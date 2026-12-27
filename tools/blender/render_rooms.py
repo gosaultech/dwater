@@ -526,6 +526,16 @@ def _place(spec, coll_name, outside, rendering=None):
             ob.location += off
     for L in lights:
         L.light_linking.receiver_collection = coll
+    film = [o for o in coll.objects if o.name.startswith("water_film")]
+    if film and any(L.data.type == "AREA" for L in lights):      # (a fill light would lie in a puddle as a pale sheet: the water isn't told of it)
+        dry = bpy.data.collections.new(coll_name + "_dry")
+        dry.children.link(coll)
+        for o in film:
+            dry.objects.link(o)
+            dry.collection_objects[-1].light_linking.link_state = "EXCLUDE"
+        for L in lights:
+            if L.data.type == "AREA":
+                L.light_linking.receiver_collection = dry
 
 
 def build_house(specs, room_id):

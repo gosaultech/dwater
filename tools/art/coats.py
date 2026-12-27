@@ -192,6 +192,47 @@ def cut(P, T, C, weld, spec, lift=0.012, shy=0.1, scrap=6e-4):
     return i[patches(weld[i], n, a[i]) > 0.03 * a[i].sum()]
 
 
+def open_edges(E):
+    """Which of these edges (triangles' sides 0-1, 1-2, 2-0, one after another) have cloth on one side only."""
+    _, which, n = np.unique(np.sort(E, 1), axis=0, return_inverse=True, return_counts=True)
+    return n[which.ravel()] == 1
+
+
+def sides(T):
+    return np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+
+
+def hem(P, T, W, teeth=4, passes=40, follow=30):
+    """Scissors leave saw teeth where the triangles ended: snip the loose corners, then draw the edge into a
+    smooth line, the cloth beside it following. W: the triangles by welded corner. Returns (points, triangles)."""
+    from scipy.sparse import coo_matrix, diags
+    for _ in range(teeth):
+        whole = open_edges(sides(W)).reshape(3, -1).sum(0) < 2
+        T, W = T[whole], W[whole]
+    n = int(W.max()) + 1
+    q = np.zeros((n, 3))
+    q[W.ravel()] = P[T.ravel()]
+    E = sides(W)
+
+    def mean_of(edges):
+        i, j = np.r_[edges[:, 0], edges[:, 1]], np.r_[edges[:, 1], edges[:, 0]]
+        A = coo_matrix((np.ones(len(i)), (i, j)), (n, n)).tocsr()
+        return diags(1.0 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+
+    edge = E[open_edges(E)]
+    on = np.unique(edge)
+    M, s = mean_of(edge), q.copy()
+    for _ in range(passes):
+        s[on] += 0.5 * ((M @ s)[on] - s[on])
+    move, M = np.zeros_like(q), mean_of(E)
+    for _ in range(follow):
+        move = M @ move
+        move[on] = s[on] - q[on]
+    Q = P.copy()
+    Q[T.ravel()] += move[W.ravel()]
+    return Q, T
+
+
 def make(names):
     from PIL import Image
     OUT.mkdir(parents=True, exist_ok=True)
@@ -203,9 +244,10 @@ def make(names):
             m = P[T].mean(1)
             for x0, y0, x1, y1 in c["marks"]:
                 px = unmark(px, U[T[(m[:, 0] > x0) & (m[:, 0] < x1) & (m[:, 1] > y0) & (m[:, 1] < y1) & (m[:, 2] > 0.03)]])
-            t = T[cut(P, T, C, weld, c)]
-            used, t = np.unique(t, return_inverse=True)
-            pos = P[used] - [*c["peg"], 0.0]
+            f = cut(P, T, C, weld, c)
+            Q, t = hem(P, T[f], weld[f])
+            used, t = np.unique(t[areas(Q, t) > 1e-10], return_inverse=True)
+            pos = Q[used] - [*c["peg"], 0.0]
             np.savez_compressed(OUT / f"{k}.npz", pos=pos.astype(np.float32), uv=U[used].astype(np.float32), tris=t.reshape(-1, 3).astype(np.int32), picture=scan, pegs=np.array(c["pegs"]))
             print(f"[coats] {k}: {t.size // 3} triangles, {pos.min(0).round(2)} to {pos.max(0).round(2)}")
         Image.fromarray(px).save(OUT / f"{scan}.jpg", quality=93)
