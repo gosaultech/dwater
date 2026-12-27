@@ -23,7 +23,9 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   The rule is in `docs/art_direction.md`, "Nothing near the lens is a smooth box". **Every older vehicle, tram, bus,
   stall, tent and barrier in the other districts is still the old kind: replace them as each room comes up.**
 - **ONE BLENDER AT A TIME, and nothing else beside a street.** A street peaks at 12 GB of the 15; a second Blender
-  killed two final renders, three engine tests beside one killed a third. Take a lock (`flock <file> blender ...`). Pictures are capped at 2048 px outdoors for the same reason.
+  killed two final renders, three engine tests beside one killed a third. Take a lock (`flock <file> blender ...`). Pictures are capped at 2048 px for the same reason, and a
+  tree or a curtain down the street is built coarse (`street.FAR`). From the library `DW_SKIP=herengracht` leaves the
+  street out: it can't be seen from there.
 - **What a final costs here** (2048x1152, 44 samples, 4 cores): a street shot 11 to 13 min, a library shot 20, a
   light grid 3 to 7 a room. `DW_NO_GRID=1` skips the grid while looking.
 - **Look at finals at full size before packing:** the pale tide line, the split trunk and the confetti only showed there.

@@ -410,7 +410,7 @@ def lost_curtain(root, u0, u1, v0, r):
     hanging soaked against the brick in deep folds, its hem in rags."""
     import manor
     from mathutils import noise
-    n, k, L = 72, 44, r.uniform(0.9, 1.8)
+    n, k, L = 24 if FAR else 54, 16 if FAR else 32, r.uniform(0.9, 1.8)
     mid, W, folds, ph, lean = u0 + (u1 - u0) * r.uniform(0.3, 0.7), (u1 - u0) * r.uniform(0.3, 0.42), r.randint(6, 9), r.random() * 60, r.uniform(-0.22, 0.22)
     vs, hole = [], set()
     for j in range(k + 1):
@@ -883,11 +883,13 @@ def trunk(acc, pts, r, seed):
     acc.f += [tuple(i + n for i in f) for f in faces]
 
 
-def one_skin(ob, bones, voxel=0.03):
+def one_skin(ob, bones, voxel=0.03, faces=9000):
     """Trunk and limbs melted into one skin, so a fork is a crotch and not pipes through each other; the bark
     wrapped round whichever limb is nearest, its grain along it."""
     import numpy as np
-    for kind, name, k in (("REMESH", "melt", {"mode": "VOXEL", "voxel_size": voxel}), ("SMOOTH", "grown", {"factor": 0.5, "iterations": 7})):
+    area = sum(poly.area for poly in ob.data.polygons)
+    for kind, name, k in (("REMESH", "melt", {"mode": "VOXEL", "voxel_size": voxel}), ("SMOOTH", "grown", {"factor": 0.5, "iterations": 7}),
+                          ("DECIMATE", "slim", {"ratio": min(1.0, faces * voxel * voxel / area)})):
         mod = ob.modifiers.new(name, kind)
         for a, v in k.items():
             setattr(mod, a, v)
@@ -979,7 +981,9 @@ def plane_tree(root, p, w, h, d):
         dn = [math.cos(yaw) * 0.5, 1.0, math.sin(yaw) * 0.5]
         nl = math.sqrt(sum(c * c for c in dn))
         grow(pts[-1], [c / nl for c in dn], h * 0.2, w / 2 * 0.6, p.get("depth", 6))
-    one_skin(bole.build("bole", bark, root), bones)
+    ob = bole.build("bole", bark, root)
+    if not FAR and p["type"] == "elm":     # (a tree down the street is a dozen pixels wide: pipes will do)
+        one_skin(ob, bones)
     wood.build("tree", bark, root)
     twigs.build("twigs", M({"color": [0.03, 0.026, 0.022], "rough": 0.8, "noise": 0.2}), root)
     if p.get("leaves"):   # small cards near the tips, autumn colours, lit through
