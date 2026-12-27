@@ -30,9 +30,10 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   street out: it can't be seen from there.
 - **What a final costs here** (2048x1152, 44 samples, 4 cores): a street shot 11 to 13 min, a library shot 20, a
   light grid 3 to 7 a room. `DW_NO_GRID=1` skips the grid while looking.
-- **The parlour is as heavy as a street** (13.3 GB: its windows show the Herengracht; 14 kills it): render its light
-  first (`--light-only`), then a shot per run with `DW_NO_GRID=1 DW_SKIP=bibliotheek` (no shot of it sees the library). A numpy script of 0.7 GB
-  beside it was enough to kill it. While it or the hall renders, run nothing bigger than a unit test.
+- **Memory: 14 GB kills a render** (15 in the machine). From indoors, `spare_the_rest` (render_rooms.py) halves the
+  pictures of everything beyond the room: the hall went from 13.6 GB to 10.5. The street itself still needs 11 to 13,
+  so beside a street run nothing bigger than a unit test. Building the street takes five minutes before the first
+  sample: it isn't stuck. Render a room's shots in one run.
 - **The hall's coats** are two scans off Sketchfab: `sketchfab.py fetch clothes_hanging jackets_wall`, then
   `python3 tools/art/coats.py` (`--look <prefix>` draws a scan flat with a grid, to see where to cut).
 - **The save desk** (`save_desk`, hero_props.py) is three models: `sketchfab.py fetch writing_desk typewriter

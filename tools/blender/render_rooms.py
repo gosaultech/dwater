@@ -563,6 +563,52 @@ def build_house(specs, room_id):
         _place(dict(specs[rid], _far=True), "far_" + rid, outside=False, rendering=room_id)
 
 
+def pictures_of(objects):
+    """Every picture the materials of these objects use (each mesh, collection and material looked at once: a
+    street is thousands of copies of a few hundred things)."""
+    out, seen, mats, todo = set(), set(), set(), []
+    stack = [objects]
+    while stack:
+        for ob in stack.pop():
+            c = ob.instance_collection
+            if c and c.name not in seen:
+                seen.add(c.name)
+                stack.append(list(c.all_objects))
+            own = any(s.link == "OBJECT" for s in ob.material_slots)
+            key = ob.name if own or ob.data is None else ob.data.name + ob.type
+            if key not in mats:
+                mats.add(key)
+                todo += [s.material.node_tree for s in ob.material_slots if s.material and s.material.use_nodes]
+    trees = set()
+    while todo:
+        tree = todo.pop()
+        if tree in trees:
+            continue
+        trees.add(tree)
+        for n in tree.nodes:
+            if n.type == "TEX_IMAGE" and n.image:
+                out.add(n.image)
+            elif n.type == "GROUP" and n.node_tree:
+                todo.append(n.node_tree)
+    return out
+
+
+def spare_the_rest(room_id, px=1024):
+    """From indoors the street and the rooms next door are seen through a window or a doorway: their pictures at
+    half size look the same, and are most of what a render has to hold. Pictures this room uses too stay whole."""
+    t0 = time.time()
+    near = pictures_of(list(bpy.data.collections["room_" + room_id].all_objects))
+    far, cut = pictures_of(list(bpy.context.scene.objects)) - near, 0
+    for im in far:
+        w, h = im.size
+        if max(w, h) > px:
+            im.scale(max(1, w * px // max(w, h)), max(1, h * px // max(w, h)))
+            cut += 1
+        else:
+            im.buffers_free()
+    print(f"[build] {room_id}: {len(near)} pictures of its own, {cut} of the {len(far)} beyond it halved, {time.time() - t0:.0f}s", flush=True)
+
+
 def shots_of(spec):
     """The room's camera shots and its doors' views through the crack, moved to its origin."""
     ox, oz = house.origin(spec)
@@ -600,6 +646,8 @@ def main():
         if a.gpu and enable_gpu():
             s.cycles.device = "GPU"
         build_house(specs, room_id)
+        if not spec.get("outdoor"):
+            spare_the_rest(room_id)
         dmat, wworld = depth_material(), white_world()
         haze = air(spec)
         out_dir = Path(a.out) / room_id
