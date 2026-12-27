@@ -1,0 +1,58 @@
+# damned_waters/tools/art/laken.py
+"""Purpose: what people painted on their bed sheets and hung out of the window ("sheets" of a house front,
+tools/blender/gevel.py): big letters, a wide brush, no time, and the rain at it since.
+
+  python3 tools/art/laken.py            paints every sheet the rooms ask for (and SAMPLES)
+
+ELI5: the words as the family wrote them, before the cloth gets wet.
+"""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+REPO = Path(__file__).resolve().parents[2]
+ART = REPO / "pipeline_out" / "assets" / "dutch"
+SAMPLES = ["HELP|4 PERS."]
+
+
+def path_of(text: str) -> Path:
+    """The same name gevel.py looks for."""
+    return ART / f"laken_{sum(ord(c) * (i + 7) for i, c in enumerate(text))}.png"
+
+
+def paint(text: str) -> Image.Image:
+    im, r = Image.new("L", (1024, 730), 0), random.Random(text)
+    d = ImageDraw.Draw(im)
+    rows = text.split("|")
+    for j, line in enumerate(rows):
+        size = int(min(560 / len(rows), 1500 / max(3, len(line))))
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", size)
+        x, y = 512 - d.textlength(line, font) / 2, 60 + j * 600 / len(rows)
+        for ch in line:
+            d.text((x + r.uniform(-6, 6), y + r.uniform(-14, 14)), ch, 255, font)
+            if ch.strip():
+                for _ in range(2):      # where the brush was too full
+                    q = x + r.uniform(0.2, 0.8) * d.textlength(ch, font)
+                    d.line([(q, y + size * 0.75), (q + r.uniform(-3, 3), y + size * r.uniform(0.95, 1.7))], 150, r.randint(3, 9))
+            x += d.textlength(ch, font) + 3
+    return im
+
+
+def asked() -> set[str]:
+    out = set(SAMPLES)
+    for f in sorted((REPO / "game" / "data" / "rooms").glob("*.json")):
+        for h in json.loads(f.read_text(encoding="utf-8")).get("outdoor", {}).get("facades", []):
+            if isinstance(h.get("fine"), dict):
+                out |= {s["text"] for s in h["fine"].get("sheets", ())}
+    return out
+
+
+if __name__ == "__main__":
+    ART.mkdir(parents=True, exist_ok=True)
+    for t in sorted(asked()):
+        paint(t).save(path_of(t))
+        print("[laken]", path_of(t).name, t)

@@ -286,6 +286,13 @@ def facade(f, rng):
     holes = list(wins) + ([door] if door else [])
     if shop:
         holes.append((0.3, W - 0.3, 0.0, min(storeys[0] - 0.7, shop.get("top", 2.8))))
+    if f.get("fine") and not FAR:   # one that is looked at from across the pavement (gevel.py)
+        import gevel
+        trim, stone, glass = gevel.front(root, f, W, storeys, wins, door, holes, rng)
+        if shop:
+            shopfront(root, f, W, storeys[0], rng)
+        top(root, dict(f, crowned=True), W, H, T, M(STONE if f.get("gable", "cornice") == "cornice" else brick_spec), trim, stone, rng)
+        return root
     # the brick: full thickness above the skin line, cut round the windows, the door and the shop
     for u0, u1, v0, v1 in layout.cut_rects(W, H - skin, [(a, b, max(c - skin, 0.0), d - skin) for a, b, c, d in holes]):
         a, b = v0 + skin, v1 + skin
@@ -467,6 +474,13 @@ def top(root, f, W, H, T, brick, trim, stone, rng):
     gable with stone coping, a round window, a hoist beam and a finial."""
     kind = f.get("gable", "cornice")
     roof_m = M(ROOF)
+    if kind == "cornice" and f.get("crowned"):       # (gevel.py has made the cornice itself: the roof behind it)
+        fan_prism(root, "roof", [(-W / 2, 0.0), (W / 2, 0.0), (0.0, 3.0)], (0.0, 0.5), -9.0, roof_m, ((W / 2, H + 0.9, -T - 0.2), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
+        for i in range(rng.choice([1, 2])):
+            u = W * rng.uniform(0.2, 0.8)
+            lbox(root, "chimney", (u - 0.35, H + 1.5, -3.5), (u + 0.35, H + 4.3, -2.8), M({"ph": "dark_brick_wall", "tint": [0.5, 0.46, 0.43]}))
+            lbox(root, "chimney_cap", (u - 0.42, H + 4.3, -3.57), (u + 0.42, H + 4.42, -2.73), stone)
+        return
     if kind == "cornice":
         for name, v0, v1, n1, r in (("fascia", H - 0.2, H, 0.05, 0.01), ("bed_mould", H, H + 0.09, 0.13, 0.02),
                                     ("corona", H + 0.09, H + 0.3, 0.42, 0.03), ("cyma", H + 0.3, H + 0.38, 0.46, 0.04)):
