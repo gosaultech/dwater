@@ -187,7 +187,7 @@ def rembrandtplein(s):
         zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [37.2, 29.8]),          # Rembrandt, close, the tram lit behind him
         zoned("d", [46.4, 2.1, 17.2], [28.4, 1.5, 8.7], 45, [22.4, 8.0], [44.0, 16.0]),          # along its side: the hands on the windows
         zoned("e", [3.6, 1.5, 15.2], [18.0, 1.7, 6.0], 46, [8.6, 0.0], [24.0, 16.2]),             # its nose, its headlamps, him against them
-        zoned("f", [6.8, 2.2, 28.6], [2.6, 1.6, 13.0], 50, [0.0, 10.4], [11.0, 26.0]),            # the terrace under its bulbs
+        zoned("f", [6.8, 2.2, 29.1], [2.6, 1.6, 13.0], 50, [0.0, 10.4], [11.0, 26.0]),            # the terrace under its bulbs
         zoned("h", [5.0, 1.55, 15.4], [-0.6, 1.35, 11.4], 46, [0.0, 10.6], [3.6, 14.0], 2),          # the birthday in the window
         zoned("g", [-4.2, 2.1, 5.4], [12.0, 1.5, 6.6], 48, [0.0, 0.0], [10.0, 11.0]),             # out, his back to the light
     ]
