@@ -37,7 +37,8 @@ That screenshot is the Herengracht's view `b`: `docs/handoff/pictures/anker_the_
 | How the camera was placed | by eye | by a script, for coverage |
 
 And two street halves and a hotel lobby were built at once, so no single picture was ever finished. The overhead light has
-been taken out of both layouts already (it was the grey); everything else is still to do.
+been taken out of both layouts already. That took the gladiator's picture from 64% to 47% grey and gave it back some mood, but it is still flat, empty at the
+lens and well short of the Anker: `docs/handoff/pictures/rokin_k_without_the_overhead_light.jpg`. Everything else is still to do.
 
 ## The rules now
 1. **One picture first**, finished, beside the Anker (`tools/dev/beside.py` makes the pair). The user approves it before any other view.
@@ -62,8 +63,11 @@ bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit
 - **In the game, tested, on `claude/canal-house-playtest`:** hall, parlour, library, Herengracht, cellar, souterrain, water gate, Thorbeckeplein,
   Rembrandtplein. The user hasn't said yet how Rembrandtplein plays: ask.
 - **Laid out, not in the game:** `rokin_zuid`, `rokin_noord`, `hotel_lobby`; the premiere street `reguliersbreestraat` with `bioscoop` and
-  `apotheek_zwarte_kat`; `muntplein`; `bloemenmarkt` and `bloemenkraam`. Hold each to the same comparison; `muntplein` and the premiere street still have
-  an overhead light too.
+  `apotheek_zwarte_kat`; `muntplein`; `bloemenmarkt` and `bloemenkraam`. Hold each to the same comparison. `muntplein`, `reguliersbreestraat` and
+  `bloemenmarkt` still have a light over the roofs (1000 to 1400; the Rokin's was 4200, the approved Herengracht has none): try each without it.
+- **The hotel lobby, second draft** (2026-12-28): the stair, the keys, the lift's lamp and the wine-red chairs came right, and view `c` (the cage lift, two lamps, one
+  pool of light) is the best of the three. Still wrong: a farmhouse beam ceiling in a grand hotel (it wants plaster and coffers), the sofa too clean and pink, view
+  `a` crossed by the trolley's hoops, bare floor, and little of the street's light coming in at the front.
 - **Thorbeckeplein needs new pictures** of `c`, `f`, `g` (they look at the new Rembrandtplein), and `a`, `b`, `d`, `e` their depth again at `"reach": 64.0`
   (`--depth-only`), with that `reach` in its generator, so people stop appearing at 32 m.
 - **The parlour is done** (the user, 2026-12-27: "please move on from this room"). The pictures in the game have its corrections already.

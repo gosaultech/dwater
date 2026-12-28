@@ -13,7 +13,7 @@ export DW_ROOMS=${DW_ROOMS:-$PWD/pipeline_out/drafts/specs/}          # the layo
 mkdir -p "$DW_ROOMS"; cp game/data/rooms/*.json "$DW_ROOMS"
 for r in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby; do step "layout $r" python3 tools/citygen/$r.py; done
 # (what waits on the network, all at once)
-step "textures and models (Poly Haven)" python3 tools/assets/polyhaven.py fetch --res 2k &
+step "textures and models (Poly Haven)" python3 tools/assets/polyhaven.py fetch --res 2k --specs "$DW_ROOMS" &
 step "photographs" python3 tools/assets/photos.py fetch &
 step "scans (Sketchfab)" python3 tools/assets/sketchfab.py fetch &
 wait

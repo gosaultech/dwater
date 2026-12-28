@@ -1292,6 +1292,24 @@
     229
    ]
   },
+  "oak_veneer_01": {
+   "kind": "texture",
+   "name": "Oak Veneer 01",
+   "authors": [
+    "Jenelle van Heerden"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/oak_veneer_01"
+  },
+  "oak_wood_planks": {
+   "kind": "texture",
+   "name": "Oak Wood Planks",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/oak_wood_planks"
+  },
   "old_gas_mask": {
    "kind": "model",
    "name": "Old Gas Mask",
