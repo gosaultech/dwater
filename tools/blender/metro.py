@@ -61,7 +61,7 @@ def lichtwater(n, out, k):
     n.nt.links.new(tr.outputs[0], mx.inputs[2])
     n.nt.links.new(mx.outputs[0], out.inputs["Surface"])
     em, ab, both = n.node("ShaderNodeEmission"), n.node("ShaderNodeVolumeAbsorption"), n.node("ShaderNodeAddShader")
-    veil = n.ss(n.add(n.noise(0.8, 4.0, stretch=(1, 1, 0.6), rough=0.62), n.mul(n.noise(3.1, 3.0, stretch=(1, 1, 0.35)), 0.25)), 0.42, 0.78)
+    veil = n.ss(n.add(n.noise(0.9, 4.0, stretch=(1, 1, 0.6), rough=0.62), n.mul(n.noise(3.1, 3.0, stretch=(1, 1, 0.35)), 0.25)), 0.42, 0.78)
     deep = n.add(0.28, n.mul(n.ss(n.z, 1.25, -1.6), 1.7))
     if k.get("core"):                                       # (its lamps are somewhere: it burns there, and thins out to the glass)
         far, tc = n.node("ShaderNodeVectorMath", operation="DISTANCE"), n.node("ShaderNodeTexCoord")
@@ -70,7 +70,7 @@ def lichtwater(n, out, k):
         q = n.math("DIVIDE", far.outputs["Value"], k.get("wide", 2.3))
         deep = n.mul(deep, n.add(0.2, n.math("DIVIDE", 1.9, n.add(1.0, n.mul(q, q)))))
     n.put(n.mix(k.get("color", (0.16, 0.86, 0.56)), (0.5, 1.0, 0.82), n.mul(deep, 0.35)), em.inputs["Color"])
-    n.put(n.mul(n.mul(n.add(0.3, n.mul(veil, 1.1)), deep), k.get("glow", 0.2)), em.inputs["Strength"])
+    n.put(n.mul(n.mul(n.add(0.14, n.mul(veil, 1.45)), deep), k.get("glow", 0.2)), em.inputs["Strength"])
     ab.inputs["Color"].default_value, ab.inputs["Density"].default_value = (0.3, 0.86, 0.7, 1), k.get("murk", 0.14)
     n.nt.links.new(em.outputs[0], both.inputs[0])
     n.nt.links.new(ab.outputs[0], both.inputs[1])
@@ -87,6 +87,24 @@ def beslagen(n, out, k):
     n.nt.links.new(tl.outputs[0], ad.inputs[1])
     tr, mx = n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeMixShader")
     n.put(n.mul(n.ss(n.add(n.mul(n.noise(60.0, 4.0, stretch=(1, 1, 0.3)), 0.6), n.mul(n.noise(9.0, 3.0), 0.4)), 0.34, 0.66), k.get("thick", 0.5)), mx.inputs[0])
+    n.nt.links.new(tr.outputs[0], mx.inputs[1])
+    n.nt.links.new(ad.outputs[0], mx.inputs[2])
+    n.nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    return mx
+
+
+def aanslag(n, out, k):
+    """What settles on a pane of standing water, thick at the height "full" and gone at "none": breath and drops over the waterline,
+    silt along the foot. You see through it less and less."""
+    d, tl, ad = n.node("ShaderNodeBsdfDiffuse"), n.node("ShaderNodeBsdfTranslucent"), n.node("ShaderNodeAddShader")
+    for q in (d, tl):
+        q.inputs["Color"].default_value = (*k["color"], 1)
+    n.nt.links.new(d.outputs[0], ad.inputs[0])
+    n.nt.links.new(tl.outputs[0], ad.inputs[1])
+    tr, mx = n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeMixShader")
+    runs = n.add(n.mul(n.noise(16.0, 5.0, stretch=(1, 1, 0.12), rough=0.6), 0.55), n.mul(n.noise(5.0, 6.0), 0.45))
+    up = n.ss(n.add(n.z, n.mul(n.sub(runs, 0.5), k.get("ragged", 0.2))), k["none"], k["full"])
+    n.put(n.mul(n.mul(up, n.add(0.35, n.mul(n.ss(runs, 0.38, 0.62), 0.65))), k.get("thick", 0.6)), mx.inputs[0])
     n.nt.links.new(tr.outputs[0], mx.inputs[1])
     n.nt.links.new(ad.outputs[0], mx.inputs[2])
     n.nt.links.new(mx.outputs[0], out.inputs["Surface"])
@@ -134,7 +152,7 @@ def beton(n, out, k):
     return n.shader(out, c, 0.72, n.bump(n.sub(n.noise(26.0, 7.0), n.mul(pore, 0.8)), 0.4, 0.004))
 
 
-for q in (helderwater, lichtwater, beslagen, streep, treden, vermist, beton):
+for q in (helderwater, lichtwater, beslagen, aanslag, streep, treden, vermist, beton):
     manor_mats.RECIPES[q.__name__] = q
     manor_mats.WEAR[q.__name__] = {"bevel": 0.0, "grime": 0.0 if q is not beton else 0.4, "silt": 0.0 if q is not beton else 0.6}
 
@@ -362,6 +380,12 @@ def keerwand(root, g, X, Z, m, r):
             low = r.random() < 0.4
             hand(prints, r.uniform(a + 0.15, b - 0.15), r.uniform(0.55, 0.8) if low else r.uniform(0.85, high - 0.12), z + 0.0165, r.gauss(0, 0.3), r.uniform(0.86, 1.05), r, r.uniform(0.1, 0.42) if r.random() < 0.55 else 0.0)
     prints.build(root, "handen", mat({"manor": "beslagen"}))
+    side = X + 0.128
+    round_ = [((xs[0], z + 0.013), (xs[3], z + 0.013)), ((-side, z), (-side, -Z)), ((side, -Z), (side, z))]
+    for name, lo, hi, key in (("wasem", brim - 0.1, high - 0.02, {"color": [0.36, 0.42, 0.39], "none": brim - 0.07, "full": high, "thick": 0.5, "ragged": 0.16}),
+                              ("slib", 0.1, 0.62, {"color": [0.05, 0.043, 0.028], "none": 0.5, "full": 0.12, "thick": 0.92, "ragged": 0.34})):
+        for a, b in round_:
+            kit.mesh(name, [(a[0], lo, a[1]), (b[0], lo, b[1]), (b[0], hi, b[1]), (a[0], hi, a[1])], [(0, 1, 2, 3)], mat(dict({"manor": "aanslag"}, **key)), root)
     street.text(root, "WATERKERING", ((xs[1] + xs[2]) / 2, high - 0.17, z + 0.034), 0.085, white, "DejaVuSans-Bold.ttf", 0.0006)
     street.text(root, "NIET OPENEN BIJ HOOGWATER", ((xs[1] + xs[2]) / 2, high - 0.235, z + 0.034), 0.043, white, "DejaVuSans-Bold.ttf", 0.0006)
     # where it gives: over the top at one low corner, and out past a seal in a flat hard jet
@@ -374,18 +398,26 @@ def keerwand(root, g, X, Z, m, r):
                 V.append((x, high + 0.034 - (high - 0.08) * t ** 1.5, z + 0.03 + 0.05 * min(1.0, t * 4) + 0.03 * t + 0.012 * noise.noise((x * 9, t * 2, 3.0))))
         kit.mesh("overloop", V, [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(7) for i in range(n)], fall, root, smooth=True)
     for x, y, dx, reach in g.get("jets", [[xs[1] + 0.09, 0.52, 0.55, 1.35]]):
-        V, F = [], []
-        for strand in range(46):
-            a, sp, k = r.gauss(0, 0.13), r.uniform(0.82, 1.08), len(V)
-            wide = r.uniform(0.002, 0.007)
-            fall_ = math.sqrt(2 * (y - 0.05) / 9.81)
-            for j in range(15):
-                t = j / 14
-                px, pz = x + (dx * t + a * t) * sp * reach / 1.35, z + 0.06 + reach * t * sp
-                py = y + r.uniform(-0.001, 0.001) + 0.1 * t - (y + 0.1 - 0.045) * t * t + 0.03 * a * t
-                V += [(px - wide * (1 + 2 * t), py, pz), (px + wide * (1 + 2 * t), py - 0.004, pz)]
-            F += [(k + 2 * j, k + 2 * j + 1, k + 2 * j + 3, k + 2 * j + 2) for j in range(14)]
+        V, F, lands = [], [], []
+        for strand in range(90):                             # threads, each its own way, torn into drops before they land
+            a, sp, wide, k0 = r.gauss(0, 0.17), r.uniform(0.7, 1.08), r.uniform(0.0008, 0.0026), r.uniform(0.45, 1.0)
+            for j in range(26):
+                if j / 26 > k0 * 0.75 and r.random() < 0.55:
+                    continue
+                q = []
+                for t in (j / 26, (j + 1) / 26):
+                    q.append((x + (dx + a * 2.1) * t * sp, max(0.05, y + 0.12 * a * t + 0.1 * t - (y + 0.1 - 0.045) * t * t), z + 0.06 + reach * t * sp, wide * (1 + 1.6 * t)))
+                k = len(V)
+                V += [(u + s * w, v + 0.3 * s * w, c) for u, v, c, w in q for s in (-1, 1)]
+                F.append((k, k + 1, k + 3, k + 2))
+            lands.append((x + (dx + a * 2.1) * sp, z + 0.06 + reach * sp))
         kit.mesh("straal", V, F, mat({"manor": "lekstraal"}), root, smooth=True)
+        V, F = [], []
+        for u, c in lands * 4:                               # and what it beats out of the street where it lands
+            u, c, s, k, up = u + r.gauss(0, 0.07), c + r.gauss(0, 0.09), r.uniform(0.002, 0.007), len(V), 0.048 + abs(r.gauss(0, 0.045))
+            V += [(u - s, up, c), (u, up + s * 1.5, c + s * 0.5), (u + s, up, c), (u, up - s, c - s * 0.5)]
+            F.append((k, k + 1, k + 2, k + 3))
+        kit.mesh("opspat", V, F, mat({"manor": "lekstraal"}), root)
     # what's in it with them: umbrellas, papers, a bag
     for x, y, zz, yaw, roll, k in g.get("brollies", [[-2.1, brim - 0.13, Z - 2.5, 20, 176, 0.95], [0.5, 0.62, Z - 2.1, 200, 118, 0.95], [2.3, brim - 0.1, Z - 3.6, 80, 187, 0.95]]):
         hero_props.place(root, "paraplu", at=(x, y, zz), yaw=yaw, roll=roll, scale=k)

@@ -49,7 +49,7 @@ def main():
     ap.add_argument("--only", default="", help='draw it by these of the file\'s lamps alone ("0" or "0,2"), every other lamp and the sky out: what does this one do?')
     ap.add_argument("--what", default="", help='say what stands at these spots of the picture instead of drawing it: "0.4,0.3;0.7,0.5" (across, down; 0 to 1)')
     ap.add_argument("--keep", action="store_true")
-    ap.add_argument("--again", default="", help="kinds of prop to build anew though their entry is the same (their builder changed)")
+    ap.add_argument("--again", default="", help="kinds of prop ('front': the house fronts) to build anew though their entry is the same (their builder changed)")
     a = ap.parse_args(sys.argv[sys.argv.index("--") + 1:])
     t0 = time.time()
     specs = roomspec.load_all(a.specs)
@@ -96,7 +96,7 @@ def main():
     ox, oz = house.origin(spec)
     off = Vector(builders.g2b((ox, 0.0, oz)))
     kind = {key(e): k for k, e in entries}
-    again = {key(e) for _, e in entries if e.get("type") in a.again.split(",")}
+    again = {key(e) for k, e in entries if (k if k == "front" else e["type"]) in a.again.split(",")}
     gone, new = changes({o["dw"] for o in coll.objects if "dw" in o}, [e for _, e in entries])
     gone, new = gone + sorted(again - set(gone)), new + [e for _, e in entries if key(e) in again and e not in new]
     bpy.data.batch_remove([o for o in coll.objects if o.get("dw") in set(gone) or o.name.split(".")[0].startswith("light_") or o.name.split(".")[0] == "air"])
@@ -108,13 +108,19 @@ def main():
             builders.build_prop(e, spec["height"])
         else:
             street.facade(e, random.Random(e.get("seed", 1)))
+    def settle():                                             # (what was just made, into the room and to where the room stands)
+        for ob in set(bpy.data.objects) - before:
+            for c in ob.users_collection:
+                c.objects.unlink(ob)
+            coll.objects.link(ob)
+            if ob.parent is None:
+                ob.location += off
+        before.update(bpy.data.objects)
+    settle()
+    if new and a.blend:                                       # the next try starts from here (the lamps and the sky are laid again every time)
+        bpy.ops.wm.save_as_mainfile(filepath=a.blend, compress=False)
     lights = [rr.add_light(l, i) for i, l in enumerate(spec["lights"])]
-    for ob in set(bpy.data.objects) - before:
-        for c in ob.users_collection:
-            c.objects.unlink(ob)
-        coll.objects.link(ob)
-        if ob.parent is None:
-            ob.location += off
+    settle()
     rr.link_lights(lights, coll)
     s.world = rr.make_world(spec, q)
     rr.air(spec)
@@ -149,8 +155,9 @@ def main():
                         print(f"[what] {u},{v}: sky", flush=True)
                         break
                     x, z = where.x - off.x, -(where.y - off.y)
+                    mid = sum((ob.matrix_world @ Vector(c) for c in ob.bound_box), Vector()) / 8
                     m = ob.material_slots[min(ob.data.polygons[face].material_index, len(ob.material_slots) - 1)].material if ob.type == "MESH" and ob.material_slots and face < len(ob.data.polygons) else None
-                    print(f"[what] {u},{v}: {ob.name} ({m.name[:60] if m else '-'}) at x {x:.1f} y {where.z:.1f} z {z:.1f}, {(where - eye).length:.1f} m, in {[c.name for c in ob.users_collection]}", flush=True)
+                    print(f"[what] {u},{v}: {ob.name} ({m.name[:60] if m else '-'}) at x {x:.1f} y {where.z:.1f} z {z:.1f}, {(where - eye).length:.1f} m, in {[c.name for c in ob.users_collection]}, middle x {mid.x - off.x:.1f} z {-(mid.y - off.y):.1f}, {ob.dimensions.x:.0f} by {ob.dimensions.y:.0f} m", flush=True)
                     start = where + d * 0.01
             continue
         rr.film_fills(shot.get("film_fills", True))

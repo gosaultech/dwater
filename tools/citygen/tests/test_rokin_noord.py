@@ -84,7 +84,7 @@ class RokinNoordTests(unittest.TestCase):
         x0, z0, x1, z1 = street.HOLE
         self.assertTrue(x0 < lights[0]["pos"][0] < x1 and z0 < lights[0]["pos"][2] < z1)      # (the strongest is the station's own, under its water)
         self.assertGreater(lights[0]["color"][1], lights[0]["color"][0])
-        self.assertTrue(any(l["color"][0] > 2 * l["color"][1] and l["blender_power"] >= 1000 for l in lights))
+        self.assertTrue(any(l["color"][0] > 2 * l["color"][1] and l["blender_power"] >= 500 for l in lights))
         self.assertFalse([l for l in lights if l["pos"][1] > 9.0], "a light over the roofs washes the street to one grey")
 
     def test_the_picture_of_the_mouth_has_something_near_the_lens(self):

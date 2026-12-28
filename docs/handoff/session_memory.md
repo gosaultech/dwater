@@ -32,6 +32,10 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **The Rokin, north** (`tools/citygen/rokin_noord.py`, `tools/blender/metro.py`): the metro's mouth full to the street with its lamps on, the river's finds in glass cases between
   the escalators (the real station has them), somebody at the bottom; umbrellas; Queen Wilhelmina (`hero_slim.koningin`: a bronze horseman given her build, scarf and hat);
   the wall of the missing (`tools/art/vermist.py`: the rain has washed the faces off). Both halves drafted; the user (2026-12-28): it "pales in comparison" with the Herengracht. Staging and light to be redone: `rokin_session_prompt.md`.
+- **The Rokin's metro mouth, staged again** (2026-12-28, view `g`, shown to the user, not in the game): see the brief. Tools that came of it: `tools/dev/lookdev.sh`
+  (a picture again in a minute; `--only` one lamp, `--what` stands there, `--cam` anywhere), `drenkeling.py` (the game's cast posed in a set), a lamp through moving
+  water, `"spare"` and `"beyond"` (engine/README.md). A house on the Dam overlaps the Rokin's west row at z 0 to 9: view `g` carries it off with `"clear"`.
+- **`opgebaard` needs the fallen sheets** (`laken_sim.py`, op0 to op2, 12 minutes), so the north Rokin does too, not only the flower market.
 - **Compose a street's cameras by eye, then check them** (`tools/dev/cameras.py`). Given to a fitter first, the Rokin's all backed off to 15 to 25 m and
   the street went flat. Fence a wide street's corners off with things that have a reason to be there, so a near camera can hold him.
 - **Reguliersbreestraat** (`tools/citygen/reguliersbreestraat.py`): premiere night at Theater de Zilvermaan. The cinema is `paleis.py`, its

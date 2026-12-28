@@ -395,12 +395,12 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
         t = random.Random(f"fire {u0:.2f} {v0:.2f}")
         if t.random() < 0.75:
             import manor
-            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0 if BURNING != "flames" else 5.0}, root)
+            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0 if BURNING != "flames" else 1.8}, root)
             if BURNING == "flames":
                 flames(root, u0, u1, v0, v1, t)
             ld = bpy.data.lights.new("window_fire", "AREA")
             ld.shape, ld.size, ld.size_y = "RECTANGLE", u1 - u0, v1 - v0
-            ld.color, ld.energy = (1.0, 0.38, 0.09), t.uniform(260, 520)
+            ld.color, ld.energy = (1.0, 0.38, 0.09), t.uniform(260, 520) * (0.35 if BURNING == "flames" else 1.0)
             ob = bpy.data.objects.new("window_fire", ld)
             bpy.context.scene.collection.objects.link(ob)
             ob.parent, ob.location, ob.rotation_euler = root, g2b(((u0 + u1) / 2, (v0 + v1) / 2, 0.12)), (math.radians(90), 0, 0)
@@ -444,7 +444,7 @@ def flames(root, u0, u1, v0, v1, r):
     for i in range(3):
         w, z = (u1 - u0) * r.uniform(1.0, 1.35), 0.04 + 0.13 * i
         c, foot, top = (u0 + u1) / 2 + r.uniform(-0.1, 0.1), v0 + (v1 - v0) * r.uniform(0.1, 0.45), v1 + r.uniform(0.5, 1.7)
-        m = M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 5.5})
+        m = M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 1.5})
         ob = kit.mesh("vlam", [(c - w / 2, foot, z), (c + w / 2, foot, z), (c + w / 2, top, z + 0.25), (c - w / 2, top, z + 0.25)], [(0, 1, 2, 3)], m, root)
         for lo, uv in zip(ob.data.uv_layers[0].data, ((0, 0), (1, 0), (1, 1), (0, 1))):
             lo.uv = uv

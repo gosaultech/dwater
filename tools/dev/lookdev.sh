@@ -18,7 +18,7 @@ run() { blender -b --python-exit-code 1 "$@" >> "$LOG" 2>&1 || { echo "failed: $
 : > "$LOG"
 [ -n "$DW_FRESH" ] && rm -f "$BLEND"
 [ -f "$BLEND" ] || run --factory-startup -P tools/dev/lookdev.py -- --room "$ROOM" --specs "$D/specs" --blend "$BLEND" --keep
-run "$BLEND" -P tools/dev/lookdev.py -- --room "$ROOM" --specs "$D/specs" --shots "$SHOTS" --res "$RES" --samples "$SAMPLES" --out "$D/$ROOM" "$@"
+run "$BLEND" -P tools/dev/lookdev.py -- --room "$ROOM" --specs "$D/specs" --blend "$BLEND" --shots "$SHOTS" --res "$RES" --samples "$SAMPLES" --out "$D/$ROOM" "$@"
 grep -a "^\[lookdev\]" "$LOG"
 if grep -aqE "^(Error|Traceback)" "$LOG"; then grep -aE "Error|line [0-9]+, in" "$LOG" | tail -6; exit 1; fi
 grep -a "^\[what\]" "$LOG" && exit 0

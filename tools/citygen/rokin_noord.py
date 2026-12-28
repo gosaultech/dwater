@@ -23,23 +23,23 @@ from thorbeckeplein import WATER, hero
 W, D = 26.0, 80.0
 CANAL = -0.35
 COLD, WARM, GREEN, BLUE = [0.74, 0.88, 1.0], [1.0, 0.72, 0.42], [0.5, 1.0, 0.8], [0.08, 0.28, 1.0]
-STATION, FIRE = [0.68, 1.0, 0.88], [1.0, 0.4, 0.1]                   # the street's one main light, and the one against it
+STATION, FIRE = [0.76, 1.0, 0.9], [1.0, 0.4, 0.1]                   # the street's one main light, and the one against it
 MOUTH = (8.6, 23.0)                          # the metro's stairs: their middle (x, z)
 PIT = (6.4, 13.0)                            # how wide, how long
 HOLE = (MOUTH[0] - PIT[0] / 2 - 0.02, MOUTH[1] - PIT[1] / 2, MOUTH[0] + PIT[0] / 2 + 0.02, MOUTH[1] + PIT[1] / 2)
 METRO, POLICE = 16.2458, 32.6875             # the two doors in the row (z)
 QUEEN = (3.4, 45.0)
 # Who came up to the flood wall and found it shut: (x, how far behind the glass) from the middle of the mouth, and which way they look.
-CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.72, -0.5], "yaw": 184, "seed": 3, "high": 1.1, "hair": 4}, {"who": "pieter", "pose": "haak", "at": [0.86, -0.4], "yaw": 174, "seed": 4, "high": 1.16},
+CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.36, -0.5], "yaw": 184, "seed": 3, "high": 1.1, "hair": 4}, {"who": "pieter", "pose": "haak", "at": [0.72, -0.4], "yaw": 174, "seed": 4, "high": 1.16},
          {"who": "office_worker", "pose": "glas", "at": [-2.3, -0.56], "yaw": 166, "seed": 7, "high": 1.06}, {"who": "office_worker", "pose": "drijft", "at": [2.5, -0.75], "yaw": 74, "seed": 5, "high": 1.12},
          {"who": "woman_dress", "pose": "hangt", "at": [0.12, -2.7], "yaw": 205, "seed": 6, "high": 0.92, "hair": 3}, {"who": "pieter", "pose": "drijft", "at": [-1.2, -4.0], "yaw": 140, "seed": 8, "high": 1.12},
-         {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (these stand at the side, between the lamps and the row across the street: their shadows go up the fronts)
-         {"who": "woman_dress", "pose": "glas", "at": [-2.72, -5.66], "yaw": 94, "seed": 10, "high": 1.14, "hair": 2}, {"who": "pieter", "pose": "haak", "at": [-2.7, -6.85], "yaw": 86, "seed": 12, "high": 1.16}]
+         {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (and she hangs between the lamps and the row across the street: her shadow goes up the fronts, ten metres of it)
+         {"who": "woman_dress", "pose": "roept", "at": [-2.85, -7.3], "yaw": 60, "seed": 10, "high": 1.15, "hair": 2}]
 GAP = 14.1                                   # the block that was shoved aside (x)
 
 
 # The umbrellas round the mouth, one by one: [x, z, yaw, roll, how high, scale, colour]. The red one is a child's.
-BROLLIES = [[4.95, 32.1, 205, 109, 0.31, 0.78, "red"], [7.75, 33.7, 110, 188, 0.7, 1.0, ""], [3.1, 31.0, 200, 104, 0.42, 1.0, ""], [9.9, 32.2, 300, 176, 0.7, 0.95, ""], [1.4, 27.4, 60, 185, 0.7, 1.0, ""],
+BROLLIES = [[4.75, 31.4, 205, 109, 0.31, 0.78, "red"], [7.5, 31.9, 110, 188, 0.7, 1.0, ""], [2.7, 29.9, 200, 104, 0.42, 1.0, ""], [9.3, 31.6, 300, 176, 0.7, 0.95, ""], [1.4, 27.4, 60, 185, 0.7, 1.0, ""],
             [4.0, 25.2, 10, 110, 0.42, 1.0, ""], [2.2, 21.6, 140, 174, 0.7, 1.0, ""], [11.9, 34.6, 75, 101, 0.42, 1.0, ""], [-1.2, 30.4, 250, 183, 0.7, 1.0, ""]]
 
 
@@ -119,7 +119,7 @@ def rokin_noord(s):
         # ── the metro's mouth, and what came up out of it ──
         {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 5.0, "lamps": 4.0, "murk": 0.16, "glow": 0.13, "power": 1.6, "collide": False, "roof_on": [], "gate": {"high": 1.3, "brim": 1.2, "jets": [[-1.22, 0.5, -0.5, 1.3]], "crowd": CROWD}}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
         loose("paraplus", [0.0, WATER, 0.0], [1.0, 0, 1.0], 0, count=0, put=BROLLIES), bags(6.3, 30.05, 2, 2.3, 0.3), bags(11.0, 30.1, -3, 2.0, 0.42), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
-        shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
+        shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(5.9, 31.7, 1.9, 1.3, 7, 11), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
         # ── the queen ──
         {"type": "sokkel", "pos": [QUEEN[0], 0.0, QUEEN[1]], "yaw": 0, "size": [2.0, 0.85, 3.6], "name": "WILHELMINA"}, loose("hero", [QUEEN[0], 0.82, QUEEN[1]], [1.5, 3.75, 3.4], 24, name="koningin"),
         loose("ballon", [QUEEN[0] + 0.66, 2.0, QUEEN[1] + 0.1], [0.3, 1.6, 0.3], 0, high=1.5),
@@ -140,7 +140,7 @@ def rokin_noord(s):
         hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(22.0, 6.0, 0, 8.0), hek(18.8, 9.0, 84, 5.0), hek(20.6, 11.5, 3, 5.0), bags(1.0, 9.6, 2, 2.2), hek(8.6, 6.6, 86, 5.0), hero("light_tower_site", [22.8, 0.0, 8.0], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
-    s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
+    s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12), drift(6.1, 31.6, 3.2, 1.6, 113, 14),
                    drift(20.6, 22.0, 4.4, 3.0, 98), drift(15.6, 14.0, 5.0, 3.0, 99, 10), drift(12.6, 8.4, 5.0, 3.0, 100), drift(2.6, 27.0, 4.0, 3.4, 101, -6), drift(9.6, 78.6, 6.4, 4.4, 102), drift(12.4, 58.0, 6.4, 4.6, 103, 10), drift(13.4, 36.8, 6.0, 4.4, 104, -10), drift(9.2, 51.6, 6.0, 4.4, 105), drift(13.6, 18.4, 5.4, 4.4, 106, 8), drift(2.8, 21.0, 4.4, 4.4, 107)]
     s["props"] += [{"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((66.0, 44), (57.0, 45))]
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 64.0, 57.4, 55.0, 41.6)]
@@ -148,12 +148,12 @@ def rokin_noord(s):
 
     s["lights"] = [
         # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
-        light("spot", [mx, 0.0, mz + 1.6], STATION, 70000, 5.0, 26.0, look_at=[-6.0, 5.0, mz - 10.6], spot_angle=66, blend=0.3, radius=0.04, shadow=3.0, unseen=True, water={"scale": 17.0, "depth": 0.45}),
+        light("spot", [mx, -0.3, mz + 0.9], STATION, 76000, 5.0, 26.0, look_at=[-6.0, 4.6, mz - 10.4], spot_angle=64, spare=["lamel", "spant", "ligger", "dakbalk", "kabel", "kabelgoot", "dakglas", "lamel_los", "wier"], blend=0.3, radius=0.04, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
         light("spot", [mx - 0.2, 1.08, mz + 2.4], STATION, 2200, 5.0, 20.0, look_at=[mx - 1.6, -0.6, mz + 11.0], spot_angle=96, blend=0.8, radius=0.05, shadow=3.0, unseen=True),
-        light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 420, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
-        light("spot", [6.4, 0.95, 28.7], STATION, 420, 0.0, 8.0, look_at=[4.95, 0.3, 32.1], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
+        light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 110, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
+        light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
         # The one against it: the house on fire at the end of the row.
-        light("point", [-2.4, 6.0, 5.4], FIRE, 1100, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
+        light("point", [-3.0, 5.0, 3.4], FIRE, 700, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
         light("spot", [2.0, 0.3, QUEEN[1] + 4.6], WARM, 1500, 0.6, 14.0, look_at=[QUEEN[0], 3.4, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),  # the queen's floodlight, at her horse's heels
         light("spot", [6.8, 0.3, QUEEN[1] + 3.4], WARM, 1100, 0.6, 14.0, look_at=[QUEEN[0], 3.2, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),
         light("area", [24.4, 0.55, 39.3], [1.0, 0.42, 0.16], 60, 2.2, 8.0, look_at=[25.2, 1.2, 39.3], size=6.0, unseen=True),                     # the candles, on the names
@@ -167,7 +167,7 @@ def rokin_noord(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
-    s["render"] = {"exposure": 1.05, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
+    s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -12.0], [25.7, 10.0, 90.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [20.4, 1.6, 47.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
 
@@ -181,7 +181,7 @@ def rokin_noord(s):
         zoned("m", [10.4, 5.3, 38.6], [8.5, -1.7, 25.6], 54, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("e", [12.1, 1.7, 52.1], [23.9, 1.7, 34.1], 42, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [18.8, 1.8, 41.6], [16.9, 2.6, 12.0], 39, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
-        zoned("g", [6.3, 1.35, 37.0], [4.4, 2.35, 18.0], 44, [0.0, 8.0], [5.8, 33.0], clear=[[-2.5, -3.0, 6.5]]),                # THE picture: the mouth, brim-full, and what its light does to the row
+        zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 33.0], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
         zoned("h", [12.9, 1.9, 27.6], [12.0, 1.9, 1.0], 41, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")

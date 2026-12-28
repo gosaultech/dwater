@@ -731,6 +731,14 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   - A room joins the second look (`catastrophe.LOOK2`) in the commit that brings its re-rendered
     plates, as rooms joined the stories before it. Look-dev: `vehicle_studio.py --set
     trams|vehicles|lineup|street [--day] [--views 0,2]`; `model_probe.py` measures a new download.
+- **One light that belongs to the picture** (the Rokin's metro mouth, `tools/blender/metro.py`, 2026-12-28). A street lit from everywhere is a
+  street lit from nowhere, so its main lamp stands where the story puts it: under the station's own water, behind a glass flood wall that holds
+  that water a metre over the street. ELI5: a torch under the bedclothes; what stands in front of it ends up on the wall, ten times its size.
+  - A lamp in a room's file can shine through moving water (`"water": {"scale", "depth"}`, `render_rooms.through_water`: the dancing net on a
+    swimming pool's ceiling), and leave alone what stands so close that it would burn out (`"spare": ["lamel", ...]`; it still casts its shadow).
+  - `"render": {"beyond": 0.35}` turns down the lamps and bulbs of the districts past a street's end, so the funfair doesn't outshine what the
+    street is about.
+  - The drowned behind the glass are the game's own cast, posed once (`tools/blender/drenkeling.py`, `tools/characters/posing.py`).
 - **The next district down the street.** Rendering a district also builds the streets of the
   districts beside it (within 40 m), so the end of a street shows the city going on, not a void.
 - **One ground per street.** Rooms on one storey are built together, and each room's lights only

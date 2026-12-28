@@ -264,6 +264,8 @@ def add_light(spec_light, i):
     if "look_at" in spec_light:
         d = Vector(g2b(spec_light["look_at"])) - ob.location
         ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    if spec_light.get("spare"):
+        ob["spare"] = ",".join(spec_light["spare"])
     if spec_light.get("water"):
         through_water(ld, **spec_light["water"])
     return ob
@@ -634,6 +636,13 @@ def link_lights(lights, coll):
     """A room's lamps light only what's in its collection; its soft fills can be kept out of the standing water (film_fills)."""
     for L in lights:
         L.light_linking.receiver_collection = coll
+        if L.get("spare"):                                 # ("spare": ["lamel", ..]: what stands so near this lamp that it would burn out isn't lit by it; it still throws its shadow)
+            but, names = bpy.data.collections.new(L.name + "_spares"), set(L["spare"].split(","))
+            but.children.link(coll)
+            for o in [o for o in coll.objects if o.name.split(".")[0] in names]:
+                but.objects.link(o)
+                but.collection_objects[-1].light_linking.link_state = "EXCLUDE"
+            L.light_linking.receiver_collection = but
     film = [o for o in coll.objects if o.name.startswith("water_film")]
     fills = [L for L in lights if L.data.type == "AREA"]
     if film and fills:
