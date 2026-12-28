@@ -112,8 +112,8 @@ def rokin_noord(s):
         {"type": "evac_board", "pos": [18.6, 0.0, 58.4], "yaw": -8, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         # ── the army's line, and the one block out of place ──
         block(1.6, 4.2, 2), block(4.7, 4.0, -3), block(7.9, 4.3, 3), block(10.7, 4.1, -2, text="DAM = DOOD"), block(15.6, 2.4, 58), block(17.6, 4.4, 1), block(20.7, 4.2, -3), block(24.2, 4.3, 2),
-        loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6),
-        hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(20.4, 6.0, 0, 5.0), hero("light_tower_site", [22.8, 0.0, 8.0], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
+        loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
+        hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(22.0, 6.0, 0, 8.0), hek(18.8, 9.0, 84, 5.0), hek(20.6, 11.5, 3, 5.0), bags(1.0, 9.6, 2, 2.2), hek(8.6, 6.6, 86, 5.0), hero("light_tower_site", [22.8, 0.0, 8.0], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
     s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
@@ -152,13 +152,13 @@ def rokin_noord(s):
     s["shots"] = [
         zoned("a", [8.8, 1.9, 94.2], [11.5, 3.4, 62.0], 40, [0.0, 66.0], [W, D]),                    # in: the street's whole length, one umbrella
         zoned("b", [17.4, 2.0, 81.9], [7.9, 2.5, 50.3], 36, [0.0, 52.0], [W, 66.5]),                # toward the queen, the blue light on her
-        zoned("c", [13.3, 1.3, 68.3], [10.7, 2.9, 39.5], 42, [0.0, 41.0], [W, 53.0]),                 # her, the balloon, the green beyond
+        zoned("c", [13.2, 1.3, 70.5], [10.7, 2.9, 40.0], 37, [0.0, 41.0], [W, 53.0]),                 # her, the balloon, the green beyond
         zoned("d", [11.5, 3.4, 51.9], [6.5, -1.0, 24.2], 44, [0.0, 33.6], [15.4, 41.5]),              # the green light in the road
         zoned("m", [11.2, 4.6, 41.9], [7.2, -1.6, 25.0], 50, [0.0, 29.0], [15.4, 34.4], 2),              # the mouth: down the escalators, and who's there
         zoned("e", [12.1, 1.7, 52.1], [23.9, 1.7, 34.1], 42, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [18.8, 1.8, 41.6], [16.9, 2.6, 12.0], 39, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
         zoned("g", [8.4, 2.0, 40.1], [2.2, 1.2, 18.0], 37, [0.0, 8.0], [5.8, 30.0]),                 # behind it, along the glass
-        zoned("h", [12.9, 2.0, 33.6], [13.0, 1.9, -2.8], 36, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
+        zoned("h", [12.9, 1.9, 27.6], [12.0, 1.9, 1.0], 41, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")
     interactable(s, "checkpoint", pos=[11.0, 1.0, 5.6], radius=2.4, text="The army's line across the end of Rokin. Concrete, wire, lamps, and no army. One of the blocks has been pushed aside. It weighs two tonnes. It was pushed from the Dam's side.")
