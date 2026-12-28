@@ -126,6 +126,8 @@ RoomSpec RoomSpec::load(const std::string& path) {
         F.rate = f.value("rate", 2.0f);
         F.every = f.value("every", 2.5f);
         F.seed = f.value("seed", 0);
+        F.high = f.value("high", 1.0f);
+        F.yaw = f.value("yaw", 0.0f);
         r.fx.push_back(F);
     }
     for (const auto& b : d.value("dead", json::array())) {

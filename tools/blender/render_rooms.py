@@ -574,8 +574,13 @@ def _place(spec, coll_name, outside, rendering=None):
     lights = build_room(spec, outside=outside, rendering=rendering)
     ox, oz = house.origin(spec)
     off = Vector(g2b((ox, 0.0, oz)))
+    held = {}                                              # which collections hold what, looked up once (asked of each object, it searches them all)
+    for c in (bpy.context.scene.collection, *bpy.data.collections):
+        if c is not coll:
+            for o in c.objects:
+                held.setdefault(o.as_pointer(), []).append(c)
     for ob in [o for o in bpy.data.objects if o not in before]:
-        for c in list(ob.users_collection):
+        for c in held.get(ob.as_pointer(), ()):
             c.objects.unlink(ob)
         coll.objects.link(ob)
         if ob.parent is None:

@@ -52,6 +52,35 @@ float flicker(float t, int seed) {
     return std::clamp(buzz * (1.0f - out * (out < 1.0f ? stutter : 1.0f) * 0.92f), 0.0f, 1.0f);
 }
 
+namespace {
+float hash(float x) { const float h = std::sin(x) * 43758.5453f; return h - std::floor(h); }
+// How far into a fit it is (0..1), or -1 outside one: one a turn of 4.5 s, never at the same beat.
+float fit(float t, int seed) {
+    const float turn = std::floor(t / 4.5f), at = 0.3f + hash(turn * 17.3f + float(seed) * 5.1f) * 3.7f;
+    const float x = (t - turn * 4.5f - at) / 0.34f;
+    return x >= 0 && x < 1 ? x : -1.0f;
+}
+}  // namespace
+
+std::array<Band, 4> glitch(float t, int seed) {
+    std::array<Band, 4> out{};
+    const float roll = t * 0.21f;
+    out[0] = {roll - std::floor(roll), 0.12f, -0.16f};
+    if (fit(t, seed) < 0) return out;
+    const float beat = std::floor(t * 22.0f);
+    for (int i = 1; i < 4; ++i) {
+        const float k = beat * 3.7f + float(i) * 11.9f + float(seed);
+        out[size_t(i)] = {hash(k), 0.012f + 0.07f * hash(k + 1.3f), hash(k + 2.9f) > 0.45f ? 0.35f + 0.4f * hash(k + 4.1f) : -0.9f};
+    }
+    return out;
+}
+
+float screen(float t, int seed) {
+    const float hum = 1.0f + 0.03f * wander(t, 5.0f, seed + 9), x = fit(t, seed);
+    if (x < 0) return hum;
+    return hum * (1.0f - 0.55f * hash(std::floor(t * 22.0f) * 1.9f + float(seed)) * std::sin(x * 3.14159265f));
+}
+
 float Sparks::rnd() {
     rng_ = rng_ * 1664525u + 1013904223u;
     return float(rng_ >> 8) / float(1u << 24);

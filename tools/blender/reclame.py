@@ -72,7 +72,7 @@ def lettering(root, body, face, high, m, at=(0, 0, 0), depth=0.0, tube=0.0, offs
     cu = bpy.data.curves.new("letters", "FONT")
     cu.body, cu.align_x, cu.align_y, cu.space_character = body, align, "BOTTOM_BASELINE", gap
     cu.font = bpy.data.fonts.load(str(FONTS / FACE[face]) if face in FACE else str(street.FONTS / face), check_existing=True)
-    cu.size, cu.offset = high * {"yellowtail": 1.42, "sacramento": 1.5, "bebas": 1.43, "pirata": 1.5, "limelight": 1.36}.get(face, 1.37), offset
+    cu.size, cu.offset = high * SIZE.get(face, 1.37), offset
     if tube:
         cu.fill_mode, cu.bevel_depth, cu.bevel_resolution, cu.resolution_u = "NONE", tube, 2, 8
     else:
@@ -82,8 +82,27 @@ def lettering(root, body, face, high, m, at=(0, 0, 0), depth=0.0, tube=0.0, offs
     ob = bpy.data.objects.new("letters", cu)
     bpy.context.scene.collection.objects.link(ob)
     ob.parent, ob.location, ob.rotation_euler = root, builders.g2b(at), (math.radians(90), 0, 0)
-    bpy.context.view_layer.update()
     return ob
+
+
+SIZE = {"yellowtail": 1.42, "sacramento": 1.5, "bebas": 1.43, "pirata": 1.5, "limelight": 1.36}       # (type size for a capital a metre high)
+
+
+def wide_of(texts, face, high, gap=1.0):
+    """How wide each of these stands: measured in an empty scene of its own (in the street's, every look recounts it all)."""
+    sc = bpy.data.scenes.get("meetlat") or bpy.data.scenes.new("meetlat")
+    cu = bpy.data.curves.new("maat", "FONT")
+    cu.font = bpy.data.fonts.load(str(FONTS / FACE[face]) if face in FACE else str(street.FONTS / face), check_existing=True)
+    cu.size, cu.space_character = high * SIZE.get(face, 1.37), gap
+    ob, out = bpy.data.objects.new("maat", cu), []
+    sc.collection.objects.link(ob)
+    for t in texts:
+        cu.body = t
+        sc.view_layers[0].update()
+        box = [q[0] for q in ob.evaluated_get(sc.view_layers[0].depsgraph).bound_box]
+        out.append(max(box) - min(box))
+    bpy.data.objects.remove(ob, do_unlink=True)
+    return out
 
 
 def paint(c, rough=0.4, **k):
@@ -111,8 +130,8 @@ def neonnaam(root, p, w, h, d):
     wide = 0.0
     for i, line in enumerate(lines):
         y0 = (len(lines) - 1 - i) * high * 1.35
-        tray = lettering(root, line, face, high, paint(p.get("tray", [0.05, 0.008, 0.008]), 0.35), (0, y0, 0.0), 0.05, offset=high * 0.016)
-        wide = max(wide, tray.dimensions.x)
+        lettering(root, line, face, high, paint(p.get("tray", [0.05, 0.008, 0.008]), 0.35), (0, y0, 0.0), 0.05, offset=high * 0.016)
+        wide = max(wide, wide_of([line], face, high)[0])
         lettering(root, line, face, high, builders.emissive(key, tuple(c), p.get("strength", 15.0)), (0, y0, 0.075), tube=p.get("tube", 0.012 + 0.003 * high), offset=-high * (0.004 if face == "sacramento" else 0.018))
         core = [min(1.0, 0.35 + 0.75 * q) for q in c]      # (the hot line down the middle of the glass)
         if face != "sacramento":
@@ -130,13 +149,7 @@ def bakletters(root, p, w, h, d):
     key = "bak_%d_%d_%d" % tuple(int(99 * q) for q in c)
     lit, off = builders.emissive(key, tuple(c), p.get("strength", 5.0)), builders.material({"color": [0.16, 0.16, 0.17], "rough": 0.3, "noise": 0.4, "grime": 0.9, "silt": 0.0, "bevel": 0.0})
     side = paint(p.get("tray", [0.02, 0.02, 0.024]), 0.35)
-    ghost = lettering(root, words, face, high, side, gap=p.get("gap", 1.0))         # (to see how wide each letter wants to stand)
-    total, xs = ghost.dimensions.x, []
-    for i in range(len(words) + 1):
-        ghost.data.body = words[:i] + "|"
-        bpy.context.view_layer.update()
-        xs.append(ghost.dimensions.x)
-    bpy.data.objects.remove(ghost, do_unlink=True)
+    total, *xs = wide_of([words, *(words[:i] + "|" for i in range(len(words)))], face, high, p.get("gap", 1.0))         # (where each letter starts)
     for i, ch in enumerate(words):
         if not ch.strip():
             continue

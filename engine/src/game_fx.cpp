@@ -64,6 +64,9 @@ void Game::fx_plate() {
         } else if (f.kind == "flicker") {
             const float s = (fxlive::flicker(time_, f.seed) - 1.0f) * f.amount * 2.0f;
             d = {s, s * 0.88f, s * 0.7f};
+        } else if (f.kind == "screen") {
+            const float s = (fxlive::screen(time_, f.seed) - 1.0f) * f.amount;
+            d = {f.color.x * s, f.color.y * s, f.color.z * s};
         } else if (f.kind == "sparks") {
             const float s = order[k].second < sparks_.size() ? sparks_[order[k].second].flash() * 1.5f : 0.0f;
             d = {s * 0.7f, s * 0.8f, s};
@@ -143,6 +146,24 @@ void Game::draw_fx() const {
             card({f.pos.x, f.pos.y, f.pos.z}, wide, wide, false);
             rlDrawRenderBatchActive();
             EndShaderMode();
+            EndBlendMode();
+        }
+    }
+    for (const Fx& f : spec_.fx) {   // the great screen: its bands, flat on its face
+        if (f.kind != "screen") continue;
+        const float a = f.yaw * DEG2RAD;
+        const Vector3 across{std::cos(a), 0, -std::sin(a)}, foot{f.pos.x, f.pos.y - f.high / 2, f.pos.z};
+        for (const auto& b : fxlive::glitch(time_, f.seed)) {
+            const float y0 = foot.y + b.y * f.high, y1 = std::min(foot.y + f.high, y0 + b.high * f.high);
+            if (b.high <= 0 || y1 <= y0) continue;
+            const auto lit = static_cast<unsigned char>(b.glow > 0 ? 235 : 0), clear = static_cast<unsigned char>(std::min(1.0f, std::fabs(b.glow)) * 255);
+            BeginBlendMode(BLEND_ALPHA);
+            rlBegin(RL_QUADS);
+            rlColor4ub(lit, lit, static_cast<unsigned char>(b.glow > 0 ? 255 : 0), clear);
+            for (const auto& [u, y] : std::array<std::pair<float, float>, 4>{{{-0.5f, y0}, {0.5f, y0}, {0.5f, y1}, {-0.5f, y1}}})
+                rlVertex3f(foot.x + across.x * f.size * u, y, foot.z + across.z * f.size * u);
+            rlEnd();
+            rlDrawRenderBatchActive();
             EndBlendMode();
         }
     }

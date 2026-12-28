@@ -432,12 +432,15 @@ def pieces(name, words=None):
         ob = library(name).copy()
         ob.data = ob.data.copy()
         ob.hide_render = ob.hide_viewport = False
-        bpy.context.scene.collection.objects.link(ob)
-        bpy.ops.object.select_all(action="DESELECT")
-        ob.select_set(True)
-        bpy.context.view_layer.objects.active = ob
+        side = bpy.data.scenes.new("losse_delen")          # (in a scene of its own: in the street's, each step recounts it all)
+        side.collection.objects.link(ob)
+        layer = side.view_layers[0]
+        layer.update()
+        ob.select_set(True, view_layer=layer)
+        layer.objects.active = ob
         before = set(bpy.data.objects)
-        bpy.ops.mesh.separate(type="LOOSE")
+        with bpy.context.temp_override(scene=side, view_layer=layer, object=ob, active_object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
+            bpy.ops.mesh.separate(type="LOOSE")
         out = []
         for o in [ob] + [o for o in bpy.data.objects if o not in before]:
             v = np.empty(len(o.data.vertices) * 3, np.float32)
@@ -445,6 +448,7 @@ def pieces(name, words=None):
             v = v.reshape(-1, 3)
             out.append((o.data, v.min(0), v.max(0)))
             bpy.data.objects.remove(o)
+        bpy.data.scenes.remove(side)
         _LIB[key] = out
     return _LIB[key]
 

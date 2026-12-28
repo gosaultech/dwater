@@ -121,7 +121,7 @@ def rembrandtplein(s):
         bags(26.2, 17.4, 84, 8.6, 15, 3, 1.7), bags(29.4, 13.2, 6, 3.4, 5, 5),
         # ── the hole ──
         {"type": "kuil", "pos": [(HOLE[0] + HOLE[2]) / 2, 0.0, (HOLE[1] + HOLE[3]) / 2], "size": [HOLE[2] - HOLE[0], 0.1, HOLE[3] - HOLE[1]], "deep": 4.2, "seed": 3, "level": -0.012, "water": WATER, "sewer": 200, "drain": 250, "cables": 215,
-         "cars": [["wreck_blue", -2.6, -9.2, 84], ["wreck_wagon", 2.4, -9.3, 95], ["wreck_wagon", -9.0, -1.4, 4]],
+         "cars": [["wreck_blue", -1.9, -8.9, -84], ["wreck_wagon", 2.4, -9.3, 95], ["wreck_wagon", -9.0, -1.4, 4]],
          "material": {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}},
         loose("politieauto", [51.2, -2.5, 24.6], [4.7, 1.5, 1.8], 208, roll=-40, pitch=-7),
         hek(EAST, 13.0, 90, ribbon=2.0), hek(EAST, 20.6, 90, down=[1]), hek(EAST, 28.2, 90, down=[0, 2]),
@@ -188,7 +188,8 @@ def rembrandtplein(s):
                 "storm": {"seed": 14, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[0, 0.9, [0.55, 0.045, 0.07]], [40, 0.4, [0.3, 0.06, 0.3]], [180, 0.35, [0.5, 0.17, 0.05]], [270, 0.35]], "moon": [305, 0.42], "light": 0.95}}
     s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0022, "air_box": [[0.4, 0.05, 0.6], [58.5, 8.6, 49.5]]}
-    s["fx"] = [{"kind": "strobe", "pos": [49.8, 0.4, 23.8], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
+    s["fx"] = [{"kind": "strobe", "pos": [50.3, -1.3, 25.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16},
+               {"kind": "screen", "pos": [59.33, 11.82, 19.52], "size": 17.0, "high": 6.95, "yaw": -90.0, "color": [0.8, 0.35, 0.6], "radius": 26.0, "amount": 0.4, "seed": 4}]       # (the great screen: it has fits)
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [

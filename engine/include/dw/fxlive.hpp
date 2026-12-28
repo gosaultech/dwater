@@ -24,6 +24,12 @@ float strobe(float t, float rate, int seed);
 float flash(float t, float every, int seed);
 // A tube that's failing: mostly on (1), buzzing, now and then out for a moment (near 0).
 float flicker(float t, int seed);
+// A great LED screen that's failing: a faint bar always rolling up it, and every few seconds a fit of a third of a second
+// in which bands of it jump, white or black. `y` and `high` are shares of its height; `glow` -1 (black) .. 1 (white).
+struct Band { float y = 0, high = 0, glow = 0; };
+std::array<Band, 4> glitch(float t, int seed);
+// ...and how much light it throws meanwhile: near 1, dipping during a fit.
+float screen(float t, int seed);
 
 struct Spark {
     Vector3 p{}, v{};

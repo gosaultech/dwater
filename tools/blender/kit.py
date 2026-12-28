@@ -11,6 +11,7 @@
 import math
 
 import bpy
+import numpy as np
 
 import builders
 import surfaces
@@ -27,6 +28,9 @@ def mat(key, fallback):
 
 
 # ── Mesh helpers ─────────────────────────────────────────────────────────────────
+_ACROSS, _UP = np.array([1, 0, 0]), np.array([2, 2, 1])
+
+
 def mesh(name, verts_g, faces, m, parent, smooth=False):
     """A mesh from local Godot-frame vertices, UVs box-projected in metres."""
     verts = [g2b(v) for v in verts_g]
@@ -34,14 +38,19 @@ def mesh(name, verts_g, faces, m, parent, smooth=False):
     me.from_pydata(verts, [], faces)
     me.validate()
     uv = me.uv_layers.new(name="UVMap")
-    for poly in me.polygons:
-        n = poly.normal
-        ax = max(range(3), key=lambda i: abs(n[i]))
-        a, b = [(1, 2), (0, 2), (0, 1)][ax]
-        for li in poly.loop_indices:
-            co = me.vertices[me.loops[li].vertex_index].co
-            uv.data[li].uv = (co[a], co[b])
-        poly.use_smooth = smooth
+    n = len(me.polygons)
+    if n:                                                  # (in bulk: a street is millions of corners)
+        nrm, first, count = np.empty(n * 3, np.float32), np.empty(n, np.int32), np.empty(n, np.int32)
+        me.polygons.foreach_get("normal", nrm)
+        me.polygons.foreach_get("loop_start", first)
+        me.polygons.foreach_get("loop_total", count)
+        at, co = np.empty(len(me.loops), np.int32), np.empty(len(me.vertices) * 3, np.float32)
+        me.loops.foreach_get("vertex_index", at)
+        me.vertices.foreach_get("co", co)
+        side = np.repeat(np.abs(nrm.reshape(-1, 3)).argmax(1), count)          # (seen from the axis each face looks along)
+        co, k = co.reshape(-1, 3)[at], np.arange(len(at))
+        uv.data.foreach_set("uv", np.stack([co[k, _ACROSS[side]], co[k, _UP[side]]], 1).ravel())
+        me.polygons.foreach_set("use_smooth", np.full(n, bool(smooth)))
     me.materials.append(m)
     ob = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(ob)

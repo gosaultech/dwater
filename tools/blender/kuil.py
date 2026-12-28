@@ -483,10 +483,21 @@ def kuil(root, p, w, h, d):
             kit.soft(root, "kolomband", (x, floor + 0.72, z), (0.47, 0.75, 0.47), stripe, 0.02, 2)
             for yaw, ax, az in ((0, 0, 0.236), (90, 0.236, 0)):
                 street.text(root, f"C{i + 1}{j + 1}", (x + ax, floor + 1.55, z + az), 0.2, say, "DejaVuSans-Bold.ttf", 0.001, yaw)
-    for name, x, z, yaw in p.get("cars", ()):
+    for i, (name, x, z, yaw) in enumerate(p.get("cars", ())):
         hero_props.place(root, name, at=(x, floor + 0.02, z), yaw=yaw, roll=0.0)
-    tubes, tin = p.get("tubes", 170.0), mat({"color": [0.3, 0.3, 0.28], "rough": 0.4, "noise": 0.4, "grime": 1.0, "rust": 0.4, "silt": 0.0, "bevel": 0.0})
-    for i, (x, z, yaw, on_) in enumerate(p.get("strips", ((-w * 0.26, Z0 + 2.2, 4, True), (w * 0.12, Z0 + 1.9, -3, False), (w * 0.4, Z0 + 2.3, 0, True), (X0 + 2.0, 0.6, 88, True), (X0 + 2.3, d * 0.36, 93, False)))):
+        if i == p.get("lit_car", 0) and p.get("beams", 700.0):          # one of them with its lamps on, out through the falling water
+            c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+            for q in (-0.55, 0.55):
+                at = (x + 1.93 * c + q * s, floor + 0.68, z - 1.93 * s + q * c)
+                o = kit.lathe(root, "koplamp", [(0.0, 0.0), (0.075, 0.0), (0.085, 0.02), (0.0, 0.03)], builders.emissive("garage_koplamp", (1.0, 0.9, 0.7), 220.0), (0, 0, 0), 24)
+                o.location, o.rotation_euler = builders.g2b(at), (0, math.radians(90), math.radians(yaw))
+                ld = bpy.data.lights.new("koplamp", "SPOT")
+                ld.energy, ld.color, ld.spot_size, ld.spot_blend, ld.shadow_soft_size = p.get("beams", 700.0), (1.0, 0.9, 0.7), math.radians(62), 0.6, 0.06
+                o = bpy.data.objects.new("koplamp", ld)
+                bpy.context.scene.collection.objects.link(o)
+                o.parent, o.location, o.rotation_euler = root, builders.g2b((at[0] + 0.06 * c, at[1], at[2] - 0.06 * s)), (math.radians(94), 0, math.radians(yaw - 90))
+    tubes, tin = p.get("tubes", 380.0), mat({"color": [0.3, 0.3, 0.28], "rough": 0.4, "noise": 0.4, "grime": 1.0, "rust": 0.4, "silt": 0.0, "bevel": 0.0})
+    for i, (x, z, yaw, on_) in enumerate(p.get("strips", ((-w * 0.3, Z0 + 3.4, 4, True), (w * 0.1, Z0 + 2.2, -3, False), (w * 0.36, Z0 + 3.2, 0, True), (X0 + 3.4, -0.4, 88, True), (X0 + 2.6, d * 0.36, 93, False)))):
         e = builders.empty_at("balkarmatuur", (0, 0, 0), 0)
         e.parent, e.location, e.rotation_euler = root, builders.g2b((x, hi - (0.44 if i % 3 else 0.62), z)), (0, math.radians((0, 11, -4)[i % 3]), math.radians(yaw))
         kit.soft(e, "armatuur", (0, 0.03, 0), (1.56, 0.05, 0.15), tin, 0.01, 2)

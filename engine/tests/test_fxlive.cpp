@@ -43,6 +43,34 @@ TEST(FxLive, ABeaconFlashesTwiceATurnAndIsDarkBetween) {
     EXPECT_LE(strobe(0.08f, 1.0f, 0), 1.0f);
 }
 
+TEST(FxLive, AFailingScreenIsMostlyStillAndNeverLeavesItsFrame) {
+    int fits = 0, frames = 0, white = 0, black = 0;
+    float sum = 0;
+    for (int i = 0; i < 60 * 90; ++i) {   // a minute and a half at 60 Hz
+        const float t = float(i) / 60;
+        const auto bands = glitch(t, 3);
+        EXPECT_GT(bands[0].high, 0);      // the bar that always rolls
+        for (const auto& b : bands) {
+            ASSERT_GE(b.y, 0.0f);
+            ASSERT_LE(b.y, 1.0f);
+            ASSERT_LE(std::fabs(b.glow), 1.0f);
+            white += b.glow > 0.3f;
+            black += b.glow < -0.5f;
+        }
+        fits += bands[1].high > 0;
+        const float s = screen(t, 3);
+        ASSERT_GT(s, 0.3f);
+        ASSERT_LT(s, 1.1f);
+        sum += s;
+        ++frames;
+    }
+    EXPECT_GT(fits, 60);                  // it does have fits,
+    EXPECT_LT(float(fits) / float(frames), 0.12f);      // but a picture is what it is
+    EXPECT_GT(white, 0);
+    EXPECT_GT(black, 0);
+    EXPECT_NEAR(sum / float(frames), 1.0f, 0.05f);
+}
+
 TEST(FxLive, ACameraFlashPopsOnceATurnAndLeavesTheDarkAlone) {
     int pops = 0, turns = 40;
     bool on = false;

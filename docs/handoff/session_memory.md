@@ -32,6 +32,12 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   Drafted once, changed after. Leave `rembrandtplein` and `bloemenmarkt` out (`DW_SKIP`): nothing looks that way and it peaks at 9.6 GB as a draft.
 - **Its two rooms**: the lobby (`tools/citygen/bioscoop.py`, `deco.py`: "style": "deco") and the pharmacy (`apotheek_zwarte_kat.py`, `apotheek.py`,
   lettering in `tools/art/apotheek.py`). Both drafted and good; a final needs the street built too (you see it through the glass).
+- **Rembrandtplein, second round** (the user, 2026-12-28: the hole is "a gold idea but it looks unfinished and unpolished"; the martini glass, star and arrow
+  "look corny, but the lighting is great"; "I would love to get that big screen drawn in"). So: `kuil.py` (the street broken brick by brick into a garage you can
+  see into, scanned rubble `puin_*`), `reclame.py` (names in neon script and box letters, bulbs, awnings, the club with the screen), `tools/art/plein.py` and
+  `tools/blender/beeld.py` (what's on the screen), a scanned police car (`politie_v70`), the engine's `"screen"` effect. Keep the lights as they were; no pictogram neon. All nine finals to be redone.
+- **What made a street slow to assemble** (fixed 2026-12-28): anything that makes Blender recount the whole scene. No `bpy.ops` and no `view_layer.update()` in a builder
+  (or do it in a scene of its own: `reclame.wide_of`, `hero_props.pieces`); no `ob.users_collection` in a loop. `py-spy dump --pid` on the running Blender shows where it sits.
 - **Muntplein** (`tools/citygen/muntplein.py`, laid out 2026-12-28): people climbed the Munttoren and rang for help; the coastguard's helicopter
   hit the lantern and came down with the great bell. `heli.py` breaks a CC0 model (`heli_king`; its own paint, `tools/art/munt.py`), `klok.py` is
   the bell and the ring of paving it threw up, `landmarks.munttoren` takes `"struck"` and `"sheets"`. A glass tour boat ashore is Thorbeckeplein's: don't repeat it.

@@ -58,7 +58,7 @@ def politieauto(root, p, w, h, d):
         near = V[(abs(V[:, 1] + z) < 0.12) & (abs(V[:, 2] - 0.62) < 0.1)]
         fx = float(np.quantile(near[:, 0], 0.97)) if len(near) > 20 else front - 0.1
         o = kit.lathe(e, "koplamp", [(0.0, 0.0), (0.06, 0.0), (0.075, 0.012), (0.0, 0.03)], builders.emissive("politie_koplamp", (1.0, 0.93, 0.8), 160.0), (0, 0, 0), 24)
-        o.parent, o.location, o.rotation_euler = root, (fx - 0.005, -z, 0.62), (0, math.radians(90), 0)
+        o.parent, o.location, o.rotation_euler = root, (fx - 0.05, -z, 0.62), (0, math.radians(90), 0)
         ld = bpy.data.lights.new("koplamp", "SPOT")
         ld.energy, ld.color, ld.spot_size, ld.spot_blend, ld.shadow_soft_size = p.get("head", 900.0), (1.0, 0.93, 0.8), math.radians(54), 0.55, 0.05
         o = bpy.data.objects.new("koplamp", ld)
