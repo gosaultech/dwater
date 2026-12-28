@@ -312,6 +312,8 @@ def facade(f, rng):
         if shop:
             gevel.pui(root, f, W, storeys[0], rng, stone, glass)
         top(root, dict(f, crowned=True), W, H, T, M(STONE if f.get("gable", "cornice") == "cornice" else brick_spec), trim, stone, rng)
+        if f.get("sides") and not (shop or {}).get("enter"):
+            side_walls(root, f, W, H, T, brick)
         return root
     # the brick: full thickness above the skin line, cut round the windows, the door and the shop
     for u0, u1, v0, v1 in layout.cut_rects(W, H - skin, [(a, b, max(c - skin, 0.0), d - skin) for a, b, c, d in holes]):
@@ -365,14 +367,17 @@ def facade(f, rng):
         text(root, ss["text"], (u + 0.1, v, 0.026), 0.15, white, depth=0.002)
         text(root, "XXX", (u - 0.48, v, 0.026), 0.07, white, depth=0.002)
     top(root, f, W, H, T, brick, trim, stone, rng)
-    if f.get("sides") and not skin:   # a house at the end of its row: its own walls back under its roof
-        kind = f.get("gable", "cornice")
-        hs = H + 0.95 if kind == "cornice" else H
-        depth = 9.7
-        lbox(root, "side_wall", (0.0, 0.0, -depth), (0.3, hs, -T), brick)
-        lbox(root, "side_wall", (W - 0.3, 0.0, -depth), (W, hs, -T), brick)
-        lbox(root, "back_wall", (0.0, 0.0, -depth), (W, hs, -depth + 0.3), brick)
+    if (f.get("sides") or f.get("_plain")) and not skin and not (shop or {}).get("enter"):
+        side_walls(root, f, W, H, T, brick)
     return root
+
+
+def side_walls(root, f, W, H, T, brick, depth=9.7):
+    """A house that can be seen from the side (the end of its row, or taller than its neighbours): its own walls back under its roof."""
+    hs = H + 0.95 if f.get("gable", "cornice") == "cornice" else H
+    lbox(root, "side_wall", (0.0, 0.0, -depth), (0.3, hs, -T), brick)
+    lbox(root, "side_wall", (W - 0.3, 0.0, -depth), (W, hs, -T), brick)
+    lbox(root, "back_wall", (0.0, 0.0, -depth), (W, hs, -depth + 0.3), brick)
 
 
 def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):

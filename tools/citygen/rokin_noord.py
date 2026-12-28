@@ -105,7 +105,7 @@ def rokin_noord(s):
     mx, mz = MOUTH
     s["props"] = [
         # ── the metro's mouth, and what came up out of it ──
-        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 7.0, "murk": 0.17, "glow": 0.007, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
+        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 6.0, "murk": 0.1, "glow": 0.0035, "power": 2.4, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
         brollies(9.0, 33.6, 7.0, 6.4, 11, 3, red=1), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
         shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
         # ── the queen ──
@@ -113,7 +113,7 @@ def rokin_noord(s):
         loose("ballon", [QUEEN[0] + 0.66, 2.0, QUEEN[1] + 0.1], [0.3, 1.6, 0.3], 0, high=1.5),
         {"type": "bank", "pos": [4.6, 0.0, 53.4], "yaw": -90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [4.6, 0.0, 61.0], "yaw": -90, "size": [1.8, 0.85, 0.5]},
         {"type": "railing", "pos": [0.25, 0.0, 60.0], "yaw": 90, "size": [40.0, 1.05, 0.1]}, {"type": "railing", "pos": [0.25, 0.0, 34.5], "yaw": 90, "size": [11.0, 1.05, 0.1]},
-        {"type": "muurreclame", "pos": [-10.86, 0.0, 38.06], "yaw": 0, "size": [9.7, 13.0, 0.3], "collide": False},
+        {"type": "muurreclame", "pos": [-10.86, 0.0, 38.06], "yaw": 0, "size": [9.7, 15.25, 0.3], "from": 0.2, "collide": False},
         # ── the police post: everybody somebody was looking for ──
         {"type": "vermistwand", "pos": [25.1, 0.0, 39.3], "yaw": -90, "size": [9.8, 2.3, 0.14], "count": 430, "seed": 8}, loose("noveenkaarsen", [24.3, 0.0, 39.2], [8.6, 0.2, 0.9], -90, count=46, seed=4, out=0.45), {"type": "bollard", "pos": [22.0, 0.0, 36.2], "size": [0.2, 0.9, 0.2]},
         {"type": "rubble", "pos": [24.3, 0, 48.0], "yaw": 88, "size": [6.4, 0.8, 3.0], "seed": 41, "beams": 5}, {"type": "politieauto", "pos": [20.2, -0.05, 47.4], "yaw": 98, "size": [4.7, 1.5, 1.8]}, bags(25.0, 30.4, 90, 2.6), hek(23.4, 29.2, 8, 5.0),

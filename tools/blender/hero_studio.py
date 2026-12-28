@@ -66,6 +66,7 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "beeldkar": ([{"type": "beeldkar", "pos": [0, 0, 0], "yaw": 0, "size": [1.9, 0.3, 0.95], "holds": "marble_lion", "straps": [[-0.3, 0.72, 0.2], [0.35, 0.6, 0.2]]}], (0, 0.5, 0), 4.6, 60, 1.4),
     "lakens": ([{"type": "lakentouw", "pos": [0, 0, 0], "size": [0.3, 3.4, 0.3], "high": 3.4}, {"type": "loopplank", "pos": [-1.4, 0.1, 1.0], "to": [1.6, 0.7, 1.6]}, {"type": "taxilicht", "pos": [1.2, 0.8, 0.6], "yaw": 20, "size": [0.5, 0.18, 0.2]}], (0, 1.4, 0), 5.6, 80, 1.6),
     "metro": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -0.6, 0), 15.0, 78, 5.2),
+    "metro_m": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5, "who_x": 1.7, "led": 6.0, "murk": 0.1, "glow": 0.0035, "power": 2.4}], (-0.1, -1.4, 2.0), 13.1, 82, 5.3),     # (as the street's own camera has it)
     "metro_diep": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -2.2, -1.0), 9.5, 84, 3.6),
     "vitrine_rokin": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -0.4, 3.2), 3.4, 84, 1.9),
     "koningin": ([{"type": "hero", "name": "koningin", "pos": [0, 0, 0], "yaw": 40}], (0, 1.9, 0), 9.6, 60, 1.6),
