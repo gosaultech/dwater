@@ -28,7 +28,7 @@ REPO = HERE.parents[1]
 CACHE = REPO / "pipeline_out" / "assets" / "polyhaven"
 MANIFEST = HERE / "manifest.json"
 API = "https://api.polyhaven.com"
-UA = {"User-Agent": "damned-waters-set-builder/1.0"}
+UA = {"User-Agent": "set-builder-asset-fetch/1.0"}
 # Texture maps the set builder reads, by Poly Haven's map names.
 MAPS = {"diff": "Diffuse", "rough": "Rough", "nor_gl": "nor_gl", "arm": "arm", "disp": "Displacement"}
 # What the set kits fall back on when a RoomSpec names nothing: kit.py's materials, and street.py's

@@ -12,6 +12,7 @@
 #   python3 tools/assets/photos.py credits   # rewrite docs/photo_credits.md
 import argparse
 import json
+import shutil
 import time
 import urllib.error
 import urllib.request
@@ -24,6 +25,7 @@ MANIFEST = HERE / "photos.json"
 CREDITS = REPO / "docs" / "photo_credits.md"
 ALLOWED = {"cc0", "by", "pdm"}   # (no NC, ND or SA: those stay layout reference, outside the repo)
 LICENCE_NAMES = {"cc0": "CC0 1.0", "by": "CC BY", "pdm": "Public Domain Mark"}
+KEPT = Path(__file__).resolve().parent / "photos"      # the public-domain ones Wikimedia won't hand to a script (429): in git
 
 
 def manifest(path: Path = MANIFEST) -> dict:
@@ -43,7 +45,7 @@ def _slowly(url: str, tries: int = 4, rest: float = 5.0) -> bytes:
     """One picture, then a rest: Wikimedia turns away whoever asks for a handful at once (429), and lets them back in after a while."""
     for k in range(tries):
         try:
-            data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "damned-waters-assets/1.0"}), timeout=60).read()
+            data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "set-builder-asset-fetch/1.0"}), timeout=60).read()
             time.sleep(rest)
             return data
         except urllib.error.HTTPError as e:
@@ -58,6 +60,8 @@ def fetch(cache: Path = CACHE) -> list:
     got = []
     for pid, m in manifest().items():
         dest = path_of(pid, cache)
+        if not dest.exists() and (KEPT / dest.name).exists():
+            shutil.copy(KEPT / dest.name, dest)
         if not dest.exists():
             dest.write_bytes(_slowly(m["url"]))
         got.append(dest)

@@ -1,7 +1,9 @@
 # damned_waters/tools/assets/tests/test_patience.py
-# Purpose: a site that says "too many requests" (429) is waited for and asked again; any other refusal is passed on at once.
+# Purpose: a site that says "too many requests" (429) is waited for and asked again; any other refusal is passed on at once. What is kept in
+# git isn't asked for at all, and may only be public domain.
 import io
 import sys
+import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
@@ -31,6 +33,15 @@ class PatienceTests(unittest.TestCase):
                 with mock.patch("urllib.request.urlopen", side_effect=[refused(403)]):
                     fn("https://example.test")
             self.assertEqual(rest.call_count, 0)
+
+    def test_what_is_kept_in_git_is_not_asked_for(self):
+        kept = {p.stem for p in photos.KEPT.glob("*.jpg")}
+        m = photos.manifest()
+        self.assertEqual(kept, {k for k, e in m.items() if "wikimedia" in e["url"]})
+        self.assertTrue(all(m[k]["license"] in ("pdm", "cc0") for k in kept))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(photos, "manifest", return_value={k: m[k] for k in kept}):
+            with mock.patch("urllib.request.urlopen", side_effect=AssertionError("asked the web")):
+                self.assertEqual({p.stem for p in photos.fetch(Path(d))}, kept)
 
 
 if __name__ == "__main__":

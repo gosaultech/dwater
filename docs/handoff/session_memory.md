@@ -51,7 +51,7 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **Bloemenmarkt** (`tools/citygen/bloemenmarkt.py`) and **stall four** (`bloemenkraam.py`), laid out 2026-12-28: the army laid its dead along the shopfronts and
   the flower sellers covered them; fourteen of thirty sheets lie flat. `bloemen.py` makes stalls, tulips, petals, candles, wreaths; the sheets really fell
   (`laken_sim.py`, 6 min each, into `pipeline_out/assets/dutch/doek_*.npz`: run it once in a fresh container). Stall four is `"outdoor"` with `"rain": false`: its glasshouse is the street's.
-- **A fresh container has none of the art**: `tools/dev/setup_art.sh` fetches and paints all of it. Wikimedia and Sketchfab turn away a rush of requests (429); the fetchers wait and ask again.
+- **A fresh container has none of the art**: `tools/dev/setup_art.sh` fetches and paints all of it. Wikimedia and Sketchfab turn away a rush of requests (429); the fetchers wait and ask again, and the five public-domain paintings from Wikimedia are kept in `tools/assets/photos/`.
 - **People are drawn on a side canvas** (`engine/src/people.cpp`, `game_people.cpp`): up to 16 samples a pixel, averaged down over the painting. What went wrong
   on the way, so it isn't repeated: `EndMode3D()` turns depth testing off (switch it back on for every tile, and before any 2D draw that needs it); cloth flickered
   through cloth until each tile's depth range closed in on its bodies. `--peopletest report.txt` stages 97 scenes both ways in plain white and compares them
