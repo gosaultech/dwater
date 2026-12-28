@@ -65,20 +65,24 @@ int Game::loot_in_reach() const {
 
 std::pair<int, int> Game::spot_in_reach() const {
     const V2 f = forward_from_yaw(player_.yaw);
-    std::pair<int, int> best{-1, -1};
-    float best_d = 1e9f;
+    std::pair<int, int> best{-1, -1}, behind{-1, -1};
+    float best_d = 1e9f, behind_d = 0.75f;
     for (size_t r = 0; r < rooms_.size(); ++r) {
         if (rooms_[r].floor != storey_) continue;
         for (size_t i = 0; i < rooms_[r].interactables.size(); ++i) {
             const auto& s = rooms_[r].interactables[i];
             if (s.kind == "pickup") continue;
             const float dx = s.pos.x - player_.x, dz = s.pos.z - player_.z, d = std::hypot(dx, dz);
-            if (d > s.radius || (d > 0.45f && (dx * f.x + dz * f.z) / d < FACING)) continue;
+            if (d > s.radius) continue;
+            const bool faced = d <= 0.45f || (dx * f.x + dz * f.z) / d >= FACING;
+            if (!faced && (s.kind != "door" || d >= behind_d)) continue;
             if (!sight_clear(player_.x, player_.z, s.pos.x, s.pos.z)) continue;   // not through a wall or a shut door
-            if (d < best_d) { best_d = d; best = {int(r), int(i)}; }
+            if (!faced) { behind_d = d; behind = {int(r), int(i)}; }
+            else if (d < best_d) { best_d = d; best = {int(r), int(i)}; }
         }
     }
-    return best;
+    // Nothing before him: a door at his elbow will do (he ran past it and is still turning back: the press was meant for it).
+    return best.first >= 0 ? best : behind;
 }
 
 void Game::show_text(const std::string& text) {
