@@ -90,7 +90,7 @@ def rokin_noord(s):
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["facades"] = ground(), fronts(o)
     o["tracks"] = [{"from": [16.6, D + 16.0], "to": [16.6, -20.0], "y": 0.0}]                 # (its masts clear of the lens)
-    o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, solid=True, surface={"manor": "gracht"})
+    o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, solid=True, fine=True, paint=0.0, shops=0.0, surface={"manor": "gracht"})
     o["rows"] = []
     s["manor"] = {"water": WATER, "water_box": [[-6.0, 0.0], [W, D + 18.0]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
@@ -111,7 +111,7 @@ def rokin_noord(s):
         # ── the queen ──
         {"type": "sokkel", "pos": [QUEEN[0], 0.0, QUEEN[1]], "yaw": 0, "size": [2.0, 0.85, 3.6], "name": "WILHELMINA"}, loose("hero", [QUEEN[0], 0.82, QUEEN[1]], [1.5, 3.75, 3.4], 24, name="koningin"),
         loose("ballon", [QUEEN[0] + 0.66, 2.0, QUEEN[1] + 0.1], [0.3, 1.6, 0.3], 0, high=1.5),
-        {"type": "bench", "pos": [4.2, 0.0, 52.0], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "bench", "pos": [4.2, 0.0, 61.0], "yaw": 90, "size": [1.8, 0.85, 0.5]},
+        {"type": "bank", "pos": [4.6, 0.0, 53.4], "yaw": -90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [4.6, 0.0, 61.0], "yaw": -90, "size": [1.8, 0.85, 0.5]},
         {"type": "railing", "pos": [0.25, 0.0, 60.0], "yaw": 90, "size": [40.0, 1.05, 0.1]}, {"type": "railing", "pos": [0.25, 0.0, 34.5], "yaw": 90, "size": [11.0, 1.05, 0.1]},
         {"type": "muurreclame", "pos": [-10.86, 0.0, 38.06], "yaw": 0, "size": [9.7, 13.0, 0.3], "collide": False},
         # ── the police post: everybody somebody was looking for ──
@@ -121,7 +121,7 @@ def rokin_noord(s):
         {"type": "hulppost", "pos": [17.6, 0.0, 29.2], "yaw": 12, "size": [1.9, 0.8, 0.8], "litter": [0.2, 1.5], "seed": 3}, hek(19.9, 27.4, 74, 5.0),
         # ── the south end: they came this far for a tram ──
         {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [18.4, -0.05, 61.6], 74, [3.95, 1.5, 1.8]), hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
-        loose("koffers", [19.6, 0.0, 70.4], [5.0, 0.7, 1.4], 80, count=11, seed=9), {"type": "kiosk", "pos": [2.6, 0.0, 70.6], "yaw": 90, "size": [2.6, 3.2, 2.6], "name": "TABAK"}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
+        loose("koffers", [19.6, 0.0, 70.4], [5.0, 0.7, 1.4], 80, count=11, seed=9), {"type": "jam", "pos": [2.5, 0.0, 70.6], "yaw": -8, "size": [3.2, 1.15, 2.8], "seed": 69, "chairs": 13, "tables": 3}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
         # ── the army's line, and the one block out of place ──
         block(1.6, 4.2, 2), block(4.7, 4.0, -3), block(7.9, 4.3, 3), block(10.7, 4.1, -2, text="DAM = DOOD"), block(15.6, 2.4, 58), block(17.6, 4.4, 1), block(20.7, 4.2, -3), block(24.2, 4.3, 2),
         loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
@@ -129,7 +129,8 @@ def rokin_noord(s):
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
     s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
-                   drift(20.6, 22.0, 4.4, 3.0, 98), drift(15.6, 14.0, 5.0, 3.0, 99, 10), drift(12.6, 8.4, 5.0, 3.0, 100), drift(2.6, 27.0, 4.0, 3.4, 101, -6)]
+                   drift(20.6, 22.0, 4.4, 3.0, 98), drift(15.6, 14.0, 5.0, 3.0, 99, 10), drift(12.6, 8.4, 5.0, 3.0, 100), drift(2.6, 27.0, 4.0, 3.4, 101, -6), drift(9.6, 78.6, 6.4, 4.4, 102), drift(12.4, 58.0, 6.4, 4.6, 103, 10), drift(13.4, 36.8, 6.0, 4.4, 104, -10), drift(9.2, 51.6, 6.0, 4.4, 105), drift(13.6, 18.4, 5.4, 4.4, 106, 8), drift(2.8, 21.0, 4.4, 4.4, 107)]
+    s["props"] += [{"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((66.0, 44), (57.0, 45))]
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 64.0, 57.4, 55.0, 41.6)]
     o["lamps"], o["lamp_power"] = [[1.5, 77.0], [1.5, 56.0], [1.2, 40.6], [23.2, 60.0], [23.2, 25.4], [1.2, 13.6]], 150.0
 
@@ -144,8 +145,8 @@ def rokin_noord(s):
         light("area", [20.4, 1.9, 47.0], BLUE, 420, 1.0, 16.0, look_at=[14.0, 0.8, 40.0], size=1.2, unseen=True),                              # the patrol car's blue light
         light("area", [25.2, 1.8, 62.0], LAMP, 70, 0.8, 8.0, look_at=[19.0, 0.5, 62.0], size=2.4),                                               # the cigar shop
         light("spot", [21.6, 5.0, 7.8], COLD, 6400, 4.4, 40.0, look_at=[11.0, 0.2, 25.0], spot_angle=56, blend=0.8, radius=0.15, shadow=3.0, unseen=True),      # the army's lamps, still on the street
-        light("spot", [4.6, 7.6, 58.0], COLD, 2400, 0.0, 34.0, look_at=[25.6, 6.0, 40.0], spot_angle=56, radius=0.1, unseen=True),                   # raking along the row
-        light("spot", [5.0, 7.6, 36.0], COLD, 2200, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
+        light("spot", [4.6, 7.6, 58.0], COLD, 4400, 0.0, 34.0, look_at=[25.6, 6.0, 40.0], spot_angle=56, radius=0.1, unseen=True),                   # raking along the row
+        light("spot", [5.0, 7.6, 36.0], COLD, 4000, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [5.0, 7.0, 40.0], COLD, 1500, 0.0, 30.0, look_at=[-6.0, 5.0, 20.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [-12.0, 10.0, 84.0], COLD, 2400, 0.0, 60.0, look_at=[-16.0, 3.0, 50.0], spot_angle=60, radius=0.3, unseen=True),              # and along the far bank
         light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 4200, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # the flare, over the roofs
@@ -162,7 +163,7 @@ def rokin_noord(s):
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [8.8, 1.9, 94.2], [11.5, 3.4, 62.0], 40, [0.0, 66.0], [W, D]),                    # in: the street's whole length, one umbrella
+        zoned("a", [8.8, 1.9, 93.4], [11.5, 3.4, 62.0], 40, [0.0, 66.0], [W, D]),                    # in: the street's whole length, one umbrella
         zoned("b", [17.7, 2.0, 81.7], [7.6, 2.4, 50.2], 36, [0.0, 52.0], [W, 66.5]),                # toward the queen, the blue light on her
         zoned("c", [13.2, 1.3, 70.6], [10.7, 2.9, 40.1], 37, [0.0, 41.0], [W, 53.0]),                 # her, the balloon, the green beyond
         zoned("q", [9.9, 1.0, 55.3], [3.4, 2.7, 43.5], 46, [2.0, 44.6], [10.6, 50.6], 2),          # up at her

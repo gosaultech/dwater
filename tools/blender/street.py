@@ -697,6 +697,7 @@ def facade_row(x_from, x_to, z, facing, rng, row=None, y=0.0):
     x_from to x_to on the line x = z (facing east or west): random widths, heights and gables, their
     street at height y. row: {"lit", "shops": fraction of ground floors that are shops, "shop_kinds",
     "row_ends": "start" | "end" | "both": close that end house's walls (a row ending in open space),
+    "fine": built to be looked at from thirty metres off; "paint": how many fronts are painted (0.12);
     "solid": every house has its side walls (a row seen from the side, where a tall one stands clear of its neighbours),
     "lean": [lo, hi] degrees out over the street and "tilt": up to that many sideways (houses on
     piles that have settled every way, as along the Damrak)}."""
@@ -724,13 +725,17 @@ def facade_row(x_from, x_to, z, facing, rng, row=None, y=0.0):
             if r2.random() < 0.35:
                 f["shop"]["shutter"] = r2.choice([1.0, 1.0, 0.85, 0.6])
                 f["shop"]["shutter_look"] = r2.choice(["painted_metal_shutter", "rusty_metal_shutter"])
-        if rng.random() < 0.12:
+        if rng.random() < row.get("paint", 0.12):
             f["paint"] = {"color": rng.choice(FRONTS), "rough": 0.8, "noise": 0.15}
         if row.get("solid") or (x == x_from and ends in ("start", "both")) or (last and ends in ("end", "both")):
             f["sides"] = True
         if row.get("lean"):   # a row that has settled every way: forward ([lo, hi] degrees) and sideways (+/- tilt)
             f["lean"] = rng.uniform(*row["lean"])
             f["tilt"] = rng.uniform(-1.0, 1.0) * row.get("tilt", 0.0)
+        if row.get("fine") and not FAR:         # (looked at from across the water: joinery and masonry, gevel.py)
+            r3 = random.Random(f"fine {x:.2f} {z:.2f}")
+            brick, tint = r3.choice([("dark_brick_wall", [0.62, 0.58, 0.55]), ("medieval_red_brick", [0.52, 0.45, 0.42]), ("red_brick_03", [0.52, 0.47, 0.45]), ("dark_brick_wall", [0.72, 0.66, 0.6])])
+            f.update(brick=brick, tint=tint, fine={"arch": r3.choice(["flat", "segment", "segment"]), "stone": r3.random() < 0.4, "pipe": ["r"], "drawn": 0.6, "broken": 0.2, "ivy": [0.4, 2.8, r3.uniform(6, 10)] if r3.random() < 0.25 else None})
         facade(f, rng)
         if last:
             break

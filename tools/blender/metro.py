@@ -462,6 +462,25 @@ def sokkel(root, p, w, h, d):
         street.text(root, p.get("name", ""), (s * (w / 2 + 0.003), 0.5, 0), 0.26, cut, "DejaVuSerif-Bold.ttf", 0.001, 90 * s)
 
 
+def bank(root, p, w, h, d):
+    """A city bench: oak slats gone silver on two cast-iron ends, a year of weather and one night of canal on it."""
+    iron = builders.material({"color": [0.018, 0.028, 0.022], "rough": 0.42, "metal": 0.5, "noise": 0.5, "rust": 0.4, "grime": 0.6, "silt": 0.8, "bevel": 0.0})
+    oak = builders.material({"ph": "wood_planks_grey", "mono": 0.6, "tint": [0.5, 0.42, 0.33], "scale": 1.3, "rough": 0.6, "grime": 0.8, "silt": 0.7, "bevel": 0.0})
+    r = random.Random(p.get("seed", 1))
+    for i in range(5):                                       # the seat, dished
+        z = -0.2 + i * 0.098
+        kit.soft(root, "lat", (0, 0.44 - 0.014 * math.sin(math.pi * i / 4) + r.uniform(-0.002, 0.002), z), (w, 0.032, 0.078), oak, 0.009, 3)
+    for i in range(3):                                       # the back, leaning
+        kit.soft(root, "rug", (0, 0.56 + i * 0.125, -0.25 - i * 0.032), (w, 0.088, 0.03), oak, 0.009, 3, rot_x=-14)
+    for s in (-1, 1):
+        x = s * (w / 2 - 0.16)
+        for pts, q in (([(x, 0.0, 0.24), (x, 0.03, 0.235), (x, 0.2, 0.17), (x, 0.36, 0.2), (x, 0.415, 0.22)], 0.019), ([(x, 0.0, -0.32), (x, 0.03, -0.31), (x, 0.22, -0.2), (x, 0.42, -0.23), (x, 0.62, -0.285), (x, 0.88, -0.35)], 0.021),
+                       ([(x, 0.4, 0.235), (x, 0.405, 0.0), (x, 0.41, -0.23)], 0.018), ([(x, 0.2, 0.17), (x, 0.13, 0.0), (x, 0.22, -0.2)], 0.012), ([(x, 0.415, 0.23), (x, 0.56, 0.27), (x, 0.64, 0.2), (x, 0.645, 0.0), (x, 0.66, -0.28)], 0.016)):
+            manor.tube(pts, q, iron, 10, "gietijzer").parent = root
+        for z in (0.24, -0.32):
+            kit.soft(root, "voet", (x, 0.008, z), (0.09, 0.016, 0.1), iron, 0.006, 2)
+
+
 def ballon(root, p, w, h, d):
     """A child's balloon on its string: from here up to "high"."""
     red = builders.material({"color": p.get("color", [0.42, 0.012, 0.01]), "rough": 0.18, "noise": 0.1, "bevel": 0.0})
@@ -472,4 +491,4 @@ def ballon(root, p, w, h, d):
     manor.tube(kit_line, 0.0016, builders.material({"color": [0.5, 0.48, 0.42], "rough": 0.8, "bevel": 0.0}), 4, "touwtje").parent = root
 
 
-kit.PROPS.update({"sokkel": sokkel, "hulppost": hulppost, "ballon": ballon, "metromond": metromond, "paraplus": paraplus, "schoenen": schoenen, "vermistwand": vermistwand, "jerseyblok": jerseyblok, "prikkeldraad": prikkeldraad})
+kit.PROPS.update({"bank": bank, "sokkel": sokkel, "hulppost": hulppost, "ballon": ballon, "metromond": metromond, "paraplus": paraplus, "schoenen": schoenen, "vermistwand": vermistwand, "jerseyblok": jerseyblok, "prikkeldraad": prikkeldraad})
