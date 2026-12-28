@@ -34,8 +34,8 @@ POSES = {
     "haak": {"pelvis": [("x", -6), ("z", -5)], "spine": [("z", 4)], "chest": [("y", -16), ("z", 6)], "neck": [("x", 12), ("z", -11)], "head": [("x", 17), ("z", -17)], "jaw": [("x", -17)],
              "sho_l": [("z", -8), ("x", 164)], "elb_l": [("x", 14)], "wri_l": [("x", 41)], "sho_r": [("z", 15), ("x", 30)], "elb_r": [("x", 26)],
              "hip_l": [("x", 50)], "kne_l": [("x", -109)], "ank_l": [("x", -30)], "hip_r": [("x", 66)], "kne_r": [("x", -124)], "ank_r": [("x", -30)], **_curl("l", 38), **_curl("r", 18)},
-    # both arms up and wide, the fingers spread: made to be seen as a shadow
-    "roept": {"chest": [("x", -5)], "neck": [("z", 6)], "head": [("x", -8), ("z", 8)], "jaw": [("x", -15)], "sho_l": [("z", -143), ("x", 8)], "elb_l": [("z", -14)], "wri_l": [("z", 12)], "sho_r": [("z", 151), ("x", 6)], "elb_r": [("z", 22)], "wri_r": [("z", -16)],
+    # both arms flung out, the fingers spread: made to be seen as a shadow, on a wall seen aslant (arms held up fold into a pillar there)
+    "roept": {"chest": [("x", -5)], "neck": [("z", 6)], "head": [("x", -8), ("z", 8)], "jaw": [("x", -15)], "sho_l": [("z", -112), ("x", 5)], "elb_l": [("z", -21)], "wri_l": [("z", 16)], "sho_r": [("z", 104), ("x", 4)], "elb_r": [("z", 38)], "wri_r": [("z", -14)],
               "hip_l": [("x", 12), ("z", -7)], "kne_l": [("x", -34)], "ank_l": [("x", -36)], "hip_r": [("x", 30), ("z", 9)], "kne_r": [("x", -58)], "ank_r": [("x", -36)], **_curl("l", 7), **_curl("r", 10)},
     # face down at the surface, arms and legs let go: the way they float
     "drijft": {"pelvis": [("x", -84)], "spine": [("x", 9)], "chest": [("x", 10)], "neck": [("x", 13)], "head": [("x", 20), ("y", 14)], "sho_l": [("z", -24), ("x", 78)], "elb_l": [("x", 24)], "sho_r": [("z", 34), ("x", 97)], "elb_r": [("x", 15)],

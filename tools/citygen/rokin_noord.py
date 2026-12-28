@@ -82,8 +82,8 @@ def fronts(o):
     row = lambda z0, z1, seed, brick, tint, storeys, bays, gable, shop, **k: {"facing": "east", "storeys": storeys, "bays": bays, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -6.0, "stoop": 0.0,
                                                                               "brick": brick, "tint": tint, **({"shop": shop} if shop else {"door_bay": 1, "stoop": 0.5}), **k}
     west = [row(0.05, 9.5, 811, "medieval_red_brick", [0.6, 0.52, 0.48], [4.4, 3.5, 3.3, 3.0], 4, "cornice", None, burning="flames"),
-            row(9.55, 18.0, 812, "medieval_red_brick", [0.52, 0.45, 0.42], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.05, 0.03, 0.014]), gable_h=3.8),
-            row(18.05, 27.4, 813, "red_brick_03", [0.52, 0.47, 0.45], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.3, power=16.0, sign_strength=0.5, frame=[0.05, 0.018, 0.014],
+            row(9.55, 18.0, 812, "medieval_red_brick", [0.62, 0.4, 0.34], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.05, 0.03, 0.014]), gable_h=3.8),
+            row(18.05, 27.4, 813, "red_brick_03", [0.6, 0.41, 0.36], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.3, power=16.0, sign_strength=0.5, frame=[0.05, 0.018, 0.014],
                 awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.6), gable_h=3.6),
             row(27.45, 38.0, 814, "dark_brick_wall", [0.7, 0.64, 0.6], [4.2, 3.6, 3.4, 3.1], 4, "cornice", None, sides=True)]
     for i, f in enumerate(west[1:], 1):
@@ -140,7 +140,7 @@ def rokin_noord(s):
         hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(22.0, 6.0, 0, 8.0), hek(18.8, 9.0, 84, 5.0), hek(20.6, 11.5, 3, 5.0), bags(1.0, 9.6, 2, 2.2), hek(8.6, 6.6, 86, 5.0), hero("light_tower_site", [22.8, 0.0, 8.0], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
-    s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12), drift(6.1, 31.6, 3.2, 1.6, 113, 14),
+    s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
                    drift(20.6, 22.0, 4.4, 3.0, 98), drift(15.6, 14.0, 5.0, 3.0, 99, 10), drift(12.6, 8.4, 5.0, 3.0, 100), drift(2.6, 27.0, 4.0, 3.4, 101, -6), drift(9.6, 78.6, 6.4, 4.4, 102), drift(12.4, 58.0, 6.4, 4.6, 103, 10), drift(13.4, 36.8, 6.0, 4.4, 104, -10), drift(9.2, 51.6, 6.0, 4.4, 105), drift(13.6, 18.4, 5.4, 4.4, 106, 8), drift(2.8, 21.0, 4.4, 4.4, 107)]
     s["props"] += [{"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((66.0, 44), (57.0, 45))]
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 64.0, 57.4, 55.0, 41.6)]
@@ -148,7 +148,7 @@ def rokin_noord(s):
 
     s["lights"] = [
         # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
-        light("spot", [mx, -0.3, mz + 0.9], STATION, 76000, 5.0, 26.0, look_at=[-6.0, 4.6, mz - 10.4], spot_angle=64, spare=["lamel", "spant", "ligger", "dakbalk", "kabel", "kabelgoot", "dakglas", "lamel_los", "wier"], blend=0.3, radius=0.04, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
+        light("spot", [mx, -0.3, mz + 0.9], [0.8, 1.0, 0.9], 92000, 5.0, 26.0, look_at=[-6.0, 5.4, mz - 8.2], spot_angle=46, spare=["lamel", "spant", "ligger", "dakbalk", "kabel", "kabelgoot", "dakglas", "lamel_los", "wier"], blend=0.6, radius=0.03, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
         light("spot", [mx - 0.2, 1.08, mz + 2.4], STATION, 2200, 5.0, 20.0, look_at=[mx - 1.6, -0.6, mz + 11.0], spot_angle=96, blend=0.8, radius=0.05, shadow=3.0, unseen=True),
         light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 110, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
         light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
@@ -181,7 +181,7 @@ def rokin_noord(s):
         zoned("m", [10.4, 5.3, 38.6], [8.5, -1.7, 25.6], 54, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("e", [12.1, 1.7, 52.1], [23.9, 1.7, 34.1], 42, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [18.8, 1.8, 41.6], [16.9, 2.6, 12.0], 39, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
-        zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 33.0], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
+        zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 29.3], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
         zoned("h", [12.9, 1.9, 27.6], [12.0, 1.9, 1.0], 41, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")
