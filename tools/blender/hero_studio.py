@@ -55,6 +55,7 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "bos": ([{"type": "opgebaard", "pos": [0, 0, 0], "yaw": 0, "size": [2.4, 0.4, 2.0], "count": 2, "seed": 5}], (0, 0.25, 0), 2.4, 60, 1.1),
     "klok": ([{"type": "klok", "pos": [0, 0, 0], "yaw": 20, "size": [1.6, 1.5, 1.6]}, {"type": "krater", "pos": [0.1, 0, 0], "size": [3.9, 0.4, 3.7]}], (0.1, 0.6, 0), 4.6, 100, 1.5),
     "kuil": ([KUIL, {"type": "politieauto", "pos": [1.7, -2.5, 0.6], "size": [4.2, 1.5, 1.8], "yaw": 208, "roll": -40, "pitch": -7}], (-1.2, -1.6, -1.6), 13.0, 52, 4.6),
+    "kuil_rand": ([KUIL], (3.2, -1.2, -2.0), 9.6, 86, 4.4),          # (its far ledge, from where the game's camera stands)
     "schermclub": ([{"type": "schermclub", "pos": [0, 0, 0], "yaw": 0, "size": [18.9, 16.2, 6.0], "power": 900.0}], (0, 7.6, 0), 31.0, 66, 3.0),
     "neon": ([{"type": "neonnaam", "pos": [-2.2, 1.9, 0], "size": [4, 1.4, 0.2], "text": "De Ster", "high": 1.2, "light": 60.0}, {"type": "bakletters", "pos": [-2.2, 1.0, 0], "size": [4, 0.6, 0.2], "text": "KARAOKE", "high": 0.42, "gap": 1.3, "color": [0.8, 0.88, 1.0]},
               {"type": "neonnaam", "pos": [2.6, 1.9, 0], "size": [4, 1.4, 0.2], "text": "Het Gouden Kalf", "font": "sacramento", "high": 0.9, "color": [1.0, 0.55, 0.12], "tray": [0.06, 0.035, 0.006], "light": 50.0},

@@ -1,6 +1,6 @@
 # damned_waters/tools/blender/kuil.py
 # Purpose: the hole in Rembrandtplein, where the street has gone through the roof of the car park under it: paving that
-# gave way brick by brick, the sand it lay on, a torn membrane, a foot and a half of concrete with its steel pulled
+# gave way brick by brick, the sand it lay on, a foot and a half of concrete with its steel pulled
 # out, and below that a real garage: columns, parked cars, strip lights, black water, and everything that came down.
 #   {"type": "kuil", "pos": .., "size": [w, 0.1, d], "deep": 4.2, "seed": 3, "level": -0.012, "water": 0.015, "material": {...},
 #    "falls": [[degrees, half its width, how much], ...], "sewer": degrees, "drain": .., "cables": .., "heap": [x, z, degrees],
@@ -299,6 +299,57 @@ def lump(root, r, at, size):
     return ob
 
 
+def slab(root, r, plan, top, thick, tilt, broken, cast):
+    """One piece of the garage's roof: a stiff plate, flat above and below, snapped off along straight lines. plan: its
+    corners (x, z): held, free, free, held. It turns about the held edge as one piece; its broken faces are planes, each
+    leaning its own way, with stones and chips out of them."""
+    H0, E0, E1, H1 = [Vector((x, 0.0, z)) for x, z in plan]
+    middle, across = (H0 + E0 + E1 + H1) / 4, (E1 - E0)
+    out = Vector((across.z, 0.0, -across.x)).normalized()          # (off the free edge, toward the hole)
+    out = out if out.dot(E0 - H0) > 0 else -out
+    corners, n = [E0], max(1, round(across.length / 0.42))
+    for i in range(1, n):
+        corners.append(E0 + across * ((i + r.uniform(-0.28, 0.28)) / n) + out * r.uniform(-0.15, 0.09))
+    corners.append(E1)
+    free = [(H0, E0)] + list(zip(corners, corners[1:])) + [(E1, H1)]
+    down, rim, low, rows = 9, [], [], []
+    for (p, q) in free:
+        L = (q - p).length
+        if L < 0.02:
+            continue
+        nose = Vector((q.z - p.z, 0.0, p.x - q.x)) / L                # (square to this face, outward)
+        nose = nose if nose.dot((p + q) / 2 - middle) > 0 else -nose
+        lean, m, face = r.uniform(-0.12, 0.42), max(2, int(L / 0.032)), []
+        for u in range(m + 1):
+            f = p + (q - p) * (u / m)
+            chip = max(0.0, noise.noise((f.x * 5.2, 3.0, f.z * 5.2)) - 0.12) * 0.16
+            col = []
+            for v in range(down + 1):
+                t = v / down
+                at = (f.x * 7.5, t * thick * 7.5, f.z * 7.5)
+                k = -lean * t * thick - 0.03 * abs(fbm(*at, 4)) + 0.012 * noise.noise((at[0] * 4, at[1] * 4, at[2] * 4)) - chip * max(0.0, 1 - 3.4 * t)
+                col.append(f + nose * k + Vector((0, -t * thick - chip * 0.45 * max(0.0, 1 - 3.4 * t), 0)))
+            face.append(col)
+        rows.append(face)
+        rim += [c[0] for c in face[:-1]]
+        low += [c[-1] for c in face[:-1]]
+    rim.append(H1.copy())
+    low.append(H1 - Vector((0, thick, 0)))
+    hinge = (H1 - H0).normalized()
+    turn = Matrix.Rotation(tilt, 4, hinge)
+    if (turn @ (E0 - H0)).y > 0:
+        turn = Matrix.Rotation(-tilt, 4, hinge)
+    turn = turn @ Matrix.Rotation(math.radians(r.gauss(0, 1.3)), 4, (E0 - H0).normalized())
+    put = lambda q: tuple(turn @ (q - H0) + H0 + Vector((0, top, 0)))
+    up = 1 if sum((a.x * b.z - b.x * a.z) for a, b in zip(rim, rim[1:] + rim[:1])) < 0 else -1
+    ring = list(range(len(rim)))
+    manor.fab("dakplaat", [put(q) for q in rim], [tuple(ring[::up])], cast, root, 20)
+    manor.fab("dakplaat", [put(q) for q in low], [tuple(ring[::-up])], cast, root, 20)
+    for face in rows:
+        c = down + 1
+        manor.fab("breukvlak", [put(q) for col in face for q in col], [((u + 1) * c + v, u * c + v, u * c + v + 1, (u + 1) * c + v + 1)[::up] for u in range(len(face) - 1) for v in range(down)], broken, root, 24)
+
+
 # ── The hole itself ────────────────────────────────────────────────────────────────
 def kuil(root, p, w, h, d):
     r, seed, deep = random.Random(p.get("seed", 3)), p.get("seed", 3), p.get("deep", 4.2)
@@ -323,6 +374,17 @@ def kuil(root, p, w, h, d):
             snaps.append((a + 0.012, r.uniform(0.0, 0.8) ** 1.4))
         a += r.uniform(0.07, 0.24)
     snaps.append((math.tau, snaps[0][1]))
+
+    tilts = []                                             # and how each slab of it hangs: most a little, some let go
+    for i in range(len(snaps) - 1):
+        q = random.Random(seed * 100 + i)
+        tilts.append(math.radians(q.uniform(9, 24) if q.random() < 0.3 else abs(q.gauss(1.2, 2.2))))
+
+    def dip(a, k):
+        """How far the roof has gone down, k metres in from the lip, that way."""
+        a %= math.tau
+        i = next(i for i in range(len(snaps) - 1) if snaps[i + 1][0] >= a)
+        return math.tan(tilts[i]) * max(0.0, k + 0.1)
 
     def roof(a):
         a %= math.tau
@@ -385,56 +447,24 @@ def kuil(root, p, w, h, d):
             ring.append((x, level - 0.09 - (TOP - 0.09) * t + 0.03 * fbm(x * 3, z * 3, t * 5, 3) * (1 - t), z))
         rows.append(ring)
     skin(root, "grond", rows, soil, sharp=180)
-    vlies = []                                             # the membrane over the roof, torn, hanging off its edge in flaps
-    for i in range(34):
-        a0, wide = r.uniform(0, math.tau), r.uniform(0.02, 0.075)
-        L, sag_ = r.uniform(0.15, 0.7), r.uniform(0.4, 1.0)
-        strip_ = []
-        for j in range(8):
-            t = j / 7
-            row = []
-            for q in (-1, -0.3, 0.4, 1):
-                a = a0 + wide * q * (1 - 0.5 * t * abs(noise.noise((i, q, 1.0))))
-                k = roof(a) - 0.1 + 0.22 * min(1.0, t * 2.4) * (1 - 0.3 * t)
-                x, z = on(a, k)
-                row.append((x, level - TOP + 0.012 - L * sag_ * t ** 1.6 + 0.02 * noise.noise((q * 2, t * 4, i)), z))
-            strip_.append(row)
-        skin(root, "vlies", strip_, black, closed=False, sharp=180)
 
     # ── the roof of the garage: its top with the sand on it, its broken edge, its underside ──
-    for i, ((a0, k0), (a1, k1)) in enumerate(zip(snaps, snaps[1:])):       # a plate for every straight stretch of it, hinged where the roof still holds
+    cast = mat({"manor": "breuk", "stones": 0.1})
+    for i, ((a0, k0), (a1, k1)) in enumerate(zip(snaps, snaps[1:])):       # a slab for every straight stretch of it, stiff, hinged where the roof still holds
         if a1 - a0 < 0.02:
             continue
-        q = random.Random(seed * 100 + i)
-        drop, twist, gap = max(0.0, q.gauss(0.05, 0.13)), q.gauss(0, 0.05), 0.0035
-        wide = (a1 - a0) * small * 0.8
-        nu = max(5, int(wide / 0.045))
-        prof = [(t, 0.0) for t in (0.0, 0.2, 0.4, 0.55, 0.7, 0.82, 0.91, 0.97, 1.0)] + [(1.0, t) for t in (0.06, 0.16, 0.28, 0.4, 0.52, 0.64, 0.76, 0.88, 1.0)] + [(t, 1.0) for t in (0.9, 0.6, 0.0)]
-        vs = []
-        for u in range(nu + 1):
-            f = u / nu
-            a = a0 + gap + (a1 - a0 - 2 * gap) * f
-            edge = 0.34 + k0 + (k1 - k0) * f
-            for out_, down in prof:
-                k = -0.3 + (edge + 0.3) * out_
-                c, s_ = math.cos(a) * w / 2, math.sin(a) * d / 2
-                rough = fbm(c * 3.1 + i, down * 2.4, s_ * 3.1, 5)
-                if out_ == 1.0:                            # the face it broke along: hollowed, stones standing out of it
-                    k += 0.06 * rough + 0.03 * abs(noise.noise((c * 13, down * 7, s_ * 13))) - 0.16 * (down - 0.3) * (1 + noise.noise((c, 3.0, s_)))
-                side = min(f, 1 - f) * nu                  # (and its two sides, where it parted from the next)
-                aa = a + (0.012 * fbm(k * 5 + i, down * 3, 7.0, 3) if side < 1 else 0.0)
-                x, z = on(aa, k)
-                y = level - TOP - (UNDER - TOP) * down - (drop + twist * (2 * f - 1)) * max(0.0, (k + 0.3) / 1.0) ** 1.3 + 0.007 * noise.noise((c * 6, s_ * 6, i))
-                vs.append((x, y, z))
-        c = len(prof)
-        fs = [(u * c + j, (u + 1) * c + j, (u + 1) * c + j + 1, u * c + j + 1) for u in range(nu) for j in range(c - 1)]
-        manor.fab("dakplaat", vs, fs + [tuple(range(c)), tuple(range(nu * c, nu * c + c))[::-1]], broken, root, 36)
-        if q.random() < 0.8:                               # sand, gravel and bricks it caught
-            V_, F_ = [], []
-            for _ in range(q.randrange(1, 5)):
-                f, k = q.uniform(0.15, 0.85), q.uniform(0.0, 0.8)
-                x, z = on(a0 + (a1 - a0) * f, k * (0.3 + k0 + (k1 - k0) * f))
-                one_brick(V_, F_, (x, level - TOP + 0.036 - drop * k, z), q.uniform(0, 6.28), BRICK, q, (q.gauss(0, 0.2), q.gauss(0, 0.2)))
+        q = random.Random(seed * 100 + i + 50000)
+        slab(root, q, [on(a, k) for a, k in ((a0 + 0.003, -0.34), (a0 + 0.003, 0.34 + k0), (a1 - 0.003, 0.34 + k1), (a1 - 0.003, -0.34))], level - TOP, UNDER - TOP, tilts[i], broken, cast)
+        V_, F_ = [], []
+        for _ in range(q.randrange(0, 5)):                 # bricks and lumps it caught
+            f, k = q.uniform(0.12, 0.88), q.uniform(0.05, 0.85)
+            a, k = a0 + (a1 - a0) * f, k * (0.3 + k0 + (k1 - k0) * f)
+            x, z = on(a, k)
+            if q.random() < 0.7:
+                one_brick(V_, F_, (x, level - TOP + 0.036 - dip(a, k), z), q.uniform(0, 6.28), BRICK, q, (q.gauss(0, 0.12), q.gauss(0, 0.12)))
+            else:
+                lump(root, q, (x, level - TOP + 0.03 - dip(a, k), z), q.uniform(0.1, 0.26))
+        if V_:
             manor.fab("plaatklinkers", V_, F_, bricks_of(), root, 40)
     X0, X1, Z0, Z1 = (p.get("garage") or [-w / 2 - 5.2, w / 2 + 5.2, -d / 2 - 4.6, d / 2 + 4.6])
     ceil_ = mat({"manor": "breuk", "stones": 0.12})
@@ -458,7 +488,7 @@ def kuil(root, p, w, h, d):
                 t = q / 7
                 u = max(0.0, t * (L + 0.1) - 0.12)
                 x, z = on(a + side * t * t * 0.35, k0 + min(t * (L + 0.1), 0.14) + u * math.cos(bend * t))
-                pts.append((x, level - y - u * math.sin(bend * t) * 1.05, z))
+                pts.append((x, level - y - dip(a, k0) - u * math.sin(bend * t) * 1.05, z))
             manor.tube(pts, 0.0075, steel, 6, "wapening").parent = root
     for i in range(7):                                     # and where a whole piece of mat came away with it, hanging
         a0, wide, L = r.uniform(0, math.tau), r.uniform(0.05, 0.13), r.uniform(0.7, 1.7)
@@ -477,7 +507,7 @@ def kuil(root, p, w, h, d):
     for i in range(38):                                    # and lumps left along the break
         a = r.uniform(0, math.tau)
         x, z = on(a, roof(a) + r.uniform(-0.05, 0.08))
-        lump(root, r, (x, level - r.uniform(TOP + 0.04, UNDER), z), r.uniform(0.2, 0.52))
+        lump(root, r, (x, level - r.uniform(TOP + 0.04, UNDER) - dip(a, roof(a)), z), r.uniform(0.16, 0.4))
 
     # ── the garage: floor, walls, columns, what's painted on them, its lamps ──
     wall, band = mat({"manor": "garagewand", "floor": floor, "band": [0.24, 0.13, 0.012]}), mat({"manor": "garagewand", "floor": floor})
