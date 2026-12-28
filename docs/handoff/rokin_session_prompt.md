@@ -61,7 +61,8 @@ bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit
 
 ## Where everything stands
 - **In the game, tested, on `claude/canal-house-playtest`:** hall, parlour, library, Herengracht, cellar, souterrain, water gate, Thorbeckeplein,
-  Rembrandtplein. The user hasn't said yet how Rembrandtplein plays: ask.
+  Rembrandtplein. The user hasn't said yet how Rembrandtplein plays: ask. He's lit by the lamps that reach him since 2026-12-28, not the ones pointing away: he was a
+  black shape in places on all three streets.
 - **Laid out, not in the game:** `rokin_zuid`, `rokin_noord`, `hotel_lobby`; the premiere street `reguliersbreestraat` with `bioscoop` and
   `apotheek_zwarte_kat`; `muntplein`; `bloemenmarkt` and `bloemenkraam`. Hold each to the same comparison. `muntplein`, `reguliersbreestraat` and
   `bloemenmarkt` still have a light over the roofs (1000 to 1400; the Rokin's was 4200, the approved Herengracht has none): try each without it.
@@ -82,7 +83,7 @@ tools/dev/still.sh rembrandtplein b 42.6 23.4 -95 "drowned:39.0,18.4,-70,2" out.
 tools/dev/playtests.sh build/linux/damned_waters rembrandtplein        # everything, before the playtest branch
 ```
 Putting a finished room in the game: run its generator without `DW_ROOMS`, `python3 tools/pipeline/depth_pack.py --src <folder of finals> --prune`, add its
-name to `tools/citygen/by_hand.py`, check that `tools/citygen/build_city.py` (with `DW_ROOMS` a copy of `game/data/rooms`) changes nothing, look at every view with `still.sh`, then `playtests.sh`.
+name to `tools/citygen/by_hand.py`, check that `tools/citygen/build_city.py` (with `DW_ROOMS` a copy of `game/data/rooms`) changes nothing, look at every view with `still.sh`, with him at two or three spots in each (is he lit?), then `playtests.sh`.
 
 ## Working with the user
 Short bullets, before and after pictures, small things decided without asking, untested things said plainly. They're often on a phone, and they pay for
