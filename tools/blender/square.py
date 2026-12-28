@@ -262,14 +262,14 @@ def feesttafel(root, p, w, h, d):
 
 
 # ── One bag each ─────────────────────────────────────────────────────────────────
-SHELLS = [[0.02, 0.055, 0.06], [0.085, 0.012, 0.014], [0.014, 0.015, 0.018], [0.2, 0.2, 0.195], [0.03, 0.035, 0.075], [0.13, 0.085, 0.02], [0.05, 0.065, 0.04]]
+SHELLS = [[0.014, 0.036, 0.04], [0.06, 0.01, 0.012], [0.013, 0.014, 0.017], [0.095, 0.094, 0.09], [0.02, 0.024, 0.05], [0.062, 0.036, 0.012], [0.032, 0.04, 0.026]]
 
 
 def koffer(root, r, x, z, yaw, lying=False, small=False):
     """A hard-shell case on wheels: ribbed, its zip round the middle, its handle left up, a label tied to it."""
     k = r.uniform(0.94, 1.12) * (0.72 if small else 1.0)
     w, h, d = 0.43 * k, 0.62 * k, 0.25 * k
-    shell = builders.material({"color": r.choice(SHELLS), "rough": 0.32, "noise": 0.5, "noise_scale": 20.0, "grime": 0.8, "streaks": 0.7, "silt": 0.8, "bevel": 0.0})
+    shell = builders.material({"color": r.choice(SHELLS), "rough": 0.4, "noise": 0.6, "noise_scale": 20.0, "grime": 1.0, "streaks": 0.9, "silt": 0.9, "bevel": 0.0})
     black = builders.material({"color": [0.012, 0.012, 0.013], "rough": 0.5, "noise": 0.4, "grime": 0.6, "silt": 0.7, "bevel": 0.0})
     alu = builders.material({"color": [0.45, 0.45, 0.46], "rough": 0.25, "metal": 1.0, "noise": 0.3, "bevel": 0.0})
     e = builders.empty_at("koffer", (0, 0, 0), 0)
