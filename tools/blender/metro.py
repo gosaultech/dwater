@@ -465,7 +465,7 @@ def sokkel(root, p, w, h, d):
 def bank(root, p, w, h, d):
     """A city bench: oak slats gone silver on two cast-iron ends, a year of weather and one night of canal on it."""
     iron = builders.material({"color": [0.018, 0.028, 0.022], "rough": 0.42, "metal": 0.5, "noise": 0.5, "rust": 0.4, "grime": 0.6, "silt": 0.8, "bevel": 0.0})
-    oak = builders.material({"ph": "wood_planks_grey", "mono": 0.6, "tint": [0.5, 0.42, 0.33], "scale": 1.3, "rough": 0.6, "grime": 0.8, "silt": 0.7, "bevel": 0.0})
+    oak = builders.material({"ph": "dark_wood", "mono": 0.75, "tint": [0.95, 0.85, 0.7], "scale": 0.7, "rough": 0.6, "grime": 0.9, "silt": 0.7, "bevel": 0.0})
     r = random.Random(p.get("seed", 1))
     for i in range(5):                                       # the seat, dished
         z = -0.2 + i * 0.098

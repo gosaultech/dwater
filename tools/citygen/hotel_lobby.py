@@ -34,7 +34,7 @@ def hotel_lobby(s):
     (north,) = [o for o in s["walls"]["north"]["openings"]]
     north.update(kind="niche", center=LIFT, width=1.6, height=2.5)               # (the lift's shaft: a hole in the wall, nothing he can walk through)
     s["props"] = [
-        {"type": "kristallen", "pos": [FALLEN[0], 0.0, FALLEN[1]], "yaw": 20, "size": [2.3, 1.4, 2.3], "lit": 0.6, "roll": 25, "pitch": 8, "seed": 5, "collide": False}, {"type": "collider", "pos": [FALLEN[0], 0.0, FALLEN[1]], "yaw": 20, "size": [1.9, 1.0, 1.9]},
+        {"type": "kristallen", "pos": [FALLEN[0], 0.0, FALLEN[1]], "yaw": 20, "size": [2.3, 1.4, 2.3], "lit": 0.6, "roll": 36, "pitch": 10, "seed": 5, "collide": False}, {"type": "collider", "pos": [FALLEN[0], 0.0, FALLEN[1]], "yaw": 20, "size": [1.9, 1.0, 1.9]},
         {"type": "rubble", "pos": [FALLEN[0] + 0.3, 0.0, FALLEN[1] - 0.5], "yaw": 30, "size": [1.6, 0.22, 1.3], "seed": 14, "beams": 0, "collide": False},
         # ── the desk ──
         {"type": "receptie", "pos": [10.05, 0.0, 8.2], "yaw": -90, "size": [4.4, 1.12, 0.75]}, {"type": "collider", "pos": [11.3, 0.0, 8.2], "yaw": 0, "size": [1.4, 2.0, 4.4]},

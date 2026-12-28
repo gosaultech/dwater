@@ -35,14 +35,15 @@ def kristallen(root, p, w, h, d):
     brass = builders.material(GOUD)
     cut = builders.material({"color": [0.9, 0.93, 0.95], "rough": 0.0, "noise": 0.0, "bevel": 0.0})
     b = next(q for q in cut.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
-    for name, v in (("Transmission Weight", 1.0), ("IOR", 1.62), ("Roughness", 0.0)):
+    for name, v in (("Transmission Weight", 0.72), ("IOR", 1.9), ("Roughness", 0.02), ("Coat Weight", 1.0), ("Emission Strength", 0.05)):      # (cut lead glass, a good many facets a stone: it can't be only clear, or in the dark it's black)
         for l in list(b.inputs[name].links):
             cut.node_tree.links.remove(l)
         b.inputs[name].default_value = v
+    b.inputs["Emission Color"].default_value = (1.0, 0.74, 0.46, 1.0)
     hot, dead = builders.emissive("kaarslamp", WARM, 26.0), builders.material({"color": [0.4, 0.38, 0.33], "rough": 0.15, "bevel": 0.0})
     body = builders.empty_at("kroon", (0, 0, 0), 0)          # it hangs by itself in here, then the whole of it is laid over
-    body.parent, body.location = root, builders.g2b((0, w * 0.27, 0))
-    body.rotation_euler = (math.radians(p.get("roll", 24)), math.radians(p.get("pitch", 9)), 0)
+    body.parent, body.location = root, builders.g2b((0, w * p.get("sunk", 0.21), 0))
+    body.rotation_euler = (math.radians(p.get("roll", 34)), math.radians(p.get("pitch", 9)), 0)
     R = w / 2
     kit.lathe(body, "stam", [(0.0, -0.3), (0.05, -0.27), (0.075, -0.2), (0.04, -0.13), (0.03, 0.0), (0.09, 0.06), (0.1, 0.12), (0.045, 0.19), (0.028, 0.4), (0.07, 0.5), (0.055, 0.58), (0.02, 0.66), (0.05, 0.8), (0.03, 0.9), (0.012, 1.0)], brass, (0, 0, 0), 32)
     drops_V, drops_F = [], []
@@ -76,30 +77,30 @@ def kristallen(root, p, w, h, d):
                 lamps.append((e[0], e[1] + 0.14, e[2]))
             for k in range(6):                               # a fringe under each cup
                 q = 2 * math.pi * k / 6
-                drop((e[0] + 0.068 * math.cos(q), e[1] - 0.045, e[2] + 0.068 * math.sin(q)), 0.026, 1.25)
+                drop((e[0] + 0.068 * math.cos(q), e[1] - 0.045, e[2] + 0.068 * math.sin(q)), 0.043, 1.25)
         for i in range(count):                               # strings of beads from arm to arm, hanging
             a, b2 = Vector(ring[i]), Vector(ring[(i + 1) % count])
-            for k in range(1, 9):
-                t = k / 9
+            for k in range(1, 13):
+                t = k / 13
                 q = a.lerp(b2, t)
-                drop((q.x, q.y - 0.17 * 4 * t * (1 - t) - 0.02, q.z), 0.019 if k % 2 else 0.013, 0.7)
+                drop((q.x, q.y - 0.17 * 4 * t * (1 - t) - 0.02, q.z), 0.033 if k % 2 else 0.023, 0.7)
         tips.append(ring)
     for i in range(12):                                      # and up from the wide ring to the crown
         a, b2 = Vector(tips[0][i]), Vector((0.05 * math.cos(i), 0.86, 0.05 * math.sin(i)))
-        for k in range(1, 12):
-            t = k / 12
+        for k in range(1, 18):
+            t = k / 18
             q = a.lerp(b2, t)
-            drop((q.x, q.y - 0.12 * 4 * t * (1 - t), q.z), 0.014, 0.6)
-    for ring_r, y, n in ((0.16, -0.32, 14), (0.11, -0.42, 10), (0.05, -0.5, 6)):
+            drop((q.x, q.y - 0.12 * 4 * t * (1 - t), q.z), 0.024, 0.6)
+    for ring_r, y, n in ((0.27, -0.2, 22), (0.21, -0.32, 18), (0.14, -0.42, 13), (0.06, -0.52, 7)):
         for i in range(n):
-            drop((ring_r * math.cos(2 * math.pi * i / n), y, ring_r * math.sin(2 * math.pi * i / n)), 0.034, 1.3)
+            drop((ring_r * math.cos(2 * math.pi * i / n), y, ring_r * math.sin(2 * math.pi * i / n)), 0.055, 1.3)
     kit.mesh("kristal", drops_V, drops_F, cut, body)
     for _ in range(p.get("shards", 90)):                     # what came off it when it landed
         a, q = r.uniform(0, 6.28), R * r.uniform(0.8, 1.7)
         drops = builders.empty_at("los", (0, 0, 0), 0)
         drops.parent, drops.location = root, builders.g2b((q * math.cos(a), 0.018, q * math.sin(a)))
         k0 = len(drops_V)
-        drop((0, 0, 0), r.uniform(0.014, 0.034), 1.1)
+        drop((0, 0, 0), r.uniform(0.024, 0.055), 1.1)
         V, F = drops_V[k0:], [tuple(j - k0 for j in f) for f in drops_F[-18:]]
         ob = kit.mesh("los_kristal", V, F, cut, drops)
         ob.rotation_euler = (math.radians(90), 0, r.uniform(0, 6))
@@ -292,6 +293,13 @@ def statietrap(root, p, w, h, d):
         manor.tube([(x + 0.012, y - rise + 0.02, -d * 0.31), (x + 0.012, y - rise + 0.02, d * 0.31)], 0.007, brass, 8, "roede").parent = root
         for k in (0.25, 0.75):                               # the balusters
             kit.lathe(root, "spijl", [(0.022, 0.0), (0.022, 0.05), (0.012, 0.07), (0.018, 0.18), (0.027, 0.3), (0.018, 0.44), (0.011, 0.56), (0.016, 0.62), (0.011, 0.68), (0.02, 0.78), (0.02, 0.84)], brass, (x + run * k, y, d / 2 - 0.09), 14)
+    side = [(-w / 2 - 0.02, 0.0)] + [q for i in range(n) for q in ((-w / 2 + run * i - 0.02, rise * i), (-w / 2 + run * i - 0.02, rise * (i + 1) - 0.05))] + [(w / 2 + p.get("landing", 0.0), h - 0.05), (w / 2 + p.get("landing", 0.0), 0.0)]
+    kit.mesh("wang", [(x, y, d / 2 + 0.012) for x, y in side], [tuple(range(len(side)))[::-1]], wood, root)       # its side, panelled in walnut
+    for i in range(1, n - 1, 3):
+        x0, x1 = -w / 2 + run * i + 0.1, -w / 2 + run * (i + 3) - 0.06
+        y0, y1 = 0.2, rise * i - 0.1
+        if y1 - y0 > 0.25:
+            manor.rings(lambda u, v, q: (u, v, d / 2 + 0.012 + q), x0, x1, y0, y1, [(0.0, 0.0), (0.0, 0.014), (0.016, 0.024), (0.034, 0.012), (0.05, 0.0)], wood, "paneel", root)
     L = p.get("landing", 0.0)
     if L:
         kit.soft(root, "bordes", (w / 2 + L / 2, h / 2, 0), (L, h - 0.002, d), stone, 0.012, 3)
