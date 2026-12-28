@@ -145,10 +145,10 @@ def rembrandtplein(s):
         # ── the way out west ──
         {"type": "sandbags", "pos": [1.7, 0, 0.9], "yaw": 6, "size": [3.2, 0.72, 0.4]}, {"type": "bike", "pos": [9.6, -0.02, 1.0], "yaw": 6, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [11.5, -0.02, 1.1], "yaw": -8, "size": [1.8, 1.1, 0.5]},
         # ── the tubes ──
-        {"type": "schermclub", "pos": [60.0, 0.0, 19.52], "yaw": -90, "size": [18.9, 16.2, 6.0], "name": "NEONZAAL", "power": 900.0, "collide": False},
-        loose("neonnaam", [59.6, 7.45, 5.0], [5.0, 1.3, 0.2], -90, text="De Ster", high=1.2, color=[1.0, 0.05, 0.12], light=160.0), loose("bakletters", [59.6, 11.05, 5.0], [4.0, 0.6, 0.2], -90, text="KARAOKE", high=0.52, gap=1.4, color=[0.12, 0.72, 1.0], strength=7.0, light=420.0),
+        {"type": "schermclub", "pos": [60.0, 0.0, 19.52], "yaw": -90, "size": [18.9, 16.2, 6.0], "name": "NEONZAAL", "power": 1700.0, "strength": 2.5, "collide": False},
+        loose("neonnaam", [59.6, 7.45, 5.0], [5.0, 1.3, 0.2], -90, text="De Ster", high=1.2, color=[1.0, 0.05, 0.12], light=160.0), loose("bakletters", [59.6, 11.05, 5.0], [4.0, 0.6, 0.2], -90, text="KARAOKE", high=0.52, gap=1.4, color=[0.12, 0.72, 1.0], strength=7.0, light=800.0),
         loose("lampensnoer", [59.72, 4.75, 5.0], [9.6, 9.6, 0.1], -90, rows=[0.0, 3.55, 6.9, 10.1], light=60.0, seed=2),
-        loose("neonnaam", [59.6, 7.15, 33.5], [6.0, 1.0, 0.2], -90, text="Het Gouden Kalf", font="sacramento", high=1.0, color=GOLD, tray=[0.06, 0.035, 0.006], light=520.0), loose("bakletters", [59.6, 10.7, 33.5], [4.0, 0.5, 0.2], -90, text="BAR \u00b7 GRILL", high=0.42, gap=1.2, color=GREEN, strength=5.0, dead=[8]),
+        loose("neonnaam", [59.6, 7.15, 33.5], [6.0, 1.0, 0.2], -90, text="Het Gouden Kalf", font="sacramento", high=1.0, color=GOLD, tray=[0.06, 0.035, 0.006], light=640.0), loose("bakletters", [59.6, 10.7, 33.5], [4.0, 0.5, 0.2], -90, text="BAR \u00b7 GRILL", high=0.42, gap=1.2, color=GREEN, strength=5.0, dead=[8]),
         loose("bakletters", [59.6, 7.62, 44.0], [9.0, 1.1, 0.2], -90, text="MAANLICHT", font="limelight", high=1.12, gap=1.06, color=[0.42, 0.14, 1.0], strength=7.5, dead=[6], light=620.0),
         loose("markies", [59.7, 3.75, 5.0], [9.2, 0.75, 2.7], -90, text="DE STER", cloth=[0.13, 0.012, 0.016], light=60.0, seed=1), loose("markies", [59.7, 3.7, 33.5], [8.4, 0.75, 2.8], -90, text="HET GOUDEN KALF", cloth=[0.012, 0.035, 0.022], torn=0.42, light=70.0, seed=2),
         loose("markies", [59.7, 3.85, 44.0], [11.2, 0.8, 3.0], -90, text="MAANLICHT", cloth=[0.016, 0.015, 0.018], light=90.0, glow=[0.6, 0.2, 1.0], seed=3),

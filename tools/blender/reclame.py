@@ -352,7 +352,7 @@ def schermclub(root, p, w, h, d):
         q.box((-sx, s0 + j * m - 0.002, 0.62), (sx, s0 + j * m + 0.002, 0.6225))
     q.build("kastnaad", dark, root, smooth=False)
     if p.get("power"):
-        for u, c in p.get("throws", ((-0.5, (0.12, 0.42, 1.0)), (0.0, (1.0, 0.1, 0.2)), (0.5, (1.0, 0.14, 0.4)))):
+        for u, c in p.get("throws", ((-0.5, (0.06, 0.34, 1.0)), (0.0, (1.0, 0.04, 0.12)), (0.5, (1.0, 0.06, 0.34)))):
             ob = street.area_light(root, (sx * u * 1.25, (s0 + s1) / 2, 0.9), sx * 0.62, s1 - s0, p["power"] / 3, tuple(c), "schermlicht")
             ob.visible_glossy = False
     for x in (-X * 0.6, X * 0.1, X * 0.62):                # what stands on the roof

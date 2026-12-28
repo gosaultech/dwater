@@ -94,7 +94,7 @@ def kelderwater(n, out, k):
     at = n.node("ShaderNodeAttribute")
     at.attribute_name = "schuim"
     f = at.outputs["Fac"]
-    lace = n.ss(n.add(n.mul(n.noise(16.0, 7.0, rough=0.7), 0.7), n.mul(f, 0.75)), 0.74, 0.96)
+    lace = n.mul(n.ss(n.add(n.mul(n.noise(19.0, 8.0, rough=0.74), 0.9), n.mul(f, 0.62)), 0.78, 1.0), 0.8)
     col = n.mix((0.006, 0.0075, 0.0065), (0.42, 0.44, 0.42), lace)
     rip = n.add(n.mul(n.noise(3.0, 3.0), 0.5), n.add(n.mul(n.noise(13.0, 4.0), n.add(0.14, n.mul(f, 1.1))), n.mul(n.noise(40.0, 3.0), n.mul(f, 0.5))))
     return n.shader(out, col, n.add(0.03, n.mul(lace, 0.5)), n.bump(rip, 0.55, 0.05), **{"Specular IOR Level": 0.6})
@@ -316,17 +316,19 @@ def kuil(root, p, w, h, d):
         c, s = math.cos(a), math.sin(a)
         return 0.68 + 0.2 * noise.noise((c * 1.3, s * 1.3, seed * 1.7)) + 0.1 * noise.noise((c * 3.4, s * 3.4, seed + 5.0)) + 0.035 * noise.noise((c * 11, s * 11, seed))
     on = lambda a, k: ((lip(a) - k / small) * w / 2 * math.cos(a), (lip(a) - k / small) * d / 2 * math.sin(a))        # (the spot k metres in, that way)
-    cells, a = [], 0.0
-    while a < math.tau:                                    # the roof broke in pieces: how far each stretch of it still reaches in
-        b = a + r.uniform(0.05, 0.22)
-        cells.append((a, b, r.uniform(0.0, 0.75) ** 1.5, r.uniform(-0.9, 0.9)))
-        a = b
+    snaps, a = [], 0.0                                     # the roof broke along straight lines: its corners, and how far each still reaches in
+    while a < math.tau - 0.06:
+        snaps.append((a, r.uniform(0.0, 0.8) ** 1.4))
+        if r.random() < 0.34:                              # (and here and there a step, clean across)
+            snaps.append((a + 0.012, r.uniform(0.0, 0.8) ** 1.4))
+        a += r.uniform(0.07, 0.24)
+    snaps.append((math.tau, snaps[0][1]))
 
     def roof(a):
         a %= math.tau
-        q = next((c for c in cells if c[0] <= a < c[1]), cells[-1])
-        t = (a - q[0]) / (q[1] - q[0]) - 0.5
-        return 0.34 + q[2] + q[3] * t * 0.35 + 0.05 * fbm(math.cos(a) * 9, math.sin(a) * 9, 2.0, 3)
+        i = next(i for i in range(len(snaps) - 1) if snaps[i + 1][0] >= a)
+        (a0, k0), (a1, k1) = snaps[i], snaps[i + 1]
+        return 0.34 + k0 + (k1 - k0) * (a - a0) / max(1e-6, a1 - a0) + 0.016 * fbm(math.cos(a) * 24, math.sin(a) * 24, 2.0, 3)
 
     # ── the street, down to its lip: one skin of rays from the rectangle's edge in ──
     n = 520
@@ -407,11 +409,11 @@ def kuil(root, p, w, h, d):
         t, ring = j / 14, []
         for a in fine:
             c, s = math.cos(a) * w / 2, math.sin(a) * d / 2
-            k = roof(a) + (0.075 * fbm(c * 2.6, t * 1.5, s * 2.6, 5) + 0.03 * abs(noise.noise((c * 14, t * 7, s * 14)))) - 0.13 * (t - 0.35) * (1 + noise.noise((c, 3.0, s)))
+            k = roof(a) + (0.05 * fbm(c * 3.4, t * 2.2, s * 3.4, 5) * (0.25 + math.sin(math.pi * t)) + 0.03 * abs(noise.noise((c * 14, t * 7, s * 14)))) - 0.13 * (t - 0.35) * (1 + noise.noise((c, 3.0, s)))
             x, z = on(a, k)
             ring.append((x, level - TOP - 0.008 - (UNDER - TOP) * t + (0.02 * noise.noise((c * 7, t, s * 7)) if 0 < j < 14 else 0.0), z))
         rows.append(ring)
-    skin(root, "dak_breuk", rows, broken, sharp=180)
+    skin(root, "dak_breuk", rows, broken, sharp=48)
     X0, X1, Z0, Z1 = (p.get("garage") or [-w / 2 - 5.2, w / 2 + 5.2, -d / 2 - 4.6, d / 2 + 4.6])
     ceil_ = mat({"manor": "breuk", "stones": 0.12})
     far = [(max(X0, min(X1, 40 * math.cos(a))), max(Z0, min(Z1, 40 * math.sin(a)))) for a in A]
@@ -530,7 +532,7 @@ def kuil(root, p, w, h, d):
         a, k = r.uniform(0, math.tau), r.uniform(0.75, 3.4)
         x, z = on(a, k)
         e = vlak(root, r, r.uniform(0.34, 0.72))
-        e.location, e.rotation_euler = builders.g2b((x, high(x, z) + r.uniform(0.22, 0.4), z)), (r.gauss(0, 0.45), r.gauss(0, 0.45), r.uniform(0, 6.28))
+        e.location, e.rotation_euler = builders.g2b((x, high(x, z) + r.uniform(0.22, 0.4), z)), (r.gauss(0, 0.24), r.gauss(0, 0.24), r.uniform(0, 6.28))
     for i in range(46):
         a, k = r.uniform(0, math.tau), r.uniform(0.5, 4.2)
         x, z = on(a, k)
@@ -546,7 +548,7 @@ def kuil(root, p, w, h, d):
     V, F = [], []
     for i in range(p.get("bricks", 420)):
         a = r.uniform(0, math.tau)
-        k = r.uniform(0.5, 4.0) if i % 3 else abs(r.gauss(0, 0.3)) * -1.0
+        k = r.uniform(0.5, 4.0) if i % 5 else abs(r.gauss(0, 0.24)) * -1.0
         x, z = on(a, k)
         y = high(x, z) + r.uniform(0.0, 0.3) if k > 0 else level + 0.02
         one_brick(V, F, (x, y, z), r.uniform(0, 6.28), BRICK, r, (r.gauss(0, 0.6 if k > 0 else 0.12), r.gauss(0, 0.6 if k > 0 else 0.12)))
@@ -674,7 +676,7 @@ def kuil(root, p, w, h, d):
                 far = math.hypot(x - lx, z - lz)
                 if far < 4.0:
                     y += 0.03 * much * math.sin(far * 13 - lx * 3) * math.exp(-far * 1.1)
-                    f = max(f, much * max(0.0, 1.15 - max(0.0, far - q * 0.7) / 0.62))
+                    f = max(f, min(1.0, 0.55 + 0.4 * much) * max(0.0, 1.0 - max(0.0, far - q * 0.45) / 0.42) ** 1.3)
             vs.append((x, y, z))
             foam.append(min(1.0, f))
     c = nx + 1
