@@ -96,6 +96,9 @@ bool Game::init(const std::string& room_id) {
     l_sScreen_ = GetShaderLocation(splash_sh_, "u_screen");
     l_rWin_ = GetShaderLocation(rain_sh_, "u_win");
     l_sWin_ = GetShaderLocation(splash_sh_, "u_win");
+    l_sFwd_ = GetShaderLocation(splash_sh_, "u_fwd");
+    l_sDepth_ = GetShaderLocation(splash_sh_, "u_depth");
+    l_sDmax_ = GetShaderLocation(splash_sh_, "u_depthMax");
     l_fill_ = GetShaderLocation(char_, "u_fill");
     l_lay_ = GetShaderLocation(char_, "u_lay");
     SetShaderValueMatrix(char_, l_lay_, MatrixIdentity());
@@ -2012,7 +2015,11 @@ void Game::draw_rain() const {
         SetShaderValue(splash_sh_, l_sCam_, cam, SHADER_UNIFORM_VEC3);
         SetShaderValue(splash_sh_, l_sScreen_, screen, SHADER_UNIFORM_VEC2);
         SetShaderValue(splash_sh_, l_sWin_, win, SHADER_UNIFORM_VEC4);
+        const Vector3 fw = Vector3Normalize(Vector3Subtract(cam_.target, cam_.position));
+        SetShaderValue(splash_sh_, l_sFwd_, &fw, SHADER_UNIFORM_VEC3);
+        SetShaderValue(splash_sh_, l_sDmax_, &spec_.reach, SHADER_UNIFORM_FLOAT);
         SetShaderValueTexture(splash_sh_, l_sPlate_, plate->first);
+        SetShaderValueTexture(splash_sh_, l_sDepth_, plate->second);
         rlBegin(RL_QUADS);
         rlColor4ub(255, 255, 255, 255);
         rlTexCoord2f(b.x0, b.z0); rlVertex3f(b.x0, y, b.z0);

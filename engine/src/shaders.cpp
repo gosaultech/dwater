@@ -1040,11 +1040,11 @@ void main() {
 
 // Rain on the ground: a ring spreading where a drop lands, here and there all over the floor
 // (the room's floor as one quad just above the street, its texture coordinates in metres on the
-// floor plan), behind whatever stands in front of it; brighter where the street shines.
+// floor plan), behind whatever stands in front of it, and only where the street still is; brighter where the street shines.
 const char* SPLASH_FS = R"(#version 330
 in vec2 fragTexCoord; in vec4 fragColor; out vec4 finalColor;
-uniform float u_time; uniform vec3 u_cam;
-uniform sampler2D u_plate; uniform vec2 u_screen; uniform vec4 u_win;
+uniform float u_time; uniform vec3 u_cam; uniform vec3 u_fwd;
+uniform sampler2D u_plate; uniform sampler2D u_depth; uniform float u_depthMax; uniform vec2 u_screen; uniform vec4 u_win;
 float h2(vec2 c, float k) { return fract(sin(dot(c, vec2(127.1, 311.7)) + k * 74.7) * 43758.5453); }
 void main() {
     vec2 p = fragTexCoord;
@@ -1061,6 +1061,9 @@ void main() {
     float px = max(fwidth(p.x), 1e-5);
     float ring = 1.0 - smoothstep(0.004, 0.004 + px, d);
     vec2 uv = u_win.xy + vec2(gl_FragCoord.x / u_screen.x, 1.0 - gl_FragCoord.y / u_screen.y) * u_win.zw;
+    vec2 rg = floor(texture(u_depth, uv).rg * 255.0 + 0.5);      // no street painted there (a hole in it): nothing to land on
+    float own = dot(vec3(p.x, 0.0, p.y) - u_cam, u_fwd);
+    if ((rg.r * 256.0 + rg.g) / 65535.0 * u_depthMax > own * 1.04 + 0.3) discard;
     vec3 bg = texture(u_plate, uv).rgb;
     float l = dot(bg, vec3(0.2126, 0.7152, 0.0722));
     float far = 1.0 - smoothstep(14.0, 26.0, distance(vec3(p.x, 0.0, p.y), vec3(u_cam.x, 0.0, u_cam.z)));
