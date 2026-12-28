@@ -12,6 +12,8 @@
 #   python3 tools/assets/photos.py credits   # rewrite docs/photo_credits.md
 import argparse
 import json
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -37,14 +39,27 @@ def references(spec: dict) -> set:
     return {p["photo"] for p in spec.get("props", []) if isinstance(p.get("photo"), str)}
 
 
+def _slowly(url: str, tries: int = 4, rest: float = 5.0) -> bytes:
+    """One picture, then a rest: Wikimedia turns away whoever asks for a handful at once (429), and lets them back in after a while."""
+    for k in range(tries):
+        try:
+            data = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "damned-waters-assets/1.0"}), timeout=60).read()
+            time.sleep(rest)
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == tries - 1:
+                raise
+            time.sleep(rest * 3 * (k + 1))
+    raise AssertionError
+
+
 def fetch(cache: Path = CACHE) -> list:
     cache.mkdir(parents=True, exist_ok=True)
     got = []
     for pid, m in manifest().items():
         dest = path_of(pid, cache)
         if not dest.exists():
-            req = urllib.request.Request(m["url"], headers={"User-Agent": "damned-waters-assets/1.0"})
-            dest.write_bytes(urllib.request.urlopen(req, timeout=60).read())
+            dest.write_bytes(_slowly(m["url"]))
         got.append(dest)
     return got
 

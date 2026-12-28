@@ -3,7 +3,7 @@
 
 # Where Damned Waters stands (last updated 2026-12-28)
 
-**Read `docs/art_direction.md` next: the look every room and body is now held to.**
+**The current brief is `docs/handoff/rokin_session_prompt.md`. This file is the long record: look things up in it.**
 
 ## The Waterline pass (2026-12-26 on: read this first)
 Branch `claude/confident-lamport-95dbap` (not merged). **The user plays from `claude/canal-house-playtest`** (they asked
@@ -31,9 +31,9 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   (it publishes CC BY scans on Sketchfab). Paint first: `blender -b --factory-startup -P tools/art/allard.py -- portret`, then `python3 tools/art/allard.py`.
 - **The Rokin, north** (`tools/citygen/rokin_noord.py`, `tools/blender/metro.py`): the metro's mouth full to the street with its lamps on, the river's finds in glass cases between
   the escalators (the real station has them), somebody at the bottom; umbrellas; Queen Wilhelmina (`hero_slim.koningin`: a bronze horseman given her build, scarf and hat);
-  the wall of the missing (`tools/art/vermist.py`: the rain has washed the faces off). Both halves laid out and tested on paper; whole pictures still to come.
-- **Give a street's cameras to a fitter first**: a camera over a 26 m wide street can't hold him from kerb to kerb unless it stands far back, so fence the corners off with
-  things that have a reason to be there, then nudge each camera until every spot of its zone frames him (`tests/walked.py` says which don't).
+  the wall of the missing (`tools/art/vermist.py`: the rain has washed the faces off). Both halves drafted; the user (2026-12-28): it "pales in comparison" with the Herengracht. Staging and light to be redone: `rokin_session_prompt.md`.
+- **Compose a street's cameras by eye, then check them** (`tools/dev/cameras.py`). Given to a fitter first, the Rokin's all backed off to 15 to 25 m and
+  the street went flat. Fence a wide street's corners off with things that have a reason to be there, so a near camera can hold him.
 - **Reguliersbreestraat** (`tools/citygen/reguliersbreestraat.py`): premiere night at Theater de Zilvermaan. The cinema is `paleis.py`, its
   artwork `tools/art/zilvermaan.py`; carpet, ropes, searchlights and press cameras are `premiere.py`; the star's car is `showcar` (an invented make).
   Drafted once, changed after. Leave `rembrandtplein` and `bloemenmarkt` out (`DW_SKIP`): nothing looks that way and it peaks at 9.6 GB as a draft.
@@ -51,7 +51,7 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **Bloemenmarkt** (`tools/citygen/bloemenmarkt.py`) and **stall four** (`bloemenkraam.py`), laid out 2026-12-28: the army laid its dead along the shopfronts and
   the flower sellers covered them; fourteen of thirty sheets lie flat. `bloemen.py` makes stalls, tulips, petals, candles, wreaths; the sheets really fell
   (`laken_sim.py`, 6 min each, into `pipeline_out/assets/dutch/doek_*.npz`: run it once in a fresh container). Stall four is `"outdoor"` with `"rain": false`: its glasshouse is the street's.
-- **Paint before you build** in a fresh container: `tools/art/{adem,laken,zilvermaan,apotheek,munt}.py`, then `laken_sim.py`; and `tools/assets/sketchfab.py fetch`.
+- **A fresh container has none of the art**: `tools/dev/setup_art.sh` fetches and paints all of it. Wikimedia and Sketchfab turn away a rush of requests (429); the fetchers wait and ask again.
 - **People are drawn on a side canvas** (`engine/src/people.cpp`, `game_people.cpp`): up to 16 samples a pixel, averaged down over the painting. What went wrong
   on the way, so it isn't repeated: `EndMode3D()` turns depth testing off (switch it back on for every tile, and before any 2D draw that needs it); cloth flickered
   through cloth until each tile's depth range closed in on its bodies. `--peopletest report.txt` stages 97 scenes both ways in plain white and compares them

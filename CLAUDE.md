@@ -3,9 +3,9 @@
 
 # Damned Waters: notes for Claude
 
-**Start by reading `docs/handoff/session_memory.md`, then the current brief,
-`docs/handoff/polish_session_prompt.md`.** They record where the last session left off, what is
-open, and the lessons learned in this container.
+**Start with the current brief, `docs/handoff/rokin_session_prompt.md`.** It says what the user wants now, what went wrong last time
+and where everything stands. `docs/handoff/session_memory.md` is the long record: look things up in it, don't read it through.
+`docs/art_direction.md` is the look every room is held to.
 
 ## The project
 - A survival-horror game set in Amsterdam on the night the water came: RE-style fixed cameras
@@ -39,6 +39,8 @@ open, and the lessons learned in this container.
   no real brands appear.
 - Working style:
   - Show checkpoints as rendered images, and keep replies to concise bullets.
+  - A new street starts with one finished picture, held beside the Herengracht's view b (`tools/dev/beside.py`) and approved by the user, before any
+    other view of it is built.
   - When a tool call is rejected, stop and wait.
 - The user pays for tokens. Renders cost CPU time, not tokens: queue them in the background, wait
   for one notification, and review once per batch. Don't poll, and don't re-render what didn't

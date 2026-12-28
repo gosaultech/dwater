@@ -1,0 +1,84 @@
+<!-- damned_waters/docs/handoff/rokin_session_prompt.md -->
+<!-- Purpose: the current brief (2026-12-28): bring the Rokin up to the approved street, one picture at a time. Written so a brand-new session can pick up without the old one. The block below is the first message to paste. -->
+
+# The Rokin, one picture at a time
+
+Paste this as the first message of a new Claude Code session on `gosaultech/dwater`:
+
+```text
+Continue Damned Waters (repo gosaultech/dwater), a survival-horror game set in Amsterdam on the
+night the water came: fixed cameras over pre-rendered backgrounds. engine/ is C++17 / raylib 5.5;
+the backgrounds are built and rendered by Python in Blender.
+
+FIRST: the newest work is NOT on the default branch. Run
+  git fetch origin claude/confident-lamport-95dbap && git merge --ff-only FETCH_HEAD
+on the branch this session is given. Then read CLAUDE.md and docs/handoff/rokin_session_prompt.md
+(this brief), and look at docs/handoff/pictures/anker_the_standard.jpg. Don't read
+session_memory.md through: look things up in it when you need them.
+
+THE JOB: the Rokin fell short of the Herengracht. Keep its ideas and its pieces, redo its staging
+and its light. Make ONE picture of it, finish it, hold it beside the Anker picture, and show me
+both. Build nothing else until I approve that one.
+```
+
+## What the user said
+2026-12-28, on the Rokin's first pictures: "when I compare to the screenshot of eetcafe het anker, the Rokin area pales in
+comparison and looks unfinished, unpolished and uncinematic. there's a notable dip in quality that concerns me."
+That screenshot is the Herengracht's view `b`: `docs/handoff/pictures/anker_the_standard.jpg`. The two side by side:
+`docs/handoff/pictures/rokin_beside_herengracht.jpg` (left the approved street, right the Rokin).
+
+## Why it fell short
+| | The Anker | The Rokin |
+| --- | --- | --- |
+| Light on the set | three hard spots from one tower, one fire. Nothing overhead | a dozen soft lamps, and one 22 m wide light over the whole street |
+| Of the picture that is one middling grey | 31% | 64% |
+| Lens to the middle of the zone | 11 to 17 m | 15 to 25 m |
+| Closest things | bikes and litter at 2 to 6 m, an ambulance cut by the frame | bare wet road |
+| How the camera was placed | by eye | by a script, for coverage |
+
+And two street halves and a hotel lobby were built at once, so no single picture was ever finished. The overhead light has
+been taken out of both layouts already (it was the grey); everything else is still to do.
+
+## The rules now
+1. **One picture first**, finished, beside the Anker (`tools/dev/beside.py` makes the pair). The user approves it before any other view.
+2. **Compose by eye.** A lens 1.2 to 2 m up, something within 2 to 6 m of it, a line leading in (the Anker's quay edge), something cut by
+   the frame. `tools/dev/cameras.py` only checks.
+3. **One main light and one opposing colour.** The main one is hard (a spot, `radius` 0.08 to 0.12) and falls across the fronts at a slant,
+   so its edge and its shadows show. If the ground is dark, give it something bright to mirror, never a lamp from above.
+4. **Look, then measure.** Aim for the Anker's third of middling grey, but judge by eye.
+5. Never tell the user a street is "close" before that comparison.
+
+## Where to start
+Two views were already nearest to a real picture. Pick one:
+- **The metro's mouth** (`rokin_noord`, view `g`): green light up out of the water, the red umbrella near the lens, the big wheel behind. Main
+  light: the station. Opposing colour: something orange and burning down the street.
+- **The gladiator** (`rokin_zuid`, views `k` and `e`): strapped to a trolley in a taxi's headlamps. Main light: the headlamps. Opposing colour:
+  the tour boat on fire (built, in the layout, seen only in rough drafts).
+
+What stays: the museum with its empty lit plinths, the stone women in the canal, the coffin, the drowned station with somebody at the
+bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit by its fallen chandelier.
+
+## Where everything stands
+- **In the game, tested, on `claude/canal-house-playtest`:** hall, parlour, library, Herengracht, cellar, souterrain, water gate, Thorbeckeplein,
+  Rembrandtplein. The user hasn't said yet how Rembrandtplein plays: ask.
+- **Laid out, not in the game:** `rokin_zuid`, `rokin_noord`, `hotel_lobby`; the premiere street `reguliersbreestraat` with `bioscoop` and
+  `apotheek_zwarte_kat`; `muntplein`; `bloemenmarkt` and `bloemenkraam`. Hold each to the same comparison; `muntplein` and the premiere street still have
+  an overhead light too.
+- **Thorbeckeplein needs new pictures** of `c`, `f`, `g` (they look at the new Rembrandtplein), and `a`, `b`, `d`, `e` their depth again at `"reach": 64.0`
+  (`--depth-only`), with that `reach` in its generator, so people stop appearing at 32 m.
+- **Still open from before:** corrected parlour and hall pictures (rendered once, never put in), the user's ears on the sound or real recordings from them, saving, the shipping list.
+
+## The tools (`tools/dev/README.md` has them all)
+```bash
+setsid nohup tools/dev/setup_art.sh > /tmp/setup_art.log 2>&1 &        # once on a new machine: scans, textures, painted pictures
+tools/dev/draft.sh rokin_noord g                                       # one picture, film look on, beside the Anker
+python3 tools/dev/cameras.py rokin_noord from_rokin_zuid               # does each camera have him everywhere?
+tools/dev/still.sh rembrandtplein b 42.6 23.4 -95 "drowned:39.0,18.4,-70,2" out.png     # a frame out of the game
+tools/dev/playtests.sh build/linux/damned_waters rembrandtplein        # everything, before the playtest branch
+```
+Putting a finished room in the game: run its generator without `DW_ROOMS`, `python3 tools/pipeline/depth_pack.py --src <folder of finals> --prune`, add its
+name to `tools/citygen/by_hand.py`, check that `tools/citygen/build_city.py` (with `DW_ROOMS` a copy of `game/data/rooms`) changes nothing, look at every view with `still.sh`, then `playtests.sh`.
+
+## Working with the user
+Short bullets, before and after pictures, small things decided without asking, untested things said plainly. They're often on a phone, and they pay for
+tokens, not processor time: queue the renders, wait for one notification, look once per batch. PRs only when they ask.

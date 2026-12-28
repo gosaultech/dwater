@@ -71,6 +71,10 @@ various placements". Every street is held beside the library before it is shown.
   pipes, a portal, a worn stoop, ivy; a shop is a carved wooden front with a real room behind it. Anything within about
   forty metres of a lens is one of these.
 - **Light rakes along a wall**, or none of that shows.
+- **One main light, hard, and one opposing colour.** The Herengracht has three spots from one tower and one fire, and nothing overhead. The Rokin had a
+  22 m wide light hung over the whole street, and two thirds of the picture turned one middling grey (the user, 2026-12-28: "unfinished, unpolished and
+  uncinematic"). Dark ground wants something bright to mirror, not a lamp from above.
+- **Something stands within six metres of the lens**, and something is cut by the frame. A camera that only covers the street makes a plan of it, not a picture.
 - **The sky is part of the picture** (`"sky": {"storm": ...}`): torn cloud, lit from below by what's burning.
 - **Nothing lies about alone.** Things stand where the water jammed them or someone put them; one with no reason goes.
 - **A few deep colours**, as indoors. No toy blues, no clean awnings, no bright paint.

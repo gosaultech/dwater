@@ -149,7 +149,7 @@ def rokin_noord(s):
         light("spot", [5.0, 7.6, 36.0], COLD, 4000, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [5.0, 7.0, 40.0], COLD, 1500, 0.0, 30.0, look_at=[-6.0, 5.0, 20.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [-12.0, 10.0, 84.0], COLD, 2400, 0.0, 60.0, look_at=[-16.0, 3.0, 50.0], spot_angle=60, radius=0.3, unseen=True),              # and along the far bank
-        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 4200, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # the flare, over the roofs
+        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 0, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # a little sky on him; the picture gets none (at 4200 it washed the whole street to one grey)
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
     for x, z, tx, tz, power in ((13.0, 82.0, 13.0, 72.0, 460.0), (13.0, 68.0, 13.0, 58.0, 460.0), (12.0, 56.0, 12.0, 46.0, 440.0), (14.0, 44.0, 12.0, 34.0, 420.0), (13.0, 36.0, 20.0, 27.0, 420.0), (18.0, 26.0, 16.0, 14.0, 440.0), (12.0, 18.0, 12.0, 7.0, 440.0)):

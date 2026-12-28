@@ -24,6 +24,7 @@ import json
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import zipfile
@@ -91,9 +92,17 @@ def safe_members(names: list[str]) -> list[str]:
     return [n for n in names if not n.startswith(("/", "\\")) and ".." not in Path(n).parts and ":" not in n]
 
 
-def _get_json(url: str) -> dict:
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
-        return json.loads(r.read())
+def _get_json(url: str, tries: int = 8, rest: float = 15.0) -> dict:
+    """An answer from Sketchfab. It allows so many questions a minute (429 after that): wait, and ask again."""
+    for k in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or k == tries - 1:
+                raise
+            time.sleep(rest * (k + 1))
+    raise AssertionError
 
 
 def _download(url: str, dest: Path) -> int:
