@@ -254,7 +254,7 @@ def add_light(spec_light, i):
     if kind == "spot":
         ld.shadow_soft_size = spec_light.get("radius", ld.shadow_soft_size)
         ld.spot_size = math.radians(spec_light.get("spot_angle", 60))
-        ld.spot_blend = 0.4
+        ld.spot_blend = spec_light.get("blend", 0.4)          # (1: no edge to its pool at all)
     if "look_at" in spec_light:
         d = Vector(g2b(spec_light["look_at"])) - ob.location
         ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()

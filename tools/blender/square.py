@@ -299,35 +299,69 @@ def koffer(root, r, x, z, yaw, lying=False, small=False):
     kit.mesh("label", [(0.03, y0 + h - 0.02, d / 2 + 0.012), (0.1, y0 + h - 0.03, d / 2 + 0.02), (0.09, y0 + h - 0.15, d / 2 + 0.016), (0.02, y0 + h - 0.14, d / 2 + 0.01)], [(0, 1, 2, 3)], tag, e)
 
 
+CLOTHS = [[0.012, 0.013, 0.016], [0.02, 0.028, 0.055], [0.034, 0.04, 0.024], [0.075, 0.014, 0.016], [0.07, 0.068, 0.062], [0.095, 0.062, 0.03]]
+
+
 def weekendtas(root, r, x, z, yaw):
-    """A soft holdall, sagging, its straps fallen over it."""
-    c = r.choice(SHELLS)
-    cloth = builders.material({"color": [v * 0.8 for v in c], "rough": 0.75, "noise": 0.8, "noise_scale": 60.0, "grime": 0.7, "silt": 0.8, "bevel": 0.0})
-    strap = builders.material({"color": [0.014, 0.013, 0.012], "rough": 0.6, "noise": 0.4, "silt": 0.7, "bevel": 0.0})
+    """A soft holdall: canvas that creases and sags, piped round its flat ends, webbing right round it, its zip not quite shut."""
+    c = r.choice(CLOTHS)
+    mat = builders.material
+    cloth = mat({"color": c, "rough": 0.72, "noise": 0.7, "noise_scale": 140.0, "grime": 0.55, "silt": 0.28, "bevel": 0.0})
+    strap = mat({"color": [0.02, 0.019, 0.018], "rough": 0.55, "noise": 0.4, "silt": 0.15, "bevel": 0.0})
+    pipe = mat({"color": [v * 0.45 for v in c], "rough": 0.4, "noise": 0.3, "silt": 0.2, "bevel": 0.0})
+    metal = mat({"color": [0.4, 0.39, 0.36], "rough": 0.3, "metal": 1.0, "noise": 0.4, "bevel": 0.0})
     e = builders.empty_at("tas", (0, 0, 0), 0)
     e.parent, e.location, e.rotation_euler = root, builders.g2b((x, 0.0, z)), (0, 0, math.radians(yaw))
-    L, W2, H = r.uniform(0.5, 0.66), r.uniform(0.13, 0.17), r.uniform(0.24, 0.31)
-    n, m, seed = 28, 13, r.random() * 50
-    V = []
-    for i in range(m):
-        t = i / (m - 1)
-        end = (1 - abs(2 * t - 1) ** 7) ** 0.5
-        for j in range(n):
-            a = 2 * math.pi * j / n
-            y = 0.5 + 0.5 * math.sin(a)
-            fat = 1.0 - 0.32 * y ** 2                         # (flat on the ground, drawn in to the zip)
-            q = noise.noise((t * 4, math.cos(a) * 2, seed + y * 2)) * 0.028
-            sag = 0.045 * math.sin(t * math.pi) * y
-            V.append(((t - 0.5) * L, max(0.004, (y * H - sag + q) * (0.35 + 0.65 * end)), (math.cos(a) * W2 * fat + q) * end))
+    L, W2, H = r.uniform(0.52, 0.66), r.uniform(0.135, 0.17), r.uniform(0.25, 0.31)
+    seed, slump = r.random() * 50, r.uniform(0.03, 0.075)
+
+    def skin(t, a, out=0.0):
+        """A point of the bag: t along it (0..1), a round it (a = 90 degrees is the zip)."""
+        end = 0.9 + 0.1 * (1 - abs(2 * t - 1) ** 10) ** 0.5
+        up = 0.5 + 0.5 * math.copysign(abs(math.sin(a)) ** 0.8, math.sin(a))
+        fat = 1.0 - 0.36 * up ** 2                            # (flat on the ground, drawn in to the zip)
+        side = math.copysign(abs(math.cos(a)) ** 0.72, math.cos(a))
+        q = noise.noise((t * 4, math.cos(a) * 2, seed + up * 2)) * 0.02
+        fold = abs(noise.noise((t * 13 + up * 1.6, side * 1.2 + up * 1.4, seed + 9.0)))                     # (creases: sharp in, round out)
+        q += 0.0085 * min(1.0, fold * 3.2) + 0.0035 * noise.noise((t * 34, up * 9, seed + 20.0 + side))
+        sag = slump * math.sin(t * math.pi) ** 1.4 * up ** 1.5
+        return (t - 0.5) * L, max(0.004, (up * H - sag + q * up) * (0.24 + 0.76 * end) + out * math.sin(a)), (side * W2 * fat + q * side) * end + out * math.cos(a)
+    n, m = 56, 45
+    V = [skin(i / (m - 1), 2 * math.pi * j / n) for i in range(m) for j in range(n)]
     F = [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(n)]
+    F += [tuple(range(n))[::-1], tuple(range((m - 1) * n, m * n))]
     kit.mesh("tas", V, F, cloth, e, smooth=True)
-    for s in (-1, 1):
-        P = [(-L * 0.24, H * 0.2, s * W2 * 0.96), (-L * 0.22, H * 0.7, s * W2 * 0.86), (-L * 0.12, H * 1.02, s * W2 * 0.5), (0.0, H * 1.05 - 0.02, s * W2 * 0.2), (L * 0.13, H * 1.0, s * W2 * 0.52), (L * 0.22, H * 0.7, s * W2 * 0.86), (L * 0.24, H * 0.2, s * W2 * 0.96)]
-        manor.tube(P, 0.011, strap, 7, "hengsel").parent = e
+    for t in (0.012, 0.988):                                  # the piping round its ends, and a handle on each
+        ring = [skin(t, 2 * math.pi * j / 40, 0.002) for j in range(42)]
+        manor.tube(ring, 0.0055, pipe, 7, "bies").parent = e
+        s = -1 if t < 0.5 else 1
+        manor.tube([(s * L / 2, H * 0.52, -0.055), (s * (L / 2 + 0.022), H * 0.56, -0.035), (s * (L / 2 + 0.026), H * 0.57, 0.0), (s * (L / 2 + 0.022), H * 0.56, 0.035), (s * L / 2, H * 0.52, 0.055)], 0.008, strap, 7, "lus").parent = e
+
+    def band(at, wide=0.017):
+        """Webbing: flat, along the points `at` gives, `wide` either side."""
+        vs = [q for (px, py, pz) in at for q in ((px - wide, py, pz), (px + wide, py, pz))]
+        kit.mesh("band", vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(at) - 1)], strap, e, smooth=True)
+    for t in (0.27, 0.73):
+        band([skin(t, math.radians(a), 0.004) for a in range(-40, 221, 5)])
+    for s in (-1, 1):                                         # the two handles, fallen to either side
+        a0, lean = math.radians(90 - s * 38), r.uniform(0.5, 1.0)
+        p0, p1 = skin(0.27, a0, 0.006), skin(0.73, a0, 0.006)
+        loop = []
+        for i in range(15):
+            u = i / 14
+            q = skin(0.27 + 0.46 * u, a0, 0.0)
+            lift = math.sin(u * math.pi) ** 0.6
+            loop.append((p0[0] + (p1[0] - p0[0]) * u, max(q[1] + 0.008, p0[1] * (1 - u) + p1[1] * u + lift * 0.05 * (1.2 - lean)), q[2] + s * (0.008 + lift * 0.075 * lean)))
+        manor.tube(loop, 0.0085, strap, 8, "hengsel").parent = e
+    line = [skin(t / 30, math.pi / 2, 0.002) for t in range(1, 30)]                              # the zip, its teeth and its puller
+    manor.tube(line, 0.0045, pipe, 6, "rits").parent = e
+    q = skin(r.choice((0.2, 0.8)), math.pi / 2, 0.006)
+    kit.soft(e, "trekker", (q[0], q[1] + 0.002, q[2] + 0.012), (0.012, 0.005, 0.034), metal, 0.002, 2)
 
 
 def koffers(root, p, w, h, d):
-    """The luggage of a queue, left where each of them stood: "line": metres of it along local x, "count", "seed"."""
+    """The luggage of a queue, left where each of them stood: "line": metres of it along local x, "count", "seed",
+    "side": the soft bags lie along this heading (degrees), so that a camera sees them side on."""
     r = random.Random(f"{p.get('seed', 1)} koffers")
     n, L = p.get("count", 8), p.get("line", w)
     for i in range(n):
@@ -336,7 +370,7 @@ def koffers(root, p, w, h, d):
         if q < 0.62:
             koffer(root, r, x, z, r.uniform(0, 360) if r.random() < 0.35 else r.gauss(90, 22), lying=r.random() < 0.28, small=r.random() < 0.2)
         else:
-            weekendtas(root, r, x, z, r.uniform(0, 180))
+            weekendtas(root, r, x, z, r.uniform(0, 180) if "side" not in p else p["side"] + r.gauss(0, 24))
 
 
 kit.PROPS.update({"koffers": koffers, "feest": feesttafel, "hek": hek, "politieauto": politieauto})

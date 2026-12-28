@@ -220,7 +220,7 @@ def nose(root, x0, way, m, board, lamps, r, number):
     if board:
         w = 0.74
         ob = kit.mesh("board", [at((bx + 0.004, y, z)) for z, y in ((-w, 2.225), (w, 2.225), (w, 2.225 + 2 * w * 16 / 105), (-w, 2.225 + 2 * w * 16 / 105))], [(0, 1, 2, 3)], board, root)
-        u = ((0, 0), (1, 0), (1, 1), (0, 1)) if way > 0 else ((1, 0), (0, 0), (0, 1), (1, 1))
+        u = ((1, 0), (0, 0), (0, 1), (1, 1)) if way > 0 else ((0, 0), (1, 0), (1, 1), (0, 1))      # (read from outside, whichever end it is)
         for li in ob.data.polygons[0].loop_indices:
             ob.data.uv_layers[0].data[li].uv = u[ob.data.loops[li].vertex_index]
     for z0, lean in ((-0.52, 0.5), (0.36, 0.42)):

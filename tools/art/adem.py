@@ -88,12 +88,14 @@ def fog(seed: int = 11) -> Image.Image:
         for t in range(0, drag, 3):                                      # and slid down
             press(stamp, x + turn * t, yy + t, 0.66 - 0.36 * t / drag)
         press(stamp, x + turn * drag, yy + drag)
-        for _ in range(r.randint(1, 4)):                                 # water gathers under it, and runs
+        for _ in range(r.choice((0, 0, 1, 1, 2))):                       # water gathers under some, and runs: thin, and thinner
             u, v = x + turn * drag + r.uniform(-0.3, 0.3) * size + w, yy + drag + size * r.uniform(0.2, 0.5)
-            end, wide = min(h, v + r.uniform(0.1, 0.6) * h), r.randint(2, 5)
+            end, wide = min(h, v + r.uniform(0.06, 0.34) * h), r.uniform(1.2, 2.6)
             for s in range(int(v), int(end)):
                 u += r.uniform(-0.35, 0.35)
-                wipe[s, int(u):int(u) + wide] = np.maximum(wipe[s, int(u):int(u) + wide], 0.85)
+                left = 1 - (s - v) / (end - v)
+                thin = max(1, round(wide * (0.4 + 0.6 * left)))
+                wipe[s, int(u):int(u) + thin] = np.maximum(wipe[s, int(u):int(u) + thin], 0.3 + 0.45 * left)
     word = Image.new("L", (int(1.1 * PX), int(0.5 * PX)), 0)             # a finger's writing: from inside, so it reads backwards out here
     d, x = ImageDraw.Draw(word), 40.0
     for strokes, wide in (([[(0, 0), (0.03, 1)], [(0.5, 0.02), (0.46, 1)], [(0.02, 0.52), (0.48, 0.46)]], 0.5), ([[(0, 0), (0.02, 1)], [(0, 0.02), (0.42, 0)], [(0.02, 0.5), (0.34, 0.47)], [(0.02, 1), (0.44, 0.95)]], 0.44),

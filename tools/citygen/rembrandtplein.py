@@ -133,7 +133,7 @@ def rembrandtplein(s):
         # and across the west side of the square, from the lanes to the terraces
         hek(20.4, 14.4, 6), {"type": "jam", "pos": [15.0, 0.0, 15.4], "yaw": 20, "size": [3.4, 1.1, 2.2], "seed": 3, "chairs": 12, "tables": 3}, hek(11.6, 16.6, 12, 5.0), hek(9.2, 21.2, 90), {"type": "jam", "pos": [7.6, 0.0, 25.6], "yaw": 30, "size": [3.6, 1.1, 2.2], "seed": 5, "chairs": 11, "tables": 2},
         hek(4.2, 25.8, 2, 5.0), {"type": "jam", "pos": [0.9, 0.0, 25.7], "yaw": 5, "size": [2.4, 1.2, 2.2], "seed": 21, "chairs": 12, "tables": 3},
-        hek(30.6, 40.8, 90, 5.0), hek(30.4, 34.2, 90, 5.0, down=[0]), bags(28.8, 39.6, 88, 9.0, 13, 7, 1.6), bags(32.0, 44.6, 70, 4.0, 5, 9),
+        hek(30.6, 40.8, 90, 5.0), hek(30.4, 34.2, 90, 5.0, down=[0]), dict(bags(28.8, 39.6, 88, 9.0, 13, 7, 1.6), side=-84), dict(bags(32.0, 44.6, 70, 4.0, 5, 9), side=-62),
         {"type": "evac_board", "pos": [35.0, 0.0, 34.4], "yaw": -4, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         tree(25.4, 30.2, 401), tree(36.6, 19.4, 402), tree(37.4, 34.6, 403), tree(14.6, 21.4, 404), tree(16.4, 35.0, 405), tree(11.6, 44.0, 406), tree(47.6, 39.6, 407), tree(22.8, 45.6, 408),
         {"type": "bench", "pos": [33.6, 0.0, 28.6], "yaw": 90, "size": [1.8, 0.85, 0.5]},
@@ -163,8 +163,8 @@ def rembrandtplein(s):
                           {"at": [62.5, 15.4, 33.4], "text": "De Waterbode", "font": "pirata", "wide": 0.46, "color": [1.0, 0.62, 0.16], "size": 1.7, "yaw": -90.0, "strength": 7.0}, {"at": [30.0, 16.8, -1.5], "text": "GRAND CAF\u00c9", "color": GOLD, "size": 1.3, "yaw": 0.0}]
 
     s["lights"] = [
-        light("spot", [20.7, 0.95, 6.35], TUBE, 4000, 14, 26.0, look_at=[3.0, 0.4, 5.6], spot_angle=44, radius=0.06, shadow=3.0),       # its headlamps, down the way out
-        light("spot", [20.7, 0.95, 7.65], TUBE, 4000, 0.0, 26.0, look_at=[3.0, 0.4, 7.8], spot_angle=44, radius=0.06),
+        light("spot", [20.7, 0.95, 6.35], TUBE, 4000, 14, 26.0, look_at=[3.0, 0.4, 5.6], spot_angle=58, blend=1.0, radius=0.06, shadow=3.0),       # its headlamps, down the way out
+        light("spot", [20.7, 0.95, 7.65], TUBE, 4000, 0.0, 26.0, look_at=[3.0, 0.4, 7.8], spot_angle=58, blend=1.0, radius=0.06),
         light("area", [26.4, 1.7, 8.7], TUBE, 260, 2.6, 9.0, look_at=[26.4, 0.4, 13.0], size=1.6),                                        # what falls out of its doors
         light("area", [36.0, 1.8, 8.5], TUBE, 170, 2.2, 10.0, look_at=[36.0, 0.6, 14.0], size=3.0),
         light("point", [56.6, 5.0, 43.5], VIOLET, 700, 2.2, 22.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 33.4], GOLD, 480, 0.0, 18.0, radius=0.8, unseen=True), light("point", [56.8, 5.0, 24.0], RED, 760, 2.6, 24.0, radius=0.8, unseen=True),
@@ -172,8 +172,8 @@ def rembrandtplein(s):
         light("area", [58.4, 15.6, 24.0], RED, 2600, 0.8, 50.0, look_at=[34.0, 0.0, 26.0], size=9.0),                                      # the beer sign, over everything
         light("point", [48.6, -2.6, 26.0], [1.0, 0.9, 0.72], 0, 1.2, 9.0, radius=0.12), light("point", [52.0, -0.6, 24.2], [0.2, 0.45, 1.0], 0, 1.0, 9.0, radius=0.3),      # (the car's own, for the engine: the plate's are in the prop)
         light("spot", [53.6, 6.0, 34.0], COLD, 1500, 0.0, 26.0, look_at=[47.0, -1.0, 19.0], spot_angle=48, radius=0.1, unseen=True),        # raking over the lip and down the far side
-        light("spot", [3.4, 7.4, 27.6], TUBE, 2600, 0.0, 20.0, look_at=[0.0, 4.4, 15.0], spot_angle=54, radius=0.08, unseen=True),        # raking along the west fronts
-        light("spot", [19.0, 7.4, 3.2], TUBE, 3000, 0.0, 22.0, look_at=[5.0, 5.0, 0.0], spot_angle=54, radius=0.08, unseen=True),          # and the north
+        light("spot", [3.4, 7.4, 27.6], TUBE, 2600, 0.0, 20.0, look_at=[0.0, 4.4, 15.0], spot_angle=66, blend=1.0, radius=0.08, unseen=True),        # raking along the west fronts
+        light("spot", [19.0, 7.4, 3.2], TUBE, 3000, 0.0, 22.0, look_at=[5.0, 5.0, 0.0], spot_angle=66, blend=1.0, radius=0.08, unseen=True),          # and the north
         light("point", [3.2, 1.5, 24.3], FLAME, 110, 1.6, 6.0, radius=0.06, flicker=True, unseen=True),
         light("area", [0.5, 1.7, 13.0], LAMP, 260, 1.8, 8.0, look_at=[5.0, 0.6, 13.6], size=2.4),                                           # the birthday's window
         light("spot", [37.2, 7.0, 53.0], [0.74, 0.88, 1.0], 11000, 3.0, 34.0, look_at=[30.0, 0.4, 36.0], spot_angle=54, radius=0.12, shadow=3.0, unseen=True),      # the army's floodlight, still on the queue
