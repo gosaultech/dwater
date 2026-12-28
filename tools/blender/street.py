@@ -395,7 +395,7 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
         t = random.Random(f"fire {u0:.2f} {v0:.2f}")
         if t.random() < 0.75:
             import manor
-            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0 if BURNING != "flames" else 1.8}, root)
+            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0 if BURNING != "flames" else 7.0}, root)
             if BURNING == "flames":
                 flames(root, u0, u1, v0, v1, t)
             ld = bpy.data.lights.new("window_fire", "AREA")
@@ -440,12 +440,13 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
 
 
 def flames(root, u0, u1, v0, v1, r):
-    """Out of a window and up the wall over it: a few cards of fire one before the other, none the same."""
-    for i in range(3):
-        w, z = (u1 - u0) * r.uniform(1.0, 1.35), 0.04 + 0.13 * i
-        c, foot, top = (u0 + u1) / 2 + r.uniform(-0.1, 0.1), v0 + (v1 - v0) * r.uniform(0.1, 0.45), v1 + r.uniform(0.5, 1.7)
-        m = M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 1.5})
-        ob = kit.mesh("vlam", [(c - w / 2, foot, z), (c + w / 2, foot, z), (c + w / 2, top, z + 0.25), (c - w / 2, top, z + 0.25)], [(0, 1, 2, 3)], m, root)
+    """Out from under a window's head and up the wall over it, from behind the bars: at some windows, not at all of them."""
+    if r.random() < 0.35:
+        return
+    for i in range(2):
+        w, z = (u1 - u0) * r.uniform(0.8, 1.0), -0.08 + 0.12 * i
+        c, foot, top = (u0 + u1) / 2 + r.uniform(-0.06, 0.06), v1 - (v1 - v0) * r.uniform(0.25, 0.5), v1 + r.uniform(0.35, 1.15)
+        ob = kit.mesh("vlam", [(c - w / 2, foot, z), (c + w / 2, foot, z), (c + w / 2, top, z + 0.2), (c - w / 2, top, z + 0.2)], [(0, 1, 2, 3)], M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 2.2}), root)
         for lo, uv in zip(ob.data.uv_layers[0].data, ((0, 0), (1, 0), (1, 1), (0, 1))):
             lo.uv = uv
         ob.visible_shadow = False

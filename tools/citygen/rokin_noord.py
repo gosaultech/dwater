@@ -82,7 +82,7 @@ def fronts(o):
     row = lambda z0, z1, seed, brick, tint, storeys, bays, gable, shop, **k: {"facing": "east", "storeys": storeys, "bays": bays, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -6.0, "stoop": 0.0,
                                                                               "brick": brick, "tint": tint, **({"shop": shop} if shop else {"door_bay": 1, "stoop": 0.5}), **k}
     west = [row(0.05, 9.5, 811, "medieval_red_brick", [0.6, 0.52, 0.48], [4.4, 3.5, 3.3, 3.0], 4, "cornice", None, burning="flames"),
-            row(9.55, 18.0, 812, "medieval_red_brick", [0.62, 0.4, 0.34], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.05, 0.03, 0.014]), gable_h=3.8),
+            row(9.55, 18.0, 812, "medieval_red_brick", [0.62, 0.4, 0.34], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.02, 0.012, 0.007]), gable_h=3.8),
             row(18.05, 27.4, 813, "red_brick_03", [0.6, 0.41, 0.36], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.3, power=16.0, sign_strength=0.5, frame=[0.05, 0.018, 0.014],
                 awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.6), gable_h=3.6),
             row(27.45, 38.0, 814, "dark_brick_wall", [0.7, 0.64, 0.6], [4.2, 3.6, 3.4, 3.1], 4, "cornice", None, sides=True)]
@@ -148,7 +148,7 @@ def rokin_noord(s):
 
     s["lights"] = [
         # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
-        light("spot", [mx, -0.3, mz + 0.9], [0.8, 1.0, 0.9], 92000, 5.0, 26.0, look_at=[-6.0, 5.4, mz - 8.2], spot_angle=46, spare=["lamel", "spant", "ligger", "dakbalk", "kabel", "kabelgoot", "dakglas", "lamel_los", "wier"], blend=0.6, radius=0.03, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
+        light("spot", [mx, -0.3, mz + 0.9], [0.8, 1.0, 0.9], 72000, 5.0, 26.0, look_at=[-6.0, 5.4, mz - 8.2], spot_angle=46, spare=["lamel", "spant", "ligger", "dakbalk", "kabel", "kabelgoot", "dakglas", "lamel_los", "wier"], blend=0.6, radius=0.03, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
         light("spot", [mx - 0.2, 1.08, mz + 2.4], STATION, 2200, 5.0, 20.0, look_at=[mx - 1.6, -0.6, mz + 11.0], spot_angle=96, blend=0.8, radius=0.05, shadow=3.0, unseen=True),
         light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 110, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
         light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella

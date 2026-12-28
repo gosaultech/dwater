@@ -486,10 +486,10 @@ def vlam(n, out, k):
     n.put(n.mul(u, 1.5), at.inputs[0])
     n.put(n.mul(v, 0.95), at.inputs[1])
     at.inputs[2].default_value = k.get("seed", 1) * 2.3
-    bend = n.mul(n.sub(n.noise(2.2, 3.0, vec=at.outputs[0]), 0.5), n.mul(v, 0.9))            # (the higher, the further it is blown about)
+    bend = n.mul(n.sub(n.noise(2.2, 3.0, vec=at.outputs[0]), 0.5), n.mul(v, 0.45))            # (the higher, the further it is blown about)
     at2 = n.node("ShaderNodeCombineXYZ")
     n.put(n.mul(n.add(u, bend), 2.9), at2.inputs[0])
-    n.put(n.mul(v, 1.5), at2.inputs[1])
+    n.put(n.mul(v, 2.1), at2.inputs[1])
     at2.inputs[2].default_value = k.get("seed", 1) * 5.1
     tongue = n.noise(1.0, 3.0, vec=at2.outputs[0], rough=0.5)
     edge = n.mul(n.math("ABSOLUTE", n.sub(n.add(u, bend), 0.5)), 1.5)
