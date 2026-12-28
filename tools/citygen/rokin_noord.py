@@ -105,7 +105,7 @@ def rokin_noord(s):
     mx, mz = MOUTH
     s["props"] = [
         # ── the metro's mouth, and what came up out of it ──
-        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 6.0, "murk": 0.1, "glow": 0.0035, "power": 2.4, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
+        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 6.0, "murk": 0.1, "glow": 0.0035, "power": 1.6, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
         brollies(9.0, 33.6, 7.0, 6.4, 11, 3, red=1), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
         shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
         # ── the queen ──
