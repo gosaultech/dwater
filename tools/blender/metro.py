@@ -309,7 +309,7 @@ def paraplus(root, p, w, h, d):
         kind = r.random()
         roll, y = (180 + r.uniform(-17, 17), 0.84) if kind < 0.45 else (r.uniform(-20, 20), -0.52) if kind < 0.6 else (r.choice((-1, 1)) * r.uniform(98, 116), 0.42)
         k = 1.0 if i >= red else 0.72                        # (a child's)
-        y = 0.84 * k if kind < 0.45 else y * k
+        y = 0.71 * k if kind < 0.45 else y * k
         ob = hero_props.place(root, "paraplu", at=(x, y + r.uniform(-0.03, 0.01), z), yaw=r.uniform(0, 360), roll=roll, scale=k)
         if i < red:
             m = ob.data.materials[0].copy()

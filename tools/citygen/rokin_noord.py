@@ -41,11 +41,11 @@ def ground():
         ("quay_s", [0.0, 40.0], [6.0, D], quay), ("quay_n", [-6.0, 0.0], [x0, 40.0], quay), ("road_s", [6.0, 40.0], [22.0, D], clinker), ("road_n", [x0, 0.0], [x1, z0], clinker), ("road_m", [x0, z1], [x1, 40.0], clinker),
         ("road_e", [x1, 0.0], [22.0, 40.0], clinker), ("pavement_e", [22.0, 0.0], [W, D], slabs))]
     out += [{"name": "kerb_stone", "min": [21.93, 0.0], "max": [22.07, D], "y": 0.012, "material": kerb}, {"name": "kerb_stone", "min": [5.93, 40.0], "max": [6.07, D], "y": 0.012, "material": kerb}]
-    return out + [{"name": "under_e", "min": [W, -4.0], "max": [W + 14.0, D + 4.0], "y": -0.02, "material": slabs}, {"name": "under_w", "min": [-18.0, -4.0], "max": [-6.0, 40.0], "y": -0.02, "material": slabs}, {"name": "under_n", "min": [-6.0, -30.0], "max": [W, 0.0], "y": -0.02, "material": clinker}]
+    return out + [{"name": "under_e", "min": [W, -4.0], "max": [W + 14.0, D + 4.0], "y": -0.02, "material": slabs}, {"name": "under_w", "min": [-46.0, -4.0], "max": [-6.0, 40.0], "y": -0.02, "material": slabs}, {"name": "under_s", "min": [-18.0, D], "max": [W, D + 18.0], "y": -0.02, "material": clinker}, {"name": "under_n", "min": [-6.0, -30.0], "max": [W, 0.0], "y": -0.02, "material": clinker}]
 
 
 def fronts(o):
-    by = {round(f["z0"]): f for f in o["facades"]}
+    by = {round(f["z0"]): f for f in o["facades"] if f["facing"] == "west"}
     mode, metro, books, police, house1, cafe, cigars, change = (by[q] for q in (0, 12, 22, 30, 40, 48, 58, 66))
     look = ((mode, "red_brick_03", [0.52, 0.47, 0.45]), (metro, "dark_brick_wall", [0.62, 0.58, 0.55]), (books, "medieval_red_brick", [0.52, 0.45, 0.42]), (police, "dark_brick_wall", [0.72, 0.66, 0.6]), (house1, "red_brick_03", [0.5, 0.46, 0.44]),
             (cafe, "medieval_red_brick", [0.5, 0.43, 0.4]), (cigars, "dark_brick_wall", [0.66, 0.61, 0.57]), (change, "red_brick_03", [0.56, 0.5, 0.47]))
@@ -65,7 +65,20 @@ def fronts(o):
     books["fine"].update(ivy=[0.4, 2.8, 9.0])
     change["fine"].update(lit={"7": ["small_empty_room_2", 0.35]})
     mode["fine"].update(lit={"9": ["fireplace", 0.3]})
-    return [mode, metro, books, police, house1, cafe, cigars, change]
+    name = lambda text, kind, room, door, **k: {"name": text, "kind": kind, "room": room, "sign": [0.95, 0.84, 0.62], "frame": [0.014, 0.03, 0.026], "font": "DejaVuSerif-Bold.ttf", "glow": 0.0, "power": 0.0,
+                                                "sign_strength": 0.05, "door_bay": door, "neon": False, "window_neon": False, **k}
+    row = lambda z0, z1, seed, brick, tint, storeys, bays, gable, shop, **k: {"facing": "east", "storeys": storeys, "bays": bays, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -6.0, "stoop": 0.0,
+                                                                              "brick": brick, "tint": tint, **({"shop": shop} if shop else {"door_bay": 1, "stoop": 0.5}), **k}
+    west = [row(0.05, 9.5, 811, "dark_brick_wall", [0.64, 0.59, 0.55], [4.4, 3.5, 3.3, 3.0], 4, "cornice", name("VISHANDEL DE ZEEMEERMIN", "snack", "unfinished_office_night", 1, smashed=[2])),
+            row(9.55, 18.0, 812, "medieval_red_brick", [0.52, 0.45, 0.42], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.05, 0.03, 0.014]), gable_h=3.8),
+            row(18.05, 27.4, 813, "red_brick_03", [0.52, 0.47, 0.45], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.7, power=60.0, sign_strength=1.6, frame=[0.05, 0.018, 0.014],
+                awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.6), gable_h=3.6),
+            row(27.45, 38.0, 814, "dark_brick_wall", [0.7, 0.64, 0.6], [4.2, 3.6, 3.4, 3.1], 4, "cornice", None, sides=True)]
+    for i, f in enumerate(west):
+        f["fine"] = {"arch": "flat" if i % 2 else "segment", "stone": i % 2 == 1, "pipe": ["r"], "drawn": 0.6, "broken": 0.22, "pipe_gone": 1 if i == 1 else None}
+    west[3]["fine"].update(lit={"6": ["small_empty_room_2", 0.3]}, ivy=[0.4, 3.4, 10.0])
+    west[1]["fine"].update(sheets=[{"u": 4.2, "v": 7.2, "text": "BOOT?"}])
+    return [mode, metro, books, police, house1, cafe, cigars, change, *west]
 
 
 def rokin_noord(s):
@@ -76,11 +89,10 @@ def rokin_noord(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["facades"] = ground(), fronts(o)
-    o["tracks"] = [{"from": [16.6, D + 4.0], "to": [16.6, -20.0], "y": 0.0}]
+    o["tracks"] = [{"from": [16.6, D + 16.0], "to": [16.6, -20.0], "y": 0.0}]                 # (its masts clear of the lens)
     o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, solid=True, surface={"manor": "gracht"})
-    for q in o.get("rows", []):
-        q.update(lit=0.08, shops=0.6, solid=True)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    o["rows"] = []
+    s["manor"] = {"water": WATER, "water_box": [[-6.0, 0.0], [W, D + 18.0]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bags = lambda x, z, yaw, w, h=0.72: {"type": "sandbags", "pos": [x, 0, z], "yaw": yaw, "size": [w, h, 0.45]}
@@ -93,12 +105,12 @@ def rokin_noord(s):
     mx, mz = MOUTH
     s["props"] = [
         # ── the metro's mouth, and what came up out of it ──
-        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
+        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 7.0, "murk": 0.17, "glow": 0.007, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
         brollies(9.0, 33.6, 7.0, 6.4, 11, 3, red=1), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
         shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
         # ── the queen ──
-        {"type": "sokkel", "pos": [QUEEN[0], 0.0, QUEEN[1]], "yaw": 0, "size": [2.0, 0.85, 3.6], "name": "WILHELMINA"}, loose("hero", [QUEEN[0], 0.82, QUEEN[1]], [1.5, 3.75, 3.4], 180, name="koningin"),
-        loose("ballon", [QUEEN[0] + 0.62, 2.0, QUEEN[1] - 0.2], [0.3, 1.6, 0.3], 0, high=1.5),
+        {"type": "sokkel", "pos": [QUEEN[0], 0.0, QUEEN[1]], "yaw": 0, "size": [2.0, 0.85, 3.6], "name": "WILHELMINA"}, loose("hero", [QUEEN[0], 0.82, QUEEN[1]], [1.5, 3.75, 3.4], 24, name="koningin"),
+        loose("ballon", [QUEEN[0] + 0.66, 2.0, QUEEN[1] + 0.1], [0.3, 1.6, 0.3], 0, high=1.5),
         {"type": "bench", "pos": [4.2, 0.0, 52.0], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "bench", "pos": [4.2, 0.0, 61.0], "yaw": 90, "size": [1.8, 0.85, 0.5]},
         {"type": "railing", "pos": [0.25, 0.0, 60.0], "yaw": 90, "size": [40.0, 1.05, 0.1]}, {"type": "railing", "pos": [0.25, 0.0, 34.5], "yaw": 90, "size": [11.0, 1.05, 0.1]},
         {"type": "muurreclame", "pos": [-10.86, 0.0, 38.06], "yaw": 0, "size": [9.7, 13.0, 0.3], "collide": False},
@@ -108,9 +120,8 @@ def rokin_noord(s):
         # ── the aid post ──
         {"type": "hulppost", "pos": [17.6, 0.0, 29.2], "yaw": 12, "size": [1.9, 0.8, 0.8], "litter": [0.2, 1.5], "seed": 3}, hek(19.9, 27.4, 74, 5.0),
         # ── the south end: they came this far for a tram ──
-        {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [9.4, -0.05, 60.4], 118, [3.95, 1.5, 1.8]), hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
+        {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [18.4, -0.05, 61.6], 74, [3.95, 1.5, 1.8]), hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
         loose("koffers", [19.6, 0.0, 70.4], [5.0, 0.7, 1.4], 80, count=11, seed=9), {"type": "kiosk", "pos": [2.6, 0.0, 70.6], "yaw": 90, "size": [2.6, 3.2, 2.6], "name": "TABAK"}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
-        {"type": "evac_board", "pos": [18.6, 0.0, 58.4], "yaw": -8, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         # ── the army's line, and the one block out of place ──
         block(1.6, 4.2, 2), block(4.7, 4.0, -3), block(7.9, 4.3, 3), block(10.7, 4.1, -2, text="DAM = DOOD"), block(15.6, 2.4, 58), block(17.6, 4.4, 1), block(20.7, 4.2, -3), block(24.2, 4.3, 2),
         loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
@@ -125,14 +136,14 @@ def rokin_noord(s):
     s["lights"] = [
         light("area", [mx, 0.35, mz + 1.0], GREEN, 260, 3.6, 13.0, look_at=[mx, 6.0, mz + 1.2], size=5.6, unseen=True),                          # the station's lamps, up through the water at its own roof
         light("area", [mx + 0.4, 1.6, mz + PIT[1] / 2 + 0.4], GREEN, 150, 2.6, 14.0, look_at=[mx + 2.0, 0.6, mz + 14.0], size=3.6, unseen=True),
-        light("spot", [1.2, 0.3, QUEEN[1] + 2.6], WARM, 1300, 0.6, 14.0, look_at=[QUEEN[0], 3.4, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),  # her floodlight, at her horse's heels
-        light("spot", [5.9, 0.3, QUEEN[1] + 3.2], WARM, 700, 0.6, 14.0, look_at=[QUEEN[0], 3.2, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),
+        light("spot", [2.0, 0.3, QUEEN[1] + 4.6], WARM, 1500, 0.6, 14.0, look_at=[QUEEN[0], 3.4, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),  # her floodlight, at her horse's heels
+        light("spot", [6.8, 0.3, QUEEN[1] + 3.4], WARM, 1100, 0.6, 14.0, look_at=[QUEEN[0], 3.2, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),
         light("area", [24.4, 0.55, 39.3], [1.0, 0.42, 0.16], 60, 2.2, 8.0, look_at=[25.2, 1.2, 39.3], size=6.0, unseen=True),                     # the candles, on the names
         light("area", [24.8, 2.5, POLICE], [0.6, 0.78, 1.0], 260, 1.8, 10.0, look_at=[17.0, 0.4, POLICE], size=2.8),                             # the police post
         light("area", [24.8, 2.6, METRO], [0.8, 0.95, 1.0], 300, 2.0, 11.0, look_at=[16.0, 0.4, METRO], size=3.0),                               # the metro's hall
         light("area", [20.4, 1.9, 47.0], BLUE, 420, 1.0, 16.0, look_at=[14.0, 0.8, 40.0], size=1.2, unseen=True),                              # the patrol car's blue light
         light("area", [25.2, 1.8, 62.0], LAMP, 70, 0.8, 8.0, look_at=[19.0, 0.5, 62.0], size=2.4),                                               # the cigar shop
-        light("spot", [22.6, 5.0, 7.8], COLD, 8600, 4.4, 40.0, look_at=[12.0, 0.4, 26.0], spot_angle=64, radius=0.15, shadow=3.0, unseen=True),      # the army's lamps, still on the street
+        light("spot", [21.6, 5.0, 7.8], COLD, 6400, 4.4, 40.0, look_at=[11.0, 0.2, 25.0], spot_angle=56, blend=0.8, radius=0.15, shadow=3.0, unseen=True),      # the army's lamps, still on the street
         light("spot", [4.6, 7.6, 58.0], COLD, 2400, 0.0, 34.0, look_at=[25.6, 6.0, 40.0], spot_angle=56, radius=0.1, unseen=True),                   # raking along the row
         light("spot", [5.0, 7.6, 36.0], COLD, 2200, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [5.0, 7.0, 40.0], COLD, 1500, 0.0, 30.0, look_at=[-6.0, 5.0, 20.0], spot_angle=58, radius=0.1, unseen=True),
@@ -152,10 +163,11 @@ def rokin_noord(s):
     zoned = lambda i, pos, look, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         zoned("a", [8.8, 1.9, 94.2], [11.5, 3.4, 62.0], 40, [0.0, 66.0], [W, D]),                    # in: the street's whole length, one umbrella
-        zoned("b", [17.4, 2.0, 81.9], [7.9, 2.5, 50.3], 36, [0.0, 52.0], [W, 66.5]),                # toward the queen, the blue light on her
-        zoned("c", [13.2, 1.3, 70.5], [10.7, 2.9, 40.0], 37, [0.0, 41.0], [W, 53.0]),                 # her, the balloon, the green beyond
-        zoned("d", [11.5, 3.4, 51.9], [6.5, -1.0, 24.2], 44, [0.0, 33.6], [15.4, 41.5]),              # the green light in the road
-        zoned("m", [11.2, 4.6, 41.9], [7.2, -1.6, 25.0], 50, [0.0, 29.0], [15.4, 34.4], 2),              # the mouth: down the escalators, and who's there
+        zoned("b", [17.7, 2.0, 81.7], [7.6, 2.4, 50.2], 36, [0.0, 52.0], [W, 66.5]),                # toward the queen, the blue light on her
+        zoned("c", [13.2, 1.3, 70.6], [10.7, 2.9, 40.1], 37, [0.0, 41.0], [W, 53.0]),                 # her, the balloon, the green beyond
+        zoned("q", [9.9, 1.0, 55.3], [3.4, 2.7, 43.5], 46, [2.0, 44.6], [10.6, 50.6], 2),          # up at her
+        zoned("d", [11.5, 3.4, 51.9], [6.5, -1.0, 24.2], 44, [0.0, 29.0], [15.4, 41.5]),              # the green light in the road
+        zoned("m", [10.4, 5.3, 38.6], [8.5, -1.7, 25.6], 54, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("e", [12.1, 1.7, 52.1], [23.9, 1.7, 34.1], 42, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [18.8, 1.8, 41.6], [16.9, 2.6, 12.0], 39, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
         zoned("g", [8.4, 2.0, 40.1], [2.2, 1.2, 18.0], 37, [0.0, 8.0], [5.8, 30.0]),                 # behind it, along the glass
