@@ -77,9 +77,9 @@ def rokin_noord(s):
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["facades"] = ground(), fronts(o)
     o["tracks"] = [{"from": [16.6, D + 4.0], "to": [16.6, -20.0], "y": 0.0}]
-    o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, surface={"manor": "gracht"})
+    o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, solid=True, surface={"manor": "gracht"})
     for q in o.get("rows", []):
-        q.update(lit=0.08, shops=0.6)
+        q.update(lit=0.08, shops=0.6, solid=True)
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
@@ -101,6 +101,7 @@ def rokin_noord(s):
         loose("ballon", [QUEEN[0] + 0.62, 2.0, QUEEN[1] - 0.2], [0.3, 1.6, 0.3], 0, high=1.5),
         {"type": "bench", "pos": [4.2, 0.0, 52.0], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "bench", "pos": [4.2, 0.0, 61.0], "yaw": 90, "size": [1.8, 0.85, 0.5]},
         {"type": "railing", "pos": [0.25, 0.0, 60.0], "yaw": 90, "size": [40.0, 1.05, 0.1]}, {"type": "railing", "pos": [0.25, 0.0, 34.5], "yaw": 90, "size": [11.0, 1.05, 0.1]},
+        {"type": "muurreclame", "pos": [-10.86, 0.0, 38.06], "yaw": 0, "size": [9.7, 13.0, 0.3], "collide": False},
         # ── the police post: everybody somebody was looking for ──
         {"type": "vermistwand", "pos": [25.1, 0.0, 39.3], "yaw": -90, "size": [9.8, 2.3, 0.14], "count": 430, "seed": 8}, loose("noveenkaarsen", [24.3, 0.0, 39.2], [8.6, 0.2, 0.9], -90, count=46, seed=4, out=0.45), {"type": "bollard", "pos": [22.0, 0.0, 36.2], "size": [0.2, 0.9, 0.2]},
         {"type": "rubble", "pos": [24.3, 0, 48.0], "yaw": 88, "size": [6.4, 0.8, 3.0], "seed": 41, "beams": 5}, {"type": "politieauto", "pos": [20.2, -0.05, 47.4], "yaw": 98, "size": [4.7, 1.5, 1.8]}, bags(25.0, 30.4, 90, 2.6), hek(23.4, 29.2, 8, 5.0),
@@ -136,14 +137,14 @@ def rokin_noord(s):
         light("spot", [5.0, 7.6, 36.0], COLD, 2200, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [5.0, 7.0, 40.0], COLD, 1500, 0.0, 30.0, look_at=[-6.0, 5.0, 20.0], spot_angle=58, radius=0.1, unseen=True),
         light("spot", [-12.0, 10.0, 84.0], COLD, 2400, 0.0, 60.0, look_at=[-16.0, 3.0, 50.0], spot_angle=60, radius=0.3, unseen=True),              # and along the far bank
-        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 1900, 0.5, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # the flare, over the roofs
+        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 4200, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
     for x, z, tx, tz, power in ((13.0, 82.0, 13.0, 72.0, 460.0), (13.0, 68.0, 13.0, 58.0, 460.0), (12.0, 56.0, 12.0, 46.0, 440.0), (14.0, 44.0, 12.0, 34.0, 420.0), (13.0, 36.0, 20.0, 27.0, 420.0), (18.0, 26.0, 16.0, 14.0, 440.0), (12.0, 18.0, 12.0, 7.0, 440.0)):
         s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
-                "storm": {"seed": 53, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 1.2, [0.75, 0.25, 0.07]], [300, 0.5, [0.45, 0.15, 0.05]]], "moon": [215, 0.34], "light": 0.95}}
+                "storm": {"seed": 53, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 0.36, [0.65, 0.21, 0.055]]], "moon": [215, 0.4], "light": 1.05}}
     s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -12.0], [25.7, 10.0, 90.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [20.4, 1.6, 47.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]

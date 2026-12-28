@@ -697,6 +697,7 @@ def facade_row(x_from, x_to, z, facing, rng, row=None, y=0.0):
     x_from to x_to on the line x = z (facing east or west): random widths, heights and gables, their
     street at height y. row: {"lit", "shops": fraction of ground floors that are shops, "shop_kinds",
     "row_ends": "start" | "end" | "both": close that end house's walls (a row ending in open space),
+    "solid": every house has its side walls (a row seen from the side, where a tall one stands clear of its neighbours),
     "lean": [lo, hi] degrees out over the street and "tilt": up to that many sideways (houses on
     piles that have settled every way, as along the Damrak)}."""
     row = row or {}
@@ -725,7 +726,7 @@ def facade_row(x_from, x_to, z, facing, rng, row=None, y=0.0):
                 f["shop"]["shutter_look"] = r2.choice(["painted_metal_shutter", "rusty_metal_shutter"])
         if rng.random() < 0.12:
             f["paint"] = {"color": rng.choice(FRONTS), "rough": 0.8, "noise": 0.15}
-        if (x == x_from and ends in ("start", "both")) or (last and ends in ("end", "both")):
+        if row.get("solid") or (x == x_from and ends in ("start", "both")) or (last and ends in ("end", "both")):
             f["sides"] = True
         if row.get("lean"):   # a row that has settled every way: forward ([lo, hi] degrees) and sideways (+/- tilt)
             f["lean"] = rng.uniform(*row["lean"])

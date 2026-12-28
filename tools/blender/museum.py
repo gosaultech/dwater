@@ -6,6 +6,7 @@
 #   {"type": "krat", "size": [w, h, d], "holds": a hero prop's name, "no": "APM 09019", "lid": where the lid leans, "open": true}
 #   {"type": "beeldkar", "size": [1.7, 0.3, 0.9], "holds": name, "turn", "lie": degrees it lies over, "straps": 2}
 #   {"type": "loopplank", "pos", "to": [x, y, z], "wide": 0.9}     {"type": "lakentouw", "high": 7.5}   (knotted sheets, down a front)   {"type": "taxilicht"}
+#   {"type": "muurreclame", "size": [w, h, 0.3], "image": "muur_koffie"}   (a painted end wall; tools/art/muur.py)
 #   {"manor": "gracht", "lamps": [[x, z, how far it carries, strength]]}   a canal with lamps still burning under it
 #
 # ELI5: moving day at a house where the furniture is three thousand years old.
@@ -90,7 +91,23 @@ def gracht(n, out, k):
     return b
 
 
-for q in (zandsteen, vaandel, houtwol, gracht):
+def oudereclame(n, out, k):
+    """An advertisement painted on brick a century back: gone from the joints first, then off whole courses, runs of
+    soot over what's left."""
+    col, rough, nor = n.scan("medieval_red_brick", 1.0)
+    brick = n.mix(col, k.get("tint", [0.5, 0.45, 0.42]), 1.0, "MULTIPLY")
+    t = n.node("ShaderNodeTexImage", extension="CLIP")
+    t.image = bpy.data.images.load(str(ART / f"{k['image']}.png"), check_existing=True)
+    n.nt.links.new(n.uv(), t.inputs["Vector"])
+    worn = n.add(n.mul(n.noise(0.5, 6.0, rough=0.62), 0.6), n.mul(n.noise(14.0, 6.0, rough=0.7), 0.4))
+    left = n.mul(n.mul(t.outputs["Alpha"], n.ss(worn, 0.62, 0.42)), n.ss(n.grey(col), 0.012, 0.07))      # (the dark joints lost theirs)
+    c = n.mix(brick, n.mix(t.outputs["Color"], (0.5, 0.47, 0.42), 1.0, "MULTIPLY"), n.mul(left, 0.8))
+    runs = n.ss(n.noise(5.0, 6.0, stretch=(1, 1, 0.04)), 0.5, 0.68)
+    c = n.mix(c, (0.03, 0.027, 0.024), n.mul(runs, 0.55))
+    return n.shader(out, c, 0.8, n.normal(nor, 1.3))
+
+
+for q in (zandsteen, oudereclame, vaandel, houtwol, gracht):
     manor_mats.RECIPES[q.__name__] = q
     manor_mats.WEAR[q.__name__] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
 
@@ -586,7 +603,7 @@ def loopplank(root, p, w, h, d):
 def lakentouw(root, p, w, h, d):
     """Bedsheets twisted and knotted into a rope, out of a window and down the front: the pos is its foot, "high" where it's tied."""
     r = random.Random(p.get("seed", 6))
-    high, foot = p.get("high", 7.5), p.get("foot", 0.6)
+    high, foot, fat = p.get("high", 7.5), p.get("foot", 0.6), p.get("thick", 1.0)
     cloth = [builders.material({"ph": "rough_linen", "mono": 1.0, "tint": c, "rough": 0.9, "grime": 0.6, "streaks": 0.4, "silt": 0.5, "bevel": 0.0}) for c in ([0.5, 0.48, 0.44], [0.4, 0.4, 0.42])]
     y, k = high, 0
     ring = 44
@@ -603,12 +620,35 @@ def lakentouw(root, p, w, h, d):
                 q += 0.02 * knot * math.sin(3 * a + 5 + 6 * t)
                 if y - ln <= foot + 0.2 and t > 0.5:         # the last one hangs open, torn across
                     q += 0.16 * (t - 0.5) ** 1.4 * (1 + 0.5 * math.sin(3 * a + ph) + 0.35 * math.sin(8 * a))
-                V.append((sway * math.sin(math.pi * t) + q * math.cos(a), y - ln * t - (0.09 * noise.noise((a * 1.7, 3.0, ph)) if t > 0.98 and y - ln <= foot + 0.2 else 0.0), 0.1 + max(-0.095, q * math.sin(a))))
+                q *= fat
+                V.append((sway * math.sin(math.pi * t) + q * math.cos(a), y - ln * t - (0.09 * noise.noise((a * 1.7, 3.0, ph)) if t > 0.98 and y - ln <= foot + 0.2 else 0.0), 0.1 * fat + max(-0.095 * fat, q * math.sin(a))))
         manor.fab("laken", V, [(j * ring + i, j * ring + (i + 1) % ring, (j + 1) * ring + (i + 1) % ring, (j + 1) * ring + i) for j in range(n) for i in range(ring)], cloth[k % 2], root, 60)
         for s in (-1, 1):                                    # the corners left sticking out of each knot
             tip = [(s * 0.05, y - 0.02, 0.12), (s * r.uniform(0.12, 0.2), y - r.uniform(0.05, 0.22), 0.16), (s * 0.06, y - 0.09, 0.14)]
             kit.mesh("punt", tip, [(0, 1, 2)], cloth[k % 2], root)
         y, k = y - ln, k + 1
+
+
+def muurreclame(root, p, w, h, d):
+    """A blind end wall with an old advertisement on it, two windows somebody knocked through it, a creeper, a downpipe."""
+    r = random.Random(p.get("seed", 4))
+    ob = kit.mesh("muurreclame", [(-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, h, 0), (-w / 2, h, 0)], [(0, 1, 2, 3)], builders.material({"manor": "oudereclame", "image": p.get("image", "muur_koffie")}), root)
+    lay = ob.data.uv_layers.active or ob.data.uv_layers.new(name="UVMap")
+    lift = p.get("from", 0.16)                               # (the picture starts this far up the wall)
+    for li, uv in zip(range(4), ((0.0, -lift / (1 - lift)), (1.0, -lift / (1 - lift)), (1.0, 1.0), (0.0, 1.0))):
+        lay.data[li].uv = uv
+    e = builders.empty_at("opzij", (0, 0, 0), 0)
+    e.parent = root
+    e.location = builders.g2b((-w / 2, 0, 0.02))
+    white, glass = builders.material(gevel.PAINT), gevel.combino._glass("oud_glas", (0.5, 0.54, 0.52), 0.85)
+    for u, v in p.get("windows", [(w * 0.16, h * 0.44), (w * 0.8, h * 0.66)]):
+        box = builders.empty_at("raampje", (0, 0, 0), 0)
+        box.parent, box.location = e, builders.g2b((0, 0, 0.1))
+        gevel.window(box, u, u + 0.75, v, v + 1.15, r, white, glass, 0.2, None, 0.5, 2, (2, 1))
+        gevel.sill(box, u, u + 0.75, v, builders.material(gevel.STONE), 0.05, 0.08)
+    gevel.pipe(e, w - 0.2, h, r)
+    if p.get("ivy", True):
+        gevel.ivy(e, 0.05, w * 0.42, h * 0.5, 7, leaves=3600)
 
 
 def taxilicht(root, p, w, h, d):
@@ -621,4 +661,4 @@ def taxilicht(root, p, w, h, d):
         street.text(root, "TAXI", (s * (d / 2 + 0.002), h * 0.5, 0), 0.13, ink, "DejaVuSans-Bold.ttf", 0.0004, 90 * s)
 
 
-kit.PROPS.update({"taxilicht": taxilicht, "krat": krat, "beeldkar": beeldkar, "loopplank": loopplank, "lakentouw": lakentouw})
+kit.PROPS.update({"muurreclame": muurreclame, "taxilicht": taxilicht, "krat": krat, "beeldkar": beeldkar, "loopplank": loopplank, "lakentouw": lakentouw})
