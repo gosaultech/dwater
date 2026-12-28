@@ -1001,6 +1001,11 @@ same each visit. They never walk into anything, and never within 1.4 m of a door
 standing in a doorway shut him out of the next room; one left that near a door just stands).
 `--wandertest` measures both (`DW_FLAGS=heard_thud` wakes the hall's).
 
+**The people** (`--peopletest report.txt`): every staged scene drawn twice, the people straight into the picture and by
+way of their side canvas, and the two compared in blocks of sixteen pixels. Smoother edges average out; someone standing in
+front of a tree they should be behind does not. It exits non-zero if a scene differs. *Like laying two tracings of one
+drawing over each other and holding them to the light.*
+
 **The doors** (`--doortest report.txt`): at every door he walks up from straight ahead and 35
 degrees either side, from 1.5 m and 3 m back, presses the button through the same input a pad's
 press takes, and walks on through. Each try must open the door (or say it's locked, or take him

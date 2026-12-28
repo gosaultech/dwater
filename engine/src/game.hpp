@@ -94,6 +94,7 @@ public:
     void present() const;           // post-process to the window + HUD
     int capture_count() const { return 97; }
     std::string stage(int i);       // pose a capture setup; returns its name
+    int people_test(const std::string& path);   // each setup's people drawn straight in and by the canvas: the same ones, in the same places
     // A still of the room (--still): the survivor standing at (x, z) facing yaw (degrees), no
     // Drowned, seen from `shot` (empty: whichever shot covers him). Render and present after.
     void pose_still(float x, float z, float yaw_deg, const std::string& shot);
@@ -354,6 +355,7 @@ private:
     people::Governor aa_;
     people::Plan crowd_;
     std::vector<const Character*> bodies_;          // (reused: no allocation per frame)
+    bool straight_ = false;                         // (a test: draw them straight into the picture)
     void init_people();
     void unload_people();
     void cast_people();

@@ -748,7 +748,7 @@ void main() {
     vec2 s = (vec2((ivec2(gl_FragCoord.xy) - u_from) % u_fold) + 0.5) / float(u_fold) - 0.5;
     vec2 uv = fragTexCoord + vec2(s.x, -s.y) * max(1.0 / vec2(textureSize(texture0, 0)) - u_pixel, vec2(0.0));
     vec2 rg = texture(texture0, uv).rg;
-    float d = max((floor(rg.r * 255.0 + 0.5) * 256.0 + floor(rg.g * 255.0 + 0.5)) / 65535.0 * u_depthMax, u_near * 1.01);
+    float d = max((floor(rg.r * 255.0 + 0.5) * 256.0 + floor(rg.g * 255.0 + 0.5)) / 65535.0 * u_depthMax, 0.01);     // (nearer than the tile begins: in front of all of it)
     gl_FragDepth = clamp(((u_far + u_near) / (u_far - u_near) - (2.0 * u_far * u_near) / ((u_far - u_near) * d)) * 0.5 + 0.5, 0.0, 1.0);
     finalColor = vec4(0.0);
 }

@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <fstream>
 
 #include "dw/core.hpp"
 #include "dw/shaders.hpp"
@@ -84,6 +85,7 @@ void Game::cast_people() {
 // Onto the canvas: first what the painting puts in front (its depth alone), then the bodies.
 void Game::draw_canvas(const PlateStore::Pair& plate) {
     cast_people();
+    if (straight_) crowd_.fits = false;
     if (crowd_.n == 0 || !crowd_.fits) return;
     const framing::Frustum whole = framing::frustum(lens(), win_);
     const float dmax = spec_.reach, pw = float(plate.second.width), ph = float(plate.second.height);
@@ -95,13 +97,13 @@ void Game::draw_canvas(const PlateStore::Pair& plate) {
     BeginScissorMode(0, 0, people::CANVAS_W, used);   // (only what's used of it)
     ClearBackground(BLANK);
     EndScissorMode();
-    rlEnableDepthTest();
-    rlEnableDepthMask();
     for (int i = 0; i < crowd_.n; ++i) {
         const people::Tile& t = crowd_.tiles[size_t(i)];
         const int w = t.at.w() * t.fold, h = t.at.h() * t.fold, from[2] = {t.cx, people::CANVAS_H - t.cy - h};   // (GL counts up)
         const people::Range z = people::range(t.at, near_);
         rlDrawRenderBatchActive();
+        rlEnableDepthTest();   // (each time: raylib turns it off at the end of the last tile's 3D)
+        rlEnableDepthMask();
         rlViewport(from[0], from[1], w, h);
         rlColorMask(false, false, false, false);
         BeginShaderMode(front_sh_);
@@ -137,6 +139,8 @@ void Game::draw_canvas(const PlateStore::Pair& plate) {
 void Game::lay_people() {
     if (crowd_.n == 0 || !crowd_.fits) return;
     rlDrawRenderBatchActive();
+    rlEnableDepthTest();   // (behind an open door, and in front of what's drawn after)
+    rlEnableDepthMask();
     BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
     BeginShaderMode(people_sh_);
     for (int i = 0; i < crowd_.n; ++i) {
@@ -155,6 +159,49 @@ void Game::lay_people() {
     }
     EndShaderMode();
     EndBlendMode();
+}
+
+// Every staged scene drawn twice, people straight into the picture and people by way of the canvas, and compared in
+// blocks of 16 pixels (so smoother edges don't count): a block that differs is someone in front of a tree they should be
+// behind, or missing, or cut off at the edge of their tile. A line a scene; returns how many scenes fail.
+int Game::people_test(const std::string& path) {
+    std::ofstream out(path);
+    int fails = 0, n = 0;
+    constexpr int B = 16;
+    const auto shoot = [&](std::vector<float>& to) {
+        render();
+        Image img = LoadImageFromTexture(rt_.texture);
+        const auto* px = static_cast<const unsigned char*>(img.data);
+        const int bw = img.width / B, bh = img.height / B;
+        to.assign(size_t(bw * bh * 3), 0.0f);
+        for (int y = 0; y < bh * B; ++y)
+            for (int x = 0; x < bw * B; ++x)
+                for (int c = 0; c < 3; ++c) to[size_t((y / B * bw + x / B) * 3 + c)] += px[(y * img.width + x) * 4 + c] / float(B * B);
+        UnloadImage(img);
+        return bw;
+    };
+    std::vector<float> a, b;
+    for (int i = 0; i < capture_count(); ++i) {
+        const std::string name = stage(i);
+        straight_ = true;
+        shoot(a);
+        straight_ = false;
+        const int bw = shoot(b);
+        int off = 0, at = 0;
+        float worst = 0;
+        for (size_t k = 0; k < a.size(); k += 3) {
+            const float d = (std::fabs(a[k] - b[k]) + std::fabs(a[k + 1] - b[k + 1]) + std::fabs(a[k + 2] - b[k + 2])) / 3;
+            off += d > 14.0f;
+            if (d > worst) worst = d, at = int(k / 3);
+        }
+        const bool ok = off < 4;
+        fails += !ok, ++n;
+        out << (ok ? "OK   " : "FAIL ") << name << ": " << bodies_.size() << " people in " << crowd_.n << " tiles, " << off << " blocks off, worst " << worst
+            << " at " << at % bw * B << "," << RH - at / bw * B << "\n";
+        out.flush();
+    }
+    out << n << " scenes, " << fails << " failed\n";
+    return fails;
 }
 
 // The machine's own pace, while he plays (never in a test or a still).
