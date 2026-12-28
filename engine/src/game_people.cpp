@@ -206,6 +206,18 @@ int Game::people_test(const std::string& path) {
         }
         const bool ok = off < 4;
         fails += !ok, ++n;
+        if (const char* d = std::getenv("DW_DUMP"); d && name == d) {
+            for (int k = 0; k < 2; ++k) {
+                straight_ = k == 0;
+                render();
+                Image img = LoadImageFromTexture(rt_.texture);
+                ImageFlipVertical(&img);
+                ExportImage(img, TextFormat("%s.%d.png", path.c_str(), k));
+                UnloadImage(img);
+            }
+            straight_ = false;
+            return 0;
+        }
         out << (ok ? "OK   " : "FAIL ") << name << ": " << bodies_.size() << " people in " << crowd_.n << " tiles, " << off << " blocks off, worst " << worst
             << " at " << at % bw * B << "," << RH - at / bw * B << "\n";
         out.flush();

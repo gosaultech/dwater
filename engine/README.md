@@ -1003,7 +1003,8 @@ standing in a doorway shut him out of the next room; one left that near a door j
 
 **The people** (`--peopletest report.txt`): every staged scene drawn twice, the people straight into the picture and by
 way of their side canvas, and the two compared in blocks of sixteen pixels. Smoother edges average out; someone standing in
-front of a tree they should be behind does not. It exits non-zero if a scene differs. *Like laying two tracings of one
+front of a tree they should be behind does not. It exits non-zero if a scene differs. Everyone is drawn plain white for
+it (in a dark room nobody would see the difference); `DW_DUMP=<scene>` saves that scene's two pictures instead. *Like laying two tracings of one
 drawing over each other and holding them to the light.*
 
 **The doors** (`--doortest report.txt`): at every door he walks up from straight ahead and 35
