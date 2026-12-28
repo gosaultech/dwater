@@ -5,6 +5,7 @@
 #    "grow": 0, "seed": 1, "enter": [-0.9, 0.9]}    a stall; its front is at z = 0, open to +z; "enter": a door into a room of its own
 #   {"type": "opgebaard", "pos": .., "yaw": .., "size": [n * 1.1, 0.4, 2], "count": 6, "risen": [2, 3], "seed": 2}    a row of them side by side
 #   {"type": "bloemenzee", "pos": .., "size": [8, 0, 4], "seed": 3, "stock": ["rood", "wit"], "tulips": 60}    petals and stems, afloat
+#   {"type": "emmers"|"droogbloemen"|"krans"|"werkbank", ...}    its staging, what hangs drying, a wreath, the bench they were made at
 #   {"type": "noveenkaarsen", "pos": .., "size": [3, 0.2, 1], "count": 8, "out": 0.4}    graveside candles in red glass
 #
 # ELI5: a flower stall is a greenhouse with no front, and a tulip is six spoons round a stick.
@@ -319,6 +320,163 @@ def bollenkist(root, r):
     return out + [manor.fab("bollen", vs, fs, skin, root, 60)]
 
 
+def trappen(root, w, steps, stock, r, old, front=2):
+    """Buckets of tulips on staging `w` long: steps [(height, z), ...] from the front; the first `front` stand on the floor."""
+    X = w / 2
+    for y, z in steps:
+        if y > 0:
+            kit.soft(root, "trede", (0, y - 0.015, z), (w - 0.3, 0.03, 0.36), old, 0.005, 1)
+            kit.soft(root, "stootbord", (0, y - 0.16, z + 0.17), (w - 0.3, 0.28, 0.02), old, 0.004, 1)
+    for j, (y, z) in enumerate(steps):
+        x, colour, left = -X + 0.3, r.choice(stock), 0
+        while x < X - 0.24:
+            if left <= 0:
+                colour, left = r.choice(stock), r.randint(3, 6)
+            left -= 1
+            u = x
+            x += r.uniform(0.3, 0.35)
+            if front > 1 and j == 0 and r.random() < 0.55:
+                continue
+            at = (u, y, z + r.gauss(0, 0.015))
+            if j < front and r.random() < 0.1:             # knocked over, what was in it on the ground
+                put(shared("emmer", lambda: emmer(root), root), (at[0], at[1] + 0.13, at[2] + 0.1), r.uniform(0, 6.28), 1.0, (math.radians(90), 0))
+                continue
+            put(shared("emmer", lambda: emmer(root), root), at, r.uniform(0, 6.28))
+            if r.random() < 0.93:
+                put(bunch(root, None, colour, r), (at[0], at[1] + 0.09, at[2]), r.uniform(0, 6.28), r.uniform(0.92, 1.1))
+
+
+def hangt(root, w, d, n, r, high):
+    """`n` bunches hung to dry under a roof whose height at z is high(z)."""
+    for _ in range(n):
+        z, v = -r.uniform(0.35, d - 0.6), r.randrange(5)
+        put(shared(("droog", v), lambda: droogbos(root, random.Random(70 + v)), root), (r.uniform(-w / 2 + 0.25, w / 2 - 0.25), high(z) - 0.03, z), r.uniform(0, 6.28), r.uniform(0.85, 1.25), (r.gauss(0, 0.06), r.gauss(0, 0.06)))
+
+
+def emmers(root, p, w, h, d):
+    """Staging by itself: {"steps": [[height, z], ...], "stock": [...]}."""
+    old = builders.material({"manor": "wood", "ph": "old_wood_floor", "tint": [0.3, 0.25, 0.2], "dry": True, "bevel": 0.0})
+    trappen(root, w, p.get("steps", [(0.0, 0.3), (0.3, -0.06), (0.6, -0.42)]), p.get("stock", ["wit", "nacht"]), random.Random(p.get("seed", 1)), old, p.get("front", 1))
+
+
+def droogbloemen(root, p, w, h, d):
+    """What hangs from the bars, by itself ("count" bunches between `h` and a hand above it)."""
+    r = random.Random(p.get("seed", 1))
+    hangt(root, w, d, p.get("count", 40), r, lambda z: r.uniform(0.0, 0.5))
+
+
+def krans(root, p, w, h, d):
+    """A wreath, `w` across, standing or hung in the plane of local x and y: bay leaves laid all one way round a straw
+    ring, tulips let into them, a ribbon with what they wanted said. "done": 0..1, how far round she got."""
+    r, done, R = random.Random(p.get("seed", 1)), p.get("done", 1.0), w / 2 - 0.07
+    straw = builders.material({"color": [0.24, 0.17, 0.07], "color2": [0.14, 0.095, 0.035], "rough": 0.85, "noise": 1.0, "noise_scale": 60.0, "silt": 0.0, "bevel": 0.0})
+    bay = builders.material({"color": [0.022, 0.045, 0.014], "color2": [0.045, 0.062, 0.022], "rough": 0.34, "noise": 0.8, "noise_scale": 24.0, "silt": 0.0, "bevel": 0.0})
+    ring = [(R * math.cos(math.tau * i / 60), R * math.sin(math.tau * i / 60), 0) for i in range(61)]
+    manor.tube(ring, 0.034, straw, 10, "stro").parent = root
+    vs, fs = [], []
+    for i in range(int(860 * done)):
+        a = math.pi / 2 + math.tau * done * i / max(1, int(860 * done)) + r.gauss(0, 0.02)
+        round_, L, W = r.uniform(-3.1, 3.1), r.uniform(0.07, 0.1), r.uniform(0.013, 0.019)
+        out_ = Vector((math.cos(a), math.sin(a), 0))
+        way = Vector((-math.sin(a), math.cos(a), 0))
+        side = out_ * math.cos(round_) + Vector((0, 0, 1)) * math.sin(round_)
+        if side.z < -0.5:
+            continue
+        foot = Vector((R * math.cos(a), R * math.sin(a), 0)) + side * 0.034
+        tip = (way + side * r.uniform(0.25, 0.75)).normalized()
+        across = tip.cross(side).normalized()
+        b = len(vs)
+        for t, k in ((0.0, 0.1), (0.25, 0.8), (0.55, 1.0), (0.82, 0.6), (1.0, 0.02)):
+            m = foot + tip * (L * t) + side * (0.012 * math.sin(math.pi * t))
+            vs += [tuple(m - across * W * k + side * 0.003), tuple(m), tuple(m + across * W * k + side * 0.003)]
+        fs += [(b + 3 * j + q, b + 3 * j + q + 1, b + 3 * j + q + 4, b + 3 * j + q + 3) for j in range(4) for q in range(2)]
+    if vs:
+        manor.fab("laurier", vs, fs, bay, root, 180)
+    B = Bloom()
+    for i in range(int(p.get("blooms", 11) * done)):
+        a = math.radians(128) + r.gauss(0, 0.42)
+        at = Vector((R * math.cos(a), R * math.sin(a), 0.05)) + Vector((r.gauss(0, 0.02), r.gauss(0, 0.03), r.uniform(0, 0.03)))
+        B.tulip(at, (0.6 * math.cos(a) + r.gauss(0, 0.2), 0.5 * math.sin(a) + r.gauss(0, 0.2), 0.8), r, 1.0, min(1.0, abs(r.gauss(0.35, 0.2))))
+    B.build("kransbloem", p.get("colour", "wit"), root)
+    if p.get("text", "RUST ZACHT") and done >= 1.0:
+        satin = builders.material({"color": p.get("ribbon", [0.30, 0.012, 0.014]), "rough": 0.32, "noise": 0.3, "silt": 0.0, "bevel": 0.0})
+        gold = builders.material({"color": [0.62, 0.44, 0.16], "rough": 0.3, "metal": 0.7, "silt": 0.0, "bevel": 0.0})
+        # a sash over its lower half, round behind it at both ends, and its two tails hanging
+        n, wide, low = 40, 0.082, -R * 0.62
+        path = []
+        for i in range(n + 1):
+            t = 2 * i / n - 1
+            x = (R + 0.075) * math.sin(t * math.pi / 2 * 1.04)
+            path.append((x, low + 0.05 * t * t - 0.012 * math.cos(t * 9), 0.062 * math.cos(t * math.pi / 2 * 1.04) + 0.03 + 0.007 * math.sin(t * 13 + 1)))
+        vs = [(x, y + q * wide / 2, z + 0.006 * q * math.sin(i * 0.5)) for i, (x, y, z) in enumerate(path) for q in (-1, 0, 1)]
+        manor.fab("lint", vs, [(3 * i + j, 3 * i + j + 3, 3 * i + j + 4, 3 * i + j + 1) for i in range(n) for j in range(2)], satin, root, 180)
+        for sx, L in ((-1, r.uniform(0.2, 0.26)), (1, r.uniform(0.15, 0.22))):
+            x0, m = sx * R * 0.62, 14
+            vs = [(x0 + sx * 0.05 * (j / m) + q * wide / 2 + 0.008 * math.sin(j * 0.7), -R * 0.86 - L * j / m - (0.03 if j == m and q == 0 else 0), 0.05 + 0.014 * math.sin(j * 0.75 + sx) + 0.012 * q * math.cos(j * 0.5)) for j in range(m + 1) for q in (-1, 0, 1)]
+            manor.fab("lint_eind", vs, [(3 * j + i, 3 * j + i + 3, 3 * j + i + 4, 3 * j + i + 1) for j in range(m) for i in range(2)], satin, root, 180)
+        words = p.get("text", "RUST ZACHT")                # each letter set on the sash where it runs
+        f = [0.0]
+        for ch in words:
+            f.append(f[-1] + (0.026 if ch == " " else 0.047 if ch in "MW" else 0.022 if ch in "IJ" else 0.0385))
+        for ch, u0, u1 in zip(words, f, f[1:]):
+            x = (u0 + u1) / 2 - f[-1] / 2
+            t = math.asin(max(-1.0, min(1.0, x / (R + 0.075)))) / (math.pi / 2 * 1.04)
+            z = 0.062 * math.cos(t * math.pi / 2 * 1.04) + 0.03 + 0.007 * math.sin(t * 13 + 1)
+            if ch.strip():
+                street.text(root, ch, (x, low + 0.05 * t * t - 0.012 * math.cos(t * 9) - 0.017, z + 0.0035), 0.046, gold, "DejaVuSerif-Bold.ttf", 0.0006, -math.degrees(math.atan2(-0.062 * math.sin(t * math.pi / 2 * 1.04), 1.0)) * 1.6)
+
+
+def werkbank(root, p, w, h, d):
+    """The bench she made them at: planks on trestles, wet and green; wire, twine, knives, ribbon by the reel, a heap of bay
+    leaves, and the one she was on."""
+    r, m = random.Random(p.get("seed", 1)), builders.material
+    old = m({"manor": "wood", "ph": "old_wood_floor", "tint": [0.36, 0.29, 0.22], "dry": True, "bevel": 0.0})
+    steel = m({"color": [0.3, 0.3, 0.29], "rough": 0.3, "metal": 0.95, "noise": 0.4, "rust": 0.5, "silt": 0.0, "bevel": 0.0})
+    red, black = m({"color": [0.3, 0.02, 0.014], "rough": 0.4, "noise": 0.3, "silt": 0.0, "bevel": 0.0}), m({"color": [0.015, 0.015, 0.016], "rough": 0.5, "silt": 0.0, "bevel": 0.0})
+    for i in range(4):
+        z = -d / 2 + d * (i + 0.5) / 4
+        kit.soft(root, "blad", (r.gauss(0, 0.012), h - 0.02, z), (w, 0.038, d / 4 - 0.006), old, 0.006, 2)
+    for x in (-w / 2 + 0.25, w / 2 - 0.25):
+        kit.soft(root, "schraag", (x, h - 0.075, 0), (0.07, 0.07, d - 0.06), old, 0.006, 1)
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                manor.tube([(x + sx * 0.02, h - 0.08, sz * (d / 2 - 0.12)), (x + sx * 0.2, 0.0, sz * (d / 2 - 0.05))], 0.024, old, 4, "poot").parent = root
+        kit.soft(root, "schraag_lat", (x, 0.3, 0), (0.3, 0.05, 0.02), old, 0.004, 1)
+    e = builders.empty_at("krans", (0, 0, 0), 0)
+    e.parent, e.location, e.rotation_euler = root, builders.g2b((-0.12, h + 0.035, 0.03)), (math.radians(-90), 0, 0.4)
+    krans(e, {"seed": 9, "done": 0.62, "blooms": 6, "colour": "wit"}, 0.6, 0.6, 0.15)
+    heap = street.Acc()                                    # bay twigs still to be used
+    for _ in range(150):
+        a, q = r.uniform(0, 6.28), abs(r.gauss(0, 0.13))
+        heap.leaf((w / 2 - 0.42 + q * math.cos(a) * 1.4, h + 0.012 + r.uniform(0, 0.09) * max(0.0, 1 - q * 4), q * math.sin(a)), r.uniform(0.014, 0.022), r.uniform(0, 6.28), r.uniform(1.2, 1.7), r.uniform(0.1, 0.5))
+    heap.build("laurier", m({"color": [0.022, 0.045, 0.014], "color2": [0.045, 0.062, 0.022], "rough": 0.34, "noise": 0.8, "silt": 0.0, "bevel": 0.0}), root)
+    for i, (x, z, c) in enumerate(((-w / 2 + 0.16, -0.2, [0.30, 0.012, 0.014]), (-w / 2 + 0.3, -0.24, [0.5, 0.48, 0.42]), (-w / 2 + 0.15, 0.0, [0.02, 0.02, 0.022]))):       # ribbon, by the reel
+        reel = m({"color": c, "rough": 0.34, "noise": 0.3, "silt": 0.0, "bevel": 0.0})
+        kit.lathe(root, "lint", [(0.02, 0.004), (0.058, 0.004), (0.058, 0.066), (0.02, 0.066)], reel, (x, h, z), 28)
+        for y in (0.0, 0.066):
+            kit.lathe(root, "klos", [(0.066, y), (0.066, y + 0.004)], old, (x, h, z), 28)
+        manor.fab("lint_eind", [(x + 0.058 * math.cos(0.9 * i) + t * 0.05, h + 0.066 * q - (0.0 if t < 5 else 0.0) + 0.003, z + 0.058 * math.sin(0.9 * i) + 0.02 * math.sin(t * 0.9)) for t in range(7) for q in (0, 1)],
+                  [(2 * t, 2 * t + 2, 2 * t + 3, 2 * t + 1) for t in range(6)], reel, root, 180)
+    coil = [(0.3 + 0.045 * math.cos(t * 0.5), h + 0.006 + 0.0016 * (t % 25) / 2, -0.22 + 0.045 * math.sin(t * 0.5)) for t in range(120)]
+    manor.tube(coil + [(0.36, h + 0.004, -0.12), (0.2, h + 0.004, -0.02)], 0.0016, steel, 5, "draad").parent = root
+    for x, z, yaw in ((0.36, 0.17, 0.5), (-0.52, 0.2, -0.3)):                      # secateurs, a knife
+        c, s_ = math.cos(yaw), math.sin(yaw)
+        at = lambda u, v, y=0.012: (x + u * c - v * s_, h + y, z + u * s_ + v * c)
+        for q in (-1, 1):
+            manor.tube([at(0.01, 0.0), at(-0.05, q * 0.016), at(-0.11, q * 0.026), at(-0.14, q * 0.022)], 0.008, red, 8, "greep").parent = root
+            manor.fab("mes", [at(0.0, q * 0.006), at(0.03, q * 0.016), at(0.07, q * 0.003), at(0.03, q * -0.004)], [(0, 1, 2, 3)], steel, root)
+    kit.lathe(root, "mok", [(0.0, 0.0), (0.038, 0.0), (0.041, 0.006), (0.041, 0.09), (0.038, 0.09), (0.036, 0.01), (0.0, 0.012)], m({"color": [0.36, 0.34, 0.28], "rough": 0.25, "noise": 0.3, "silt": 0.0, "bevel": 0.0}), (-0.62, h, 0.02), 28)
+    if p.get("power", 40.0):                               # a clamp lamp over it
+        x = -w / 2 + 0.12
+        manor.tube([(x, h, d / 2 - 0.05), (x, h + 0.42, d / 2 - 0.1), (x + 0.24, h + 0.66, 0.02)], 0.009, black, 8, "arm").parent = root
+        e = builders.empty_at("kap", (0, 0, 0), 0)
+        e.parent, e.location, e.rotation_euler = root, builders.g2b((x + 0.27, h + 0.62, 0.0)), (0, math.radians(-24), 0)
+        kit.lathe(e, "kap", [(0.085, -0.07), (0.07, -0.01), (0.036, 0.035), (0.022, 0.07), (0.0, 0.074)], m({"color": [0.02, 0.05, 0.035], "rough": 0.3, "noise": 0.3, "rust": 0.3, "silt": 0.0, "bevel": 0.0}), (0, 0, 0), 32)
+        kit.lathe(e, "peer", [(0.0, -0.05), (0.022, -0.04), (0.028, -0.018), (0.014, 0.012)], builders.emissive("werklamp", (1.0, 0.7, 0.4), 40.0), (0, 0, 0), 18)
+        ob = street.area_light(e, (0, -0.075, 0), 0.12, 0.12, p.get("power", 40.0), (1.0, 0.7, 0.42), "werklicht")
+        ob.data.type, ob.data.spot_size, ob.data.spot_blend, ob.data.shadow_soft_size, ob.rotation_euler = "SPOT", math.radians(120), 0.5, 0.05, (0, 0, 0)
+
+
 def bloemenkas(root, p, w, h, d):
     """A stall: a glasshouse on a barge. White steel and old glass, dried flowers thick under its roof, buckets stepping
     up from the quay, crates of bulbs, a string of lamps under its name."""
@@ -425,26 +583,7 @@ def bloemenkas(root, p, w, h, d):
     if not enter and shut < 0.95:
         # ── the buckets, stepping up from the quay ──
         steps = [(0.0, 0.32), (0.0, -0.3), (0.3, -0.66), (0.6, -1.02), (0.9, -1.38)]
-        for y, z in steps[2:]:
-            kit.soft(root, "trede", (0, y - 0.015, z), (w - 0.3, 0.03, 0.36), old, 0.005, 1)
-            kit.soft(root, "stootbord", (0, y - 0.16, z + 0.17), (w - 0.3, 0.28, 0.02), old, 0.004, 1)
-        for j, (y, z) in enumerate(steps):
-            x, colour, left = -X + 0.3, r.choice(stock), 0
-            while x < X - 0.24:
-                if left <= 0:
-                    colour, left = r.choice(stock), r.randint(3, 6)
-                left -= 1
-                u = x
-                x += r.uniform(0.3, 0.35)
-                if j == 0 and r.random() < 0.55:
-                    continue
-                at = (u, y, z + r.gauss(0, 0.015))
-                if j < 2 and r.random() < 0.1:             # knocked over, what was in it on the ground
-                    put(shared("emmer", lambda: emmer(root), root), (at[0], at[1] + 0.13, at[2] + 0.1), r.uniform(0, 6.28), 1.0, (math.radians(90), 0))
-                    continue
-                put(shared("emmer", lambda: emmer(root), root), at, r.uniform(0, 6.28))
-                if r.random() < 0.93:
-                    put(bunch(root, None, colour, r), (at[0], at[1] + 0.09, at[2]), r.uniform(0, 6.28), r.uniform(0.92, 1.1))
+        trappen(root, w, steps, stock, r, old)
         card, ink = mat({"color": [0.5, 0.47, 0.38], "rough": 0.7, "noise": 0.4, "grime": 0.8, "silt": 0.0, "bevel": 0.0}), mat({"color": [0.02, 0.02, 0.025], "rough": 0.7, "silt": 0.0, "bevel": 0.0})
         for k in range(4):                                 # what they cost
             y, z = steps[r.choice((1, 2, 3))]
@@ -458,11 +597,7 @@ def bloemenkas(root, p, w, h, d):
             for j in range(r.choice((2, 3))):
                 put(shared(("kist", j % 2), lambda: bollenkist(root, random.Random(4 + j)), root), (x + r.gauss(0, 0.02), 0.01 + 0.17 * j, 0.95 + r.gauss(0, 0.02)), r.gauss(0, 0.06))
     if not enter:
-        for i in range(int(w * 6.5)):                      # and what hangs drying from the bars
-            z = -r.uniform(0.35, d - 0.6)
-            y = eave + (ridge - eave) * (1 - abs(z - zr) / (d / 2)) * r.uniform(0.25, 0.7) - 0.03
-            v = r.randrange(5)
-            put(shared(("droog", v), lambda: droogbos(root, random.Random(70 + v)), root), (r.uniform(-X + 0.25, X - 0.25), y, z), r.uniform(0, 6.28), r.uniform(0.85, 1.25), (r.gauss(0, 0.06), r.gauss(0, 0.06)))
+        hangt(root, w, d, int(w * 6.5), r, lambda z: eave + (ridge - eave) * (1 - abs(z - zr) / (d / 2)) * r.uniform(0.25, 0.7))      # what hangs drying from the bars
         kit.soft(root, "toonbank", (X - 1.2, 0.48, -d + 1.0), (1.7, 0.96, 0.55), boards, 0.012, 2)
         if glow:
             ob = street.area_light(root, (0, 2.3, -0.9), w * 0.8, 1.2, glow, (1.0, 0.68, 0.36), "kraamlicht")
@@ -561,4 +696,4 @@ def noveenkaarsen(root, p, w, h, d):
         lit += on
 
 
-kit.PROPS.update({"bloemenkas": bloemenkas, "opgebaard": opgebaard, "bloemenzee": bloemenzee, "noveenkaarsen": noveenkaarsen})
+kit.PROPS.update({"bloemenkas": bloemenkas, "emmers": emmers, "droogbloemen": droogbloemen, "krans": krans, "werkbank": werkbank, "opgebaard": opgebaard, "bloemenzee": bloemenzee, "noveenkaarsen": noveenkaarsen})

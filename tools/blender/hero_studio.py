@@ -47,6 +47,8 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "munt": ([{"type": "munttoren", "pos": [0, 0, 0], "yaw": 0, "size": [7.0, 36.0, 7.0], "struck": 20.0, "sheets": [{"side": "z", "at": 0.2, "text": "41 MENSEN|HIERBOVEN"}, {"side": "x", "at": 0.3, "text": "HELP"}]}], (0, 15.5, 0), 34.0, 40, 3.0),
     "bloemenkas": ([{"type": "bloemenkas", "pos": [0, 0, 0], "yaw": 0, "size": [7.0, 4.0, 4.6], "name": "TULPEN \u00b7 BOLLEN", "stock": ["rood", "wit", "nacht"], "seed": 3}], (0, 1.55, 0), 9.5, 62, 1.9),
     "emmers": ([{"type": "bloemenkas", "pos": [0, 0, 0], "yaw": 0, "size": [7.0, 4.0, 4.6], "name": "TULPEN", "stock": ["rood", "wit", "vlam", "nacht"], "seed": 3}], (-1.2, 0.85, 0), 2.7, 70, 1.35),
+    "krans": ([{"type": "krans", "pos": [-0.35, 0.34, 0], "yaw": 0, "size": [0.62, 0.62, 0.15], "seed": 1, "pitch": -12}, {"type": "krans", "pos": [0.4, 0.34, 0], "yaw": 0, "size": [0.62, 0.62, 0.15], "seed": 2, "done": 0.6, "pitch": -12}], (0, 0.34, 0), 2.2, 84, 0.8),
+    "werkbank": ([{"type": "werkbank", "pos": [0, 0, 0], "yaw": 0, "size": [1.7, 0.92, 0.72]}], (0, 0.95, 0), 2.6, 70, 1.65),
     "opgebaard": ([{"type": "opgebaard", "pos": [0, 0, 0], "yaw": 0, "size": [5.0, 0.4, 2.0], "count": 4, "risen": [2], "seed": 2}, {"type": "bloemenzee", "pos": [0, 0.004, 1.8], "size": [6.0, 0, 2.6], "seed": 3},
                    {"type": "noveenkaarsen", "pos": [0, 0, 1.15], "size": [4.4, 0.2, 0.3], "count": 9, "seed": 4}], (0, 0.2, 0.2), 6.0, 66, 1.9),
     "bos": ([{"type": "opgebaard", "pos": [0, 0, 0], "yaw": 0, "size": [2.4, 0.4, 2.0], "count": 2, "seed": 5}], (0, 0.25, 0), 2.4, 60, 1.1),

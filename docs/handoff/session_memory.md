@@ -1,7 +1,7 @@
 <!-- damned_waters/docs/handoff/session_memory.md -->
 <!-- Purpose: the memory between sessions: where the work stands, how it is made, what was learned, what is open. Update it at the end of each session. -->
 
-# Where Damned Waters stands (last updated 2026-12-27)
+# Where Damned Waters stands (last updated 2026-12-28)
 
 **Read `docs/art_direction.md` next: the look every room and body is now held to.**
 
@@ -32,6 +32,13 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   Drafted once, changed after. Leave `rembrandtplein` and `bloemenmarkt` out (`DW_SKIP`): nothing looks that way and it peaks at 9.6 GB as a draft.
 - **Its two rooms**: the lobby (`tools/citygen/bioscoop.py`, `deco.py`: "style": "deco") and the pharmacy (`apotheek_zwarte_kat.py`, `apotheek.py`,
   lettering in `tools/art/apotheek.py`). Both drafted and good; a final needs the street built too (you see it through the glass).
+- **Muntplein** (`tools/citygen/muntplein.py`, laid out 2026-12-28): people climbed the Munttoren and rang for help; the coastguard's helicopter
+  hit the lantern and came down with the great bell. `heli.py` breaks a CC0 model (`heli_king`; its own paint, `tools/art/munt.py`), `klok.py` is
+  the bell and the ring of paving it threw up, `landmarks.munttoren` takes `"struck"` and `"sheets"`. A glass tour boat ashore is Thorbeckeplein's: don't repeat it.
+- **Bloemenmarkt** (`tools/citygen/bloemenmarkt.py`) and **stall four** (`bloemenkraam.py`), laid out 2026-12-28: the army laid its dead along the shopfronts and
+  the flower sellers covered them; fourteen of thirty sheets lie flat. `bloemen.py` makes stalls, tulips, petals, candles, wreaths; the sheets really fell
+  (`laken_sim.py`, 6 min each, into `pipeline_out/assets/dutch/doek_*.npz`: run it once in a fresh container). Stall four is `"outdoor"` with `"rain": false`: its glasshouse is the street's.
+- **Paint before you build** in a fresh container: `tools/art/{adem,laken,zilvermaan,apotheek,munt}.py`, then `laken_sim.py`; and `tools/assets/sketchfab.py fetch`.
 - **Rooms laid out by hand are listed in `tools/citygen/by_hand.py`** once their pictures are in the game: `build_city.py`'s automatic passes and
   their tests then leave them alone.
 - **`kit.lathe` puts a lid on both ends**: a ring needs `caps=False` (or `premiere.hoop`), or it's a disc.
