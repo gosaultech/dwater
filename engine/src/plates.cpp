@@ -109,11 +109,11 @@ bool PlateStore::upload(const std::string& room, const std::string& shot, Image&
     return true;
 }
 
-float PlateStore::depth_at(const std::string& room, const std::string& shot, float u, float v) const {
+float PlateStore::depth_at(const std::string& room, const std::string& shot, float u, float v, float reach) const {
     const auto it = small_.find(key(room, shot));
     if (it == small_.end() || it->second.empty()) return -1.0f;
     const int x = std::clamp(int(u * SMALL_W), 0, SMALL_W - 1), y = std::clamp(int(v * SMALL_H), 0, SMALL_H - 1);
-    return float(it->second[size_t(y) * SMALL_W + size_t(x)]) / 65535.0f * depth::MAX_M;
+    return float(it->second[size_t(y) * SMALL_W + size_t(x)]) / 65535.0f * reach;
 }
 
 void PlateStore::want(const std::string& room, const std::vector<std::string>& shots) {

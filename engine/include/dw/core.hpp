@@ -16,13 +16,16 @@ constexpr float kPi = 3.14159265358979f;  // (raylib defines a PI macro)
 
 // ── Depth codec: 16-bit planar depth split across R (hi) and G (lo) bytes ──────
 namespace depth {
-constexpr float MAX_M = 32.0f;
+constexpr float MAX_M = 32.0f;   // m: as far as a painting's depth runs, unless its room says otherwise ("render": {"reach"}: a city square)
 inline void encode(float metres, int& hi, int& lo) {
     int v = std::clamp(static_cast<int>(std::lround(metres / MAX_M * 65535.0f)), 0, 65535);
     hi = v >> 8;
     lo = v & 0xFF;
 }
 inline float decode(int hi, int lo) { return float(hi * 256 + lo) / 65535.0f * MAX_M; }
+// What stands past the painting's reach (a lit sign over the far roofs) would be hidden by the picture of itself: the
+// share of the way to it at which to draw it instead, that much smaller, so it covers the same piece of the picture.
+inline float within(float d, float reach) { return d > reach * 0.995f ? reach * 0.995f / d : 1.0f; }
 }  // namespace depth
 
 // ── Camera shots ───────────────────────────────────────────────────────────────

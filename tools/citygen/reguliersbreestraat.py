@@ -147,7 +147,7 @@ def reguliersbreestraat(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 23, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[180, 1.5, [0.8, 0.24, 0.07]], [215, 0.5, [0.5, 0.17, 0.06]], [0, 0.5, [0.35, 0.05, 0.2]]], "moon": [300, 0.5], "light": 0.95}}
-    s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.036, 0.046], "start": 20.0, "depth": 170.0, "strength": 0.36}},
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.036, 0.036, 0.046], "start": 20.0, "depth": 170.0, "strength": 0.36}},
                    "air": 0.0024, "air_box": [[-6.0, 0.05, 0.3], [74.0, 9.6, 9.7]]}
     s["fx"] = [{"kind": "flash", "pos": [17.75, 1.72, 2.0], "color": [1.0, 0.94, 0.85], "every": 7.0, "radius": 13.0, "seed": 4}]
 

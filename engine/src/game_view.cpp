@@ -89,7 +89,7 @@ void Game::update_view(float dt) {
         for (const Vector3& at : pts) {
             const Vector3 q = L.project(at);
             if (q.z <= 0.3f || q.x < 0 || q.x > 1 || q.y < 0 || q.y > 1) continue;
-            const float d = plates_.depth_at(spec_.id, shot_, q.x, q.y);
+            const float d = plates_.depth_at(spec_.id, shot_, q.x, q.y, spec_.reach);
             if (d < 0) continue;
             ++n;
             if (d < q.z - 0.25f) ++behind;

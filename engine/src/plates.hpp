@@ -44,8 +44,8 @@ public:
     const Pair* get(const std::string& room, const std::string& shot) const;
     bool has(const std::string& room, const std::string& shot) const { return get(room, shot) != nullptr; }
     // The painted depth (m along the camera's view) at (u, v) on a loaded plate, from a small copy
-    // kept on the CPU (SMALL_W x SMALL_H): is he behind something in the painting? -1: not loaded.
-    float depth_at(const std::string& room, const std::string& shot, float u, float v) const;
+    // kept on the CPU (SMALL_W x SMALL_H; reach: the room's, dw/room_spec.hpp): is he behind something in the painting? -1: not loaded.
+    float depth_at(const std::string& room, const std::string& shot, float u, float v, float reach) const;
     static constexpr int SMALL_W = 320, SMALL_H = 180;
 
 private:

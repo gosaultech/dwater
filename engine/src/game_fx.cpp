@@ -91,7 +91,10 @@ void Game::draw_fx() const {
     const Vector3 fw = Vector3Normalize(Vector3Subtract(cam_.target, cp));
     const Vector3 r = Vector3Normalize(Vector3CrossProduct(fw, {0, 1, 0}));
     const Vector3 up = Vector3CrossProduct(r, fw);
+    auto nearer = [&](Vector3 p) { return depth::within(Vector3DotProduct(Vector3Subtract(p, cp), fw), spec_.reach); };
     auto card = [&](Vector3 base, float w, float h, bool upright) {   // facing the camera; upright: standing on its foot
+        const float q = nearer(base);
+        base = Vector3Lerp(cp, base, q), w *= q, h *= q;
         const Vector3 v = upright ? Vector3{0, 1, 0} : up;
         const Vector3 o = upright ? base : Vector3Subtract(base, Vector3Scale(v, h / 2));
         rlBegin(RL_QUADS);
@@ -101,6 +104,11 @@ void Game::draw_fx() const {
         rlTexCoord2f(1, 0); rlVertex3f(o.x + r.x * w / 2 + v.x * h, o.y + r.y * w / 2 + v.y * h, o.z + r.z * w / 2 + v.z * h);
         rlTexCoord2f(0, 0); rlVertex3f(o.x - r.x * w / 2 + v.x * h, o.y - r.y * w / 2 + v.y * h, o.z - r.z * w / 2 + v.z * h);
         rlEnd();
+    };
+    auto plain = [] {   // plain colour: not through whatever picture was drawn last
+        rlSetTexture(rlGetTextureIdDefault());
+        rlBegin(RL_QUADS);
+        rlTexCoord2f(0.5f, 0.5f);
     };
     auto set3 = [&](const Shader& sh, const int* loc, float seed, float power) {
         SetShaderValue(sh, loc[0], &time_, SHADER_UNIFORM_FLOAT);
@@ -158,12 +166,15 @@ void Game::draw_fx() const {
             if (b.high <= 0 || y1 <= y0) continue;
             const auto lit = static_cast<unsigned char>(b.glow > 0 ? 235 : 0), clear = static_cast<unsigned char>(std::min(1.0f, std::fabs(b.glow)) * 255);
             BeginBlendMode(BLEND_ALPHA);
-            rlBegin(RL_QUADS);
+            plain();
             rlColor4ub(lit, lit, static_cast<unsigned char>(b.glow > 0 ? 255 : 0), clear);
-            for (const auto& [u, y] : std::array<std::pair<float, float>, 4>{{{-0.5f, y0}, {0.5f, y0}, {0.5f, y1}, {-0.5f, y1}}})
-                rlVertex3f(foot.x + across.x * f.size * u, y, foot.z + across.z * f.size * u);
+            for (const auto& [u, y] : std::array<std::pair<float, float>, 4>{{{-0.5f, y0}, {0.5f, y0}, {0.5f, y1}, {-0.5f, y1}}}) {
+                const Vector3 at{foot.x + across.x * f.size * u, y, foot.z + across.z * f.size * u}, v = Vector3Lerp(cp, at, nearer(at));
+                rlVertex3f(v.x, v.y, v.z);
+            }
             rlEnd();
             rlDrawRenderBatchActive();
+            rlSetTexture(0);
             EndBlendMode();
         }
     }
@@ -171,7 +182,7 @@ void Game::draw_fx() const {
         const Fx& f = spec_.fx[i];
         if (f.kind != "sparks") continue;
         BeginBlendMode(BLEND_ADDITIVE);
-        rlBegin(RL_QUADS);
+        plain();
         for (const auto& s : sparks_[i].all()) {   // each a streak along its flight, white-hot cooling to red
             if (s.life <= 0) continue;
             const float h = s.heat();

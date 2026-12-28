@@ -66,6 +66,7 @@ struct RoomSpec {
     bool has_origin = false;
     bool physical = false;         // lit by the painter's lamps at their true strength, a probe and a light grid (game_light.cpp)
     float exposure = 0;            // stops: the painting's own ("render": {"exposure"})
+    float reach = 32;              // m: how far its painted depth runs ("render": {"reach"}); past it nobody can be seen
     float flood = 0;               // m: how high the water stood on everything (0: never)
     std::array<unsigned char, 3> door_paint{168, 170, 154};   // the canal house's doors, on this room's side ("manor": {"leaf": [r, g, b]})
     float film = -1;               // m: water lying on the floor ("manor": {"water": level}), mirrored (game_mirror.cpp); -1: none

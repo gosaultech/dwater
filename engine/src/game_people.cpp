@@ -86,7 +86,7 @@ void Game::draw_canvas(const PlateStore::Pair& plate) {
     cast_people();
     if (crowd_.n == 0 || !crowd_.fits) return;
     const framing::Frustum whole = framing::frustum(lens(), win_);
-    const float dmax = depth::MAX_M, pw = float(plate.second.width), ph = float(plate.second.height);
+    const float dmax = spec_.reach, pw = float(plate.second.width), ph = float(plate.second.height);
     const float pixel[2] = {win_.h / float(RW), win_.h / float(RH)};
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
     BeginTextureMode(canvas_);

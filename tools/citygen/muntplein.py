@@ -146,7 +146,7 @@ def muntplein(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[0, 0.5, [0.5, 0.17, 0.05]], [90, 0.45, [0.5, 0.13, 0.04]], [270, 0.55, [0.42, 0.06, 0.12]]], "moon": [215, 0.42], "light": 0.95}}
-    s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[0.4, 0.05, 0.6], [43.5, 9.6, 35.5]]}
     s["fx"] = [{"kind": "fire", "pos": engine, "size": 1.2, "seed": 3}, {"kind": "smoke", "pos": [engine[0], engine[1] + 1.2, engine[2]], "size": 2.4, "seed": 4},
                {"kind": "strobe", "pos": tail, "color": [1.0, 0.05, 0.03], "rate": 0.8, "seed": 21}, {"kind": "strobe", "pos": [35.0, 1.6, -7.0], "color": [0.1, 0.3, 1.0], "rate": 1.55, "seed": 70},

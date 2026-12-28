@@ -61,7 +61,7 @@ void Game::render_mirror() {
 // plate itself was drawn.
 void Game::draw_mirror(const PlateStore::Pair& plate, Rectangle src, Rectangle dst) {
     if (spec_.film < -0.5f || peek_ >= 0) return;
-    const float screen[2] = {float(RW), float(RH)}, dmax = depth::MAX_M, t = time_;
+    const float screen[2] = {float(RW), float(RH)}, dmax = spec_.reach, t = time_;
     const float th = std::tan(cam_.fovy * 0.5f * DEG2RAD), tan_half[2] = {th * float(W) / float(H), th};
     Vector4 feet[4]{};   // who stands in it, and how fast they're wading: rings run out from them
     int n = 0;

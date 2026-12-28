@@ -96,7 +96,7 @@ RoomSpec RoomSpec::load(const std::string& path) {
     // A street's lamps (the set builder plants the lamp posts; the game lights him by them).
     const json outdoor = d.value("outdoor", json::object());
     r.physical = d.value("lighting", "") == "physical";
-    if (d.contains("render")) r.exposure = d["render"].value("exposure", 0.6f);
+    if (d.contains("render")) r.exposure = d["render"].value("exposure", 0.6f), r.reach = d["render"].value("reach", depth::MAX_M);
     r.flood = d.value("flood", 0.0f);
     if (d.contains("manor") && d["manor"].is_object()) {
         r.film = d["manor"].value("water", -1.0f);

@@ -18,6 +18,9 @@ TEST(DepthCodec, MatchesPythonAndGodotVectors) {   // same table as tools/pipeli
     int hi, lo;
     depth::encode(7.77f, hi, lo);
     EXPECT_NEAR(depth::decode(hi, lo), 7.77f, 0.0005f);
+    EXPECT_FLOAT_EQ(depth::within(20, 32), 1);                          // (within the painting's reach: where it is)
+    EXPECT_LT(depth::within(45, 32) * 45, 32);                          // (past it: just inside, on the same line of sight)
+    EXPECT_GT(depth::within(45, 32) * 45, 31.5f);
 }
 
 TEST(ShotSelector, HysteresisAndPriority) {

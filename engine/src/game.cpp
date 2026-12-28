@@ -1938,7 +1938,7 @@ void Game::render() {
     SetShaderValueTexture(plate_, l_depth_, plate.second);
     SetShaderValueTexture(plate_, l_pSh0_, shadows_[0].rt.depth);
     SetShaderValueTexture(plate_, l_pSh1_, shadows_[1].rt.depth);
-    const float dmax = depth::MAX_M;
+    const float dmax = spec_.reach;
     SetShaderValue(plate_, l_near_, &near_, SHADER_UNIFORM_FLOAT);
     SetShaderValue(plate_, l_far_, &far_, SHADER_UNIFORM_FLOAT);
     SetShaderValue(plate_, l_dmax_, &dmax, SHADER_UNIFORM_FLOAT);

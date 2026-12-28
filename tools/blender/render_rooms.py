@@ -1,7 +1,7 @@
 # damned_waters/tools/blender/render_rooms.py
 # Purpose: render every camera shot of every room into two images:
 #   <shot>_color.png    the pre-rendered background (Cycles, AgX)
-#   <shot>_depth16.png  planar camera depth / DEPTH_MAX_M, 16-bit grayscale
+#   <shot>_depth16.png  planar camera depth / the room's reach (DEPTH_MAX_M, or "render": {"reach"}), 16-bit grayscale
 # Godot composites the 3D characters against the depth image, so a character
 # walking behind a table is hidden by the *painted* table.
 #
@@ -46,6 +46,7 @@ def parse_args():
     ap.add_argument("--res", default="1280x720", help="must be 16:9")
     ap.add_argument("--out", default=str(REPO / "pipeline_out" / "renders"))
     ap.add_argument("--specs", default=str(REPO / "game" / "data" / "rooms"))
+    ap.add_argument("--depth-only", action="store_true", help="only how far off everything is (the picture stays)")
     ap.add_argument("--light-only", action="store_true", help="only what the engine lights people by (probes, light grid)")
     ap.add_argument("--gpu", action="store_true", help="try Metal/OptiX/CUDA/HIP")
     ap.add_argument("--samples", type=int, default=0, help="override the quality's samples (look development)")
@@ -276,8 +277,8 @@ def add_camera(shot):
     return ob
 
 
-def depth_material():
-    """Emission = planar view depth / DEPTH_MAX. With the Raw view transform the
+def depth_material(reach=roomspec.DEPTH_MAX_M):
+    """Emission = planar view depth / reach. With the Raw view transform the
     number lands in the PNG untouched: this *is* a measuring tape, not a picture."""
     m = bpy.data.materials.new("depth_override")
     m.cycles.emission_sampling = "NONE"   # a tape measure, not a lamp: else every triangle joins the light tree (GBs)
@@ -288,7 +289,7 @@ def depth_material():
     cd = nt.nodes.new("ShaderNodeCameraData")
     dv = nt.nodes.new("ShaderNodeMath")
     dv.operation, dv.use_clamp = "DIVIDE", True
-    dv.inputs[1].default_value = roomspec.DEPTH_MAX_M
+    dv.inputs[1].default_value = reach
     em = nt.nodes.new("ShaderNodeEmission")
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     nt.links.new(cd.outputs["View Z Depth"], dv.inputs[0])
@@ -743,7 +744,7 @@ def main():
         build_house(specs, room_id)
         if not spec.get("outdoor"):
             spare_the_rest(room_id)
-        dmat, wworld = depth_material(), white_world()
+        dmat, wworld = depth_material(spec.get("render", {}).get("reach", roomspec.DEPTH_MAX_M)), white_world()
         haze = air(spec)
         out_dir = Path(a.out) / room_id
         out_dir.mkdir(parents=True, exist_ok=True)
@@ -756,7 +757,7 @@ def main():
             if shots_wanted and shot["id"] not in shots_wanted:
                 continue
             off = clear_the_lens(shot, room_id)
-            if real and "zone" in shot:
+            if real and "zone" in shot and not a.depth_only:
                 t0 = time.time()
                 render_probe(s, spec, shot, out_dir / f"{shot['id']}_probe.png", [haze] if haze else [])
                 print(f"[light] {room_id}/{shot['id']} probe in {time.time() - t0:.1f}s")
@@ -770,9 +771,10 @@ def main():
             glow = spec.get("render", {}).get("bloom")
             if spec.get("outdoor") and glow is not None and "haze" not in glow:   # every street's night air
                 glow = dict(glow, haze=HAZE)
-            render_beauty(s, q, out_dir / f"{shot['id']}_color.png", spec.get("render", {}).get("exposure", 0.6), glow)
+            if not a.depth_only:
+                render_beauty(s, q, out_dir / f"{shot['id']}_color.png", spec.get("render", {}).get("exposure", 0.6), glow)
             render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, [haze] if haze else [])
-            if spec.get("manor", {}).get("water") is not None:
+            if spec.get("manor", {}).get("water") is not None and not a.depth_only:
                 render_depth(s, out_dir / f"{shot['id']}_wet.png", wet_material(), white_world(0.0), [haze] if haze else [], "8")
             for o in off:
                 o.hide_render = False

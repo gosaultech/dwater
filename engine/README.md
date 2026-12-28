@@ -756,6 +756,11 @@ as people and objects rather than smooth clay:
     by everyone built from it (`Character::shared_maps`). Four samples a pixel, no noise functions.
 - **Drawn at twice the size, then shrunk** (`Game::RW/RH`): edges come out smooth. `DW_SCALE=1` on a slow
   machine; `--size 1920x1080` sets the window.
+- **How far the painted depth runs** (`"render": {"reach": metres}` in a room's file; 32 unless it says). Each background
+  carries a second picture: how far off everything in it is. Past the reach it all counts as "at the reach", so anyone
+  further off is hidden behind the picture of the street. Rooms and small streets never notice; the squares ask for 64.
+  An effect that stands further still (a lit sign over the roofs) is drawn just inside the reach, smaller, on the same line
+  of sight (`depth::within`). `render_rooms.py --depth-only` paints the depth again and leaves the picture alone.
 - **People drawn large, then printed small** (`src/game_people.cpp`, maths in `include/dw/people.hpp`). The paintings are
   averaged from dozens of samples a pixel; a body drawn once a pixel looks cut out with scissors beside them, and from
   across a square it was all speckle. So each person goes onto a side canvas at up to four times the size (sixteen

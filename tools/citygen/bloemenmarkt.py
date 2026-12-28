@@ -115,7 +115,7 @@ def bloemenmarkt(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 44, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 0.8, [0.5, 0.17, 0.05]], [90, 0.4, [0.3, 0.06, 0.14]]], "moon": [100, 0.42], "light": 0.95}}
-    s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 170.0, "strength": 0.34}},
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 170.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[0.4, 0.05, 0.4], [69.5, 8.6, 11.6]]}
     s["fx"] = []
 
