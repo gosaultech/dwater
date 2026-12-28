@@ -217,8 +217,8 @@ def kooilift(root, p, w, h, d):
     kit.mesh("spiegel", [B(-X + 0.14, 1.04, 0.006), B(X - 0.14, 1.04, 0.006), B(X - 0.14, 2.1, 0.006), B(-X + 0.14, 2.1, 0.006)], [(0, 1, 2, 3)], builders.material({"color": [0.5, 0.52, 0.5], "rough": 0.05, "metal": 1.0, "noise": 0.4, "grime": 0.6, "bevel": 0.0}), root)
     kit.soft(root, "bankje", (0, up + 0.44, -d + 0.14), (w - 0.24, 0.07, 0.3), builders.material({"manor": "velvet", "color": [0.15, 0.014, 0.014]}), 0.025, 4)
     kit.lathe(root, "bol", [(0.0, -0.11), (0.06, -0.09), (0.1, -0.03), (0.1, 0.02), (0.06, 0.07), (0.03, 0.08)], builders.emissive("liftlamp", WARM, 11.0), (0, up + 2.16, -d * 0.55), 24)
-    if p.get("power", 60.0):
-        o = street.area_light(root, (0, up + 1.98, -d * 0.55), 0.2, 0.2, p.get("power", 60.0), WARM, "liftlicht")
+    if p.get("power", 200.0):
+        o = street.area_light(root, (0, up + 1.98, -d * 0.55), 0.2, 0.2, p.get("power", 200.0), WARM, "liftlicht")
         o.data.type, o.data.shadow_soft_size = "POINT", 0.09
     for x in (-X + 0.07, X - 0.07):                          # its sides: brass bars with a scroll at the top
         for i in range(7):
@@ -243,6 +243,10 @@ def kooilift(root, p, w, h, d):
     scissor(up + 0.02, up + 2.1, -0.16, 0.62)
     frame = lambda u, v, q: (u, v, 0.02 + q)                 # round the opening: a brass arch, the dial over it
     manor.rings(frame, -X - 0.14, X + 0.14, 0.0, h + 0.14, [(0.0, 0.0), (0.0, 0.03), (0.02, 0.045), (0.06, 0.05), (0.08, 0.035), (0.12, 0.035), (0.14, 0.02), (0.14, -0.03)], brass, "lijst", root, cap=False, sides="lrt")
+    if p.get("over"):                                        # the panel over it, up to the cornice
+        O = lambda u, v, q: (u, h + 0.14 + v, 0.012 + q)
+        manor.slab(O, -X - 0.16, X + 0.16, 0.0, p["over"], -0.03, 0.0, wood, "boven", root)
+        manor.rings(O, -X - 0.06, X + 0.06, 0.08, p["over"] - 0.1, [(0.0, 0.0), (0.0, 0.014), (0.016, 0.022), (0.034, 0.012), (0.05, 0.004)], wood, "paneel", root)
     c = (0.0, h + 0.3)
     ring = [(c[0] + 0.34 * math.cos(math.pi * i / 24), c[1] + 0.34 * math.sin(math.pi * i / 24)) for i in range(25)]
     kit.prism(root, "wijzerplaat", [(c[0] - 0.34, c[1])] + list(reversed(ring)), 0.02, wood, ((0, 0, 0.02), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
@@ -281,6 +285,9 @@ def kofferkar(root, p, w, h, d):
 def statietrap(root, p, w, h, d):
     """The great stair: marble treads, a red runner held by brass rods, a turned newel and an oak rail. It rises toward +x along
     a wall at -z to a landing, `w` long and `h` high, `d` wide."""
+    if p.get("flip"):                                        # (the wall on its other side)
+        e = builders.empty_at("spiegelbeeld", (0, 0, 0), 0)
+        e.parent, e.scale, root = root, (1.0, -1.0, 1.0), e
     n = p.get("steps", 14)
     stone = builders.material({"manor": "marble", "color": [0.42, 0.4, 0.36], "vein": [0.2, 0.19, 0.18], "rough": 0.14, "local": True})
     red, brass, wood = builders.material({"manor": "velvet", "color": [0.17, 0.014, 0.014]}), builders.material(GOUD), builders.material(NOTEN)
