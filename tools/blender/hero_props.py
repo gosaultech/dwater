@@ -441,13 +441,13 @@ def pieces(name, words=None):
         before = set(bpy.data.objects)
         with bpy.context.temp_override(scene=side, view_layer=layer, object=ob, active_object=ob, selected_objects=[ob], selected_editable_objects=[ob]):
             bpy.ops.mesh.separate(type="LOOSE")
-        out = []
-        for o in [ob] + [o for o in bpy.data.objects if o not in before]:
+        out, them = [], [ob] + [o for o in bpy.data.objects if o not in before]
+        for o in them:
             v = np.empty(len(o.data.vertices) * 3, np.float32)
             o.data.vertices.foreach_get("co", v)
             v = v.reshape(-1, 3)
             out.append((o.data, v.min(0), v.max(0)))
-            bpy.data.objects.remove(o)
+        bpy.data.batch_remove(them)                        # (all at once: one by one, each search goes through the whole street)
         bpy.data.scenes.remove(side)
         _LIB[key] = out
     return _LIB[key]
