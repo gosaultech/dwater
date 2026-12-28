@@ -45,7 +45,7 @@ The metro's mouth, `rokin_noord` view `g`: `docs/handoff/pictures/rokin_mouth_be
 built until the user approves it.** What it settled, for the views after it:
 - **The set piece:** the station's glass flood wall is shut, and the water it was meant to keep out came up behind it, a metre over the street, lit from
   below. The people who were still down there are up against the glass (`"gate"` on the `metromond` prop; its `"crowd"` are the game's own cast).
-- **The light:** one hard lamp under that water (`lights[0]`). The roof's posts and one woman with her arms up are thrown ten metres high over the row across
+- **The light:** one hard lamp under that water (`lights[0]`). The roof's posts and one woman with her arms up are thrown up the row across
   the street. Against it: the end house on fire (`"burning": "flames"`). The first drafts had a second lamp for the road; it washed the row flat, and drawing
   each lamp alone (`lookdev.sh ... --only 0`) showed it at once. Do that first when a street looks grey.
 - **The other nine views of `rokin_noord` stand in the new light but haven't been looked at.** They need the same treatment, one at a time.

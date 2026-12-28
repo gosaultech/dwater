@@ -33,7 +33,7 @@ QUEEN = (3.4, 45.0)
 CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.36, -0.5], "yaw": 184, "seed": 3, "high": 1.1, "hair": 4}, {"who": "pieter", "pose": "haak", "at": [0.72, -0.4], "yaw": 174, "seed": 4, "high": 1.16},
          {"who": "office_worker", "pose": "glas", "at": [-2.3, -0.56], "yaw": 166, "seed": 7, "high": 1.06}, {"who": "office_worker", "pose": "drijft", "at": [2.5, -0.75], "yaw": 74, "seed": 5, "high": 1.12},
          {"who": "woman_dress", "pose": "hangt", "at": [0.12, -2.7], "yaw": 205, "seed": 6, "high": 0.92, "hair": 3}, {"who": "pieter", "pose": "drijft", "at": [-1.2, -4.0], "yaw": 140, "seed": 8, "high": 1.12},
-         {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (and she hangs between the lamps and the row across the street: her shadow goes up the fronts, ten metres of it)
+         {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (and she hangs between the lamps and the row across the street: her shadow goes up the fronts, seven metres of it)
          {"who": "woman_dress", "pose": "roept", "at": [-2.85, -7.3], "yaw": 60, "seed": 10, "high": 1.15, "hair": 2}]
 GAP = 14.1                                   # the block that was shoved aside (x)
 
