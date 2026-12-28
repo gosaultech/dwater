@@ -402,18 +402,40 @@ def kuil(root, p, w, h, d):
         skin(root, "vlies", strip_, black, closed=False, sharp=180)
 
     # ── the roof of the garage: its top with the sand on it, its broken edge, its underside ──
-    rows = [[(*on(a, -0.35), 0) for a in A], [(*on(a, roof(a) - 0.12), 0) for a in A], [(*on(a, roof(a) - 0.01), 0) for a in A]]
-    skin(root, "dak_boven", [[(x, level - TOP - 0.004 * j + 0.012 * noise.noise((x * 5, z * 5, 1.0)), z) for x, z, _ in ring] for j, ring in enumerate(rows)], broken, sharp=180, flip=True)
-    fine, rows = [math.tau * i / 1500 for i in range(1500)], []
-    for j in range(15):
-        t, ring = j / 14, []
-        for a in fine:
-            c, s = math.cos(a) * w / 2, math.sin(a) * d / 2
-            k = roof(a) + (0.05 * fbm(c * 3.4, t * 2.2, s * 3.4, 5) * (0.25 + math.sin(math.pi * t)) + 0.03 * abs(noise.noise((c * 14, t * 7, s * 14)))) - 0.13 * (t - 0.35) * (1 + noise.noise((c, 3.0, s)))
-            x, z = on(a, k)
-            ring.append((x, level - TOP - 0.008 - (UNDER - TOP) * t + (0.02 * noise.noise((c * 7, t, s * 7)) if 0 < j < 14 else 0.0), z))
-        rows.append(ring)
-    skin(root, "dak_breuk", rows, broken, sharp=48)
+    for i, ((a0, k0), (a1, k1)) in enumerate(zip(snaps, snaps[1:])):       # a plate for every straight stretch of it, hinged where the roof still holds
+        if a1 - a0 < 0.02:
+            continue
+        q = random.Random(seed * 100 + i)
+        drop, twist, gap = max(0.0, q.gauss(0.05, 0.13)), q.gauss(0, 0.05), 0.0035
+        wide = (a1 - a0) * small * 0.8
+        nu = max(5, int(wide / 0.045))
+        prof = [(t, 0.0) for t in (0.0, 0.2, 0.4, 0.55, 0.7, 0.82, 0.91, 0.97, 1.0)] + [(1.0, t) for t in (0.06, 0.16, 0.28, 0.4, 0.52, 0.64, 0.76, 0.88, 1.0)] + [(t, 1.0) for t in (0.9, 0.6, 0.0)]
+        vs = []
+        for u in range(nu + 1):
+            f = u / nu
+            a = a0 + gap + (a1 - a0 - 2 * gap) * f
+            edge = 0.34 + k0 + (k1 - k0) * f
+            for out_, down in prof:
+                k = -0.3 + (edge + 0.3) * out_
+                c, s_ = math.cos(a) * w / 2, math.sin(a) * d / 2
+                rough = fbm(c * 3.1 + i, down * 2.4, s_ * 3.1, 5)
+                if out_ == 1.0:                            # the face it broke along: hollowed, stones standing out of it
+                    k += 0.06 * rough + 0.03 * abs(noise.noise((c * 13, down * 7, s_ * 13))) - 0.16 * (down - 0.3) * (1 + noise.noise((c, 3.0, s_)))
+                side = min(f, 1 - f) * nu                  # (and its two sides, where it parted from the next)
+                aa = a + (0.012 * fbm(k * 5 + i, down * 3, 7.0, 3) if side < 1 else 0.0)
+                x, z = on(aa, k)
+                y = level - TOP - (UNDER - TOP) * down - (drop + twist * (2 * f - 1)) * max(0.0, (k + 0.3) / 1.0) ** 1.3 + 0.007 * noise.noise((c * 6, s_ * 6, i))
+                vs.append((x, y, z))
+        c = len(prof)
+        fs = [(u * c + j, (u + 1) * c + j, (u + 1) * c + j + 1, u * c + j + 1) for u in range(nu) for j in range(c - 1)]
+        manor.fab("dakplaat", vs, fs + [tuple(range(c)), tuple(range(nu * c, nu * c + c))[::-1]], broken, root, 36)
+        if q.random() < 0.8:                               # sand, gravel and bricks it caught
+            V_, F_ = [], []
+            for _ in range(q.randrange(1, 5)):
+                f, k = q.uniform(0.15, 0.85), q.uniform(0.0, 0.8)
+                x, z = on(a0 + (a1 - a0) * f, k * (0.3 + k0 + (k1 - k0) * f))
+                one_brick(V_, F_, (x, level - TOP + 0.036 - drop * k, z), q.uniform(0, 6.28), BRICK, q, (q.gauss(0, 0.2), q.gauss(0, 0.2)))
+            manor.fab("plaatklinkers", V_, F_, bricks_of(), root, 40)
     X0, X1, Z0, Z1 = (p.get("garage") or [-w / 2 - 5.2, w / 2 + 5.2, -d / 2 - 4.6, d / 2 + 4.6])
     ceil_ = mat({"manor": "breuk", "stones": 0.12})
     far = [(max(X0, min(X1, 40 * math.cos(a))), max(Z0, min(Z1, 40 * math.sin(a)))) for a in A]
@@ -538,12 +560,13 @@ def kuil(root, p, w, h, d):
         x, z = on(a, k)
         q = r.uniform(0.2, 0.75) ** 1.3 + 0.1
         lump(root, r, (x, high(x, z) + q * 0.32, z), q)
-    for i in range(10):                                    # patches of the street still holding on at the lip, or halfway down the sand
-        a, k = math.tau * (i + r.uniform(-0.3, 0.3)) / 10, r.choice((-0.12, 0.02, 0.12, 0.3))
+    for i in range(11):                                    # patches of the street still holding on at the lip, or slid down on to the roof
+        a, slid = math.tau * (i + r.uniform(-0.3, 0.3)) / 11, i % 3 == 2
+        k = r.uniform(0.12, 0.3) if slid else r.uniform(-0.3, -0.1)
         x, z = on(a, k)
-        e = vlak(root, r, r.uniform(0.32, 0.6))
-        tilt, way = math.radians(12 + 95 * max(0.0, k) + r.uniform(0, 14)), math.atan2(z, x)
-        e.location = builders.g2b((x, level + 0.012 - 0.05 - 1.15 * max(0.0, k), z))
+        e = vlak(root, r, r.uniform(0.3, 0.44) if slid else r.uniform(0.34, 0.56))
+        tilt, way = math.radians(r.uniform(16, 34) if slid else r.uniform(4, 13)), math.atan2(z, x)
+        e.location = builders.g2b((x, level - TOP + 0.26 if slid else level - 0.03, z))
         e.rotation_euler = (Matrix.Rotation(-way, 3, "Z") @ Matrix.Rotation(-tilt, 3, "Y") @ Matrix.Rotation(r.uniform(0, 6.28), 3, "Z")).to_euler()
     V, F = [], []
     for i in range(p.get("bricks", 420)):
@@ -598,7 +621,7 @@ def kuil(root, p, w, h, d):
     lands, sheet_ = [], [mat({"manor": "waterval", "seed": q}) for q in range(3)]
     drops = street.Acc()
 
-    def curtain(path, wide, nu, layer, start):
+    def curtain(path, wide, nu, layer, start, fade=0.0):
         """One layer of falling water: path(q, t) for q across (-1..1), t down (0..1)."""
         nv, vs, uv, thin = 34, [], [], []
         for j in range(nv + 1):
@@ -609,7 +632,7 @@ def kuil(root, p, w, h, d):
                 f = 0.03 * (1 + 4 * t)
                 vs.append((x + f * noise.noise((q * 5, t * 3, layer * 7.0)), y, z + f * noise.noise((q * 5, t * 3, layer * 7.0 + 3))))
                 uv.append((q * wide, start + (path(q, 0)[1] - y)))
-                thin.append(max(0.0, 1 - max(0.0, abs(q + 0.12 * noise.noise((t * 4, layer, 2.0))) - 0.62) / 0.38))
+                thin.append(max(0.0, 1 - max(0.0, abs(q + 0.12 * noise.noise((t * 4, layer, 2.0))) - 0.62) / 0.38) * (min(1.0, t / fade) ** 1.5 if fade else 1.0))
         c = nu + 1
         ob = manor.fab("waterval", vs, [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(nv) for i in range(nu)], sheet_[layer % 3], root, 180)
         for l in ob.data.loops:
@@ -630,7 +653,7 @@ def kuil(root, p, w, h, d):
                 a = a0 + half * q * (1 - 0.1 * t)
                 fall = 0.0 if t < 0.25 else (t - 0.25) / 0.75 * math.sqrt(2 * (TOP - 0.05) / G)
                 x, z = on(a, -0.4 + 0.42 * min(1.0, t / 0.25) + push * fall)
-                return x, level + 0.03 - 0.13 * min(1.0, t / 0.25) ** 3 - 0.5 * G * fall * fall, z
+                return x, max(sag(x, z, -0.4 + 0.42 * min(1.0, t / 0.25)) + 0.016, level - 0.2) - 0.03 * min(1.0, t / 0.25) ** 3 - 0.5 * G * fall * fall, z
 
             def second(q, t, push=push):                   # and off the broken edge of the roof
                 a = a0 + half * q * (0.96 - 0.24 * t)
@@ -638,7 +661,7 @@ def kuil(root, p, w, h, d):
                 fall = t * math.sqrt(2 * (y0 - foot) / G)
                 x, z = on(a, k0 + 0.1 * min(1.0, t * 12) + push * 0.9 * fall)
                 return x, y0 - 0.5 * G * fall * fall, z
-            curtain(first, wide, max(8, int(wide * 16)), layer, 0.0)
+            curtain(first, wide, max(8, int(wide * 16)), layer, 0.0, 0.24)
             curtain(second, wide, max(8, int(wide * 16)), layer + g, 0.9)
         x, _, z = second(0.0, 1.0)
         lands.append((x, z, wide * 0.75 + 0.2, much))
