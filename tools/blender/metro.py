@@ -59,6 +59,8 @@ def treden(n, out, k):
 def vermist(n, out, k):
     """Paper in the rain: the atlas, darker where it's wet through."""
     col = n.image(ART / "vermist.png", n.uv())
+    back = n.node("ShaderNodeNewGeometry")                  # (a sheet folded over shows its blank side)
+    col = n.mix(col, (0.42, 0.4, 0.34), back.outputs["Backfacing"])
     wet = n.ss(n.noise(2.2, 5.0, stretch=(1, 1, 0.4)), 0.42, 0.62)
     col = n.mix(col, (0.66, 0.63, 0.57), wet, "MULTIPLY")
     return n.shader(out, col, n.sub(0.82, n.mul(wet, 0.45)), n.bump(n.noise(40.0, 4.0), 0.25, 0.002))
@@ -304,8 +306,10 @@ def paraplus(root, p, w, h, d):
                 break
         spots.append((x, z))
         kind = r.random()
-        roll, y = (180 + r.uniform(-24, 24), 0.62) if kind < 0.45 else (r.uniform(-20, 20), -0.52) if kind < 0.6 else (r.choice((-1, 1)) * r.uniform(98, 116), 0.42)
-        ob = hero_props.place(root, "paraplu", at=(x, y + r.uniform(-0.02, 0.02), z), yaw=r.uniform(0, 360), roll=roll, scale=1.0 if i >= red else 0.72)
+        roll, y = (180 + r.uniform(-17, 17), 0.84) if kind < 0.45 else (r.uniform(-20, 20), -0.52) if kind < 0.6 else (r.choice((-1, 1)) * r.uniform(98, 116), 0.42)
+        k = 1.0 if i >= red else 0.72                        # (a child's)
+        y = 0.84 * k if kind < 0.45 else y * k
+        ob = hero_props.place(root, "paraplu", at=(x, y + r.uniform(-0.03, 0.01), z), yaw=r.uniform(0, 360), roll=roll, scale=k)
         if i < red:
             m = ob.data.materials[0].copy()
             m.name = "paraplu_rood"
@@ -329,7 +333,7 @@ def schoenen(root, p, w, h, d):
 def vermistwand(root, p, w, h, d):
     """Boards along the police post, and everybody somebody was looking for: sheets over sheets, curling in the rain."""
     r = random.Random(p.get("seed", 8))
-    ply = builders.material({"ph": "plywood", "tint": [0.5, 0.42, 0.32], "scale": 1.1, "grime": 0.9, "streaks": 0.7, "silt": 0.8, "bevel": 0.0})
+    ply = builders.material({"ph": "plywood", "tint": [0.4, 0.34, 0.27], "scale": 1.1, "grime": 1.3, "streaks": 1.1, "silt": 0.8, "bevel": 0.0})
     lath = builders.material({"ph": "oak_wood_planks", "mono": 0.5, "tint": [0.5, 0.4, 0.29], "scale": 1.4, "grime": 0.7, "silt": 0.8, "bevel": 0.0})
     n = round(w / 1.22)
     for i in range(n):
@@ -342,7 +346,7 @@ def vermistwand(root, p, w, h, d):
         big = r.random() < 0.22
         a, b = (0.29, 0.41) if big else (0.21, 0.297)
         x, y = r.uniform(-w / 2 + 0.16, w / 2 - 0.16), 0.36 + (h - 0.5) * r.betavariate(2.4, 1.7)
-        t, z = math.radians(r.gauss(0, 5)), 0.0115 + 0.0009 * i * 12 / 170
+        t, z = math.radians(r.gauss(0, 5)), 0.0115 + 0.011 * i / p.get("count", 170)
         cu, cv, k, lift = r.randrange(cols), r.randrange(rows), len(V), r.choice((0.004, 0.01, 0.03, 0.05)) * r.random()
         hang = r.random() < 0.07                             # let go at the top: folded over forward
         for j in range(6):

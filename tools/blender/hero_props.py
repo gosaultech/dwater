@@ -202,6 +202,11 @@ def finish(m, name):
         rough = 0.42
         n.put(0.0, b.inputs["Metallic"])
         wear.update(silt=0.2, grime=0.3)
+    elif name == "herenschoen":        # black once, and soaked
+        col = n.mix(col, (0.2, 0.17, 0.16), 1.0, "MULTIPLY")
+        rough = 0.34
+        n.put(0.0, b.inputs["Metallic"])
+        wear.update(silt=0.5, grime=0.6)
     elif name == "life_vest":          # orange nylon, however the scan's was dyed: its dark straps stay dark
         sep = n.node("ShaderNodeSeparateColor")
         n.put(col, sep.inputs[0])
