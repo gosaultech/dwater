@@ -43,6 +43,14 @@ near = lambda x, z, r: any((i * STEP - x) ** 2 + (j * STEP - z) ** 2 < r * r for
 
 
 class ThorbeckepleinTests(unittest.TestCase):
+    def test_what_lies_under_a_street_never_shows_through_the_next_ones_paving(self):
+        """(Rembrandtplein's slab came up through the dips in this square's road: black, for no lamp here lights it.)"""
+        import by_hand
+        ground = [g for r in by_hand.ROOMS for g in (json.loads((canal_house.ROOMS / f"{r}.json").read_text(encoding="utf-8")).get("outdoor") or {}).get("ground", [])]
+        under = [g["y"] for g in ground if g["name"].startswith("under_")]
+        self.assertTrue(under)
+        self.assertLess(max(under), min(g["y"] - g["swell"] for g in ground if g.get("swell")))
+
     def test_there_is_a_way_through(self):
         x, _, z = MADE["spawns"]["from_rembrandtplein"]["pos"]
         self.assertTrue(near(x, z, 0.4))

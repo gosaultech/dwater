@@ -94,6 +94,10 @@ namespace dw {
 bool solid_footprint(const nlohmann::json& prop, const std::map<std::string, V3>& sizes, Obb2& out);
 constexpr float WALL_T = 0.3f;   // wall thickness: walls grow outward from a room's bounds (as Blender builds them)
 
+// How much of a painter's lamp reaches a spot, with nothing in between: its watts, falling off with the square of the
+// distance, and only the way it points (a spot's cone, a panel's face). For choosing which lamps light him.
+float light_at(const Light& L, V3 at);
+
 std::string repo_root();
 
 }  // namespace dw

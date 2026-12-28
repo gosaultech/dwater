@@ -87,6 +87,7 @@
  },
  "render": {
   "exposure": 1.05,
+  "reach": 64.0,
   "bloom": {
    "threshold": 0.9,
    "strength": 0.4,
@@ -602,7 +603,7 @@
      0.0,
      63.9
     ],
-    "y": -0.02,
+    "y": -0.07,
     "material": {
      "ph": "square_concrete_pavers",
      "tint": [
@@ -624,7 +625,7 @@
      60.0,
      63.9
     ],
-    "y": -0.02,
+    "y": -0.07,
     "material": {
      "ph": "square_concrete_pavers",
      "tint": [
@@ -4032,12 +4033,12 @@
   {
    "id": "g",
    "pos": [
-    5.6,
+    4.3,
     2.6,
     -5.0
    ],
    "look_at": [
-    3.2,
+    3.6,
     1.5,
     12.5
    ],

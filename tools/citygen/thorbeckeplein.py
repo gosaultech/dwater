@@ -45,8 +45,8 @@ def ground():
             out.append({"name": "kerb_stone", "min": [x - 0.07, z0], "max": [x + 0.07, z1], "y": max(y, -0.025) + 0.016, "material": kerb})
     out.append({"name": "quay_w", "min": [-40.0, 63.9], "max": [0.0, 66.0], "y": 0.0, "material": terrace})
     out.append({"name": "quay_e", "min": [24.0, 63.9], "max": [60.0, 66.0], "y": 0.0, "material": terrace})
-    out.append({"name": "under_w", "min": [-40.0, 0.0], "max": [0.0, 63.9], "y": -0.02, "material": slabs})
-    out.append({"name": "under_e", "min": [24.0, 0.0], "max": [60.0, 63.9], "y": -0.02, "material": slabs})
+    out.append({"name": "under_w", "min": [-40.0, 0.0], "max": [0.0, 63.9], "y": -0.07, "material": slabs})
+    out.append({"name": "under_e", "min": [24.0, 0.0], "max": [60.0, 63.9], "y": -0.07, "material": slabs})
     return out
 
 
@@ -212,7 +212,7 @@ def thorbeckeplein(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.016, "camera": 0.05, "tint": [0.62, 0.66, 0.86], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[72, 1.0], [118, 0.45], [262, 0.7]], "moon": [148, 0.42], "light": 0.85}}
-    s["render"] = {"exposure": 1.05, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.05, 0.034, 0.03], "start": 26.0, "depth": 260.0, "strength": 0.34}},
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.05, 0.034, 0.03], "start": 26.0, "depth": 260.0, "strength": 0.34}},
                    "air": 0.0019, "air_box": [[0.4, 0.05, 6.0], [23.8, 7.6, 63.0]]}
     s["fx"] = []
 
@@ -224,7 +224,7 @@ def thorbeckeplein(s):
         zoned("d", [7.2, 1.7, 17.8], [15.6, 1.35, 29.4], 50, [8.8, 23.4], [W, 37.6]),            # the terrace, its heaters burning for nobody
         zoned("e", [13.4, 2.2, 3.6], [17.9, 1.3, 17.0], 56, [9.2, 11.2], [W, 24.4]),             # up the east road, into the headlamps
         zoned("f", [4.6, 2.5, 15.2], [13.6, 1.3, 3.2], 54, [5.6, 0.0], [W, 11.6]),               # the army's end, and the way on
-        zoned("g", [5.6, 2.6, -5.0], [3.2, 1.5, 12.5], 46, [0.0, 0.0], [9.2, 20.0]),             # the corner by the club
+        zoned("g", [4.3, 2.6, -5.0], [3.6, 1.5, 12.5], 46, [0.0, 0.0], [9.2, 20.0]),             # the corner by the club
     ]
     interactable(s, "terraces", pos=[13.6, 1.0, 25.6], text="Glasses half full, a jacket over a chair. The heaters are still burning for nobody.")
     interactable(s, "shells_terrace", pos=[10.6, 0.78, 33.2])

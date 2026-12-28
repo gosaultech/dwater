@@ -385,12 +385,9 @@ void Game::upload_lights() {
     for (size_t i = 0; i < std::size(light_slot_); ++i) light_slot_[i] = -1;
     for (size_t i = 0; i < lamps; ++i) order[i] = i;
     if (real && lamps > most) {
-        auto on_him = [&](size_t i) {
-            const Light& L = spec_.lights[i];
-            const Vector3 d{L.true_pos.x - player_.x, L.true_pos.y - 1.0f, L.true_pos.z - player_.z};
-            return L.watts * (L.kind == "area" ? 3.0f : 1.0f) / (Vector3LengthSqr(d) + 0.3f);
-        };
-        std::partial_sort(order + 4, order + most, order + lamps, [&](size_t a, size_t b) { return on_him(a) > on_him(b); });
+        float on_him[std::size(order)];
+        for (size_t i = 0; i < lamps; ++i) on_him[i] = light_at(spec_.lights[i], {player_.x, 1.0f, player_.z});
+        std::partial_sort(order + 4, order + most, order + lamps, [&](size_t a, size_t b) { return on_him[a] > on_him[b]; });
     }
     for (size_t k = 0; k < std::min(lamps, most); ++k, ++n) {
         const size_t i = order[k];

@@ -137,6 +137,21 @@ TEST(RoomSpec, AStreetsLampsLightHimAsThePainterLitThem) {
     EXPECT_FLOAT_EQ(r.lights[0].true_pos.z, 7.0f);
 }
 
+TEST(RoomSpec, ALampPointingAwayLightsNobodyBehindIt) {   // (on Thorbeckeplein two of those took the places of the one lamp on him)
+    Light near, far;
+    near.kind = far.kind = "area";
+    near.true_pos = {0, 4, 0}, near.look_at = {0, 1, 10}, near.watts = 1000;     // 4 m off, its back to him
+    far.true_pos = {8, 4, -10}, far.look_at = {0, 1, -3}, far.watts = 700;       // twice as far, on him
+    const V3 him{0, 1, -3};
+    EXPECT_EQ(light_at(near, him), 0.0f);
+    EXPECT_GT(light_at(far, him), 5.0f);
+    Light spot = far;
+    spot.kind = "spot", spot.spot_angle = 60;
+    EXPECT_GT(light_at(spot, him), 0.0f);
+    EXPECT_EQ(light_at(spot, {8, 1, 5}), 0.0f);                                  // out of its cone
+    spot.kind = "point";
+    EXPECT_GT(light_at(spot, {8, 1, 5}), 0.0f);                                  // a bare bulb shines every way
+}
 TEST(RoomSpec, ADryRoomHasNoWaterToMirror) {
     const RoomSpec r = RoomSpec::load(repo_root() + "/game/data/rooms/nieuwe_kerk.json");
     EXPECT_LT(r.film, -0.5f);

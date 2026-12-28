@@ -45,7 +45,7 @@ def ground():
     for a, b in (([0.0, 3.33], [W, 3.47]), ([6.33, 12.4], [6.47, D]), ([10.93, 12.4], [11.07, D]), ([11.0, 12.33], [x0, 12.47])):
         out.append({"name": "kerb_stone", "min": a, "max": b, "y": 0.012, "material": kerb})
     for name, a, b in (("under_s", [0.0, D], [W, D + 14.0]), ("under_w", [-14.0, -4.0], [0.0, D]), ("under_e", [W, -4.0], [W + 14.0, D])):
-        out.append({"name": name, "min": a, "max": b, "y": -0.02, "material": clinker})
+        out.append({"name": name, "min": a, "max": b, "y": -0.07, "material": clinker})     # (below any dip in the next street's paving, or it shows through it, black)
     return out
 
 

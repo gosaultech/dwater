@@ -48,6 +48,17 @@ std::string repo_root() {
 #endif
 }
 
+float light_at(const Light& L, V3 at) {
+    const float x = at.x - L.true_pos.x, y = at.y - L.true_pos.y, z = at.z - L.true_pos.z, d2 = x * x + y * y + z * z;
+    float k = L.watts / (d2 + 0.3f);
+    if (L.kind != "spot" && L.kind != "area") return k;
+    const float ax = L.look_at.x - L.true_pos.x, ay = L.look_at.y - L.true_pos.y, az = L.look_at.z - L.true_pos.z;
+    const float c = (x * ax + y * ay + z * az) / std::max(std::sqrt(d2 * (ax * ax + ay * ay + az * az)), 1e-4f);
+    if (L.kind == "area") return k * 4.0f * std::max(c, 0.0f);   // (as Game::real_lamp and the shader have it)
+    const float edge = std::cos(L.spot_angle * 0.5f * DEG), t = std::clamp((c - edge) / std::max((1.0f - edge) * 0.25f, 1e-4f), 0.0f, 1.0f);
+    return k * t * t * (3 - 2 * t);
+}
+
 RoomSpec RoomSpec::load(const std::string& path) {
     RoomSpec r;
     std::ifstream f(path);

@@ -637,7 +637,9 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   falling out onto the terrace. The power is still on all over the city; nobody is there. Terraces
   use CC0 café tables and chairs, chalkboards, planters, and patio heaters still burning.
 - **Lamps** (`"outdoor": {"lamps": [[x, z], ...]}`): CC0 street lamps with their lanterns alight
-  and their light; the game reads the same list, so he is lit by the lamps you see. A bloom in the
+  and their light; the game reads the same list, so he is lit by the lamps you see. Six lamps light him at a
+  time: the room's first four, whose shadows are measured, and the two that reach him best (`light_at`: how strong,
+  how far, and which way it points; the torch at your back is no help, however bright). A bloom in the
   compositor makes lamps and signs glow as they do in a photograph at night (never in the depth
   map).
 - **The city kit** (`tools/blender/city.py`), for the squares: neon lettering bent from glass tube

@@ -68,8 +68,8 @@ bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit
 - **The hotel lobby, second draft** (2026-12-28): the stair, the keys, the lift's lamp and the wine-red chairs came right, and view `c` (the cage lift, two lamps, one
   pool of light) is the best of the three. Still wrong: a farmhouse beam ceiling in a grand hotel (it wants plaster and coffers), the sofa too clean and pink, view
   `a` crossed by the trolley's hoops, bare floor, and little of the street's light coming in at the front.
-- **Thorbeckeplein needs new pictures** of `c`, `f`, `g` (they look at the new Rembrandtplein), and `a`, `b`, `d`, `e` their depth again at `"reach": 64.0`
-  (`--depth-only`), with that `reach` in its generator, so people stop appearing at 32 m.
+- **Thorbeckeplein was drawn again** (2026-12-28): its views onto Rembrandtplein show the new square and its big screen, the leaves are leaf-shaped, people are drawn
+  to 64 m, and view `g` stands past the street lamp that the new square put in its lens. When a street is rebuilt, draw its neighbours' views into it again.
 - **The parlour is done** (the user, 2026-12-27: "please move on from this room"). The pictures in the game have its corrections already.
 - **Still open from before:** the user's ears on the sound, or real recordings from them; saving; the shipping list.
 

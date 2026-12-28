@@ -34,7 +34,7 @@ def ground():
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     out = [{"name": n, "min": a, "max": b, "y": -0.012, "swell": 0.026, "material": m} for n, a, b, m in (("pavement_n", [0.0, 0.0], [W, 2.0], slabs), ("road", [0.0, 2.0], [W, 8.0], clinker), ("pavement_s", [0.0, 8.0], [W, D], slabs))]
     return out + [{"name": "kerb_stone", "min": [0.0, z - 0.07], "max": [W, z + 0.07], "y": 0.01, "material": kerb} for z in (2.0, 8.0)] + [
-        {"name": "under_n", "min": [-4.0, -14.0], "max": [W + 4.0, 0.0], "y": -0.02, "material": slabs}, {"name": "under_s", "min": [-4.0, D], "max": [W + 4.0, D + 16.0], "y": -0.02, "material": slabs}]
+        {"name": "under_n", "min": [-4.0, -14.0], "max": [W + 4.0, 0.0], "y": -0.07, "material": slabs}, {"name": "under_s", "min": [-4.0, D], "max": [W + 4.0, D + 16.0], "y": -0.07, "material": slabs}]
 
 
 def fronts(o):

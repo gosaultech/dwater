@@ -41,7 +41,7 @@ def ground():
         ("quay_s", [0.0, 40.0], [6.0, D], quay), ("quay_n", [-6.0, 0.0], [x0, 40.0], quay), ("road_s", [6.0, 40.0], [22.0, D], clinker), ("road_n", [x0, 0.0], [x1, z0], clinker), ("road_m", [x0, z1], [x1, 40.0], clinker),
         ("road_e", [x1, 0.0], [22.0, 40.0], clinker), ("pavement_e", [22.0, 0.0], [W, D], slabs))]
     out += [{"name": "kerb_stone", "min": [21.93, 0.0], "max": [22.07, D], "y": 0.012, "material": kerb}, {"name": "kerb_stone", "min": [5.93, 40.0], "max": [6.07, D], "y": 0.012, "material": kerb}]
-    return out + [{"name": "under_e", "min": [W, -4.0], "max": [W + 14.0, D + 4.0], "y": -0.02, "material": slabs}, {"name": "under_w", "min": [-46.0, -4.0], "max": [-6.0, 40.0], "y": -0.02, "material": slabs}, {"name": "under_s", "min": [-18.0, D], "max": [W, D + 18.0], "y": -0.02, "material": clinker}, {"name": "under_n", "min": [-6.0, -30.0], "max": [W, 0.0], "y": -0.02, "material": clinker}]
+    return out + [{"name": "under_e", "min": [W, -4.0], "max": [W + 14.0, D + 4.0], "y": -0.07, "material": slabs}, {"name": "under_w", "min": [-46.0, -4.0], "max": [-6.0, 40.0], "y": -0.07, "material": slabs}, {"name": "under_s", "min": [-18.0, D], "max": [W, D + 18.0], "y": -0.07, "material": clinker}, {"name": "under_n", "min": [-6.0, -30.0], "max": [W, 0.0], "y": -0.07, "material": clinker}]
 
 
 def fronts(o):

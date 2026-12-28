@@ -49,7 +49,7 @@ def ground():
         out.append({"name": name, "min": a, "max": b, "y": -0.012, "swell": 0.03, "material": m})
     for a, b in (([15.93, 0.0], [16.07, 24.6]), ([0.0, 24.53], [16.0, 24.67]), ([40.53, 0.0], [40.67, 24.6]), ([0.0, 32.13], [W, 32.27])):
         out.append({"name": "kerb_stone", "min": a, "max": b, "y": 0.012, "material": kerb})
-    out.append({"name": "under_s", "min": [0.0, D], "max": [W, D + 12.0], "y": -0.02, "material": clinker})
+    out.append({"name": "under_s", "min": [0.0, D], "max": [W, D + 12.0], "y": -0.07, "material": clinker})
     return out
 
 

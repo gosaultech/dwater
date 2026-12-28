@@ -22,8 +22,8 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   A street costs about 11.3 GB and 17 to 18 min a shot at full quality; a room without the street beside it, under 4 GB.
 - **Show every picture with the film look** (the user asked for nothing else to change about it): `python3 tools/art/filmlook.py
   in.png out.jpg` puts the game's own on a draft or a studio photo. In-game stills have it already.
-- **Thorbeckeplein is in the game** (2026-12-27, all engine tests passed, on the playtest branch). To redo when Rembrandtplein is
-  in: its view `f` (looks out onto that square), and `c`, `f`, `g` for their leaves (rectangles up close; `street.Acc.leaf` now makes real ones).
+- **Thorbeckeplein is in the game** (2026-12-27), and drawn again on 2026-12-28 once Rembrandtplein was in: real leaves (`street.Acc.leaf`), people to 64 m.
+  Rebuilding a street changes its neighbours' views into it: Rembrandtplein's new street lamp had landed 2 m in front of view `g`, over the evacuation sign.
 - **Rembrandtplein is in the game** (`tools/citygen/rembrandtplein.py`, 2026-12-28; every engine test passed, on the playtest branch). The power never went, so neon,
   tram 4 (`tram.py`), a hole into the garage (`kuil.py`), a birthday in a cafe window, a queue's luggage (`koffers`), the great screen.
 - **The Rokin, south** (`tools/citygen/rokin_zuid.py`, `tools/blender/museum.py`): the Allard Pierson (the real museum) tried to leave by tour boat. She sank at the quay
@@ -68,7 +68,9 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **A shot can have the next room's things carried off the set** (`"clear": [[x, z, radius]]`, `render_rooms.clear_the_lens`).
 - **In-game stills**: `--still` wants the storey's metres: the room's own plus its `origin`, nothing else. (An older note here took (3.0, 0.3) off; it stood him 3 m west,
   inside a café.) A picture he mustn't pull in on says `"least": 0.1` (how small he may be in it): the follow camera had cropped the hole out of its own view.
-- **Check his light in every view with a still** before a street goes in: he was a black shape in three of Thorbeckeplein's seven.
+- **Check his light in every view with a still, at two or three spots in it**, before a street goes in. He was a black shape in places on three streets until 2026-12-28:
+  the engine gave a place to the strongest lamps near him, whichever way they pointed. It asks what reaches him now (`light_at`, `engine/src/room_spec.cpp`).
+- **What lies under a street (`under_*`) belongs at -0.07**, below any dip in the next street's paving: at -0.02 it came up through it, black, for a room's lamps light only that room.
 - `tools/citygen/tests/walked.py` walks any hand-laid street on paper: ways through, reach, camera cover, his place in the frame.
 - **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.
   Send frames from the game (`--still ... --cast`), staged like the approved one, and put each new plate beside the
