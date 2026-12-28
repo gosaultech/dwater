@@ -66,7 +66,8 @@ bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit
   an overhead light too.
 - **Thorbeckeplein needs new pictures** of `c`, `f`, `g` (they look at the new Rembrandtplein), and `a`, `b`, `d`, `e` their depth again at `"reach": 64.0`
   (`--depth-only`), with that `reach` in its generator, so people stop appearing at 32 m.
-- **Still open from before:** corrected parlour and hall pictures (rendered once, never put in), the user's ears on the sound or real recordings from them, saving, the shipping list.
+- **The parlour is done** (the user, 2026-12-27: "please move on from this room"). The pictures in the game have its corrections already.
+- **Still open from before:** the user's ears on the sound, or real recordings from them; saving; the shipping list.
 
 ## The tools (`tools/dev/README.md` has them all)
 ```bash
