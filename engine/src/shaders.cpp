@@ -737,6 +737,47 @@ void main() {
     finalColor = vec4(pow(filmic(max(col, 0.0)), vec3(1.0 / 2.2)), 1.0);
 })";
 
+// What the painting puts in front of the people on their canvas (game_people.cpp): its depth alone. The samples of one
+// pixel are spread over the plate's own pixel, so an edge he walks behind is as soft as the painting's.
+const char* FRONT_FS = R"(#version 330
+in vec2 fragTexCoord;
+uniform sampler2D texture0; uniform float u_near; uniform float u_far; uniform float u_depthMax;
+uniform int u_fold; uniform ivec2 u_from; uniform vec2 u_pixel;   // samples across a pixel; the tile's corner; a pixel, in the plate's uv
+out vec4 finalColor;
+void main() {
+    vec2 s = (vec2((ivec2(gl_FragCoord.xy) - u_from) % u_fold) + 0.5) / float(u_fold) - 0.5;
+    vec2 uv = fragTexCoord + vec2(s.x, -s.y) * max(1.0 / vec2(textureSize(texture0, 0)) - u_pixel, vec2(0.0));
+    vec2 rg = texture(texture0, uv).rg;
+    float d = max((floor(rg.r * 255.0 + 0.5) * 256.0 + floor(rg.g * 255.0 + 0.5)) / 65535.0 * u_depthMax, u_near * 1.01);
+    gl_FragDepth = clamp(((u_far + u_near) / (u_far - u_near) - (2.0 * u_far * u_near) / ((u_far - u_near) * d)) * 0.5 + 0.5, 0.0, 1.0);
+    finalColor = vec4(0.0);
+}
+)";
+
+// Their canvas averaged down over the picture: u_fold x u_fold samples a pixel, and the nearest one's depth.
+const char* PEOPLE_FS = R"(#version 330
+in vec2 fragTexCoord;
+uniform sampler2D texture0; uniform sampler2D u_deep;
+uniform int u_fold; uniform ivec2 u_from; uniform ivec2 u_at;     // samples across a pixel; the tile's corner there, and here
+uniform vec2 u_range; uniform vec2 u_room;                        // near and far: the tile's, and the room's
+out vec4 finalColor;
+void main() {
+    ivec2 p = u_from + (ivec2(gl_FragCoord.xy) - u_at) * u_fold;
+    vec4 sum = vec4(0.0);
+    float near = 1.0;
+    for (int j = 0; j < u_fold; ++j)
+        for (int i = 0; i < u_fold; ++i) {
+            vec4 c = texelFetch(texture0, p + ivec2(i, j), 0);
+            sum += c;
+            if (c.a > 0.0) near = min(near, texelFetch(u_deep, p + ivec2(i, j), 0).r);
+        }
+    if (sum.a <= 0.0) discard;
+    float d = 2.0 * u_range.x * u_range.y / (u_range.y + u_range.x - (near * 2.0 - 1.0) * (u_range.y - u_range.x));   // (m)
+    gl_FragDepth = ((u_room.y + u_room.x) / (u_room.y - u_room.x) - (2.0 * u_room.y * u_room.x) / ((u_room.y - u_room.x) * d)) * 0.5 + 0.5;
+    finalColor = sum / float(u_fold * u_fold);
+}
+)";
+
 // The plate also RECEIVES the characters' shadows: each pixel's painted depth gives its position in
 // the room, which is looked up in the lights' shadow maps (the room itself was lit in Cycles, so
 // only the characters are in those maps). Shadowed pixels lose that light's share of brightness.

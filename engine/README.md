@@ -756,6 +756,16 @@ as people and objects rather than smooth clay:
     by everyone built from it (`Character::shared_maps`). Four samples a pixel, no noise functions.
 - **Drawn at twice the size, then shrunk** (`Game::RW/RH`): edges come out smooth. `DW_SCALE=1` on a slow
   machine; `--size 1920x1080` sets the window.
+- **People drawn large, then printed small** (`src/game_people.cpp`, maths in `include/dw/people.hpp`). The paintings are
+  averaged from dozens of samples a pixel; a body drawn once a pixel looks cut out with scissors beside them, and from
+  across a square it was all speckle. So each person goes onto a side canvas at up to four times the size (sixteen
+  samples a pixel), behind whatever the painting puts in front of them, and is averaged down over the picture. Someone far
+  off covers few pixels, so they get the most samples, where they need them; a close-up fills the canvas and gets fewer.
+  People whose boxes touch share a tile (they may be in each other's arms). Each tile's depth range closes in on its
+  bodies: with the room's own range, his jumper flickered through his coat at fifteen metres. *Like sketching a tiny figure
+  large on scrap paper and shrinking it onto the painting.*
+  - A machine that keeps missing its frames (half of 120 in a row) is asked for one step fewer, and stays there:
+    `people::Governor`. `DW_AA=1..4` sets the most to start from.
 - **Detail maps** (`dw/detail.hpp`, `engine/assets/detail/`, built by
   `tools/assets/detail_maps.py`). Six small tiling images: leather, denim, cotton and walnut cut
   from CC0 Poly Haven scans (in the ledger, `tools/assets/manifest.json`); skin (furrows and pores)

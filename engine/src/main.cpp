@@ -263,6 +263,7 @@ int main(int argc, char** argv) {
         while (!WindowShouldClose() && !game.quit_requested()) {
             float dt = std::min(GetFrameTime(), 1.0f / 20.0f);
             worst = std::max(worst, double(GetFrameTime()) * 1000.0);
+            game.pace(GetFrameTime());
             game.update(dt);
             game.render();
             BeginDrawing();

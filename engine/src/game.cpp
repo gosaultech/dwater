@@ -118,7 +118,9 @@ bool Game::init(const std::string& room_id) {
     l_rScene_ = GetShaderLocation(rain_sh_, "u_scene");
     init_shadows();
     init_mirror();
+    init_people();
     init_light();
+    rlSetClipPlanes(0.05, rlGetCullDistanceFar());   // (raylib's own, 0.01, leaves too little to tell one layer from the next across a square)
     near_ = float(rlGetCullDistanceNear());
     far_ = float(rlGetCullDistanceFar());
     sfx_.init(root + "/game/assets/audio");   // quietly does nothing without an audio device
@@ -157,6 +159,7 @@ void Game::shutdown() {
     UnloadRenderTexture(rt_);
     UnloadRenderTexture(scene_);
     unload_mirror();
+    unload_people();
     unload_light();
     for (auto& sm : shadows_) {
         rlUnloadTexture(sm.rt.depth.id);
@@ -1923,6 +1926,7 @@ void Game::render() {
     render_shadows(casters_, gun_lit_);
     bind_shadows();
     render_mirror();
+    draw_canvas(plate);
     SetShaderValueMatrix(plate_, l_pInvView_, MatrixInvert(MatrixLookAt(cam_.position, cam_.target, cam_.up)));
     const float th = std::tan(cam_.fovy * 0.5f * DEG2RAD), tan_half[2] = {th * float(W) / float(H), th};
     SetShaderValue(plate_, l_pTan_, tan_half, SHADER_UNIFORM_VEC2);
@@ -1947,16 +1951,17 @@ void Game::render() {
     crop_frustum();
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
     rlDisableBackfaceCulling();
-    if (peek_ < 0) hero_.draw(char_mat_);   // (peeking, the camera is his eye at the crack)
-    for (const auto& e : enemies_)
-        if (e.active) e.body.draw(char_mat_);
-    for (const auto& c : corpses_)   // the dead in the streets, the ones near enough to be seen
-        if (std::hypot(c.at.x - cam_.position.x, c.at.z - cam_.position.z) < 40.0f) c.body.draw(char_mat_);
+    if (!crowd_.fits)
+        for (const Character* c : bodies_) c->draw(char_mat_);
     fx_.eye = cam_.position;
     fx_.draw(char_mat_);   // blood, brass, what came off
     draw_loot();           // what's lying about to be picked up
     draw_leaves();         // the doors, where they hang now
     rlEnableBackfaceCulling();
+    EndMode3D();
+    lay_people();          // over all that, so their soft edges mix with what is really behind them
+    BeginMode3D(cam_);
+    crop_frustum();
     rlDisableDepthMask();
     BeginBlendMode(BLEND_ADDITIVE);   // the flash glows over whatever is behind it
     fx_.draw_flash(char_mat_);

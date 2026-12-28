@@ -6,6 +6,8 @@ namespace dw::shaders {
 extern const char* CHAR_VS;
 extern const char* CHAR_FS;
 extern const char* PLATE_FS;
+extern const char* FRONT_FS;   // the people's side canvas (game_people.cpp): what stands in front of them,
+extern const char* PEOPLE_FS;  // and the canvas averaged down over the picture
 extern const char* FIRE_FS;    // the live layer (dw/fxlive.hpp): flames,
 extern const char* SMOKE_FS;   // smoke,
 extern const char* GLOW_FS;    // and a lamp's halo

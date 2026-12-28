@@ -23,6 +23,7 @@
 #include "dw/detail.hpp"
 #include "dw/doors.hpp"
 #include "dw/framing.hpp"
+#include "dw/people.hpp"
 #include "dw/fxlive.hpp"
 #include "dw/house.hpp"
 #include "dw/rain.hpp"
@@ -89,6 +90,7 @@ public:
     void shutdown();
     void update(float dt);          // input, AI, animation
     void render();                  // scene -> offscreen target
+    void pace(float dt);            // how long the last frame took: a slow machine draws the people with fewer samples
     void present() const;           // post-process to the window + HUD
     int capture_count() const { return 97; }
     std::string stage(int i);       // pose a capture setup; returns its name
@@ -344,6 +346,19 @@ private:
     Shader mirror_sh_{};                            // the characters reflected in standing water (game_mirror.cpp)
     RenderTexture2D mirror_{};
     int l_mMirror_ = -1, l_mScreen_ = -1, l_mInv_ = -1, l_mTan_ = -1, l_mMax_ = -1, l_mTime_ = -1, l_mFeet_ = -1;
+    // The people, on a side canvas and averaged down (game_people.cpp, dw/people.hpp).
+    RenderTexture2D canvas_{};
+    Shader front_sh_{}, people_sh_{};
+    int l_fNear_ = -1, l_fFar_ = -1, l_fMax_ = -1, l_fFold_ = -1, l_fFrom_ = -1, l_fPixel_ = -1;
+    int l_pDeep_ = -1, l_pFold_ = -1, l_pFrom_ = -1, l_pAt_ = -1, l_pRange_ = -1, l_pRoom_ = -1;
+    people::Governor aa_;
+    people::Plan crowd_;
+    std::vector<const Character*> bodies_;          // (reused: no allocation per frame)
+    void init_people();
+    void unload_people();
+    void cast_people();
+    void draw_canvas(const PlateStore::Pair& plate);
+    void lay_people();
     void init_mirror();
     void unload_mirror();
     void render_mirror();
