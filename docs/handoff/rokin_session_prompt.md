@@ -48,6 +48,8 @@ built until the user approves it.** What it settled, for the views after it:
 - **The light:** one hard lamp under that water (`lights[0]`). The roof's posts and one woman with her arms up are thrown up the row across
   the street. Against it: the end house on fire (`"burning": "flames"`). The first drafts had a second lamp for the road; it washed the row flat, and drawing
   each lamp alone (`lookdev.sh ... --only 0`) showed it at once. Do that first when a street looks grey.
+- **Where the Anker is still ahead, by the numbers:** 43% middling grey against its 31% (it reads darker than it measures), a little less detail near the lens.
+- **How it was drawn:** `lookdev.sh rokin_noord g 1920x1080 32` (10.5 min). It's a look-development picture: not packed for the game, and he hasn't stood in it yet.
 - **The other nine views of `rokin_noord` stand in the new light but haven't been looked at.** They need the same treatment, one at a time.
 
 ## The rules now
