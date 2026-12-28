@@ -59,7 +59,8 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **`kit.lathe` puts a lid on both ends**: a ring needs `caps=False` (or `premiere.hoop`), or it's a disc.
 - **An indoor lamp needs `unseen=True`**, or its panel is mirrored in the water as a white square.
 - **A shot can have the next room's things carried off the set** (`"clear": [[x, z, radius]]`, `render_rooms.clear_the_lens`).
-- **In-game stills**: `--still` wants house metres (a room's origin minus (3.0, 0.3)), not the room's own.
+- **In-game stills**: `--still` wants the storey's metres: the room's own plus its `origin`, nothing else. (An older note here took (3.0, 0.3) off; it stood him 3 m west,
+  inside a café.) A picture he mustn't pull in on says `"least": 0.1` (how small he may be in it): the follow camera had cropped the hole out of its own view.
 - **Check his light in every view with a still** before a street goes in: he was a black shape in three of Thorbeckeplein's seven.
 - `tools/citygen/tests/walked.py` walks any hand-laid street on paper: ways through, reach, camera cover, his place in the frame.
 - **Compare like with like.** The user compared a bare plate with an approved in-game frame and rightly found it worse.

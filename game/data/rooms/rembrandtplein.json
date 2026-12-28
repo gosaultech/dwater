@@ -4028,6 +4028,29 @@
    ],
    "people_power": 380.0,
    "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    5.4,
+    4.4,
+    15.8
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    1.6,
+    1.0,
+    12.0
+   ],
+   "people_power": 300.0,
+   "by": "house"
   }
  ],
  "shots": [
@@ -4132,7 +4155,8 @@
    },
    "priority": 1,
    "zoom": 1.0,
-   "film_fills": false
+   "film_fills": false,
+   "least": 0.1
   },
   {
    "id": "c",

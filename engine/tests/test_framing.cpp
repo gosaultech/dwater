@@ -98,6 +98,18 @@ TEST(Framing, ItNeverLetsHimGrowPastTheFrameNorShrinkPastTheLimit) {
     EXPECT_NEAR(0.15f / mid.h, MIN, 1e-4f);
 }
 
+TEST(Framing, AShotMayAskToKeepItsWholePictureThoughHeIsSmallInIt) {
+    float mark = 0.5f;
+    EXPECT_FLOAT_EQ(aim(him(0.4f, 0.4f, 0.12f), {}, 1.0f, mark, 0.11f).h, 1.0f);      // (over the hole in Rembrandtplein)
+    mark = 0.5f;
+    EXPECT_NEAR(0.08f / aim(him(0.4f, 0.4f, 0.08f), {}, 1.0f, mark, 0.11f).h, 0.11f, 1e-4f);   // and still no smaller than it says
+    Operator op;
+    op.cut(him(0.4f, 0.4f, 0.12f), {}, 1.0f, false, 0.11f);
+    EXPECT_FLOAT_EQ(op.update(him(0.42f, 0.4f, 0.12f), {}, 1.0f, 1.0f / 60).h, 1.0f);
+    op.cut(him(0.4f, 0.4f, 0.12f), {}, 1.0f, false);       // the next shot goes by the rule again
+    EXPECT_NEAR(0.12f / op.shown().h, MIN, 1e-4f);
+}
+
 TEST(Framing, TheWindowNeverLeavesTheBackground) {
     unsigned seed = 12345u;
     auto rnd = [&seed] { seed = seed * 1664525u + 1013904223u; return float(seed >> 8) / float(1u << 24); };

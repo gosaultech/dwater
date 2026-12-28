@@ -159,6 +159,7 @@ private:
     void update_view(float dt);                     // the window over the background follows him (dw/framing.hpp)
     framing::Lens lens() const;                     // the shot's camera, as the window sees it
     float shot_zoom(const std::string& id);         // the zoom a shot starts from (his typical size in it)
+    float shot_least(const std::string& id) const;  // how small he may be in it
     void upload_lights();
     void upload_studio_lights();
     void set_lights(const Vector4* pos, const Vector4* col, const Vector4* dir, int n);   // uploads and remembers them

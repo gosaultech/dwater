@@ -17,6 +17,12 @@ constexpr float SAMPLE = 0.5f;      // m: the floor grid a shot's typical size i
 
 framing::Lens Game::lens() const { return framing::Lens::from(cam_.position, cam_.target, cam_.fovy, float(W) / float(H)); }
 
+float Game::shot_least(const std::string& id) const {
+    for (const Shot& s : spec_.shots)
+        if (s.id == id && s.least > 0) return s.least;
+    return framing::MIN;
+}
+
 float Game::shot_zoom(const std::string& id) {
     if (shot_zoom_.size() != rooms_.size()) shot_zoom_.assign(rooms_.size(), {});
     auto& zs = shot_zoom_[size_t(room_)];
@@ -131,7 +137,7 @@ void Game::update_view(float dt) {
         push *= 1.0f + 0.7f * k * k * (3 - 2 * k);
     }
     if (view_cut_) {
-        view_.cut(s, also, shot_zoom(shot_), view_establish_);
+        view_.cut(s, also, shot_zoom(shot_), view_establish_, shot_least(shot_));
         view_cut_ = view_establish_ = false;
         win_ = view_.update(s, also, push, 0);
         return;

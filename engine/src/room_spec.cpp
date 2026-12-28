@@ -64,7 +64,7 @@ RoomSpec RoomSpec::load(const std::string& path) {
     r.bounds = rect(d["bounds"]["min"], d["bounds"]["max"]);
     r.height = d["height"];
     for (const auto& s : d["shots"])
-        r.shots.push_back({s["id"], v3(s["pos"]), v3(s["look_at"]), s["fov"], rect(s["zone"]["min"], s["zone"]["max"]), s.value("priority", 0), s.value("zoom", 0.0f)});
+        r.shots.push_back({s["id"], v3(s["pos"]), v3(s["look_at"]), s["fov"], rect(s["zone"]["min"], s["zone"]["max"]), s.value("priority", 0), s.value("zoom", 0.0f), s.value("least", 0.0f)});
     if (d.contains("origin")) {
         r.origin_x = d["origin"][0].get<float>();
         r.origin_z = d["origin"][1].get<float>();

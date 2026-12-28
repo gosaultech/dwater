@@ -52,7 +52,8 @@ dark, and a press goes back to the title screen. (Like a play's last scene: the 
 - **The following view** (`dw/framing.hpp`, `src/game_view.cpp`). Within each shot, the screen
   shows a window of the background that follows him, the way the GameCube Resident Evil panned
   across its paintings. He stands about 38% of the picture's height (a fifth or less before),
-  never less than 22% while it can still zoom, and never more than 78%: it widens as he walks up
+  never less than 22% while it can still zoom (a shot can say `"least": 0.11` to keep its whole picture
+  though he's small in it: the hole in Rembrandtplein), and never more than 78%: it widens as he walks up
   to the lens. There's room ahead of the way he faces, and a still middle so a step or a turn
   doesn't swing the picture. The camera itself never moves, so the controls never change within a
   shot. The first time he walks into a big space (450 m2 and up: the squares, the church, the

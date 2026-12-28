@@ -181,7 +181,7 @@ def rembrandtplein(s):
         light("area", [28.0, 18.0, 30.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[28.0, 0.0, 26.0], size=16.0),                        # the flare, over the roofs
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (48.6, 29.6, 40.0, 23.0, 1300.0), (21.4, 40.6, 28.0, 32.0, 560.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0)):
+    for x, z, tx, tz, power in ((33.0, 53.0, 32.0, 44.0, 420.0), (48.6, 29.6, 40.0, 23.0, 1300.0), (21.4, 40.6, 28.0, 32.0, 560.0), (20.6, 29.0, 29.0, 21.0, 420.0), (40.4, 16.0, 30.0, 11.0, 380.0), (9.0, 13.6, 17.0, 8.0, 380.0), (8.4, 23.0, 3.0, 15.0, 380.0), (5.4, 15.8, 1.6, 12.0, 300.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
@@ -195,7 +195,7 @@ def rembrandtplein(s):
     s["shots"] = [
         dict(zoned("a", [32.0, 2.1, 57.0], [31.2, 2.9, 26.0], 42, [20.0, 29.4], [44.0, D]), clear=[[29.4, 52.2, 2.4], [28.5, 56.2, 1.7], [29.5, 54.9, 1.6], [36.2, 51.4, 1.8]]),            # in: the queue's lanes, Rembrandt black against the tram
         zoned("i", [19.4, 2.3, 42.4], [35.0, 3.0, 24.0], 46, [20.0, 28.4], [34.8, 38.4], 2),          # across the lanes: his back, the painter's, and all the tubes there are
-        zoned("b", [53.4, 4.4, 31.6], [44.4, -0.7, 21.2], 53, [36.0, 15.4], [44.0, 30.6]),         # from over the hole: the car, its lights going round, and him at the edge
+        dict(zoned("b", [53.4, 4.4, 31.6], [44.4, -0.7, 21.2], 53, [36.0, 15.4], [44.0, 30.6]), least=0.1),         # from over the hole: the car, its lights going round, and him at the edge
         zoned("c", [18.6, 1.5, 28.4], [31.4, 2.9, 21.0], 48, [22.0, 14.6], [37.2, 29.8]),          # Rembrandt, close, the tram lit behind him
         zoned("d", [46.4, 2.1, 17.2], [28.4, 1.5, 8.7], 45, [22.4, 8.0], [44.0, 16.0]),          # along its side: the hands on the windows
         zoned("e", [3.6, 1.5, 15.2], [18.0, 1.7, 6.0], 46, [8.6, 0.0], [24.0, 16.2]),             # its nose, its headlamps, him against them

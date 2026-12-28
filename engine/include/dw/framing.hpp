@@ -76,13 +76,13 @@ float base_zoom(float median_height);
 // MIN and FIT of him and wide enough for the extra box; room ahead of him; his feet low in the
 // picture and the top of his head clear; all inside the background. `mark` is the dead zone's
 // centre (in and out: it only moves when he leaves the still middle).
-Window aim(const Subject& s, const Extra& also, float zoom, float& mark);
+Window aim(const Subject& s, const Extra& also, float zoom, float& mark, float least = MIN);
 
 class Operator {
 public:
     // A cut to a new shot: straight onto him (or, the first time in a big space, the whole picture,
     // held, then closing in).
-    void cut(const Subject& s, const Extra& also, float zoom, bool establish);
+    void cut(const Subject& s, const Extra& also, float zoom, bool establish, float least = MIN);   // least: how small he may be in this shot
     // A frame: follow him. push (>= 1) pushes in on him at once, about where he stands (a hit, a death).
     Window update(const Subject& s, const Extra& also, float push, float dt);
     const Window& shown() const { return shown_; }
@@ -90,7 +90,7 @@ public:
 
 private:
     Window w_, shown_;
-    float vx_ = 0, vy_ = 0, vh_ = 0, zoom_ = 1, mark_ = 0.5f, hold_ = 0, settle_t_ = 0;
+    float vx_ = 0, vy_ = 0, vh_ = 0, zoom_ = 1, least_ = MIN, mark_ = 0.5f, hold_ = 0, settle_t_ = 0;
     float hid_t_ = 0, vis_t_ = 0;   // how long he's been hidden, or in sight
     bool settle_ = false, lost_ = false;   // lost: hidden long enough to open wide
 };

@@ -16,7 +16,8 @@ namespace dw {
 
 struct V3 { float x = 0, y = 0, z = 0; };
 struct Shot { std::string id; V3 pos, look_at; float fov = 55; Rect2 zone{}; int priority = 0;
-              float zoom = 0; };   // the following view closes in no further than this (1: the whole picture, as composed; 0: by rule)
+              float zoom = 0;      // the following view closes in no further than this (1: the whole picture, as composed; 0: by rule)
+              float least = 0; };   // how small he may stand in it (a share of its height; 0: by rule): for a picture he mustn't pull in on
 struct Spawn { V3 pos; float yaw = 0; };
 struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false;
     float shadow = 1;

@@ -69,9 +69,9 @@ float base_zoom(float median_height) {
     return std::clamp(TARGET / median_height, 1.0f, ZMAX);
 }
 
-Window aim(const Subject& s, const Extra& also, float zoom, float& mark) {
+Window aim(const Subject& s, const Extra& also, float zoom, float& mark, float least) {
     const float a = std::max(s.feet.y - s.head.y, 1e-3f);   // his height, a share of the background's
-    float z = std::min(std::max(zoom, MIN / a), ZMAX);
+    float z = std::min(std::max(zoom, least / a), ZMAX);
     z = std::min(z, FIT / a);
     // Whatever else it should hold, with him (and a margin): the window no tighter than that.
     const float half = 0.18f * a;   // (his shoulders, either side of him)
@@ -107,8 +107,9 @@ Window aim(const Subject& s, const Extra& also, float zoom, float& mark) {
     return w;
 }
 
-void Operator::cut(const Subject& s, const Extra& also, float zoom, bool establish) {
+void Operator::cut(const Subject& s, const Extra& also, float zoom, bool establish, float least) {
     zoom_ = zoom;
+    least_ = least;
     vx_ = vy_ = vh_ = 0;
     hold_ = 0;
     settle_ = false;
@@ -116,7 +117,7 @@ void Operator::cut(const Subject& s, const Extra& also, float zoom, bool establi
     mark_ = s.seen ? (s.feet.x + s.head.x) * 0.5f : 0.5f;
     lost_ = s.hidden;   // (at a cut, at once: no picture of a tent with him behind it)
     hid_t_ = vis_t_ = 0;
-    w_ = s.seen ? aim(s, also, zoom, mark_) : Window{};
+    w_ = s.seen ? aim(s, also, zoom, mark_, least_) : Window{};
     if (establish) {   // the whole picture first, held, then closing in on him
         w_ = Window{};
         hold_ = HOLD;
@@ -135,7 +136,7 @@ Window Operator::update(const Subject& s, const Extra& also, float push, float d
     if (lost_ && vis_t_ >= LOST_T) lost_ = false;
     Subject held = s;
     held.hidden = lost_;
-    const Window t = aim(held, also, zoom_, mark_);
+    const Window t = aim(held, also, zoom_, mark_, least_);
     if (hold_ > 0) {
         hold_ -= dt;
     } else {
