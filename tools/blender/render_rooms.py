@@ -635,7 +635,9 @@ def build_house(specs, room_id):
     if not specs[room_id].get("outdoor"):   # (from indoors only its own district's streets show)
         return
     for rid in house.neighbour_streets(specs, room_id):
-        _place(dict(specs[rid], _far=True), "far_" + rid, outside=False, rendering=room_id)
+        if rid in skip:
+            continue
+        _place(dict(house.beyond(specs[rid], specs[room_id]), _far=True), "far_" + rid, outside=False, rendering=room_id)
 
 
 def pictures_of(objects):
@@ -669,8 +671,8 @@ def pictures_of(objects):
 
 
 def spare_the_rest(room_id, px=1024):
-    """From indoors the street and the rooms next door are seen through a window or a doorway: their pictures at
-    half size look the same, and are most of what a render has to hold. Pictures this room uses too stay whole."""
+    """What's beyond this room is seen through a window, a doorway or down the street: its pictures at half size look
+    the same, and are most of what a render has to hold. Pictures this room uses too stay whole."""
     t0 = time.time()
     near = pictures_of(list(bpy.data.collections["room_" + room_id].all_objects))
     far, cut = pictures_of(list(bpy.context.scene.objects)) - near, 0
@@ -744,8 +746,7 @@ def main():
         if a.gpu and enable_gpu():
             s.cycles.device = "GPU"
         build_house(specs, room_id)
-        if not spec.get("outdoor"):
-            spare_the_rest(room_id)
+        spare_the_rest(room_id)
         dmat, wworld = depth_material(spec.get("render", {}).get("reach", roomspec.DEPTH_MAX_M)), white_world()
         haze = air(spec)
         out_dir = Path(a.out) / room_id
