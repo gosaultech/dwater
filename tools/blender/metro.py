@@ -108,10 +108,10 @@ def finds(root, L, half, ln, r):
     iron, brass, clay, delft, bone, glass = (Heap() for _ in range(6))
     s = 0.25
     while s < ln - 0.2:
-        x, tall = -half + 0.08, r.uniform(0.09, 0.2)
+        x, tall, big = -half + 0.1, r.uniform(0.15, 0.27), 1.75
         while x < half - 0.06:
             what, a = r.random(), r.uniform(0, 6.28)
-            M = Matrix.Translation(L(x, 0.012, s)) @ Matrix.Rotation(a, 4, "Y")
+            M = Matrix.Translation(L(x, 0.014, s)) @ Matrix.Rotation(a, 4, "Y") @ Matrix.Scale(big, 4)
             flat = M @ Matrix.Rotation(math.radians(90), 4, "X")
             wide = 0.07
             if what < 0.2:                                   # a key
@@ -140,14 +140,14 @@ def finds(root, L, half, ln, r):
                 c = r.uniform(0.8, 1.6)
                 bone.lathe([(0.0, -0.07 * c), (0.013 * c, -0.065 * c), (0.007 * c, -0.045 * c), (0.006 * c, 0.045 * c), (0.012 * c, 0.065 * c), (0.0, 0.07 * c)], flat, 8)
                 wide = 0.11
-            x += wide + r.uniform(0.01, 0.03)
+            x += (wide + r.uniform(0.01, 0.03)) * big
         s += tall
     mat = builders.material
-    iron.build(root, "ijzer", mat({"color": [0.075, 0.045, 0.028], "rough": 0.7, "metal": 0.4, "noise": 0.8, "bevel": 0.0}))
+    iron.build(root, "ijzer", mat({"color": [0.13, 0.075, 0.045], "rough": 0.7, "metal": 0.4, "noise": 0.8, "bevel": 0.0}))
     brass.build(root, "koper", mat({"color": [0.48, 0.32, 0.11], "rough": 0.35, "metal": 1.0, "noise": 0.7, "bevel": 0.0}))
-    clay.build(root, "aardewerk", mat({"color": [0.32, 0.12, 0.05], "rough": 0.5, "noise": 0.5, "bevel": 0.0}))
+    clay.build(root, "aardewerk", mat({"color": [0.42, 0.17, 0.075], "rough": 0.4, "noise": 0.5, "bevel": 0.0}))
     delft.build(root, "scherf", mat({"manor": "delft"}))
-    bone.build(root, "pijpaarde", mat({"color": [0.55, 0.5, 0.4], "rough": 0.5, "noise": 0.5, "bevel": 0.0}))
+    bone.build(root, "pijpaarde", mat({"color": [0.78, 0.73, 0.62], "rough": 0.5, "noise": 0.5, "bevel": 0.0}))
     glass.build(root, "flesje", mat({"color": [0.05, 0.12, 0.06], "rough": 0.1, "noise": 0.3, "bevel": 0.0}))
 
 
@@ -278,14 +278,14 @@ def above(root, p, X, Z, h, m, r):
 def schim(root, c, r):
     """Somebody at the foot of the escalator, six metres under, face up. No more than a shape: the water does the rest."""
     mb = bpy.data.metaballs.new("schim")
-    mb.resolution = mb.render_resolution = 0.035
-    mb.threshold = 0.4
+    mb.resolution = mb.render_resolution = 0.028
+    mb.threshold = 0.32
     S = [((0, 1.62, 0.02), 0.13), ((0, 1.5, 0.0), 0.09), ((0, 1.33, 0), 0.2), ((-0.15, 1.36, 0), 0.12), ((0.15, 1.36, 0), 0.12), ((0, 1.12, 0), 0.2), ((0, 0.95, 0), 0.2), ((-0.09, 0.8, 0), 0.14), ((0.1, 0.8, 0), 0.14)]
     S += [((-0.1, 0.66 - 0.115 * i, 0.02 * i), 0.105 - 0.006 * i) for i in range(6)] + [((0.12, 0.66 - 0.115 * i, -0.012 * i), 0.105 - 0.006 * i) for i in range(6)]
     S += [((-0.24 - 0.012 * i, 1.28 - 0.1 * i, 0.02 * i), 0.07) for i in range(6)] + [((0.24 + 0.035 * i, 1.28 - 0.092 * i, 0.03 * i), 0.07) for i in range(6)]
     for (x, y, z), q in S:
         e = mb.elements.new()
-        e.co, e.radius = builders.g2b((x, y, z)), q * 1.7
+        e.co, e.radius = builders.g2b((x * 0.86, y * 1.04, z)), q * 1.27
     mb.materials.append(builders.material({"color": [0.03, 0.035, 0.035], "rough": 0.7, "noise": 0.6, "bevel": 0.0}))
     ob = bpy.data.objects.new("schim", mb)
     bpy.context.scene.collection.objects.link(ob)
@@ -377,7 +377,7 @@ def jerseyblok(root, p, w, h, d):
         manor.tube([(x - 0.12, h - 0.01, 0), (x - 0.1, h + 0.07, 0), (x + 0.1, h + 0.07, 0), (x + 0.12, h - 0.01, 0)], 0.011, steel, 8, "hijsoog").parent = root
     if p.get("text"):
         ink = builders.material({"color": p.get("ink", [0.32, 0.012, 0.01]), "rough": 0.5, "bevel": 0.0})
-        t = street.text(root, p["text"], (0.0, h * 0.62, d * 0.21), 0.3, ink, "DejaVuSans-Bold.ttf", 0.0005)
+        t = street.text(root, p["text"], (0.0, h * 0.62, d * 0.235), 0.3, ink, "DejaVuSans-Bold.ttf", 0.0005)
         t.rotation_euler[0] = math.radians(90 - 8)
 
 
@@ -418,8 +418,8 @@ def hulppost(root, p, w, h, d):
             manor.tube([(s * 0.62, y - 0.04, z), (s * 0.8, 0.02, z), (s * 0.8, 0.0, z)], 0.013, steel, 8, "poot").parent = root
         manor.tube([(s * 0.8, 0.02, -0.3), (s * 0.8, 0.02, 0.3)], 0.013, steel, 8, "poot").parent = root
     kit.soft(root, "tas", (-0.56, y + 0.13, -0.12), (0.46, 0.26, 0.3), green, 0.05, 4)          # the medic's bag, open; its cross
-    for a, b in ((0.16, 0.05), (0.05, 0.16)):
-        kit.soft(root, "kruis", (-0.56, y + 0.14, 0.032), (a, b, 0.008), white, 0.002, 1)
+    for a, b, z in ((0.16, 0.05, 0.032), (0.05, 0.16, 0.0325)):
+        kit.soft(root, "kruis", (-0.56, y + 0.14, z), (a, b, 0.008), white, 0.002, 1)
     for i in range(5):                                       # rolls of bandage, some let go across the table
         x, z, q = r.uniform(-0.15, 0.4), r.uniform(-0.25, 0.25), r.uniform(0.025, 0.04)
         kit.lathe(root, "rol", [(0.0, 0.0), (q, 0.0), (q, 0.07), (0.0, 0.07)], white, (x, y, z), 18)
@@ -435,7 +435,7 @@ def hulppost(root, p, w, h, d):
         manor.tube([(bx - 1.12, 0.2, bz + z), (bx + 1.12, 0.2, bz + z)], 0.018, steel, 10, "boom").parent = root
         for x in (-0.7, 0.7):
             manor.tube([(bx + x, 0.2, bz + z), (bx + x, 0.0, bz + z)], 0.014, steel, 8, "poot").parent = root
-    cloth = mat({"ph": "rough_linen", "mono": 1.0, "tint": [0.2, 0.18, 0.15], "rough": 0.95, "grime": 0.5, "silt": 0.5, "bevel": 0.0})
+    cloth = mat({"ph": "rough_linen", "mono": 1.0, "tint": [0.075, 0.066, 0.056], "rough": 0.95, "grime": 0.5, "silt": 0.7, "bevel": 0.0})
     kit.soft(root, "doek", (bx, 0.2, bz), (1.9, 0.02, 0.54), green, 0.004, 2)
     nx, nz, V = 90, 44, []
     body = lambda x: 0.12 * math.exp(-((x + 0.8) / 0.13) ** 2) + 0.17 * math.exp(-((x + 0.32) / 0.34) ** 4) + 0.1 * math.exp(-((x - 0.32) / 0.42) ** 4) + 0.13 * math.exp(-((x - 0.86) / 0.07) ** 2)
@@ -445,7 +445,7 @@ def hulppost(root, p, w, h, d):
             half = 0.13 if x < -0.62 else 0.25 if x < 0.1 else 0.19
             up = body(x) * max(0.0, 1 - (abs(z) / half) ** 2.6) if abs(z) < half else 0.0
             over = max(0.0, abs(z) - 0.29)
-            fold = 0.012 * noise.noise((x * 5, z * 9, 1.0)) + 0.008 * math.sin(26 * x + 8 * z + 3 * noise.noise((x * 2, z * 2, 4.0))) * min(1.0, abs(z) / 0.2)
+            fold = 0.012 * noise.noise((x * 5, z * 9, 1.0)) + 0.009 * abs(noise.noise((x * 11 + z * 6, z * 13 - x * 5, 7.0))) + 0.008 * math.sin(26 * x + 8 * z + 3 * noise.noise((x * 2, z * 2, 4.0))) * min(1.0, abs(z) / 0.2)
             V.append((bx + x, 0.222 + up + fold - over * 0.78, bz + math.copysign(min(abs(z), 0.29 + 0.12 * over + 0.02 * abs(math.sin(9 * x))), z)))
     c = nx + 1
     kit.mesh("deken", V, [(j * c + i, (j + 1) * c + i, (j + 1) * c + i + 1, j * c + i + 1) for j in range(nz) for i in range(nx)], cloth, root, smooth=True)

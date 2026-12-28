@@ -190,12 +190,12 @@ def koningin(ob):
     face = face[(face[:, 2] > 0.872 * T) & (face[:, 2] < 0.905 * T) & (np.abs(face[:, 0] - cx) < 0.034 * T)]
     lo, hi = np.quantile(face, 0.02, 0), np.quantile(face, 0.98, 0)
     hx, hy, rx, ry = (lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (hi[0] - lo[0]) / 2, (hi[1] - lo[1]) / 2
-    B = [((hx, hy + 0.003 * T, 0.9075 * T), (rx * 1.95, ry * 1.8, 0.0052 * T)), ((hx, hy + 0.004 * T, 0.921 * T), (rx * 1.3, ry * 1.24, 0.0245 * T)), ((hx, hy + 0.004 * T, 0.91 * T), (rx * 1.34, ry * 1.28, 0.009 * T)),    # brim, crown, band
+    B = [((hx, hy + 0.003 * T, 0.9075 * T), (rx * 1.72, ry * 1.62, 0.0052 * T)), ((hx, hy + 0.004 * T, 0.919 * T), (rx * 1.2, ry * 1.18, 0.02 * T)), ((hx, hy + 0.004 * T, 0.91 * T), (rx * 1.24, ry * 1.21, 0.009 * T)),    # brim, crown, band
          ((hx, hy + ry * 0.95, 0.882 * T), (rx * 0.95, ry * 0.5, 0.017 * T))]                                                       # her hair, rolled
     for i in range(22):                                     # the scarf: two turns, uneven, and an end down her front
         t = 2 * math.pi * i / 22
-        B += [((cx + rx * 1.32 * math.cos(t), cy + ry * 1.12 * math.sin(t) - 0.004 * T, (0.853 + 0.004 * math.sin(3 * t)) * T), (0.0125 * T, 0.0125 * T, 0.0115 * T)),
-              ((cx + rx * 1.14 * math.cos(t), cy + ry * 0.98 * math.sin(t) - 0.005 * T, (0.866 + 0.003 * math.cos(2 * t)) * T), (0.0105 * T, 0.0105 * T, 0.0095 * T))]
+        B += [((cx + rx * 1.32 * math.cos(t), cy + ry * 1.12 * math.sin(t) - 0.004 * T, (0.845 + 0.004 * math.sin(3 * t)) * T), (0.0115 * T, 0.0115 * T, 0.0095 * T)),
+              ((cx + rx * 1.14 * math.cos(t), cy + ry * 0.98 * math.sin(t) - 0.005 * T, (0.8555 + 0.003 * math.cos(2 * t)) * T), (0.0095 * T, 0.0095 * T, 0.008 * T))]
     obs = []
     for q, r in B:
         bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, location=q)
@@ -217,7 +217,7 @@ def koningin(ob):
     W = coords(her.data)
     a = np.arctan2(W[:, 1] - hy, W[:, 0] - hx)              # a soft hat is never quite round, and it's been sat on
     brim = np.exp(-((W[:, 2] - 0.9075 * T) / (0.006 * T)) ** 2)
-    W[:, 2] += T * (0.0042 * brim * np.sin(2 * a + 0.7) + 0.0016 * brim * np.sin(5 * a)) - 0.0065 * T * np.exp(-((W[:, 0] - hx) / (rx * 0.42)) ** 2) * (W[:, 2] > 0.93 * T)
+    W[:, 2] += T * (0.0058 * brim * np.sin(2 * a + 0.7) + 0.0016 * brim * np.sin(5 * a)) - 0.0065 * T * np.exp(-((W[:, 0] - hx) / (rx * 0.42)) ** 2) * (W[:, 2] > 0.93 * T)
     her.data.vertices.foreach_set("co", W.astype(np.float32).ravel())
     lay = her.data.uv_layers.new(name=me.uv_layers.active.name)
     for d in lay.data:
