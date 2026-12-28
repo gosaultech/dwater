@@ -276,16 +276,17 @@ def above(root, p, X, Z, h, m, r):
 
 
 def schim(root, c, r):
-    """Somebody at the foot of the escalator, six metres under, face up. No more than a shape: the water does the rest."""
+    """Somebody at the foot of the escalator, six metres under, face up. No more than a shape: the water does the rest.
+    (Drawn a third too tall: seen from above, water presses things flat.)"""
     mb = bpy.data.metaballs.new("schim")
     mb.resolution = mb.render_resolution = 0.028
     mb.threshold = 0.32
-    S = [((0, 1.62, 0.02), 0.13), ((0, 1.5, 0.0), 0.09), ((0, 1.33, 0), 0.2), ((-0.15, 1.36, 0), 0.12), ((0.15, 1.36, 0), 0.12), ((0, 1.12, 0), 0.2), ((0, 0.95, 0), 0.2), ((-0.09, 0.8, 0), 0.14), ((0.1, 0.8, 0), 0.14)]
+    S = [((0, 1.64, 0.02), 0.125), ((0, 1.5, 0.0), 0.06), ((0, 1.33, 0), 0.2), ((-0.15, 1.36, 0), 0.12), ((0.15, 1.36, 0), 0.12), ((0, 1.12, 0), 0.2), ((0, 0.95, 0), 0.2), ((-0.09, 0.8, 0), 0.14), ((0.1, 0.8, 0), 0.14)]
     S += [((-0.1, 0.66 - 0.115 * i, 0.02 * i), 0.105 - 0.006 * i) for i in range(6)] + [((0.12, 0.66 - 0.115 * i, -0.012 * i), 0.105 - 0.006 * i) for i in range(6)]
-    S += [((-0.24 - 0.012 * i, 1.28 - 0.1 * i, 0.02 * i), 0.07) for i in range(6)] + [((0.24 + 0.035 * i, 1.28 - 0.092 * i, 0.03 * i), 0.07) for i in range(6)]
+    S += [((-0.24 - 0.012 * i, 1.28 - 0.1 * i, 0.02 * i), 0.07) for i in range(6)] + [((0.25 + 0.014 * i, 1.28 - 0.1 * i, 0.02 * i), 0.07) for i in range(6)]
     for (x, y, z), q in S:
         e = mb.elements.new()
-        e.co, e.radius = builders.g2b((x * 0.86, y * 1.04, z)), q * 1.27
+        e.co, e.radius = builders.g2b((x * 0.8, y * 1.36, z)), q * 1.24
     mb.materials.append(builders.material({"color": [0.03, 0.035, 0.035], "rough": 0.7, "noise": 0.6, "bevel": 0.0}))
     ob = bpy.data.objects.new("schim", mb)
     bpy.context.scene.collection.objects.link(ob)
