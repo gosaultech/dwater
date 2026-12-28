@@ -45,6 +45,15 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   the flower sellers covered them; fourteen of thirty sheets lie flat. `bloemen.py` makes stalls, tulips, petals, candles, wreaths; the sheets really fell
   (`laken_sim.py`, 6 min each, into `pipeline_out/assets/dutch/doek_*.npz`: run it once in a fresh container). Stall four is `"outdoor"` with `"rain": false`: its glasshouse is the street's.
 - **Paint before you build** in a fresh container: `tools/art/{adem,laken,zilvermaan,apotheek,munt}.py`, then `laken_sim.py`; and `tools/assets/sketchfab.py fetch`.
+- **People are drawn on a side canvas** (`engine/src/people.cpp`, `game_people.cpp`): up to 16 samples a pixel, averaged down over the painting. What went wrong
+  on the way, so it isn't repeated: `EndMode3D()` turns depth testing off (switch it back on for every tile, and before any 2D draw that needs it); cloth flickered
+  through cloth until each tile's depth range closed in on its bodies. `--peopletest report.txt` stages 97 scenes both ways in plain white and compares them
+  (`DW_DUMP=<scene>` saves the two pictures); white because a dark body wrongly drawn in front of a dark tree went unnoticed. `DW_AA=1..4` sets the sampling.
+- **A square says how far its painted depth goes**: `"render": {"reach": 64.0}` (32 if it says nothing). Past the reach nothing is drawn, so a far Drowned pops in.
+  A room rendered at another reach needs its depth again: `render_rooms.py --depth-only`. The room file, the generator and the plates must agree.
+- **Before showing a set piece, shoot it from the game's own camera** (`hero_studio.py`, `kuil_rand`): the hole's roof looked fixed in the studio's angle and like cloth in the game's.
+- **Beside a street final run one small thing, never two**: a studio photo and an engine test together killed a view 20 minutes in.
+- **A door at his elbow answers** (`Game::spot_in_reach`, 0.75 m) when nothing in front of him does; the old `board_train_1` failure is gone.
 - **Rooms laid out by hand are listed in `tools/citygen/by_hand.py`** once their pictures are in the game: `build_city.py`'s automatic passes and
   their tests then leave them alone.
 - **`kit.lathe` puts a lid on both ends**: a ring needs `caps=False` (or `premiere.hoop`), or it's a disc.
