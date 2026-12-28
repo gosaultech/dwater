@@ -1951,8 +1951,11 @@ void Game::render() {
     crop_frustum();
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
     rlDisableBackfaceCulling();
-    if (!crowd_.fits)
+    if (!crowd_.fits) {
+        if (white_) people_white(true);
         for (const Character* c : bodies_) c->draw(char_mat_);
+        if (white_) people_white(false);
+    }
     fx_.eye = cam_.position;
     fx_.draw(char_mat_);   // blood, brass, what came off
     draw_loot();           // what's lying about to be picked up

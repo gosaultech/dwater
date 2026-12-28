@@ -355,7 +355,8 @@ private:
     people::Governor aa_;
     people::Plan crowd_;
     std::vector<const Character*> bodies_;          // (reused: no allocation per frame)
-    bool straight_ = false;                         // (a test: draw them straight into the picture)
+    bool straight_ = false, white_ = false;         // (a test: draw them straight into the picture; as plain white shapes)
+    void people_white(bool on);
     void init_people();
     void unload_people();
     void cast_people();
