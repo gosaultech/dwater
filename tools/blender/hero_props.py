@@ -28,6 +28,7 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
 MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
+          "politie_v70": [(2.3, 0.0, 0.62, 0.17), (-2.3, 0.0, 0.8, 0.3)],
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
 INDOORS = {"writing_desk", "typewriter", "bankers_lamp"}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
@@ -92,18 +93,18 @@ def finish(m, name):
     src = lambda s: (b.inputs[s].links[0].from_socket if b.inputs[s].is_linked else None)
     col = src("Base Color") or tuple(b.inputs["Base Color"].default_value[:3])
     normal = src("Normal")
-    scan = name.startswith("wreck") or name == "truck_cargo"
+    scan = name.startswith("wreck") or name in ("truck_cargo", "politie_v70") or name.startswith("puin")
     wear = {"grime": 0.5, "streaks": 0.3, "silt": 0.45, "rust": 0.0, "bevel": 0.0, "crust": 0.35}
     if scan:   # (a scan has its daylight baked in: take the lit side down, keep the dirt)
         g = n.node("ShaderNodeGamma")
         n.put(col, g.inputs["Color"])
         g.inputs["Gamma"].default_value = 1.18
-        dim = {"wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.7}.get(name, 0.78)
+        dim = {"puin_beton": 0.36, "puin_steen": 0.62, "puin_brok": 0.4, "politie_v70": 0.8, "wreck_white": 0.27, "truck_cargo": 0.26, "wreck_wagon": 0.42, "wreck_blue": 0.7}.get(name, 0.78)
         col = n.mix(g.outputs["Color"], (dim, dim, dim * 1.02), 1.0, "MULTIPLY")
         grey = n.node("ShaderNodeRGBToBW")
         n.nt.links.new(col, grey.inputs[0])
         col = n.mix(col, grey.outputs[0], {"wreck_blue": 0.55, "wreck_wagon": 0.3}.get(name, 0.0))      # (its paint gone dull)
-        film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), 0.8 if name == "wreck_white" else 0.72)        # canal mud dried and wetted again
+        film = n.mul(n.ss(n.noise(2.6, 7.0, rough=0.62), 0.42, 0.68), {"wreck_white": 0.8, "politie_v70": 0.34}.get(name, 0.72))        # canal mud dried and wetted again
         col = n.mix(col, (0.055, 0.043, 0.029), film)
         lum = n.grey(col)
         rough = n.add(0.26, n.mul(n.ss(lum, 0.06, 0.3), 0.2))

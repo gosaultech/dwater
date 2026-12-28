@@ -15,9 +15,9 @@ from mathutils import Matrix, Vector
 
 import builders
 import kit
+import kuil
 import manor
 import manor_mats
-import square
 
 ART = manor_mats.ART
 # Its section for a lip one metre across (out from the middle, up from the lip): outside from the shoulder down, then inside up
@@ -144,7 +144,6 @@ def klok(root, p, w, h, d):
 def krater(root, p, w, h, d):
     """Paving thrown up in a ring: slabs leaning out from the middle, bricks loose among them, the sand from under it all."""
     r = random.Random(p.get("seed", 4))
-    brick = builders.material(p.get("material", {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}))
     earth = builders.material({"ph": "brown_mud_02", "tint": [0.36, 0.29, 0.21], "scale": 1.5, "wet": 0.9, "silt": 0.0})
     n = p.get("count", 13)
     a0, a1 = p.get("arc", (0, 360))
@@ -152,7 +151,7 @@ def krater(root, p, w, h, d):
         a = math.radians(a0 + (a1 - a0) * (i + r.uniform(0.2, 0.8)) / n)
         k = r.uniform(0.66, 0.95)
         sx, sz = r.uniform(0.5, 1.05), r.uniform(0.45, 0.95)
-        ob = square.schots(root, r, sx, sz, brick, earth)
+        ob = kuil.vlak(root, r, sx * 0.62)
         tilt = math.radians(max(5.0, r.gauss(24, 11)) * (1.35 - k))
         ob.location = builders.g2b((k * w / 2 * math.cos(a), 0.03 + sx / 2 * math.sin(tilt) * r.uniform(0.5, 0.95), k * d / 2 * math.sin(a)))
         ob.rotation_euler = (math.radians(r.gauss(0, 7)), tilt, -a)          # (its inner edge up: it was pushed out)

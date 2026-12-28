@@ -212,12 +212,12 @@
   "author": "mgg8",
   "author_url": "https://sketchfab.com/mgg8",
   "faces": 189154,
+  "full": true,
   "licence": "CC0 1.0",
   "role": "the rescue helicopter down on the Muntplein",
   "title": "Westland Sea King HAR.3 — RAF Rescue",
   "uid": "d549997221334a219d9900cda201cbeb",
-  "url": "https://sketchfab.com/3d-models/westland-sea-king-har3-raf-rescue-d549997221334a219d9900cda201cbeb",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/westland-sea-king-har3-raf-rescue-d549997221334a219d9900cda201cbeb"
  },
  "hurricane_lamp": {
   "author": "Chris Torres",
@@ -304,6 +304,50 @@
   "title": "Beretta M9",
   "uid": "348015284eca46fe8e1822508381dfd8",
   "url": "https://sketchfab.com/3d-models/beretta-m9-348015284eca46fe8e1822508381dfd8"
+ },
+ "politie_v70": {
+  "author": "Spiicy",
+  "author_url": "https://sketchfab.com/spiiiiicy",
+  "faces": 89142,
+  "licence": "CC BY 4.0",
+  "role": "the police car in the hole, Rembrandtplein",
+  "title": "Photoscanned Volvo V70R",
+  "uid": "c237856bdf71483dbbf662c685c6af32",
+  "url": "https://sketchfab.com/3d-models/photoscanned-volvo-v70r-c237856bdf71483dbbf662c685c6af32",
+  "full": true
+ },
+ "puin_beton": {
+  "author": "Оrрндп ЯТG",
+  "author_url": "https://sketchfab.com/orphanrtg",
+  "faces": 450299,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "what fell into the garage under the Rembrandtplein",
+  "title": "Blocks of reinforced concrete scrap",
+  "uid": "a06fea588d0a4094869a07527fdc4ec8",
+  "url": "https://sketchfab.com/3d-models/blocks-of-reinforced-concrete-scrap-a06fea588d0a4094869a07527fdc4ec8"
+ },
+ "puin_brok": {
+  "author": "matousekfoto",
+  "author_url": "https://sketchfab.com/matousekfoto",
+  "faces": 132998,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "what fell into the garage under the Rembrandtplein",
+  "title": "Set of 4 Concrete rubble chunks",
+  "uid": "0d654a6e33624665ad20c5191f5d9d95",
+  "url": "https://sketchfab.com/3d-models/set-of-4-concrete-rubble-chunks-0d654a6e33624665ad20c5191f5d9d95"
+ },
+ "puin_steen": {
+  "author": "axonite",
+  "author_url": "https://sketchfab.com/axonite",
+  "faces": 453489,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "what fell into the garage under the Rembrandtplein",
+  "title": "Dirt brick pile",
+  "uid": "5a35d7918bb04a1bb21043b1915c0413",
+  "url": "https://sketchfab.com/3d-models/dirt-brick-pile-5a35d7918bb04a1bb21043b1915c0413"
  },
  "rowboat": {
   "author": "donnichols",

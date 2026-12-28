@@ -20,6 +20,7 @@ import manor  # noqa: E402
 
 PALEIS = [{"type": "facade", "facing": "south", "x0": -7.975, "x1": 7.975, "z": 0.0, "storeys": [4.6, 3.6, 3.4, 3.2], "bays": 4, "gable": "cornice", "seed": 313, "lean": 0.0,
            "shop": {"name": "KASSA", "kind": "cinema", "door_bay": 3, "enter": True}, "deco": {"palace": True, "height": 15.5, "tower_w": 3.2, "blade": 0, "dead": [3, 7], "power": 420.0}}]
+KUIL = {"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "deep": 4.2, "seed": 3, "level": -0.012, "sewer": 200, "drain": 250, "cables": 215, "cars": [["wreck_blue", -2.6, -9.2, 84], ["wreck_white", 2.0, -9.3, 95], ["wreck_wagon", -9.0, -1.4, 4]]}
 SHOTS = {   # name: (props, what to look at, how far off, which way round, how high)
     "ambulance": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 0}], (0.2, 1.05, 0), 9.2, 38, 1.7),
     "ambulance_back": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 180}], (0.2, 1.05, 0), 9.2, 38, 1.7),
@@ -53,7 +54,12 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
                    {"type": "noveenkaarsen", "pos": [0, 0, 1.15], "size": [4.4, 0.2, 0.3], "count": 9, "seed": 4}], (0, 0.2, 0.2), 6.0, 66, 1.9),
     "bos": ([{"type": "opgebaard", "pos": [0, 0, 0], "yaw": 0, "size": [2.4, 0.4, 2.0], "count": 2, "seed": 5}], (0, 0.25, 0), 2.4, 60, 1.1),
     "klok": ([{"type": "klok", "pos": [0, 0, 0], "yaw": 20, "size": [1.6, 1.5, 1.6]}, {"type": "krater", "pos": [0.1, 0, 0], "size": [3.9, 0.4, 3.7]}], (0.1, 0.6, 0), 4.6, 100, 1.5),
-    "kuil": ([{"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "level": -0.012, "sewer": 20, "drain": 60, "cables": 330}, {"type": "politieauto", "pos": [1.7, -1.55, -0.5], "size": [4.6, 1.5, 1.8], "yaw": 194, "roll": -44, "pitch": -7}], (0.6, -0.6, 0), 15.0, 158, 5.4),
+    "kuil": ([KUIL, {"type": "politieauto", "pos": [1.7, -2.5, 0.6], "size": [4.2, 1.5, 1.8], "yaw": 208, "roll": -40, "pitch": -7}], (-1.2, -1.6, -1.6), 13.0, 52, 4.6),
+    "schermclub": ([{"type": "schermclub", "pos": [0, 0, 0], "yaw": 0, "size": [18.9, 16.2, 6.0], "power": 900.0}], (0, 7.6, 0), 31.0, 66, 3.0),
+    "neon": ([{"type": "neonnaam", "pos": [-2.2, 1.9, 0], "size": [4, 1.4, 0.2], "text": "De Ster", "high": 1.2, "light": 60.0}, {"type": "bakletters", "pos": [-2.2, 1.0, 0], "size": [4, 0.6, 0.2], "text": "KARAOKE", "high": 0.42, "gap": 1.3, "color": [0.8, 0.88, 1.0]},
+              {"type": "neonnaam", "pos": [2.6, 1.9, 0], "size": [4, 1.4, 0.2], "text": "Het Gouden Kalf", "font": "sacramento", "high": 0.9, "color": [1.0, 0.55, 0.12], "tray": [0.06, 0.035, 0.006], "light": 50.0},
+              {"type": "markies", "pos": [2.6, 1.6, 0], "size": [5.0, 0.7, 2.4], "text": "HET GOUDEN KALF", "torn": 0.4, "light": 40.0}], (0.2, 1.6, 0), 9.6, 80, 1.7),
+    "politieauto": ([{"type": "politieauto", "pos": [0, 0, 0], "size": [4.2, 1.5, 1.8], "yaw": 0}], (0.1, 0.75, 0), 7.0, 48, 1.7),
     "rembrandt": ([{"type": "monument", "pos": [0, 0, 0], "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17}], (0, 3.6, 0), 11.0, 66, 1.7),
     "rembrandt_head": ([{"type": "monument", "pos": [0, -3, 0], "size": [1.45, 6.0, 1.45], "name": "REMBRANDT", "plinth": 3.0, "figure": "statue_painter", "sink": 0.125, "turn": 0, "letters": 0.17}], (0, 2.3, 0), 3.0, 66, 2.3),
     "showcar": ([{"type": "hero", "name": "showcar", "pos": [0, 0, 0], "yaw": 0}], (0, 0.6, 0), 8.0, 38, 1.5),
@@ -77,7 +83,6 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
                  {"type": "ehbo_kast", "pos": [1.75, 1.3, -0.2], "size": [0.45, 0.55, 0.16]}], (0.1, 1.0, 0.4), 5.4, 70, 1.6),
     "leaves": ([{"type": "plane_tree", "pos": [0, -4.6, 0], "size": [0.4, 7.0, 0.4], "seed": 317, "depth": 4, "leaves": 5, "leaf_color": [0.4, 0.27, 0.07]}], (0, 1.0, 0), 5.0, 60, 1.5),
     "hek": ([{"type": "hek", "pos": [0, 0, 0], "yaw": 20, "size": [5.0, 1.1, 0.5], "down": [1], "ribbon": -2.0}], (0, 0.5, 0), 5.0, 60, 1.5),
-    "neon": ([{"type": "neon", "pos": [-3.6 + 1.8 * i, 1.7, 0], "yaw": 0, "size": [1.6, 1.6, 0.3], "shape": q, "color": c, "light": 40.0} for i, (q, c) in enumerate((("moon", [[0.5, 0.2, 1.0], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("calf", [[1.0, 0.5, 0.08], [1.0, 0.07, 0.04], [1.0, 0.85, 0.6]]), ("arrow", [[1.0, 0.07, 0.04], [1.0, 0.5, 0.08]]), ("star", [[1.0, 0.1, 0.42], [0.08, 0.7, 1.0], [1.0, 0.5, 0.08]]), ("glass", [[0.08, 0.7, 1.0], [1.0, 0.1, 0.42], [1.0, 0.07, 0.04]])))], (0, 1.5, 0), 11.0, 84, 1.5),
     "feest": ([{"type": "feest", "pos": [0, 0, 0], "size": [3.0, 0.8, 1.4]}], (0, 0.95, 0), 4.0, 74, 1.6),
     "statue": ([{"type": "hero", "name": "statue_scholar", "pos": [0, 0, 0], "yaw": -90}], (0, 1.75, 0), 7.4, 60, 1.6),
     "terrace": ([{"type": "hero", "name": "bistro_chair", "pos": [-0.7, 0, 0.2], "yaw": 30}, {"type": "hero", "name": "patio_heater", "pos": [0.5, 0, -0.5], "yaw": 0}, {"type": "hero", "name": "life_vest", "pos": [-0.1, 0, 0.7], "yaw": 40},

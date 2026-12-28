@@ -42,9 +42,10 @@ def neon_text(parent, body, at, size, color, strength=12.0, yaw=0.0, font="DejaV
 def rooftop_sign(spec, s):
     """A big sign on a roof, its letters on a steel lattice ({"at": [x, y, z], "text", "color", "size",
     "yaw"}): the kind that has lit the square every night for sixty years."""
+    import reclame
     root = builders.empty_at("rooftop_sign", s["at"], s.get("yaw", 0.0))
     size = s.get("size", 1.6)
-    width = len(s["text"]) * size * 0.66
+    width = len(s["text"]) * size * s.get("wide", 0.66)
     frame = Acc()
     for i in range(int(width / 1.2) + 2):   # the lattice behind the letters
         x = -width / 2 + width * i / (int(width / 1.2) + 1)
@@ -56,7 +57,7 @@ def rooftop_sign(spec, s):
     frame.build("sign_frame", M(STEEL), root)
     lbox(root, "sign_back", (-width / 2 - 0.2, -0.3, -0.36), (width / 2 + 0.2, size + 0.2, -0.3), M({"color": [0.02, 0.02, 0.025], "rough": 0.6}))
     neon_text(root, s["text"], (0.0, size * 0.45, -0.2), size, s.get("color", (1.0, 0.25, 0.2)), s.get("strength", 6.0),
-              font=s.get("font", "DejaVuSans-Bold.ttf"), tube=size * 0.025)
+              font=str(reclame.FONTS / reclame.FACE[s["font"]]) if s.get("font") in reclame.FACE else s.get("font", "DejaVuSans-Bold.ttf"), tube=size * 0.025)
 
 
 # ── Strings of lights ────────────────────────────────────────────────────────────────

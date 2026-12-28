@@ -281,7 +281,7 @@ def curtain(root, u0, u1, v0, v1, w, color, r, lace=False):
 
 
 def behind(root, u0, u1, v0, v1, r, lit, drawn):
-    """The room behind a window: its curtains, its ceiling, and either a lamp or the dark."""
+    """The room behind a window: its curtains, its ceiling, and either a lamp or the dark. (lit: (room, strength), or (colour, strength).)"""
     z = BACK - 0.05
     if r.random() < drawn:
         c, w = r.choice(CLOTHS), (u1 - u0)
@@ -290,6 +290,10 @@ def behind(root, u0, u1, v0, v1, r, lit, drawn):
         curtain(root, u1 - w * r.choice((0.18, 0.3, k)), u1 + 0.04, v0 - 0.02, v1, z - 0.06, c, r)
     deep = 2.6
     if lit:
+        if isinstance(lit[0], (list, tuple)):              # (a colour: a club's window, blind down, its lamps behind it)
+            kit.mesh("gloeiraam", [(u0 - 0.1, v0 - 0.1, z - 0.12), (u1 + 0.1, v0 - 0.1, z - 0.12), (u1 + 0.1, v1 + 0.1, z - 0.12), (u0 - 0.1, v1 + 0.1, z - 0.12)], [(0, 1, 2, 3)],
+                     builders.emissive("raam_%d_%d_%d" % tuple(int(99 * q) for q in lit[0]), tuple(lit[0]), lit[1]), root)
+            return
         street.room_card(root, u0 - 0.5, u1 + 0.5, v0 - 0.4, v1 + 0.3, -deep, lit[0], lit[1], r, shell=BACK)
         return
     dark = builders.material({"color": [0.035, 0.03, 0.026], "rough": 0.95, "noise": 0.4, "bevel": 0.0})
