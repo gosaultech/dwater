@@ -201,7 +201,7 @@ def herringbone(x0, z0, x1, z1):
 
 
 def bricks_of():
-    return builders.material({"ph": "medieval_red_brick", "tint": [0.2, 0.15, 0.135], "scale": 1.0, "wet": 0.95, "silt": 0.0, "bevel": 0.0})
+    return builders.material({"ph": "medieval_red_brick", "tint": [0.13, 0.105, 0.1], "scale": 1.0, "wet": 0.95, "silt": 0.0, "bevel": 0.0})
 
 
 _PATCH = {}
@@ -346,11 +346,11 @@ def kuil(root, p, w, h, d):
             wet.append((x, min(water, y + 0.03) if k > -0.6 else water, z))
         top.append(ring)
         film.append(wet)
-    ob = skin(root, "kuil_straat", top, paving, sharp=180)
+    ob = skin(root, "kuil_straat", top, paving, sharp=180, flip=True)
     for q in ob.data.uv_layers[0].data:                    # (its bricks run on from the street's)
         q.uv = (q.uv[0] + ox, q.uv[1] - oz)
     sheet = p.get("film", {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018})
-    skin(root, "water_film", film, mat(sheet), sharp=180).pass_index = manor.WET_INDEX
+    skin(root, "water_film", film, mat(sheet), sharp=180, flip=True).pass_index = manor.WET_INDEX
 
     # ── its last half metre: the bricks one by one, sinking, tipping, gone ──
     V, F = [], []
@@ -401,7 +401,7 @@ def kuil(root, p, w, h, d):
 
     # ── the roof of the garage: its top with the sand on it, its broken edge, its underside ──
     rows = [[(*on(a, -0.35), 0) for a in A], [(*on(a, roof(a) - 0.12), 0) for a in A], [(*on(a, roof(a) - 0.01), 0) for a in A]]
-    skin(root, "dak_boven", [[(x, level - TOP - 0.004 * j + 0.012 * noise.noise((x * 5, z * 5, 1.0)), z) for x, z, _ in ring] for j, ring in enumerate(rows)], broken, sharp=180)
+    skin(root, "dak_boven", [[(x, level - TOP - 0.004 * j + 0.012 * noise.noise((x * 5, z * 5, 1.0)), z) for x, z, _ in ring] for j, ring in enumerate(rows)], broken, sharp=180, flip=True)
     fine, rows = [math.tau * i / 1500 for i in range(1500)], []
     for j in range(15):
         t, ring = j / 14, []
@@ -536,8 +536,8 @@ def kuil(root, p, w, h, d):
         x, z = on(a, k)
         q = r.uniform(0.2, 0.75) ** 1.3 + 0.1
         lump(root, r, (x, high(x, z) + q * 0.32, z), q)
-    for i in range(15):                                    # patches of the street still holding on at the lip, or halfway down the sand
-        a, k = math.tau * (i + r.uniform(-0.3, 0.3)) / 15, r.choice((-0.12, 0.02, 0.12, 0.3))
+    for i in range(10):                                    # patches of the street still holding on at the lip, or halfway down the sand
+        a, k = math.tau * (i + r.uniform(-0.3, 0.3)) / 10, r.choice((-0.12, 0.02, 0.12, 0.3))
         x, z = on(a, k)
         e = vlak(root, r, r.uniform(0.32, 0.6))
         tilt, way = math.radians(12 + 95 * max(0.0, k) + r.uniform(0, 14)), math.atan2(z, x)
