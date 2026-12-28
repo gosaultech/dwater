@@ -287,7 +287,7 @@ def facade(f, rng):
     storeys = f["storeys"]
     if f.get("deco"):   # a picture palace, not a canal house (landmarks.deco_front)
         return deco(root, f, W, storeys[0], rng)
-    if f.get("classic") and f["classic"].get("fine") and not FAR:   # the museum on the Rokin, its doors open (museum.front)
+    if f.get("classic") and f["classic"].get("fine") and not FAR and not f.get("_plain"):   # the museum on the Rokin, its doors open (museum.front)
         import museum
         museum.front(root, f, W, rng)
         return root
@@ -306,7 +306,7 @@ def facade(f, rng):
     holes = list(wins) + ([door] if door else [])
     if shop:
         holes.append((0.3, W - 0.3, 0.0, min(storeys[0] - 0.7, shop.get("top", 2.8))))
-    if f.get("fine") and not FAR:   # one that is looked at from across the pavement (gevel.py)
+    if f.get("fine") and not FAR and not f.get("_plain"):   # one that is looked at from across the pavement (gevel.py)
         import gevel
         trim, stone, glass = gevel.front(root, f, W, storeys, wins, door, holes, rng)
         if shop:

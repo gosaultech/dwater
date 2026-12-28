@@ -93,6 +93,16 @@ class RealHouseTests(unittest.TestCase):
         self.assertEqual(house.neighbour_streets(specs, "lobby"), ["square"])
         self.assertEqual(house.neighbour_streets(specs, "hall"), [])             # the house sees no districts
 
+    def test_the_next_half_of_a_street_is_whole_near_by_and_plain_houses_further_on(self):
+        half = lambda origin, props, fronts: {"origin": origin, "bounds": {"min": [0, 0], "max": [26, 80]}, "props": props, "outdoor": {"facades": fronts}}
+        prop = lambda x, z: {"type": "bench", "pos": [x, 0, z]}
+        north = half([0, -80], [prop(3, 75), prop(3, 40)], [{"facing": "west", "x": 26, "z0": 60, "z1": 80, "fine": True}, {"facing": "west", "x": 26, "z0": 0, "z1": 12, "fine": True}])
+        seen = house.beyond(north, half([0, 0], [], []))
+        self.assertEqual([p["pos"][2] for p in seen["props"]], [75])
+        self.assertEqual([bool(f.get("_plain")) for f in seen["outdoor"]["facades"]], [False, True])
+        self.assertEqual(len(north["props"]), 2)                                 # (and the room itself is left as it was)
+        self.assertNotIn("_plain", north["outdoor"]["facades"][1])
+
     def test_hall_and_parlour_share_a_door(self):
         ds = house.doorways(self.specs)
         self.assertTrue(any({d["a"], d["b"]} == {"gang", "voorkamer"} and d["live"] for d in ds))

@@ -164,6 +164,27 @@ def neighbour_streets(specs: dict[str, dict], room: str, reach: float = 40.0) ->
                   and any(gap(house_bounds(d), h) < reach for h in here))
 
 
+NEAR = 30.0            # m: how far past the street being painted the next one on is still built to be looked at
+
+
+def beyond(spec: dict, here: dict, near: float = NEAR) -> dict:
+    """The other half of a long street, seen down it from `here`: whole for the first thirty metres, after that only its
+    houses, plain ones ("_plain"). Both halves of the Rokin in full were 13 GB."""
+    x0, z0, x1, z1 = house_bounds(here)
+    ox, oz = origin(spec)
+
+    def off(xa, za, xb, zb):
+        dx, dz = max(x0 - (xb + ox), (xa + ox) - x1, 0.0), max(z0 - (zb + oz), (za + oz) - z1, 0.0)
+        return (dx * dx + dz * dz) ** 0.5
+
+    side = lambda f: (f["x0"], f["z"], f["x1"], f["z"]) if "x0" in f else (f["x"], f["z0"], f["x"], f["z1"])
+    out, o = dict(spec), dict(spec["outdoor"])
+    out["props"] = [p for p in spec.get("props", []) if off(p["pos"][0], p["pos"][2], p["pos"][0], p["pos"][2]) < near]
+    o["facades"] = [dict(f, _plain=True) if off(*side(f)) > near else f for f in o.get("facades", [])]
+    out["outdoor"] = o
+    return out
+
+
 def peek_shots(spec: dict) -> list[dict]:
     """The doors' views through the crack, as shots to render ("peek_<door id>")."""
     out = []

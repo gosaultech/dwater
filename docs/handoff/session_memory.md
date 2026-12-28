@@ -24,9 +24,16 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
   in.png out.jpg` puts the game's own on a draft or a studio photo. In-game stills have it already.
 - **Thorbeckeplein is in the game** (2026-12-27, all engine tests passed, on the playtest branch). To redo when Rembrandtplein is
   in: its view `f` (looks out onto that square), and `c`, `f`, `g` for their leaves (rectangles up close; `street.Acc.leaf` now makes real ones).
-- **Rembrandtplein** (`tools/citygen/rembrandtplein.py`): drafted three times, at full quality now. The power never went, so neon,
-  tram 4 (`tram.py`), a hole into the garage (`square.py`), a birthday in a cafe window, a queue's luggage (`koffers`). Next: its
-  finals into the game (generator, `depth_pack.py --src`), its name in `by_hand.py`, engine tests, playtest branch.
+- **Rembrandtplein is in the game** (`tools/citygen/rembrandtplein.py`, 2026-12-28; every engine test passed, on the playtest branch). The power never went, so neon,
+  tram 4 (`tram.py`), a hole into the garage (`kuil.py`), a birthday in a cafe window, a queue's luggage (`koffers`), the great screen.
+- **The Rokin, south** (`tools/citygen/rokin_zuid.py`, `tools/blender/museum.py`): the Allard Pierson (the real museum) tried to leave by tour boat. She sank at the quay
+  with her lamps on, stone women standing on her deck in the green water; a gladiator on a trolley, crates, an Egyptian coffin afloat. Ten scans, four of them the museum's own
+  (it publishes CC BY scans on Sketchfab). Paint first: `blender -b --factory-startup -P tools/art/allard.py -- portret`, then `python3 tools/art/allard.py`.
+- **The Rokin, north** (`tools/citygen/rokin_noord.py`, `tools/blender/metro.py`): the metro's mouth full to the street with its lamps on, the river's finds in glass cases between
+  the escalators (the real station has them), somebody at the bottom; umbrellas; Queen Wilhelmina (`hero_slim.koningin`: a bronze horseman given her build, scarf and hat);
+  the wall of the missing (`tools/art/vermist.py`: the rain has washed the faces off). Both halves laid out and tested on paper; whole pictures still to come.
+- **Give a street's cameras to a fitter first**: a camera over a 26 m wide street can't hold him from kerb to kerb unless it stands far back, so fence the corners off with
+  things that have a reason to be there, then nudge each camera until every spot of its zone frames him (`tests/walked.py` says which don't).
 - **Reguliersbreestraat** (`tools/citygen/reguliersbreestraat.py`): premiere night at Theater de Zilvermaan. The cinema is `paleis.py`, its
   artwork `tools/art/zilvermaan.py`; carpet, ropes, searchlights and press cameras are `premiere.py`; the star's car is `showcar` (an invented make).
   Drafted once, changed after. Leave `rembrandtplein` and `bloemenmarkt` out (`DW_SKIP`): nothing looks that way and it peaks at 9.6 GB as a draft.
@@ -35,7 +42,7 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **Rembrandtplein, second round** (the user, 2026-12-28: the hole is "a gold idea but it looks unfinished and unpolished"; the martini glass, star and arrow
   "look corny, but the lighting is great"; "I would love to get that big screen drawn in"). So: `kuil.py` (the street broken brick by brick into a garage you can
   see into, scanned rubble `puin_*`), `reclame.py` (names in neon script and box letters, bulbs, awnings, the club with the screen), `tools/art/plein.py` and
-  `tools/blender/beeld.py` (what's on the screen), a scanned police car (`politie_v70`), the engine's `"screen"` effect. Keep the lights as they were; no pictogram neon. All nine finals to be redone.
+  `tools/blender/beeld.py` (what's on the screen), a scanned police car (`politie_v70`), the engine's `"screen"` effect. Keep the lights as they were; no pictogram neon.
 - **What made a street slow to assemble** (fixed 2026-12-28): anything that makes Blender recount the whole scene. No `bpy.ops` and no `view_layer.update()` in a builder
   (or do it in a scene of its own: `reclame.wide_of`, `hero_props.pieces`); no `ob.users_collection` in a loop. `py-spy dump --pid` on the running Blender shows where it sits.
 - **Muntplein** (`tools/citygen/muntplein.py`, laid out 2026-12-28): people climbed the Munttoren and rang for help; the coastguard's helicopter

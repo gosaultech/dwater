@@ -627,6 +627,8 @@ def build_house(specs, room_id):
         spec["_shared"] = house.shared_sides(specs, rid)
         spec["_live"] = house.live_openings(specs, rid)
         spec["_stairs"] = house.stair_openings(specs, rid)
+        if rid != room_id and spec.get("outdoor") and specs[room_id].get("outdoor"):
+            spec = house.beyond(spec, specs[room_id])
         ext = spec.get("exterior")
         always = isinstance(ext, dict) and ext.get("always")   # (the world seen down a tunnel from next door)
         _place(spec, "room_" + rid, outside=rid == room_id or bool(always), rendering=room_id)
