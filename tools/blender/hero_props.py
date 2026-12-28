@@ -25,7 +25,7 @@ from manor_mats import Net
 
 REPO = Path(__file__).resolve().parents[2]
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
-KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
+KEYS = {"koningin": "ruiter", "wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
 MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
           "politie_v70": [(2.3, 0.0, 0.62, 0.17), (-2.3, 0.0, 0.8, 0.3)],
@@ -186,7 +186,7 @@ def finish(m, name):
         n.put({"wachtamfoor": 0.1, "zuilkrater": 0.5}.get(name, 0.22), b.inputs["Coat Weight"])
         n.put(0.2, b.inputs["Coat Roughness"])
         wear.update(silt=0.35, grime=0.6, streaks=0.3)
-    elif name in ("statue_scholar", "statue_painter"):     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
+    elif name in ("statue_scholar", "statue_painter", "koningin"):     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
         g = n.ss(n.grey(col), 0.05, 0.42)
         up = n.node("ShaderNodeSeparateXYZ")
         n.nt.links.new(n.N, up.inputs[0])
@@ -196,6 +196,12 @@ def finish(m, name):
         rough = n.add(0.34, n.mul(green, 0.36))
         n.put(n.mul(n.sub(1.0, green), 0.85), b.inputs["Metallic"])
         wear.update(silt=0.0, grime=0.3, streaks=0.3)
+    elif name == "paraplu":            # black nylon, beaded with rain, thin enough to let a lamp through
+        g = n.grey(col)
+        col = n.mix(col, (0.012, 0.013, 0.016), n.ss(g, 0.2, 0.05))
+        rough = 0.42
+        n.put(0.0, b.inputs["Metallic"])
+        wear.update(silt=0.2, grime=0.3)
     elif name == "life_vest":          # orange nylon, however the scan's was dyed: its dark straps stay dark
         sep = n.node("ShaderNodeSeparateColor")
         n.put(col, sep.inputs[0])

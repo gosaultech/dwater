@@ -65,6 +65,15 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "krat": ([{"type": "krat", "pos": [-0.7, 0, 0], "yaw": 14, "size": [0.95, 1.0, 0.8], "holds": "zuilkrater", "wool": 0.4, "sit": 0.36, "lid": -1, "no": "APM 09019", "seed": 3}, {"type": "krat", "pos": [0.7, 0, -0.3], "yaw": -10, "size": [0.8, 1.35, 0.8], "open": False, "no": "APM 07701", "seed": 5}], (0, 0.5, 0), 4.0, 74, 1.4),
     "beeldkar": ([{"type": "beeldkar", "pos": [0, 0, 0], "yaw": 0, "size": [1.9, 0.3, 0.95], "holds": "marble_lion", "straps": [[-0.3, 0.72, 0.2], [0.35, 0.6, 0.2]]}], (0, 0.5, 0), 4.6, 60, 1.4),
     "lakens": ([{"type": "lakentouw", "pos": [0, 0, 0], "size": [0.3, 3.4, 0.3], "high": 3.4}, {"type": "loopplank", "pos": [-1.4, 0.1, 1.0], "to": [1.6, 0.7, 1.6]}, {"type": "taxilicht", "pos": [1.2, 0.8, 0.6], "yaw": 20, "size": [0.5, 0.18, 0.2]}], (0, 1.4, 0), 5.6, 80, 1.6),
+    "metro": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -0.6, 0), 15.0, 78, 5.2),
+    "metro_diep": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -2.2, -1.0), 9.5, 84, 3.6),
+    "vitrine_rokin": ([{"type": "metromond", "pos": [0, 0, 0], "size": [6.4, 3.3, 13.0], "seed": 5}], (0, -0.4, 3.2), 3.4, 84, 1.9),
+    "koningin": ([{"type": "hero", "name": "koningin", "pos": [0, 0, 0], "yaw": 40}], (0, 1.9, 0), 8.6, 60, 1.6),
+    "koningin_hoofd": ([{"type": "hero", "name": "koningin", "pos": [0, -1.6, 0], "yaw": 40}], (0, 1.6, 0), 3.0, 60, 1.7),
+    "vermistwand": ([{"type": "vermistwand", "pos": [0, 0, 0], "size": [6.0, 2.3, 0.12], "count": 110}, {"type": "noveenkaarsen", "pos": [0, 0, 0.7], "size": [5.0, 0.2, 0.7], "count": 26, "seed": 4}], (0, 1.1, 0), 6.0, 76, 1.6),
+    "paraplus": ([{"type": "paraplus", "pos": [0, 0, 0], "size": [6.0, 0, 4.0], "count": 9, "red": 1, "seed": 3}, {"type": "schoenen", "pos": [0, 0, 1.4], "size": [4.0, 0, 1.6], "count": 9, "seed": 2}], (0, 0.2, 0), 6.4, 70, 1.7),
+    "hulppost": ([{"type": "hulppost", "pos": [0, 0, -0.5], "yaw": 0, "size": [1.9, 0.9, 0.8]}, {"type": "ballon", "pos": [1.7, 0, -0.4], "high": 1.7}], (0.2, 0.5, 0.2), 4.6, 72, 1.6),
+    "wegversperring": ([{"type": "jerseyblok", "pos": [-1.4, 0, 0], "yaw": 6, "size": [3.0, 0.85, 0.6], "text": "DAM = DOOD"}, {"type": "jerseyblok", "pos": [1.9, 0, -0.2], "yaw": -9, "size": [3.0, 0.85, 0.6]}, {"type": "prikkeldraad", "pos": [0.2, 0, 1.1], "yaw": 4, "size": [5.0, 0.9, 0.9]}], (0, 0.45, 0.3), 6.6, 70, 1.5),
     "kuil": ([KUIL, {"type": "politieauto", "pos": [1.7, -2.5, 0.6], "size": [4.2, 1.5, 1.8], "yaw": 208, "roll": -40, "pitch": -7}], (-1.2, -1.6, -1.6), 13.0, 52, 4.6),
     "kuil_rand": ([KUIL], (3.2, -1.2, -2.0), 9.6, 86, 4.4),          # (its far ledge, from where the game's camera stands)
     "schermclub": ([{"type": "schermclub", "pos": [0, 0, 0], "yaw": 0, "size": [18.9, 16.2, 6.0], "power": 900.0}], (0, 7.6, 0), 31.0, 66, 3.0),
@@ -117,7 +126,7 @@ def shoot(name, out):
     import hero_props
     hero_props._LIB.clear()
     builders.FLOOD, builders.OUTDOOR = 0.35, True
-    hole = next((q["size"] for q in props if q["type"] == "kuil"), None)       # (it brings its own piece of road)
+    hole = next((q["size"] for q in props if q["type"] in ("kuil", "metromond")), None)       # (it brings its own piece of road)
     for k, (lo, hi) in enumerate([([-14, -14], [14, 14])] if not hole else [([-14, -14], [-hole[0] / 2, 14]), ([hole[0] / 2, -14], [14, 14]), ([-hole[0] / 2, -14], [hole[0] / 2, -hole[2] / 2]), ([-hole[0] / 2, hole[2] / 2], [hole[0] / 2, 14])]):
         manor.sunk(f"road{k}", lo, hi, -0.016, 0.014, builders.material({"ph": "herringbone_brick", "tint": [0.62, 0.6, 0.62], "wet": 0.9, "puddles": 0.0}))
         builders.box_aabb("film", (lo[0], -0.02, lo[1]), (hi[0], 0.0, hi[1]), builders.material({"manor": "film", "tint": [0.42, 0.4, 0.31], "ripple": 0.09, "rain": 1.0, "rough": 0.03, "mud": 0.06}))

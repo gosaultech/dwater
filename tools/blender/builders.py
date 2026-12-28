@@ -741,6 +741,7 @@ def build_prop(p, room_h):
     import klok  # noqa: F401  (the tower's great bell, and the paving it went through)
     import bloemen  # noqa: F401  (the flower market: tulips, its glasshouses, the dead laid out under them)
     import museum  # noqa: F401  (the Allard Pierson, its crates and trolleys, and the canal its boat went down in)
+    import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)

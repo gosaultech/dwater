@@ -25,11 +25,34 @@ import street
 from manor_mats import ART
 
 at = lambda u, v, w: (u, v, w)
-ZAND = {"manor": "hardsteen", "color": [0.43, 0.375, 0.28]}
+ZAND = {"manor": "zandsteen", "color": [0.46, 0.41, 0.315]}
 WARM = (1.0, 0.72, 0.44)
 
 
 # ── What it's made of ────────────────────────────────────────────────────────────
+def zandsteen(n, out, k):
+    """Sandstone a city has breathed on for a century and a half: black where it never rains (under every ledge), washed pale
+    where it does, fine dark runs down from the joints, its beds showing as faint level bands."""
+    c = k.get("color", [0.46, 0.41, 0.315])
+    bed = n.noise(1.1, 7.0, stretch=(0.3, 0.3, 6.0), rough=0.6)
+    col = n.mix([v * 0.74 for v in c], [min(1.0, v * 1.12) for v in c], n.ss(bed, 0.32, 0.68))
+    col = n.mix(col, (0.8, 0.74, 0.66), n.mul(n.ss(n.noise(0.55, 5.0), 0.4, 0.66), 0.6), "MULTIPLY")
+    up = n.node("ShaderNodeSeparateXYZ")
+    n.nt.links.new(n.N, up.inputs[0])
+    z = up.outputs["Z"]
+    under = n.mul(n.ss(z, 0.05, -0.45), n.add(0.55, n.mul(n.noise(3.0, 5.0), 0.6)))
+    runs = n.mul(n.ss(n.noise(15.0, 6.0, stretch=(1, 1, 0.035), rough=0.6), 0.53, 0.7), n.ss(n.noise(0.9, 3.0), 0.35, 0.62))
+    col = n.mix(col, (0.03, 0.027, 0.024), n.math("MAXIMUM", n.mul(under, 0.9), n.mul(runs, 0.5), True))
+    moss = n.mul(n.ss(z, 0.45, 0.9), n.ss(n.noise(7.0, 7.0, rough=0.62), 0.45, 0.6))
+    col = n.mix(col, (0.045, 0.055, 0.028), n.mul(moss, 0.75))
+    f, wet = manor_mats._flood(), 0.0
+    if f > 0:
+        wet = n.flooded(f + 0.08, 0.1, 0.07)
+        col = n.mix(col, (0.42, 0.38, 0.3), wet, "MULTIPLY")
+    grit = n.add(n.mul(n.noise(190.0, 3.0), 0.35), n.mul(n.noise(26.0, 6.0), 0.6))
+    return n.shader(out, col, n.sub(0.74, n.add(n.mul(wet, 0.36), n.mul(n.ss(z, 0.4, 0.9), 0.3))), n.bump(grit, 0.35, 0.003), **{"Specular IOR Level": 0.4})
+
+
 def vaandel(n, out, k):
     """A printed cloth banner after a night of rain: darker where it's soaked, a little light through the weave."""
     col = n.image(ART / f"{k['image']}.png", n.uv())
@@ -67,7 +90,7 @@ def gracht(n, out, k):
     return b
 
 
-for q in (vaandel, houtwol, gracht):
+for q in (zandsteen, vaandel, houtwol, gracht):
     manor_mats.RECIPES[q.__name__] = q
     manor_mats.WEAR[q.__name__] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
 
@@ -217,8 +240,8 @@ def front(root, f, W, rng):
     H, g0, n = k.get("height", 17.0), 5.0, k.get("bays", 5)
     r = random.Random(f"{f.get('seed', 1)} museum")
     seed, bay, mid = r.random() * 90, W / n, W / 2
-    zand, zand2 = builders.material(ZAND), builders.material({**ZAND, "color": [0.36, 0.315, 0.24]})
-    flat = {"manor": "gevelsteen", "ph": "large_sandstone_blocks", "mend": "large_sandstone_blocks", "tint": [0.66, 0.6, 0.5], "bump": 0.8}
+    zand, zand2 = builders.material(ZAND), builders.material({**ZAND, "color": [0.4, 0.355, 0.275]})
+    flat = {"manor": "gevelsteen", "ph": "large_sandstone_blocks", "mend": "large_sandstone_blocks", "tint": [1.0, 0.93, 0.8], "bump": 0.8}
     white = builders.material(gevel.PAINT)
     glass = gevel.combino._glass("oud_glas", (0.5, 0.54, 0.52), 0.85)
     up = 0.75                                                # the hall's floor
@@ -313,7 +336,7 @@ def porch(root, mid, up, door, zand, zand2, bronze, r):
 def hall(root, mid, up, door, power, r):
     """What you see through the doors: a chequered floor, a stair with a red runner, and lit plinths with nobody on them."""
     a, b, back, high = mid - 3.4, mid + 3.4, -9.6, up + 4.6
-    wall_ = builders.material({"manor": "lime", "color": [0.4, 0.3, 0.2]})
+    wall_ = builders.material({"manor": "lime", "color": [0.56, 0.42, 0.29]})
     M_ = [builders.material({"manor": "marble", "color": c, "vein": v, "rough": 0.1}) for c, v in (([0.46, 0.44, 0.4], [0.2, 0.2, 0.21]), ([0.02, 0.02, 0.022], [0.4, 0.38, 0.34]))]
     stone = builders.material({"manor": "marble", "color": [0.4, 0.37, 0.32], "vein": [0.22, 0.2, 0.18], "rough": 0.2, "local": True})
     red = builders.material({"manor": "velvet", "color": [0.17, 0.014, 0.014]})
@@ -348,13 +371,13 @@ def hall(root, mid, up, door, power, r):
         kit.soft(root, "naamplaat", (mid + x, y + 0.72, z + 0.335), (0.34, 0.12, 0.012), builders.material({"color": [0.5, 0.48, 0.43], "rough": 0.4}), 0.002, 1)
         if power:
             ld = bpy.data.lights.new("spotje", "SPOT")
-            ld.energy, ld.color, ld.spot_size, ld.spot_blend, ld.shadow_soft_size = 190.0 * power, WARM, math.radians(26), 0.5, 0.03
+            ld.energy, ld.color, ld.spot_size, ld.spot_blend, ld.shadow_soft_size = 620.0 * power, WARM, math.radians(26), 0.5, 0.03
             ob = bpy.data.objects.new("spotje", ld)
             bpy.context.scene.collection.objects.link(ob)
             ob.parent, ob.location = root, builders.g2b((mid + x * 0.8, high - 0.1, z + 0.5))
             ob.rotation_euler = (Vector(builders.g2b((mid + x, y + 1.0, z))) - ob.location).to_track_quat("-Z", "Y").to_euler()
     if power:
-        L = street.area_light(root, (mid, high - 0.12, -4.5), 2.4, 5.0, 130.0 * power, WARM, "hallicht")
+        L = street.area_light(root, (mid, high - 0.12, -4.5), 2.4, 5.0, 950.0 * power, WARM, "hallicht")
         L.rotation_euler = (0.0, 0.0, 0.0)
 
 
@@ -414,8 +437,8 @@ def wool(root, lo, hi, count, r, spill=0.0):
             c = Vector((r.gauss((lo[0] + hi[0]) / 2, (hi[0] - lo[0]) * 0.55), 0.02 + abs(r.gauss(0, 0.03)), hi[2] + abs(r.gauss(0, 0.32)) + 0.05))
         d = Vector((r.gauss(0, 1), r.gauss(0, 0.35), r.gauss(0, 1))).normalized()
         e = d.cross(Vector((0.2, 1, 0.1))).normalized()
-        q, turns, ln, wd = r.uniform(0.012, 0.035), r.uniform(0.6, 2.6), r.uniform(0.06, 0.2), r.uniform(0.0012, 0.0028)
-        n, k = 9, len(V)
+        q, turns, ln, wd = r.uniform(0.014, 0.04), r.uniform(0.4, 1.7), r.uniform(0.08, 0.26), r.uniform(0.0008, 0.0019)
+        n, k = 16, len(V)
         up = d.cross(e)
         for i in range(n + 1):
             t = i / n
@@ -467,7 +490,7 @@ def krat(root, p, w, h, d):
             kit.soft(root, "stijl", (x, h / 2 + 0.045, d / 2 - 0.02), (0.05, h - 0.09, 0.05), lath, 0.004, 2)
         kit.soft(root, "drempel", (0, y0 + 0.14, d / 2), (w, 0.26, 0.022), ply, 0.003, 2)
         fill = p.get("wool", 0.3)
-        wool(root, (-w / 2 + 0.03, y0 + 0.03, -d / 2 + 0.03), (w / 2 - 0.03, y0 + fill, d / 2 - 0.02), int(5200 * w * d * max(0.25, fill)), r, 0.12)
+        wool(root, (-w / 2 + 0.03, y0 + 0.03, -d / 2 + 0.03), (w / 2 - 0.03, y0 + fill, d / 2 - 0.02), int(8200 * w * d * max(0.25, fill)), r, 0.12)
         core = builders.material({"color": [0.2, 0.14, 0.06], "rough": 0.9, "noise": 0.8, "bevel": 0.0})
         kit.soft(root, "wolkern", (0, y0 + (fill - 0.07) / 2, 0), (w - 0.05, fill - 0.07, d - 0.05), core, 0.03, 2)
         if p.get("lid") is not None:                         # its front, leant against the side
@@ -501,8 +524,11 @@ def beeldkar(root, p, w, h, d):
             a = r.uniform(-0.6, 0.6) if x < 0 else 0.0
             ax = Vector((math.sin(a), 0, math.cos(a)))
             c = Vector((x, 0.085, z))
-            for q, t, m in ((0.085, 0.021, rubber), (0.05, 0.024, zinc)):
-                manor.tube([tuple(c - ax * t), tuple(c + ax * t)], q, m, 24, "wiel").parent = root
+            for prof, m in ((((0.04, -0.019), (0.074, -0.021), (0.083, -0.014), (0.085, 0.0), (0.083, 0.014), (0.074, 0.021), (0.04, 0.019)), rubber), (((0.0, -0.026), (0.02, -0.026), (0.024, -0.012), (0.046, -0.012), (0.046, 0.012), (0.024, 0.012), (0.02, 0.026), (0.0, 0.026)), zinc)):
+                n, e = 24, Vector((0, 1, 0)).cross(ax)
+                V = [tuple(c + (e * math.cos(2 * math.pi * i / n) + Vector((0, 1, 0)) * math.sin(2 * math.pi * i / n)) * q + ax * t) for i in range(n) for q, t in prof]
+                k = len(prof)
+                manor.fab("wiel", V, [(i * k + j, i * k + j + 1, (i + 1) % n * k + j + 1, (i + 1) % n * k + j) for i in range(n) for j in range(k - 1)], m, root, 40)
             for s in (-1, 1):
                 b = c + ax * 0.034 * s
                 kit.mesh("vork", [tuple(b + Vector((-0.02, 0, 0))), tuple(b + Vector((0.02, 0, 0))), (b.x + 0.035, top - 0.08, b.z), (b.x - 0.035, top - 0.08, b.z)], [(0, 1, 2, 3)], zinc, root)
@@ -563,7 +589,7 @@ def lakentouw(root, p, w, h, d):
     high, foot = p.get("high", 7.5), p.get("foot", 0.6)
     cloth = [builders.material({"ph": "rough_linen", "mono": 1.0, "tint": c, "rough": 0.9, "grime": 0.6, "streaks": 0.4, "silt": 0.5, "bevel": 0.0}) for c in ([0.5, 0.48, 0.44], [0.4, 0.4, 0.42])]
     y, k = high, 0
-    ring = 26
+    ring = 44
     while y > foot + 0.2:
         ln = min(r.uniform(1.15, 1.5), y - foot)
         V, n = [], 34
@@ -573,9 +599,11 @@ def lakentouw(root, p, w, h, d):
             for i in range(ring):
                 a = 2 * math.pi * i / ring
                 knot = math.exp(-((t - 0.03) / 0.05) ** 2) + math.exp(-((t - 0.97) / 0.05) ** 2)
-                q = 0.034 + 0.016 * math.sin(math.pi * t) + 0.042 * knot + 0.011 * math.sin(4 * a + 9 * t + ph) + 0.007 * math.sin(7 * a - 15 * t)
-                q += 0.012 * knot * math.sin(3 * a + 5)
-                V.append((sway * math.sin(math.pi * t) + q * math.cos(a), y - ln * t, 0.09 + q * math.sin(a)))
+                q = 0.03 + 0.02 * math.sin(math.pi * t) + 0.052 * knot + 0.017 * math.sin(4 * a + 9 * t + ph) * (1 - 0.5 * knot) + 0.011 * math.sin(9 * a - 13 * t) + 0.012 * noise.noise((math.cos(a) * 2, y * 3 - t * 5, math.sin(a) * 2))
+                q += 0.02 * knot * math.sin(3 * a + 5 + 6 * t)
+                if y - ln <= foot + 0.2 and t > 0.5:         # the last one hangs open, torn across
+                    q += 0.16 * (t - 0.5) ** 1.4 * (1 + 0.5 * math.sin(3 * a + ph) + 0.35 * math.sin(8 * a))
+                V.append((sway * math.sin(math.pi * t) + q * math.cos(a), y - ln * t - (0.09 * noise.noise((a * 1.7, 3.0, ph)) if t > 0.98 and y - ln <= foot + 0.2 else 0.0), 0.1 + max(-0.095, q * math.sin(a))))
         manor.fab("laken", V, [(j * ring + i, j * ring + (i + 1) % ring, (j + 1) * ring + (i + 1) % ring, (j + 1) * ring + i) for j in range(n) for i in range(ring)], cloth[k % 2], root, 60)
         for s in (-1, 1):                                    # the corners left sticking out of each knot
             tip = [(s * 0.05, y - 0.02, 0.12), (s * r.uniform(0.12, 0.2), y - r.uniform(0.05, 0.22), 0.16), (s * 0.06, y - 0.09, 0.14)]
@@ -585,7 +613,7 @@ def lakentouw(root, p, w, h, d):
 
 def taxilicht(root, p, w, h, d):
     """A taxi's roof light, still for hire."""
-    shell = builders.emissive("taxi_licht", (1.0, 0.9, 0.62), 5.0)
+    shell = builders.emissive("taxi_licht", (1.0, 0.82, 0.45), 2.4)
     kit.lathe(root, "voet", [(0.05, -0.05), (0.05, 0.0)], builders.material({"color": [0.02, 0.02, 0.02], "rough": 0.4, "bevel": 0.0}), (0, 0, 0), 16)
     kit.bevel(builders.part(root, "bak", (0, h / 2, 0), (d, h, w), shell), 0.045, 4)
     ink = builders.material({"color": [0.01, 0.01, 0.01], "rough": 0.6, "bevel": 0.0})

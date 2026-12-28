@@ -7,7 +7,8 @@ ELI5: a "please don't tidy" note for the cleaners.
 """
 import canal_cellars  # noqa: F401  (each adds its rooms to canal_house.MAKERS)
 import canal_house
+import rembrandtplein  # noqa: F401
 import thorbeckeplein  # noqa: F401
 
-ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein"]
+ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"

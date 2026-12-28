@@ -27,7 +27,7 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
 # maker's name, both as fractions (left, top, right, bottom); "mow": it was scanned on its grass, so what's green
 # near the ground goes, and everything lower than this (m); "weld": the scan came cut in pieces: sew it up before
-# thinning, or it cracks along the cuts; "beret": a painter's velvet cap on his head
+# thinning, or it cracks along the cuts; "beret": a painter's velvet cap on his head; "queen": Wilhelmina, on an emperor's horse
 THINGS = {
     "wreck_blue": dict(key="wreck_blue", length=3.75, keep=420000, flip=True),
     "wreck_wagon": dict(key="wreck_pair", length=4.2, keep=320000, side=1),
@@ -67,6 +67,10 @@ THINGS = {
     "thoth_pillar": dict(key="thoth_pillar", length=None, tall=0.58, keep=49000, pca=False, px=2048),
     "zuilkrater": dict(key="zuilkrater", length=None, tall=0.44, keep=60000, pca=False, px=2048),
     "wachtamfoor": dict(key="wachtamfoor", length=None, tall=0.92, keep=6000, pca=False, px=2048),
+    # ── the north Rokin: a queen, umbrellas, shoes ──
+    "koningin": dict(key="ruiter", length=None, tall=3.75, keep=69000, pca=False, px=2048, queen=True),
+    "paraplu": dict(key="paraplu", length=1.12, keep=2000, pca=False, px=1024),
+    "herenschoen": dict(key="herenschoen", length=0.3, keep=5000, pca=False, px=1024),
     "marble_prince": dict(key="marble_prince", length=None, tall=0.25, keep=60000, pca=False, px=2048),
 }
 
@@ -156,6 +160,99 @@ def beret(ob):
     bpy.ops.object.join()
 
 
+def koningin(ob):
+    """The emperor gets down and Queen Wilhelmina gets up: his hat, his head, his sword and his stirrups go; in their place the
+    stout old lady of the Rokin in the heavy coat she wore back from London, a scarf in its collar, a soft felt hat.
+    The horse is already ours: upright, its head toward -y, a metre and a half to the withers at this size."""
+    import bmesh
+    me = ob.data
+    V = coords(me)
+    T = V[:, 2].max()
+    spot = None
+    uv0 = me.uv_layers.active
+    k = int(np.argmin(np.abs(V[[p.vertices[0] for p in me.polygons], 2] - T * 0.75)))
+    spot = uv0.data[me.polygons[k].loop_start].uv.copy()
+    neck = V[(V[:, 2] > T * 0.845) & (V[:, 2] < T * 0.88)]
+    c = neck.mean(0)
+    body = V[(V[:, 2] > T * 0.68) & (V[:, 2] < T * 0.84) & (np.abs(V[:, 1] - c[1]) < T * 0.09)]
+    half, mid = np.quantile(np.abs(body[:, 0] - c[0]), 0.97), body[:, 1].mean()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    seen, kill = set(), []
+    for f0 in bm.faces:                                     # the sword, the stirrups, the curb: small loose pieces
+        if f0 in seen:
+            continue
+        isle, todo = [], [f0]
+        seen.add(f0)
+        while todo:
+            f1 = todo.pop()
+            isle.append(f1)
+            for e in f1.edges:
+                for g in e.link_faces:
+                    if g not in seen:
+                        seen.add(g)
+                        todo.append(g)
+        if len(isle) < len(me.polygons) * 0.02:
+            kill += isle
+    kill += [f for f in bm.faces if f.calc_center_median().z > T * 0.868 and f not in set(kill)]
+    bmesh.ops.delete(bm, geom=list(set(kill)), context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    H = T * 0.142                                           # her head, chin to crown: a little over life
+    x, y, z = c[0], c[1], T * 0.862
+    B = []                                                  # (centre, radii): what she's made of, before it's melted into one
+    B += [((x, y + 0.02 * T, z - 0.03 * T), (half * 0.86, 0.075 * T, 0.06 * T)), ((x, mid, z - 0.1 * T), (half * 1.12, 0.098 * T, 0.105 * T)), ((x, mid + 0.004 * T, z - 0.2 * T), (half * 1.22, 0.115 * T, 0.12 * T))]
+    for s in (-1, 1):                                       # shoulders, sleeves, gloved hands low on the reins, the coat over each flank
+        B += [((x + s * half * 0.86, y + 0.02 * T, z - 0.07 * T), (0.05 * T, 0.056 * T, 0.056 * T)), ((x + s * half * 1.06, y - 0.004 * T, z - 0.13 * T), (0.041 * T, 0.05 * T, 0.066 * T)), ((x + s * half * 0.98, y - 0.05 * T, z - 0.185 * T), (0.036 * T, 0.062 * T, 0.036 * T)),
+              ((x + s * half * 0.5, y - 0.108 * T, z - 0.2 * T), (0.03 * T, 0.042 * T, 0.028 * T)), ((x + s * half * 1.16, mid - 0.015 * T, z - 0.3 * T), (0.05 * T, 0.105 * T, 0.13 * T)), ((x + s * half * 1.28, mid - 0.03 * T, z - 0.42 * T), (0.04 * T, 0.1 * T, 0.1 * T))]
+    B += [((x, y - 0.012 * T, z + 0.004 * T), (0.05 * T, 0.052 * T, 0.026 * T)), ((x, y - 0.02 * T, z + 0.022 * T), (0.043 * T, 0.045 * T, 0.018 * T))]        # the scarf, wound twice
+    h = z + 0.03 * T
+    B += [((x, y - 0.012 * T, h + H * 0.42), (H * 0.36, H * 0.42, H * 0.47)), ((x, y - 0.03 * T, h + H * 0.2), (H * 0.3, H * 0.3, H * 0.2)), ((x, y - 0.012 * T - H * 0.44, h + H * 0.4), (H * 0.055, H * 0.08, H * 0.11)), ((x, y - 0.012 * T - H * 0.36, h + H * 0.1), (H * 0.12, H * 0.1, H * 0.08))]
+    for s in (-1, 1):
+        B += [((x + s * H * 0.2, y - 0.012 * T - H * 0.28, h + H * 0.28), (H * 0.13, H * 0.13, H * 0.12))]
+    B += [((x, y - 0.006 * T, h + H * 0.68), (H * 0.62, H * 0.66, H * 0.07)), ((x, y + 0.004 * T, h + H * 0.8), (H * 0.45, H * 0.5, H * 0.24))]                         # the hat: a brim, a crown pushed down
+    obs = []
+    for q, (a, b, d) in B:
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=28, ring_count=18, location=q)
+        o = bpy.context.object
+        o.scale = (a, b, d)
+        obs.append(o)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in obs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = obs[0]
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    bpy.ops.object.join()
+    her = bpy.context.object
+    m = her.modifiers.new("smelt", "REMESH")
+    m.mode, m.voxel_size = "VOXEL", 0.0062 * T
+    m = her.modifiers.new("zacht", "SMOOTH")
+    m.factor, m.iterations = 0.5, 5
+    for mod in list(her.modifiers):
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    W = coords(her.data)
+    nn = np.array([v.normal for v in her.data.vertices])
+    down = np.clip((z - 0.05 * T - W[:, 2]) / (0.3 * T), 0, 1)            # the coat's folds: long, deeper toward the hem
+    a = np.arctan2(W[:, 1] - mid, W[:, 0] - x)
+    fold = 0.0075 * T * down * (np.sin(a * 11 + 3 * np.sin(W[:, 2] * 9 / T)) + 0.5 * np.sin(a * 23 + 1.3))
+    rough = 0.0012 * T * np.sin(W[:, 0] * 170 / T) * np.sin(W[:, 1] * 150 / T) * np.sin(W[:, 2] * 160 / T)      # thumb marks: it was clay first
+    W += nn * (fold + rough)[:, None]
+    her.data.vertices.foreach_set("co", W.astype(np.float32).ravel())
+    uv = her.data.uv_layers.new(name=uv0.name)
+    for d in uv.data:
+        d.uv = spot
+    her.data.materials.clear()
+    her.data.materials.append(me.materials[0])
+    her.data.polygons.foreach_set("material_index", [0] * len(her.data.polygons))
+    her.data.polygons.foreach_set("use_smooth", [True] * len(her.data.polygons))
+    bpy.ops.object.select_all(action="DESELECT")
+    her.select_set(True)
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.join()
+    print(f"[hero] koningin: {len(ob.data.polygons)} faces, shoulders {half:.2f}, height {T:.2f}")
+
+
 def slim(name):
     t = dict(flip=False, side=0, pca=True, **{}) | THINGS[name]
     t0 = time.time()
@@ -236,6 +333,8 @@ def slim(name):
         mow(ob, t["mow"], name)
     if t.get("beret"):
         beret(ob)
+    if t.get("queen"):
+        koningin(ob)
     if t.get("strip"):   # the maker's star and name: small bright things of a given material, near a given place
         import bmesh
         bm = bmesh.new()

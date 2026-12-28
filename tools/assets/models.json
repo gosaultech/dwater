@@ -241,6 +241,17 @@
   "uid": "d549997221334a219d9900cda201cbeb",
   "url": "https://sketchfab.com/3d-models/westland-sea-king-har3-raf-rescue-d549997221334a219d9900cda201cbeb"
  },
+ "herenschoen": {
+  "author": "inciprocal",
+  "author_url": "https://sketchfab.com/inciprocal.com",
+  "faces": 19982,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "an old Oxford shoe (scan)",
+  "title": "Old Oxford Shoe",
+  "uid": "29a5ed053eab46a7af308215600985a2",
+  "url": "https://sketchfab.com/3d-models/old-oxford-shoe-29a5ed053eab46a7af308215600985a2"
+ },
  "hurricane_lamp": {
   "author": "Chris Torres",
   "author_url": "https://sketchfab.com/ctorre",
@@ -339,6 +350,17 @@
   "uid": "e6c4609e5323488db8319b2a5c4152c5",
   "url": "https://sketchfab.com/3d-models/coffin-of-mut-iy-iy-e6c4609e5323488db8319b2a5c4152c5"
  },
+ "paraplu": {
+  "author": "Araon",
+  "author_url": "https://sketchfab.com/araon",
+  "faces": 1189,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a black umbrella",
+  "title": "Elegant umbrella",
+  "uid": "ca9bb8c8ffc640c6a9be8ad5f341c9c4",
+  "url": "https://sketchfab.com/3d-models/elegant-umbrella-ca9bb8c8ffc640c6a9be8ad5f341c9c4"
+ },
  "parasol": {
   "author": "k3v1nc0",
   "author_url": "https://sketchfab.com/k3v1nc0",
@@ -415,6 +437,17 @@
   "uid": "5a35d7918bb04a1bb21043b1915c0413",
   "url": "https://sketchfab.com/3d-models/dirt-brick-pile-5a35d7918bb04a1bb21043b1915c0413"
  },
+ "roltrap": {
+  "author": "YouniqueĪdeaStudio",
+  "author_url": "https://sketchfab.com/sinnervoncrawsz",
+  "faces": 801555,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "two escalators",
+  "title": "Double Escalator",
+  "uid": "1b49cd5361da45e1a16bf0aad721f9a7",
+  "url": "https://sketchfab.com/3d-models/double-escalator-1b49cd5361da45e1a16bf0aad721f9a7"
+ },
  "rowboat": {
   "author": "donnichols",
   "author_url": "https://sketchfab.com/donnichols",
@@ -425,6 +458,17 @@
   "title": "Old Boat",
   "uid": "a9ce4ca0cac14f448c72bb94ad193437",
   "url": "https://sketchfab.com/3d-models/old-boat-a9ce4ca0cac14f448c72bb94ad193437"
+ },
+ "ruiter": {
+  "author": "Loïc Norgeot",
+  "author_url": "https://sketchfab.com/norgeotloic",
+  "faces": 68527,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a bronze horse (its rider is replaced: Queen Wilhelmina)",
+  "title": "Equestrian statue of Napoleon",
+  "uid": "ad3fe0536f4f40c5a2de5b5649b2e639",
+  "url": "https://sketchfab.com/3d-models/equestrian-statue-of-napoleon-ad3fe0536f4f40c5a2de5b5649b2e639"
  },
  "sandbags": {
   "author": "Evan",
