@@ -1,0 +1,75 @@
+# damned_waters/tools/citygen/tests/test_rokin_zuid.py
+# Purpose: the south Rokin's layout (tools/citygen/rokin_zuid.py): a way through from the Muntplein to the hotel's door and the
+# north, nobody up the museum's steps or into the basin, everything within reach, a camera on every step.
+import copy
+import json
+import sys
+import unittest
+from pathlib import Path
+
+HERE = Path(__file__).resolve()
+sys.path[:0] = [str(HERE.parents[1]), str(HERE.parent)]
+import canal_house  # noqa: E402
+import rokin_zuid as street  # noqa: E402
+from walked import Walk  # noqa: E402
+
+W = Walk("rokin_zuid", "from_muntplein")
+
+
+class RokinZuidTests(unittest.TestCase):
+    def test_there_is_a_way_through(self):
+        for name, x, z in (("north", 13.0, 0.8), ("back to the Muntplein", 13.0, 79.2), ("the hotel's door", 25.2, street.HOTEL)):
+            self.assertTrue(W.near(x, z, 0.6), name)
+
+    def test_nobody_gets_inside_the_museum_or_into_the_basin(self):
+        self.assertFalse(W.near(25.4, street.MUSEUM, 1.0))
+        self.assertTrue(all(i * 0.25 > 0.3 for i, _ in W.way))
+
+    def test_everything_he_needs_is_in_reach(self):
+        self.assertEqual(W.out_of_reach(), [])
+
+    def test_a_camera_has_him_at_every_step(self):
+        self.assertEqual(W.unseen(), [])
+        self.assertLess(len(W.lost()), 0.002 * len(W.way), W.lost()[:12])
+
+    def test_left_and_right_never_swap(self):
+        for c in W.made["shots"]:
+            self.assertLess(c["look_at"][2], c["pos"][2] - 5.0, c["id"])
+
+    def test_he_stands_big_enough_in_every_picture(self):
+        for c, (least, middle) in W.tall().items():
+            self.assertGreater(least, 0.08, c)
+            self.assertGreater(middle, 0.11, c)
+
+    def test_the_dead_are_where_they_can_be_seen(self):
+        self.assertEqual(W.bodies(), [])
+
+    def test_no_camera_stands_in_anything(self):
+        self.assertEqual(W.buried_cameras(), [])
+
+    def test_the_hotels_door_is_where_its_front_has_it(self):
+        (door,) = [o for o in W.made["walls"]["east"]["openings"] if o["kind"] == "door"]
+        self.assertAlmostEqual(door["center"], street.HOTEL, 2)
+
+    def test_the_museum_stands_where_the_collider_and_the_steps_do(self):
+        (m,) = [f for f in W.made["outdoor"]["facades"] if f.get("classic")]
+        self.assertAlmostEqual((m["z0"] + m["z1"]) / 2, street.MUSEUM)
+
+    def test_the_boat_is_down_and_her_lamps_are_under_the_water(self):
+        lamps = W.made["outdoor"]["canals"][0]["surface"]["lamps"]
+        for x, z, far, strength in lamps:
+            self.assertLess(abs(x - street.BOAT[0]), 1.0)
+            self.assertLess(abs(z - street.BOAT[2]), 7.0)
+        self.assertLess(street.BOAT[1] + 1.3, street.CANAL)           # (her tables, under)
+        self.assertGreater(street.BOAT[1] + 2.55, street.CANAL)       # (her roof, not)
+
+    def test_run_twice_it_is_the_same(self):
+        self.assertEqual(json.dumps(canal_house.make(copy.deepcopy(W.made))), json.dumps(W.made))
+
+    def test_the_story_is_all_still_there(self):
+        self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
+        self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])
+
+
+if __name__ == "__main__":
+    unittest.main()

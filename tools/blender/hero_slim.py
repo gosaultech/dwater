@@ -21,7 +21,7 @@ sys.path[:0] = [str(REPO / "tools" / "assets"), str(HERE.parent)]
 import sketchfab  # noqa: E402
 
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
-# name: the model, its real length (m), how many triangles to keep, a half turn if its nose came out at -x,
+# name: the model, its real length (m; or how "tall" it stands), how many triangles to keep, a half turn if its nose came out at -x,
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
 # "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
 # whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
@@ -58,6 +58,16 @@ THINGS = {
     "life_vest": dict(key="life_vest", length=0.454, keep=21000, pca=False, px=1024, patch=("basecolor", (0.115, 0.21, 0.23, 0.25), (0.125, 0.145, 0.24, 0.205))),
     "parasol": dict(key="parasol", length=None, keep=20000, pca=False, px=1024),
     "bankers_lamp": dict(key="bankers_lamp", length=0.31, keep=32000, pca=False, px=1024),
+    # ── the museum on the Rokin: its marbles, its coffins, and four things that really are the Allard Pierson's ──
+    "caryatid": dict(key="caryatid", length=None, tall=2.31, keep=190000, pca=False, px=2048),
+    "gladiator": dict(key="gladiator", length=None, tall=1.98, keep=260000, pca=False, px=2048),
+    "marble_lion": dict(key="marble_lion", length=1.75, keep=118000, px=2048, flip=True),
+    "mummiekist": dict(key="mummiekist", length=1.92, keep=120000, px=2048, drop=("Material_19", "Material_9", "Material_12")),
+    "mummiekist_rood": dict(key="mummiekist_rood", length=1.88, keep=109000, px=2048, drop=("Material_19", "Material_9", "Material_12")),
+    "thoth_pillar": dict(key="thoth_pillar", length=None, tall=0.58, keep=49000, pca=False, px=2048),
+    "zuilkrater": dict(key="zuilkrater", length=None, tall=0.44, keep=60000, pca=False, px=2048),
+    "wachtamfoor": dict(key="wachtamfoor", length=None, tall=0.92, keep=6000, pca=False, px=2048),
+    "marble_prince": dict(key="marble_prince", length=None, tall=0.25, keep=60000, pca=False, px=2048),
 }
 
 
@@ -186,7 +196,7 @@ def slim(name):
     R = Matrix.Rotation(-a + (math.pi if t["flip"] else 0), 4, "Z")
     Q = P @ np.array(R.to_3x3()).T
     lo, hi = np.quantile(Q, 0.0005, 0), np.quantile(Q, 0.9995, 0)
-    k = t["length"] / (hi[0] - lo[0]) if t["length"] else 1.0
+    k = t["length"] / (hi[0] - lo[0]) if t["length"] else t["tall"] / (hi[2] - lo[2]) if t.get("tall") else 1.0
     M = Matrix.Scale(k, 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])) @ R
     if t.get("weld"):
         import bmesh

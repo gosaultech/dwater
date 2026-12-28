@@ -164,6 +164,17 @@
   "uid": "20f9af9b8a404d5cb022ac6fe87f21f5",
   "url": "https://sketchfab.com/3d-models/generic-passenger-car-pack-20f9af9b8a404d5cb022ac6fe87f21f5"
  },
+ "caryatid": {
+  "author": "3Dystopia",
+  "author_url": "https://sketchfab.com/Dystopia",
+  "faces": 452518,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a caryatid of the Erechtheion (scan of a cast)",
+  "title": "Caryatid - Ancient Greece Collection",
+  "uid": "fc0ac58d0ab14c3a939da89063f8f57e",
+  "url": "https://sketchfab.com/3d-models/caryatid-ancient-greece-collection-fc0ac58d0ab14c3a939da89063f8f57e"
+ },
  "cat_statue": {
   "author": "eltayerkebulan",
   "author_url": "https://sketchfab.com/eltayerkebulan",
@@ -196,6 +207,17 @@
   "title": "Corpse in a black body bag with ropes",
   "uid": "fb2fe10ba9b14982b5785d73d7155daa",
   "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa"
+ },
+ "gladiator": {
+  "author": "matousekfoto",
+  "author_url": "https://sketchfab.com/matousekfoto",
+  "faces": 751346,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the Borghese gladiator (scan of a replica)",
+  "title": "Borghese Gladiator",
+  "uid": "9dc85b3f08bf4126818ad7333808d81e",
+  "url": "https://sketchfab.com/3d-models/borghese-gladiator-9dc85b3f08bf4126818ad7333808d81e"
  },
  "grand_piano": {
   "author": "Rocco Sengers",
@@ -263,6 +285,28 @@
   "uid": "9addea6a4129438b83a1fc3ed4a784ec",
   "url": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec"
  },
+ "marble_lion": {
+  "author": "cachgill",
+  "author_url": "https://sketchfab.com/cachgill",
+  "faces": 119999,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a marble lion (scan)",
+  "title": "Marble Statue of a Lion",
+  "uid": "d5131a4f3cad4e2ea93be4d0231072da",
+  "url": "https://sketchfab.com/3d-models/marble-statue-of-a-lion-d5131a4f3cad4e2ea93be4d0231072da"
+ },
+ "marble_prince": {
+  "author": "Allard Pierson",
+  "author_url": "https://sketchfab.com/AllardPierson",
+  "faces": 200000,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a boy's marble head, Allard Pierson (scan)",
+  "title": "A little prince",
+  "uid": "792e8711bc0a4b3795181c184e93fca6",
+  "url": "https://sketchfab.com/3d-models/a-little-prince-792e8711bc0a4b3795181c184e93fca6"
+ },
  "moped": {
   "author": "Scanamatics",
   "author_url": "https://sketchfab.com/jake.martinez",
@@ -272,6 +316,28 @@
   "title": "MOPED 1978 Puch Moped Hero",
   "uid": "b6c212a12d85425bb166f43cd3d70248",
   "url": "https://sketchfab.com/3d-models/moped-1978-puch-moped-hero-b6c212a12d85425bb166f43cd3d70248"
+ },
+ "mummiekist": {
+  "author": "Harvard Museum of the Ancient Near East",
+  "author_url": "https://sketchfab.com/hmane",
+  "faces": 121386,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a painted Egyptian coffin (scan)",
+  "title": "Coffin of Ankh-Khonsu",
+  "uid": "6132b52aa5904b1dbdd631235fc52c66",
+  "url": "https://sketchfab.com/3d-models/coffin-of-ankh-khonsu-6132b52aa5904b1dbdd631235fc52c66"
+ },
+ "mummiekist_rood": {
+  "author": "Harvard Museum of the Ancient Near East",
+  "author_url": "https://sketchfab.com/hmane",
+  "faces": 110572,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a painted Egyptian coffin (scan)",
+  "title": "Coffin of Mut-iy-iy",
+  "uid": "e6c4609e5323488db8319b2a5c4152c5",
+  "url": "https://sketchfab.com/3d-models/coffin-of-mut-iy-iy-e6c4609e5323488db8319b2a5c4152c5"
  },
  "parasol": {
   "author": "k3v1nc0",
@@ -309,12 +375,12 @@
   "author": "Spiicy",
   "author_url": "https://sketchfab.com/spiiiiicy",
   "faces": 89142,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the police car in the hole, Rembrandtplein",
   "title": "Photoscanned Volvo V70R",
   "uid": "c237856bdf71483dbbf662c685c6af32",
-  "url": "https://sketchfab.com/3d-models/photoscanned-volvo-v70r-c237856bdf71483dbbf662c685c6af32",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/photoscanned-volvo-v70r-c237856bdf71483dbbf662c685c6af32"
  },
  "puin_beton": {
   "author": "Оrрндп ЯТG",
@@ -443,6 +509,17 @@
   "uid": "8013d8e6af4645d1a7c3d5b24054bfc8",
   "url": "https://sketchfab.com/3d-models/pbr-street-props-pack-game-ready-8013d8e6af4645d1a7c3d5b24054bfc8"
  },
+ "thoth_pillar": {
+  "author": "Allard Pierson",
+  "author_url": "https://sketchfab.com/AllardPierson",
+  "faces": 50000,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "Thoth's pillar, Allard Pierson (scan)",
+  "title": "The moon god Toth",
+  "uid": "99bbbb79a62e4db88ebd0d5d15d24f8c",
+  "url": "https://sketchfab.com/3d-models/the-moon-god-toth-99bbbb79a62e4db88ebd0d5d15d24f8c"
+ },
  "truck_army": {
   "author": "KojfDiscord",
   "author_url": "https://sketchfab.com/KojfDiscord",
@@ -494,6 +571,17 @@
   "title": "Mercedes Benz Sprinter 2006",
   "uid": "f69de1315bb049c8946d57f6006acd73",
   "url": "https://sketchfab.com/3d-models/mercedes-benz-sprinter-2006-f69de1315bb049c8946d57f6006acd73"
+ },
+ "wachtamfoor": {
+  "author": "Allard Pierson",
+  "author_url": "https://sketchfab.com/AllardPierson",
+  "faces": 6160,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "an amphora with a duty roster, Allard Pierson (scan)",
+  "title": "Amphora - Egyptian duty roster",
+  "uid": "e94fee9aedfc41fdbafa79f471fffbaa",
+  "url": "https://sketchfab.com/3d-models/amphora-egyptian-duty-roster-e94fee9aedfc41fdbafa79f471fffbaa"
  },
  "wheelie_bin": {
   "author": "BLENDERBROCPT",
@@ -578,5 +666,16 @@
   "title": "Antique-desk",
   "uid": "6e25d5b95ab541ac89950259ffceb342",
   "url": "https://sketchfab.com/3d-models/antique-desk-6e25d5b95ab541ac89950259ffceb342"
+ },
+ "zuilkrater": {
+  "author": "Allard Pierson",
+  "author_url": "https://sketchfab.com/AllardPierson",
+  "faces": 189380,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a Greek mixing bowl, Allard Pierson (scan)",
+  "title": "Zuilkrater met symposium scène",
+  "uid": "bf1317366b1f4123844ecd51bef00c6d",
+  "url": "https://sketchfab.com/3d-models/zuilkrater-met-symposium-scene-bf1317366b1f4123844ecd51bef00c6d"
  }
 }

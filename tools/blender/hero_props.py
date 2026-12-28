@@ -30,6 +30,8 @@ KEYS = {"wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "
 MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
           "politie_v70": [(2.3, 0.0, 0.62, 0.17), (-2.3, 0.0, 0.8, 0.3)],
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
+# carved stone: how dark its hollows and how light its faces are in the scan's own picture
+MARBLE = {"caryatid": (0.03, 0.15), "gladiator": (0.08, 0.5), "marble_lion": (0.02, 0.26), "thoth_pillar": (0.2, 0.7), "marble_prince": (0.18, 0.44)}
 INDOORS = {"writing_desk", "typewriter", "bankers_lamp"}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
 
@@ -162,6 +164,28 @@ def finish(m, name):
         col = n.mix(col, (0.62, 0.6, 0.56), n.mul(n.ss(n.noise(2.6, 4.0), 0.4, 0.62), 0.8), "MULTIPLY")      # soaked in patches
         rough = 0.9
         wear.update(silt=0.7, grime=0.8)
+    elif name in MARBLE:               # old marble in the rain: it shines, its hollows hold two thousand years, and dirt has run down it since last night
+        dark, light = MARBLE[name]
+        g = n.ss(n.grey(col), dark, light)
+        cloud = n.noise(3.4, 6.0)
+        col = n.mix(n.mix((0.13, 0.1, 0.066), (0.52, 0.475, 0.39), g), n.mix((0.2, 0.18, 0.145), (0.66, 0.63, 0.55), g), cloud)
+        up = n.node("ShaderNodeSeparateXYZ")
+        n.nt.links.new(n.N, up.inputs[0])
+        run = n.mul(n.ss(n.noise(11.0, 7.0, stretch=(1, 1, 0.07), rough=0.64), 0.5, 0.62), n.ss(up.outputs["Z"], 0.6, -0.1))
+        col = n.mix(col, (0.075, 0.066, 0.05), n.mul(run, 0.62))
+        rough = n.add(0.3, n.mul(n.sub(1.0, g), 0.35))
+        n.put(0.0, b.inputs["Metallic"])
+        n.put(0.12, b.inputs["Subsurface Weight"])
+        b.inputs["Subsurface Radius"].default_value, b.inputs["Subsurface Scale"].default_value = (0.02, 0.016, 0.011), 1.0
+        wear.update(silt=0.55, grime=0.35, streaks=0.3)
+    elif name.startswith("mummiekist") or name in ("zuilkrater", "wachtamfoor"):      # painted wood under old varnish; painted clay; plain clay
+        k = {"zuilkrater": (1.25, 0.2), "wachtamfoor": (0.9, 0.5)}.get(name, (0.86, 0.5))
+        col = n.mix(col, (k[0],) * 3, 1.0, "MULTIPLY")
+        rough = k[1]
+        n.put(0.0, b.inputs["Metallic"])
+        n.put({"wachtamfoor": 0.1, "zuilkrater": 0.5}.get(name, 0.22), b.inputs["Coat Weight"])
+        n.put(0.2, b.inputs["Coat Roughness"])
+        wear.update(silt=0.35, grime=0.6, streaks=0.3)
     elif name in ("statue_scholar", "statue_painter"):     # a hundred and fifty years of rain: brown where hands and water polish it, green where it stands
         g = n.ss(n.grey(col), 0.05, 0.42)
         up = n.node("ShaderNodeSeparateXYZ")

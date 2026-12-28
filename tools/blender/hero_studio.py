@@ -20,6 +20,8 @@ import manor  # noqa: E402
 
 PALEIS = [{"type": "facade", "facing": "south", "x0": -7.975, "x1": 7.975, "z": 0.0, "storeys": [4.6, 3.6, 3.4, 3.2], "bays": 4, "gable": "cornice", "seed": 313, "lean": 0.0,
            "shop": {"name": "KASSA", "kind": "cinema", "door_bay": 3, "enter": True}, "deco": {"palace": True, "height": 15.5, "tower_w": 3.2, "blade": 0, "dead": [3, 7], "power": 420.0}}]
+MUSEUM = [{"type": "facade", "facing": "south", "x0": -11.0, "x1": 11.0, "z": 0.0, "storeys": [5.0, 4.0, 4.0], "bays": 5, "gable": "cornice", "seed": 707, "lean": 0.0,
+           "classic": {"fine": True, "height": 17.0, "name": "ALLARD PIERSON", "banners": [1, 3], "torn": 3, "lit": {"4": ["small_empty_room_2", 0.4], "8": ["small_empty_room_2", 0.35]}}}]
 KUIL = {"type": "kuil", "pos": [0, 0, 0], "size": [13.0, 0.1, 14.0], "deep": 4.2, "seed": 3, "level": -0.012, "sewer": 200, "drain": 250, "cables": 215, "cars": [["wreck_blue", -1.9, -8.9, -84], ["wreck_white", 2.0, -9.3, 95], ["wreck_wagon", -9.0, -1.4, 4]]}
 SHOTS = {   # name: (props, what to look at, how far off, which way round, how high)
     "ambulance": ([{"type": "hero", "name": "ambulance", "pos": [0, 0, 0], "yaw": 0}], (0.2, 1.05, 0), 9.2, 38, 1.7),
@@ -54,6 +56,15 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
                    {"type": "noveenkaarsen", "pos": [0, 0, 1.15], "size": [4.4, 0.2, 0.3], "count": 9, "seed": 4}], (0, 0.2, 0.2), 6.0, 66, 1.9),
     "bos": ([{"type": "opgebaard", "pos": [0, 0, 0], "yaw": 0, "size": [2.4, 0.4, 2.0], "count": 2, "seed": 5}], (0, 0.25, 0), 2.4, 60, 1.1),
     "klok": ([{"type": "klok", "pos": [0, 0, 0], "yaw": 20, "size": [1.6, 1.5, 1.6]}, {"type": "krater", "pos": [0.1, 0, 0], "size": [3.9, 0.4, 3.7]}], (0.1, 0.6, 0), 4.6, 100, 1.5),
+    "museum": (MUSEUM, (0.0, 8.2, 0), 32.0, 70, 1.7),
+    "museum_deur": (MUSEUM, (0.0, 2.5, 0), 12.0, 80, 1.7),
+    "museum_kroon": (MUSEUM, (-4.0, 12.4, 0), 13.0, 62, 9.0),
+    "beelden": ([{"type": "hero", "name": q, "pos": [x, 0, 0], "yaw": y} for q, x, y in (("caryatid", -1.6, 0), ("gladiator", 0.8, 0))] + [{"type": "hero", "name": "marble_lion", "pos": [-0.6, 0, 1.6], "yaw": 0}], (-0.3, 1.0, 0), 7.0, 80, 1.6),
+    "kisten": ([{"type": "hero", "name": "mummiekist", "pos": [0, 0, -0.4], "yaw": 0}, {"type": "hero", "name": "mummiekist_rood", "pos": [0.2, 0, 0.5], "yaw": 180}, {"type": "hero", "name": "zuilkrater", "pos": [-1.3, 0, 0.4], "yaw": 0},
+                {"type": "hero", "name": "wachtamfoor", "pos": [-1.7, 0, -0.2], "yaw": 0}, {"type": "hero", "name": "thoth_pillar", "pos": [1.45, 0, 0.5], "yaw": 0}, {"type": "hero", "name": "marble_prince", "pos": [1.5, 0, 0.95], "yaw": 0}], (0, 0.35, 0.2), 4.6, 74, 1.7),
+    "krat": ([{"type": "krat", "pos": [-0.7, 0, 0], "yaw": 14, "size": [0.95, 1.0, 0.8], "holds": "zuilkrater", "wool": 0.4, "sit": 0.36, "lid": -1, "no": "APM 09019", "seed": 3}, {"type": "krat", "pos": [0.7, 0, -0.3], "yaw": -10, "size": [0.8, 1.35, 0.8], "open": False, "no": "APM 07701", "seed": 5}], (0, 0.5, 0), 4.0, 74, 1.4),
+    "beeldkar": ([{"type": "beeldkar", "pos": [0, 0, 0], "yaw": 0, "size": [1.9, 0.3, 0.95], "holds": "marble_lion", "straps": [[-0.3, 0.72, 0.2], [0.35, 0.6, 0.2]]}], (0, 0.5, 0), 4.6, 60, 1.4),
+    "lakens": ([{"type": "lakentouw", "pos": [0, 0, 0], "size": [0.3, 3.4, 0.3], "high": 3.4}, {"type": "loopplank", "pos": [-1.4, 0.1, 1.0], "to": [1.6, 0.7, 1.6]}, {"type": "taxilicht", "pos": [1.2, 0.8, 0.6], "yaw": 20, "size": [0.5, 0.18, 0.2]}], (0, 1.4, 0), 5.6, 80, 1.6),
     "kuil": ([KUIL, {"type": "politieauto", "pos": [1.7, -2.5, 0.6], "size": [4.2, 1.5, 1.8], "yaw": 208, "roll": -40, "pitch": -7}], (-1.2, -1.6, -1.6), 13.0, 52, 4.6),
     "kuil_rand": ([KUIL], (3.2, -1.2, -2.0), 9.6, 86, 4.4),          # (its far ledge, from where the game's camera stands)
     "schermclub": ([{"type": "schermclub", "pos": [0, 0, 0], "yaw": 0, "size": [18.9, 16.2, 6.0], "power": 900.0}], (0, 7.6, 0), 31.0, 66, 3.0),

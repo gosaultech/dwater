@@ -287,6 +287,10 @@ def facade(f, rng):
     storeys = f["storeys"]
     if f.get("deco"):   # a picture palace, not a canal house (landmarks.deco_front)
         return deco(root, f, W, storeys[0], rng)
+    if f.get("classic") and f["classic"].get("fine") and not FAR:   # the museum on the Rokin, its doors open (museum.front)
+        import museum
+        museum.front(root, f, W, rng)
+        return root
     if f.get("classic"):   # a museum's stone front (landmarks.classic_front)
         import landmarks
         landmarks.classic_front(root, f, W, rng)
@@ -1224,6 +1228,7 @@ def canal(c, rng):
     side of the line ("side": 1, +z or +x) or the near ("side": -1). "ends": quay walls across the
     water at both ends too (a canal that stops at a bridge), or only at "a" (its start) or "b" (its
     end). "far_span": [from, to] along it for the far bank's houses (default: short of both ends);
+    "surface": a material of its own for the water (museum.gracht: lamps still burning under it);
     "far_furniture": False when they stand straight up out of the water (no lamps or trees on the
     far quay)."""
     along_x = c.get("axis", "x") == "x"
@@ -1244,7 +1249,7 @@ def canal(c, rng):
         return (u, w) if along_x else (w, u)
 
     quay = M({"ph": "mossy_brick", "scale": 1.0})
-    box("canal", a0, a1, water - 0.02, water, line, far, M("canal_water"))
+    box("canal", a0, a1, water - 0.02, water, line, far, M(c["surface"] if c.get("surface") and not FAR else "canal_water"))
     box("canal_bed", a0, a1, water - 3.0, water - 2.9, line, far, M({"color": [0.01, 0.012, 0.01], "rough": 1.0}))
     for k, (wa, wb) in enumerate(((line - sd * 0.3, line), (far, far + sd * 0.3))):
         gaps = c.get("gaps", []) if k == 0 else []
