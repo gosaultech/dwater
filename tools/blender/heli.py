@@ -164,7 +164,7 @@ def parts():
         lo, hi = V[F[s]].reshape(-1, 3).min(0), V[F[s]].reshape(-1, 3).max(0)
         size, kind = hi - lo, kinds[s][0]
         mid, low = (lo + hi) / 2, lo[1]
-        flat = kind in ("rubber", "red", "white", "black") and size[2] < 0.16 and max(size[:2]) < 1.05 and abs(mid[2]) > 0.12 and -7.4 < lo[0] < 6.6 and low < 2.7 and 4 < s.sum() < 1900
+        flat = kind in ("rubber", "red", "white", "black") and size[2] < 0.16 and max(size[:2]) < 1.05 and abs(mid[2]) > 0.12 and -7.4 < lo[0] < 6.6 and low < 2.7 and 4 < s.sum() < 3600
         small = kind == "rubber" and max(size) < 0.3 and 0.85 < low < 1.0
         rings = kind in ("red", "white") and 3.3 < low < 3.6 and 2.7 < lo[0] < 4.4
         left_wheel = kind != "yellow" and hi[2] < -1.55 and hi[1] < 1.2                    # (it folded under)

@@ -89,8 +89,8 @@ def munttoren(root, p, w, h, d):
                 xs = sorted((cx - sx * L, cx + sx * 0.03))
                 zs = sorted((cz - sz * 0.45, cz + sz * 0.03))
                 q.box((xs[0], y, zs[0]), (xs[1], y + 0.34, zs[1]))
-                xs = sorted((cx - sx * 0.45, cx + sx * 0.03))
-                zs = sorted((cz - sz * L, cz + sz * 0.03))
+                xs = sorted((cx - sx * 0.45, cx + sx * 0.024))       # (a hair further in than the other: two faces in one place render black)
+                zs = sorted((cz - sz * L, cz + sz * 0.024))
                 q.box((xs[0], y, zs[0]), (xs[1], y + 0.34, zs[1]))
                 y += 0.36
                 k += 1

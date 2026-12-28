@@ -737,6 +737,7 @@ def build_prop(p, room_h):
     import apotheek  # noqa: F401  (the chemist's wall of drawers, its counter and cases)
     import heli  # noqa: F401  (the helicopter that came for the people up the Munttoren)
     import klok  # noqa: F401  (the tower's great bell, and the paving it went through)
+    import bloemen  # noqa: F401  (the flower market: tulips, its glasshouses, the dead laid out under them)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)
