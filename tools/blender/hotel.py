@@ -299,7 +299,7 @@ def statietrap(root, p, w, h, d):
         x0, x1 = -w / 2 + run * i + 0.1, -w / 2 + run * (i + 3) - 0.06
         y0, y1 = 0.2, rise * i - 0.1
         if y1 - y0 > 0.25:
-            manor.rings(lambda u, v, q: (u, v, d / 2 + 0.012 + q), x0, x1, y0, y1, [(0.0, 0.0), (0.0, 0.014), (0.016, 0.024), (0.034, 0.012), (0.05, 0.0)], wood, "paneel", root)
+            manor.rings(lambda u, v, q: (u, v, d / 2 + 0.012 + q), x0, x1, y0, y1, [(0.0, 0.0), (0.0, 0.014), (0.016, 0.024), (0.034, 0.012), (0.05, 0.004), (0.12, 0.014)], wood, "paneel", root, cap=True)
     L = p.get("landing", 0.0)
     if L:
         kit.soft(root, "bordes", (w / 2 + L / 2, h / 2, 0), (L, h - 0.002, d), stone, 0.012, 3)
