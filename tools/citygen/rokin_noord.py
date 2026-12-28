@@ -23,12 +23,24 @@ from thorbeckeplein import WATER, hero
 W, D = 26.0, 80.0
 CANAL = -0.35
 COLD, WARM, GREEN, BLUE = [0.74, 0.88, 1.0], [1.0, 0.72, 0.42], [0.5, 1.0, 0.8], [0.08, 0.28, 1.0]
+STATION, FIRE = [0.68, 1.0, 0.88], [1.0, 0.4, 0.1]                   # the street's one main light, and the one against it
 MOUTH = (8.6, 23.0)                          # the metro's stairs: their middle (x, z)
 PIT = (6.4, 13.0)                            # how wide, how long
 HOLE = (MOUTH[0] - PIT[0] / 2 - 0.02, MOUTH[1] - PIT[1] / 2, MOUTH[0] + PIT[0] / 2 + 0.02, MOUTH[1] + PIT[1] / 2)
 METRO, POLICE = 16.2458, 32.6875             # the two doors in the row (z)
 QUEEN = (3.4, 45.0)
+# Who came up to the flood wall and found it shut: (x, how far behind the glass) from the middle of the mouth, and which way they look.
+CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.72, -0.5], "yaw": 184, "seed": 3, "high": 1.1, "hair": 4}, {"who": "pieter", "pose": "haak", "at": [0.86, -0.4], "yaw": 174, "seed": 4, "high": 1.16},
+         {"who": "office_worker", "pose": "glas", "at": [-2.3, -0.56], "yaw": 166, "seed": 7, "high": 1.06}, {"who": "office_worker", "pose": "drijft", "at": [2.5, -0.75], "yaw": 74, "seed": 5, "high": 1.12},
+         {"who": "woman_dress", "pose": "hangt", "at": [0.12, -2.7], "yaw": 205, "seed": 6, "high": 0.92, "hair": 3}, {"who": "pieter", "pose": "drijft", "at": [-1.2, -4.0], "yaw": 140, "seed": 8, "high": 1.12},
+         {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (these stand at the side, between the lamps and the row across the street: their shadows go up the fronts)
+         {"who": "woman_dress", "pose": "glas", "at": [-2.72, -5.66], "yaw": 94, "seed": 10, "high": 1.14, "hair": 2}, {"who": "pieter", "pose": "haak", "at": [-2.7, -6.85], "yaw": 86, "seed": 12, "high": 1.16}]
 GAP = 14.1                                   # the block that was shoved aside (x)
+
+
+# The umbrellas round the mouth, one by one: [x, z, yaw, roll, how high, scale, colour]. The red one is a child's.
+BROLLIES = [[4.95, 32.1, 205, 109, 0.31, 0.78, "red"], [7.75, 33.7, 110, 188, 0.7, 1.0, ""], [3.1, 31.0, 200, 104, 0.42, 1.0, ""], [9.9, 32.2, 300, 176, 0.7, 0.95, ""], [1.4, 27.4, 60, 185, 0.7, 1.0, ""],
+            [4.0, 25.2, 10, 110, 0.42, 1.0, ""], [2.2, 21.6, 140, 174, 0.7, 1.0, ""], [11.9, 34.6, 75, 101, 0.42, 1.0, ""], [-1.2, 30.4, 250, 183, 0.7, 1.0, ""]]
 
 
 def ground():
@@ -69,12 +81,12 @@ def fronts(o):
                                                 "sign_strength": 0.05, "door_bay": door, "neon": False, "window_neon": False, **k}
     row = lambda z0, z1, seed, brick, tint, storeys, bays, gable, shop, **k: {"facing": "east", "storeys": storeys, "bays": bays, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -6.0, "stoop": 0.0,
                                                                               "brick": brick, "tint": tint, **({"shop": shop} if shop else {"door_bay": 1, "stoop": 0.5}), **k}
-    west = [row(0.05, 9.5, 811, "dark_brick_wall", [0.64, 0.59, 0.55], [4.4, 3.5, 3.3, 3.0], 4, "cornice", name("VISHANDEL DE ZEEMEERMIN", "snack", "unfinished_office_night", 1, smashed=[2])),
+    west = [row(0.05, 9.5, 811, "medieval_red_brick", [0.6, 0.52, 0.48], [4.4, 3.5, 3.3, 3.0], 4, "cornice", None, burning="flames"),
             row(9.55, 18.0, 812, "medieval_red_brick", [0.52, 0.45, 0.42], [4.3, 3.4, 3.2, 2.9], 3, "neck", name("KLOKKENMAKER VAN TIJN", "souvenir", "fireplace", 1, frame=[0.05, 0.03, 0.014]), gable_h=3.8),
-            row(18.05, 27.4, 813, "red_brick_03", [0.52, 0.47, 0.45], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.7, power=60.0, sign_strength=1.6, frame=[0.05, 0.018, 0.014],
+            row(18.05, 27.4, 813, "red_brick_03", [0.52, 0.47, 0.45], [4.4, 3.4, 3.2, 3.0], 3, "step", name("RISTORANTE DA PIETRO", "restaurant", "warm_restaurant_night", 1, glow=0.3, power=16.0, sign_strength=0.5, frame=[0.05, 0.018, 0.014],
                 awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.6), gable_h=3.6),
             row(27.45, 38.0, 814, "dark_brick_wall", [0.7, 0.64, 0.6], [4.2, 3.6, 3.4, 3.1], 4, "cornice", None, sides=True)]
-    for i, f in enumerate(west):
+    for i, f in enumerate(west[1:], 1):
         f["fine"] = {"arch": "flat" if i % 2 else "segment", "stone": i % 2 == 1, "pipe": ["r"], "drawn": 0.6, "broken": 0.22, "pipe_gone": 1 if i == 1 else None}
     west[3]["fine"].update(lit={"6": ["small_empty_room_2", 0.3]}, ivy=[0.4, 3.4, 10.0])
     west[1]["fine"].update(sheets=[{"u": 4.2, "v": 7.2, "text": "BOOT?"}])
@@ -105,8 +117,8 @@ def rokin_noord(s):
     mx, mz = MOUTH
     s["props"] = [
         # ── the metro's mouth, and what came up out of it ──
-        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 6.0, "murk": 0.1, "glow": 0.0035, "power": 1.6, "collide": False}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
-        brollies(9.0, 33.6, 7.0, 6.4, 11, 3, red=1), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
+        {"type": "metromond", "pos": [mx, 0.0, mz], "yaw": 0, "size": [PIT[0], 3.3, PIT[1]], "name": "ROKIN", "seed": 5, "who_x": 1.7, "led": 5.0, "lamps": 4.0, "murk": 0.16, "glow": 0.13, "power": 1.6, "collide": False, "roof_on": [], "gate": {"high": 1.3, "brim": 1.2, "jets": [[-1.22, 0.5, -0.5, 1.3]], "crowd": CROWD}}, shut(mx, mz, PIT[0] + 0.5, PIT[1] + 0.2),
+        loose("paraplus", [0.0, WATER, 0.0], [1.0, 0, 1.0], 0, count=0, put=BROLLIES), bags(6.3, 30.05, 2, 2.3, 0.3), bags(11.0, 30.1, -3, 2.0, 0.42), brollies(14.6, 25.0, 3.4, 9.0, 7, 4), brollies(13.0, 41.6, 8.0, 6.0, 7, 5), brollies(12.4, 53.0, 9.0, 8.0, 5, 6), brollies(13.0, 67.0, 10.0, 8.0, 3, 7), brollies(12.0, 12.4, 8.0, 5.0, 5, 8),
         shoes(8.8, 31.6, 5.0, 2.6, 16, 2), shoes(14.4, 28.6, 3.0, 4.0, 8, 5), shoes(12.0, 38.6, 6.0, 4.0, 7, 7),
         # ── the queen ──
         {"type": "sokkel", "pos": [QUEEN[0], 0.0, QUEEN[1]], "yaw": 0, "size": [2.0, 0.85, 3.6], "name": "WILHELMINA"}, loose("hero", [QUEEN[0], 0.82, QUEEN[1]], [1.5, 3.75, 3.4], 24, name="koningin"),
@@ -135,33 +147,31 @@ def rokin_noord(s):
     o["lamps"], o["lamp_power"] = [[1.5, 77.0], [1.5, 56.0], [1.2, 40.6], [23.2, 60.0], [23.2, 25.4], [1.2, 13.6]], 150.0
 
     s["lights"] = [
-        light("area", [mx, 0.35, mz + 1.0], GREEN, 260, 3.6, 13.0, look_at=[mx, 6.0, mz + 1.2], size=5.6, unseen=True),                          # the station's lamps, up through the water at its own roof
-        light("area", [mx + 0.4, 1.6, mz + PIT[1] / 2 + 0.4], GREEN, 150, 2.6, 14.0, look_at=[mx + 2.0, 0.6, mz + 14.0], size=3.6, unseen=True),
-        light("spot", [2.0, 0.3, QUEEN[1] + 4.6], WARM, 1500, 0.6, 14.0, look_at=[QUEEN[0], 3.4, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),  # her floodlight, at her horse's heels
+        # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
+        light("spot", [mx, 0.0, mz + 1.6], STATION, 70000, 5.0, 26.0, look_at=[-6.0, 5.0, mz - 10.6], spot_angle=66, blend=0.3, radius=0.04, shadow=3.0, unseen=True, water={"scale": 17.0, "depth": 0.45}),
+        light("spot", [mx - 0.2, 1.08, mz + 2.4], STATION, 2200, 5.0, 20.0, look_at=[mx - 1.6, -0.6, mz + 11.0], spot_angle=96, blend=0.8, radius=0.05, shadow=3.0, unseen=True),
+        light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 420, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
+        light("spot", [6.4, 0.95, 28.7], STATION, 420, 0.0, 8.0, look_at=[4.95, 0.3, 32.1], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
+        # The one against it: the house on fire at the end of the row.
+        light("point", [-2.4, 6.0, 5.4], FIRE, 1100, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
+        light("spot", [2.0, 0.3, QUEEN[1] + 4.6], WARM, 1500, 0.6, 14.0, look_at=[QUEEN[0], 3.4, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),  # the queen's floodlight, at her horse's heels
         light("spot", [6.8, 0.3, QUEEN[1] + 3.4], WARM, 1100, 0.6, 14.0, look_at=[QUEEN[0], 3.2, QUEEN[1]], spot_angle=62, radius=0.08, unseen=True),
         light("area", [24.4, 0.55, 39.3], [1.0, 0.42, 0.16], 60, 2.2, 8.0, look_at=[25.2, 1.2, 39.3], size=6.0, unseen=True),                     # the candles, on the names
-        light("area", [24.8, 2.5, POLICE], [0.6, 0.78, 1.0], 260, 1.8, 10.0, look_at=[17.0, 0.4, POLICE], size=2.8),                             # the police post
-        light("area", [24.8, 2.6, METRO], [0.8, 0.95, 1.0], 300, 2.0, 11.0, look_at=[16.0, 0.4, METRO], size=3.0),                               # the metro's hall
-        light("area", [20.4, 1.9, 47.0], BLUE, 420, 1.0, 16.0, look_at=[14.0, 0.8, 40.0], size=1.2, unseen=True),                              # the patrol car's blue light
-        light("area", [25.2, 1.8, 62.0], LAMP, 70, 0.8, 8.0, look_at=[19.0, 0.5, 62.0], size=2.4),                                               # the cigar shop
-        light("spot", [21.6, 5.0, 7.8], COLD, 6400, 4.4, 40.0, look_at=[11.0, 0.2, 25.0], spot_angle=56, blend=0.8, radius=0.15, shadow=3.0, unseen=True),      # the army's lamps, still on the street
-        light("spot", [4.6, 7.6, 58.0], COLD, 4400, 0.0, 34.0, look_at=[25.6, 6.0, 40.0], spot_angle=56, radius=0.1, unseen=True),                   # raking along the row
-        light("spot", [5.0, 7.6, 36.0], COLD, 4000, 0.0, 34.0, look_at=[25.6, 6.4, 16.0], spot_angle=58, radius=0.1, unseen=True),
-        light("spot", [5.0, 7.0, 40.0], COLD, 1500, 0.0, 30.0, look_at=[-6.0, 5.0, 20.0], spot_angle=58, radius=0.1, unseen=True),
-        light("spot", [-12.0, 10.0, 84.0], COLD, 2400, 0.0, 60.0, look_at=[-16.0, 3.0, 50.0], spot_angle=60, radius=0.3, unseen=True),              # and along the far bank
-        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 0, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                             # a little sky on him; the picture gets none (at 4200 it washed the whole street to one grey)
+        light("area", [24.8, 2.5, POLICE], [0.6, 0.78, 1.0], 160, 1.8, 10.0, look_at=[17.0, 0.4, POLICE], size=2.8),                             # the police post
+        light("area", [24.8, 2.6, METRO], [0.8, 0.95, 1.0], 160, 2.0, 11.0, look_at=[16.0, 0.4, METRO], size=3.0),                               # the metro's hall
+        light("area", [mx, 3.0, mz + PIT[1] / 2 + 0.25], [0.85, 0.94, 1.0], 26, 1.2, 6.0, look_at=[mx, 0.6, mz + PIT[1] / 2 + 0.05], size=2.6, unseen=True),   # what its name throws down on their hands
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
     for x, z, tx, tz, power in ((13.0, 82.0, 13.0, 72.0, 460.0), (13.0, 68.0, 13.0, 58.0, 460.0), (12.0, 56.0, 12.0, 46.0, 440.0), (14.0, 44.0, 12.0, 34.0, 420.0), (13.0, 36.0, 20.0, 27.0, 420.0), (18.0, 26.0, 16.0, 14.0, 440.0), (12.0, 18.0, 12.0, 7.0, 440.0)):
         s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
-                "storm": {"seed": 53, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 0.36, [0.65, 0.21, 0.055]]], "moon": [215, 0.4], "light": 1.05}}
-    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
+                "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -12.0], [25.7, 10.0, 90.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [20.4, 1.6, 47.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
 
-    zoned = lambda i, pos, look, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
+    zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
         zoned("a", [8.8, 1.9, 93.4], [11.5, 3.4, 62.0], 40, [0.0, 66.0], [W, D]),                    # in: the street's whole length, one umbrella
         zoned("b", [17.7, 2.0, 81.7], [7.6, 2.4, 50.2], 36, [0.0, 52.0], [W, 66.5]),                # toward the queen, the blue light on her
@@ -171,7 +181,7 @@ def rokin_noord(s):
         zoned("m", [10.4, 5.3, 38.6], [8.5, -1.7, 25.6], 54, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("e", [12.1, 1.7, 52.1], [23.9, 1.7, 34.1], 42, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [18.8, 1.8, 41.6], [16.9, 2.6, 12.0], 39, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
-        zoned("g", [8.4, 2.0, 40.1], [2.2, 1.2, 18.0], 37, [0.0, 8.0], [5.8, 30.0]),                 # behind it, along the glass
+        zoned("g", [6.3, 1.35, 37.0], [4.4, 2.35, 18.0], 44, [0.0, 8.0], [5.8, 33.0], clear=[[-2.5, -3.0, 6.5]]),                # THE picture: the mouth, brim-full, and what its light does to the row
         zoned("h", [12.9, 1.9, 27.6], [12.0, 1.9, 1.0], 41, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")
@@ -182,7 +192,7 @@ def rokin_noord(s):
     if not any(i["id"] == "metromond" for i in s["interactables"]):
         s["interactables"] += [
             {"id": "metromond", "kind": "examine", "pos": [9.6, 1.0, 30.4], "radius": 2.0,
-             "text": "Rokin station, line 52, full to the street. The lamps are on all the way down. Between the escalators are the glass cases: seven hundred years of what the river took. Somebody is standing at the bottom, looking up."},
+             "text": "Rokin station, line 52. They shut the flood wall to keep the canal out. It came up from below. Behind the glass it stands a metre over the street, and the lamps are on all the way down. The handprints are on the inside."},
             {"id": "vermistwand", "kind": "examine", "pos": [23.4, 1.0, 38.6], "radius": 1.9,
              "text": "Missing. Missing. Missing. The rain has washed the faces off, all of them, and left the names. The candles are the kind that burn nine days."}]
     for i, p in (("bij_de_koningin", [8.6, 0.0, 49.0]), ("bij_de_ambulance", [15.4, 0.0, 22.0])):

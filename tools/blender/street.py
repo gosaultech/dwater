@@ -260,7 +260,7 @@ def facade(f, rng):
     only the front stands, the neighbours hiding the rest; at a corner a side wall would stand in the
     next front's windows)."""
     global BURNING
-    BURNING = bool(f.get("burning"))
+    BURNING = f.get("burning") or False
     W, at, yaw = facade_frame(f)
     root = builders.empty_at("facade", at, yaw)
     skin = f.get("skin_below", 0.0)
@@ -395,7 +395,9 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
         t = random.Random(f"fire {u0:.2f} {v0:.2f}")
         if t.random() < 0.75:
             import manor
-            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0}, root)
+            manor.fab("window_fire", [(u0, v0, -T), (u1, v0, -T), (u1, v1, -T), (u0, v1, -T)], [(0, 1, 2, 3)], {"manor": "blaze", "strength": 14.0 if BURNING != "flames" else 5.0}, root)
+            if BURNING == "flames":
+                flames(root, u0, u1, v0, v1, t)
             ld = bpy.data.lights.new("window_fire", "AREA")
             ld.shape, ld.size, ld.size_y = "RECTANGLE", u1 - u0, v1 - v0
             ld.color, ld.energy = (1.0, 0.38, 0.09), t.uniform(260, 520)
@@ -435,6 +437,18 @@ def window(root, u0, u1, v0, v1, T, trim, stone, glass, rng, lit, shutters):
         sw = (u1 - u0) / 2
         for a in (u0 - sw - 0.03, u1 + 0.03):
             lbox(root, "shutter", (a, v0, 0.0), (a + sw, v1, 0.04), sm)
+
+
+def flames(root, u0, u1, v0, v1, r):
+    """Out of a window and up the wall over it: a few cards of fire one before the other, none the same."""
+    for i in range(3):
+        w, z = (u1 - u0) * r.uniform(1.0, 1.35), 0.04 + 0.13 * i
+        c, foot, top = (u0 + u1) / 2 + r.uniform(-0.1, 0.1), v0 + (v1 - v0) * r.uniform(0.1, 0.45), v1 + r.uniform(0.5, 1.7)
+        m = M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 5.5})
+        ob = kit.mesh("vlam", [(c - w / 2, foot, z), (c + w / 2, foot, z), (c + w / 2, top, z + 0.25), (c - w / 2, top, z + 0.25)], [(0, 1, 2, 3)], m, root)
+        for lo, uv in zip(ob.data.uv_layers[0].data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            lo.uv = uv
+        ob.visible_shadow = False
 
 
 def lost_curtain(root, u0, u1, v0, r):

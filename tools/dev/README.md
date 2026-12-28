@@ -15,6 +15,10 @@ replaced.
 - `setup_art.sh`: once on a new machine: fetches every scan and texture and paints every picture the sets are made from.
 - `draft.sh <room> <shots> [WxH] [samples]`: draws a room that isn't in the game yet, small and quick, with the film look on and each picture under the
   approved one.
+- `lookdev.sh <room> <shot> [WxH] [samples] [...]`: the same picture again in about a minute. It keeps the street built between tries and only swaps
+  what changed in the room's file: a lamp, a lens, a prop, a front. Also `--only 0` (by that one lamp alone: what does it do?),
+  `--what "0.4,0.5"` (what stands at that spot of the picture?), `--cam "x,y,z,lx,ly,lz,fov"` (any lens: a close look at a set piece),
+  `--again metromond` (that prop's builder changed). `DW_FRESH=1` when the ground or a canal changed. ELI5: the set stays standing between takes.
 - `beside.py <picture> <out.jpg> [--still]`: a picture under the Herengracht's view b, and a few numbers on how the two differ.
 - `cameras.py <room> <door> [--nudge a,b]`: does each camera have him at every spot of its zone, and how far off does it stand? A check, not a composer.
 - `still.sh <room> <shot> <x> <z> <yaw> <cast> <out.png>`: a frame out of the game, in the room's own metres.

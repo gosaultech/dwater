@@ -67,6 +67,37 @@ class RokinNoordTests(unittest.TestCase):
     def test_run_twice_it_is_the_same(self):
         self.assertEqual(json.dumps(canal_house.make(copy.deepcopy(W.made))), json.dumps(W.made))
 
+    def test_the_flood_wall_holds_the_water_and_everybody_in_it(self):
+        mouth = next(p for p in W.made["props"] if p["type"] == "metromond")
+        wide, _, long = mouth["size"]
+        gate = mouth["gate"]
+        self.assertLess(gate["brim"], gate["high"])
+        self.assertGreater(gate["brim"], 1.0)                      # (over the street, or there is nothing to see behind the glass)
+        for q in gate["crowd"]:
+            x, back = q["at"]
+            self.assertLess(abs(x), wide / 2 - 0.3, q)             # (nobody through the glass)
+            self.assertTrue(-long < back < -0.3, q)
+            self.assertLess(q["high"], gate["brim"], q)
+
+    def test_one_light_and_one_against_it(self):
+        lights = sorted((l for l in W.made["lights"] if l["blender_power"]), key=lambda l: -l["blender_power"])
+        x0, z0, x1, z1 = street.HOLE
+        self.assertTrue(x0 < lights[0]["pos"][0] < x1 and z0 < lights[0]["pos"][2] < z1)      # (the strongest is the station's own, under its water)
+        self.assertGreater(lights[0]["color"][1], lights[0]["color"][0])
+        self.assertTrue(any(l["color"][0] > 2 * l["color"][1] and l["blender_power"] >= 1000 for l in lights))
+        self.assertFalse([l for l in lights if l["pos"][1] > 9.0], "a light over the roofs washes the street to one grey")
+
+    def test_the_picture_of_the_mouth_has_something_near_the_lens(self):
+        import math
+        g = next(s for s in W.made["shots"] if s["id"] == "g")
+        (x, y, z), (lx, ly, lz) = g["pos"], g["look_at"]
+        self.assertTrue(1.2 <= y <= 2.0)
+        ahead = math.atan2(lx - x, z - lz)
+        half = math.atan(math.tan(math.radians(g["fov"] / 2)) * 16 / 9)
+        near = [b for b in street.BROLLIES if 2.0 < math.hypot(b[0] - x, b[1] - z) < 7.0 and abs(math.atan2(b[0] - x, z - b[1]) - ahead) < half]
+        self.assertTrue(any(b[6] == "red" for b in near), near)
+        self.assertGreaterEqual(len(near), 3)
+
     def test_the_story_is_all_still_there(self):
         self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
         self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])

@@ -84,6 +84,12 @@ def new_scene(spec, q, res):
     s.cycles.caustics_reflective = False
     s.cycles.caustics_refractive = False
     s.cycles.blur_glossy = 1.0
+    s.world = make_world(spec, q)
+    return s
+
+
+def make_world(spec, q):
+    """The room's sky (or its plain dark), as a world of its own."""
     world = bpy.data.worlds.new("world")
     if world.node_tree is None:
         world.use_nodes = True
@@ -99,8 +105,7 @@ def new_scene(spec, q, res):
         vs = world.node_tree.nodes.new("ShaderNodeVolumeScatter")
         vs.inputs["Density"].default_value = q["volume"]
         world.node_tree.links.new(vs.outputs[0], out.inputs["Volume"])
-    s.world = world
-    return s
+    return world
 
 
 def sky_world(nt, sky, out):
@@ -259,7 +264,43 @@ def add_light(spec_light, i):
     if "look_at" in spec_light:
         d = Vector(g2b(spec_light["look_at"])) - ob.location
         ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    if spec_light.get("water"):
+        through_water(ld, **spec_light["water"])
     return ob
+
+
+def through_water(ld, scale=9.0, depth=0.75, seed=1.0):
+    """A lamp whose light has come up through a moving surface: bright threads and dim cells between them, wandering over
+    whatever it falls on ("water": {"scale": cells across one lamp's height of throw, "depth": how dark the cells, "seed"}).
+    ELI5: the dancing net of light on the ceiling over a swimming pool."""
+    from manor_mats import Net
+    ld.use_nodes = True
+    nt = ld.node_tree
+    n = Net(nt)
+    tc, sep = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(tc.outputs["Normal"], sep.inputs[0])                       # (which way this ray leaves the lamp, in the lamp's own axes)
+    away = n.math("MAXIMUM", n.math("ABSOLUTE", sep.outputs[2]), 0.05)
+    at = nt.nodes.new("ShaderNodeCombineXYZ")
+    n.put(n.math("DIVIDE", sep.outputs[0], away), at.inputs[0])
+    n.put(n.math("DIVIDE", sep.outputs[1], away), at.inputs[1])
+    at.inputs[2].default_value = seed
+    bent, warp = nt.nodes.new("ShaderNodeVectorMath"), nt.nodes.new("ShaderNodeTexNoise")
+    bent.operation = "MULTIPLY_ADD"
+    warp.inputs["Scale"].default_value, warp.inputs["Detail"].default_value = scale * 0.55, 2.0
+    nt.links.new(at.outputs[0], warp.inputs["Vector"])
+    nt.links.new(warp.outputs["Color"], bent.inputs[0])
+    bent.inputs[1].default_value = (1.6 / scale,) * 3
+    nt.links.new(at.outputs[0], bent.inputs[2])
+    nets = []
+    for k in (1.0, 1.73):                                                  # (two nets of threads, one finer, crossing)
+        v = nt.nodes.new("ShaderNodeTexVoronoi")
+        v.feature = "DISTANCE_TO_EDGE"
+        v.inputs["Scale"].default_value = scale * k
+        nt.links.new(bent.outputs[0], v.inputs["Vector"])
+        nets.append(n.math("POWER", n.ss(v.outputs["Distance"], 0.34, 0.0), 2.6))
+    net = n.add(n.mul(nets[0], 0.72), n.mul(nets[1], 0.45))
+    em = next(q for q in nt.nodes if q.type == "EMISSION")
+    n.put(n.add(1.0 - depth, n.mul(net, depth * 3.4)), em.inputs["Strength"])
 
 
 def add_camera(shot):
@@ -586,12 +627,17 @@ def _place(spec, coll_name, outside, rendering=None):
         coll.objects.link(ob)
         if ob.parent is None:
             ob.location += off
+    link_lights(lights, coll)
+
+
+def link_lights(lights, coll):
+    """A room's lamps light only what's in its collection; its soft fills can be kept out of the standing water (film_fills)."""
     for L in lights:
         L.light_linking.receiver_collection = coll
     film = [o for o in coll.objects if o.name.startswith("water_film")]
     fills = [L for L in lights if L.data.type == "AREA"]
     if film and fills:
-        dry = bpy.data.collections.new(coll_name + "_dry")
+        dry = bpy.data.collections.new(coll.name + "_dry")
         dry.children.link(coll)
         for o in film:
             dry.objects.link(o)
@@ -618,6 +664,8 @@ def build_house(specs, room_id):
     In the city, the next districts' streets are built too, to be seen down the street ("_far": their
     shops show a room behind the glass, not the room itself)."""
     import kit
+    import metro  # noqa: F401  (a street's ground and canal can ask for these two's materials before any prop has brought them in)
+    import museum  # noqa: F401
     FILLS.clear()
     skip = {r for r in os.environ.get("DW_SKIP", "").split(",") if r}   # (look development: leave these rooms out)
     storey = [r for r in house.storey_rooms(specs, room_id) if r == room_id or r not in skip]
@@ -686,6 +734,28 @@ def spare_the_rest(room_id, px=1024):
     print(f"[build] {room_id}: {len(near)} pictures of its own, {cut} of the {len(far)} beyond it halved, {time.time() - t0:.0f}s", flush=True)
 
 
+def dim_beyond(room_id, k):
+    """The next districts' lamps, lit windows and bulbs turned down to k of what they are in their own pictures ("render":
+    {"beyond": 0.4}), so what stands at the end of a street doesn't outshine what the street is about. What this room uses too stays."""
+    if k == 1.0:
+        return
+    walk = lambda obs: [q for o in obs for q in ([o] + (walk(o.instance_collection.all_objects) if o.instance_collection else []))]
+    of = lambda obs: {s.material for o in obs for s in o.material_slots if s.material and s.material.use_nodes}
+    far = walk([o for c in bpy.data.collections if c.name.startswith("far_") for o in c.all_objects])
+    for d in {o.data for o in far if o.type == "LIGHT"}:
+        d.energy *= k
+    for m in of(far) - of(walk(bpy.data.collections["room_" + room_id].all_objects)):
+        for n in [n for n in m.node_tree.nodes if n.type == "EMISSION"]:
+            s = n.inputs["Strength"]
+            if s.links:
+                mul = m.node_tree.nodes.new("ShaderNodeMath")
+                mul.operation, mul.inputs[1].default_value = "MULTIPLY", k
+                m.node_tree.links.new(s.links[0].from_socket, mul.inputs[0])
+                m.node_tree.links.new(mul.outputs[0], s)
+            else:
+                s.default_value *= k
+
+
 def shots_of(spec):
     """The room's camera shots and its doors' views through the crack, moved to its origin."""
     ox, oz = house.origin(spec)
@@ -747,6 +817,7 @@ def main():
             s.cycles.device = "GPU"
         build_house(specs, room_id)
         spare_the_rest(room_id)
+        dim_beyond(room_id, spec.get("render", {}).get("beyond", 1.0))
         dmat, wworld = depth_material(spec.get("render", {}).get("reach", roomspec.DEPTH_MAX_M)), white_world()
         haze = air(spec)
         out_dir = Path(a.out) / room_id

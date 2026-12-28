@@ -477,6 +477,35 @@ def blaze(n, out, k):
     return e
 
 
+def vlam(n, out, k):
+    """Fire coming out of a window and up the wall: tongues of it torn apart by the draught, white-yellow at the root, red where it
+    lets go, nothing between them. On an upright card, its foot at the sill."""
+    tc, sep, at = n.node("ShaderNodeTexCoord"), n.node("ShaderNodeSeparateXYZ"), n.node("ShaderNodeCombineXYZ")
+    n.nt.links.new(tc.outputs["UV"], sep.inputs[0])
+    u, v = sep.outputs["X"], sep.outputs["Y"]
+    n.put(n.mul(u, 1.5), at.inputs[0])
+    n.put(n.mul(v, 0.95), at.inputs[1])
+    at.inputs[2].default_value = k.get("seed", 1) * 2.3
+    bend = n.mul(n.sub(n.noise(2.2, 3.0, vec=at.outputs[0]), 0.5), n.mul(v, 0.9))            # (the higher, the further it is blown about)
+    at2 = n.node("ShaderNodeCombineXYZ")
+    n.put(n.mul(n.add(u, bend), 4.6), at2.inputs[0])
+    n.put(n.mul(v, 1.35), at2.inputs[1])
+    at2.inputs[2].default_value = k.get("seed", 1) * 5.1
+    tongue = n.noise(1.0, 5.0, vec=at2.outputs[0], rough=0.6)
+    edge = n.mul(n.math("ABSOLUTE", n.sub(n.add(u, bend), 0.5)), 1.5)
+    heat = n.sub(n.add(n.mul(n.sub(tongue, 0.5), 2.6), 0.86), n.add(n.mul(v, 1.12), n.math("POWER", edge, 2.0)))
+    a = n.mul(n.ss(heat, 0.0, 0.34), n.ss(v, 0.0, 0.05))
+    c = n.mix(n.mix((0.85, 0.055, 0.004), (1.0, 0.24, 0.025), n.ss(heat, 0.05, 0.5)), (1.0, 0.62, 0.2), n.ss(heat, 0.45, 1.05))
+    em, tr, mx = n.node("ShaderNodeEmission"), n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeMixShader")
+    n.put(c, em.inputs["Color"])
+    n.put(n.mul(n.add(0.25, n.ss(heat, 0.0, 0.9)), k.get("strength", 6.0)), em.inputs["Strength"])
+    n.put(a, mx.inputs[0])
+    n.nt.links.new(tr.outputs[0], mx.inputs[1])
+    n.nt.links.new(em.outputs[0], mx.inputs[2])
+    n.nt.links.new(mx.outputs[0], out.inputs["Surface"])
+    return mx
+
+
 def sooted(n, out, k):
     """Soot licked up a wall over a burning window: black at the foot of the patch, ragged, gone at its top."""
     tc = n.node("ShaderNodeTexCoord")
@@ -640,7 +669,7 @@ def bark(n, out, k):
     return n.shader(out, c, n.sub(0.88, n.mul(wet, 0.38)), normal, **{"Specular IOR Level": 0.4})
 
 
-RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, garment, bark, picture, film, shade, pane, letter, falling, blaze, sooted, spines, greenglass)}
+RECIPES = {f.__name__: f for f in (paint, damask, lime, velvet, wood, planks, marble, delft, garment, bark, picture, film, shade, pane, letter, falling, blaze, vlam, sooted, spines, greenglass)}
 # How builders.weather() treats each (its bevel in metres, how much grime and silt it takes on).
 WEAR = {"bark": {"bevel": 0.0, "silt": 0.35, "grime": 0.0}, "paint": {"bevel": 0.0025, "silt": 0.55}, "damask": {"bevel": 0.0, "silt": 0.5}, "lime": {"bevel": 0.0, "silt": 0.6}, "velvet": {"bevel": 0.0, "silt": 0.06, "grime": 0.5}, "wood": {"bevel": 0.003, "silt": 0.45},
         "planks": {"bevel": 0.0, "grime": 0.45, "silt": 0.5}, "marble": {"bevel": 0.002, "silt": 0.5}, "delft": {"bevel": 0.0, "silt": 0.5}, "garment": {"bevel": 0.0, "grime": 0.15, "silt": 0.0}, "picture": {"bevel": 0.0, "grime": 0.0}, "letter": {"bevel": 0.0}, "spines": {"bevel": 0.0, "silt": 0.35, "grime": 0.5}, "greenglass": {"bevel": 0.0, "grime": 0.2, "silt": 0.0}, "falling": {"bevel": 0.0, "grime": 0.0}, "sooted": {"bevel": 0.0, "grime": 0.0}, "blaze": {"bevel": 0.0}}
