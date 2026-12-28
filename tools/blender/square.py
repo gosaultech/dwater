@@ -22,6 +22,23 @@ import street
 
 
 # ── The hole ──────────────────────────────────────────────────────────────────────
+def schots(root, r, sx, sz, brick, earth):
+    """A slab of the street, broken out of it whole: bricks on top, the sand it lay in under them."""
+    rim = [(u * sx / 2 * r.uniform(0.8, 1.14), v * sz / 2 * r.uniform(0.8, 1.14)) for u, v in ((-1, -0.8), (-0.5, -1.02), (0.15, -0.9), (0.6, -1.05), (1, -0.6), (0.88, -0.05), (1.06, 0.5), (0.8, 1), (0.25, 0.86), (-0.3, 1.05), (-0.8, 0.9), (-1.05, 0.35), (-0.9, -0.2))]
+    m = len(rim)
+    vs = [(u, y, v) for y in (0.0, -0.14) for u, v in rim]
+    ob = kit.mesh("schots", vs, [tuple(range(m))[::-1], tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)], brick, root)
+    ob.data.materials.append(earth)
+    for f in ob.data.polygons[1:]:
+        f.material_index = 1
+    shift = (r.uniform(0, 5), r.uniform(0, 5))
+    for li in ob.data.polygons[0].loop_indices:
+        q = ob.data.uv_layers[0].data[li]
+        q.uv = (q.uv[0] + shift[0], q.uv[1] + shift[1])
+    kit.bevel(ob, 0.016, 2)
+    return ob
+
+
 def kuil(root, p, w, h, d):
     """The street, a rectangle of it, fallen into the garage under it: the paving sags to a ragged lip and breaks into
     slabs; then sand, then the garage's concrete roof with its steel torn out, and the dark. The water on the street goes
@@ -100,18 +117,7 @@ def kuil(root, p, w, h, d):
         k = r.uniform(0.9, 2.2) if down else r.uniform(-0.35, 0.18)
         x, z = on(a, k)
         sx, sz = r.uniform(0.6, 1.5), r.uniform(0.5, 1.1)
-        rim = [(u * sx / 2 * r.uniform(0.8, 1.14), v * sz / 2 * r.uniform(0.8, 1.14)) for u, v in ((-1, -0.8), (-0.5, -1.02), (0.15, -0.9), (0.6, -1.05), (1, -0.6), (0.88, -0.05), (1.06, 0.5), (0.8, 1), (0.25, 0.86), (-0.3, 1.05), (-0.8, 0.9), (-1.05, 0.35), (-0.9, -0.2))]
-        m = len(rim)
-        vs = [(u, y, v) for y in (0.0, -0.14) for u, v in rim]
-        ob = kit.mesh("schots", vs, [tuple(range(m))[::-1], tuple(range(m, 2 * m))] + [(i, (i + 1) % m, m + (i + 1) % m, m + i) for i in range(m)], brick, root)
-        ob.data.materials.append(earth)
-        for f in ob.data.polygons[1:]:
-            f.material_index = 1
-        shift = (r.uniform(0, 5), r.uniform(0, 5))
-        for li in ob.data.polygons[0].loop_indices:
-            q = ob.data.uv_layers[0].data[li]
-            q.uv = (q.uv[0] + shift[0], q.uv[1] + shift[1])
-        kit.bevel(ob, 0.016, 2)
+        ob = schots(root, r, sx, sz, brick, earth)
         way = math.atan2(z / d, x / w)
         if down:
             ob.location, ob.rotation_euler = builders.g2b((x, ground(x, z) + 0.25, z)), (r.gauss(0, 0.5), r.gauss(0, 0.5), r.uniform(0, 6.28))

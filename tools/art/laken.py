@@ -62,6 +62,8 @@ def asked() -> set[str]:
             if isinstance(h.get("fine"), dict):
                 out |= {s["text"] for s in h["fine"].get("sheets", ())}
         for p in room.get("props", []):              # the army's signs, both faces (hero_props.evac_board)
+            if p["type"] == "munttoren":              # (what hangs from its balcony)
+                out |= {q["text"] for q in p.get("sheets", ())}
             if p["type"] == "evac_board":
                 out |= {f"EVACUATIE|{a}|{p.get('to', 'CENTRAAL')}" for a in {"up": "^", "left": "<>", "right": "<>"}[p.get("arrow", "up")]}
     return out

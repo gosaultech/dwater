@@ -133,6 +133,12 @@ def munttoren(root, p, w, h, d):
     for sz in (-1, 1):
         lbox(root, "balustrade_rail", (-w / 2 - 0.3, base + 1.3, sz * (d / 2 + 0.15) - 0.12), (w / 2 + 0.3, base + 1.42, sz * (d / 2 + 0.15) + 0.12), stone)
         lbox(root, "balustrade_rail", (sz * (w / 2 + 0.15) - 0.12, base + 1.3, -d / 2 - 0.3), (sz * (w / 2 + 0.15) + 0.12, base + 1.42, d / 2 + 0.3), stone)
+    for q in p.get("sheets", ()):                    # {"side": "z"|"x", "at": metres along, "text": ...}: hung from the terrace
+        import gevel
+        e = builders.empty_at("laken", (0, 0, 0), 0)
+        e.parent = root
+        e.location, e.rotation_euler = (g2b((0.0, 0.0, d / 2 + 0.24)), (0, 0, 0)) if q.get("side", "z") == "z" else (g2b((w / 2 + 0.24, 0.0, 0.0)), (0, 0, math.radians(90)))
+        gevel.sheet(e, q.get("at", 0.0), base + 1.3, q["text"], random.Random(len(q["text"])), q.get("w", 4.4), q.get("h", 3.1))
     # the octagon: sandstone, a clock on four faces
     R2 = w * 0.39
     y2 = base + 0.5
@@ -161,15 +167,29 @@ def munttoren(root, p, w, h, d):
     R3 = R2 * 0.8
     y3 = y2 + 6.2
     cols = Acc()
+    struck = p.get("struck")                        # degrees round (0: +x, 90: +z): the side a rotor went through
+    off = lambda a: abs((math.degrees(a) - struck + 180) % 360 - 180) if struck is not None else 180.0
     for k in range(8):
         a = math.radians(22.5 + 45 * k)
         x, z = R3 * math.cos(a), R3 * math.sin(a)
+        if off(a) < 80:                              # a stump, and a bit of its top still hanging from the beam
+            low = 0.5 + rng.random() * 1.3
+            cols.rod((x, y3, z), (x + 0.03, y3 + low, z), 0.17, 0.16, 10)
+            for _ in range(5):
+                cols.rod((x + rng.uniform(-0.1, 0.1), y3 + low - 0.05, z + rng.uniform(-0.1, 0.1)), (x + rng.uniform(-0.1, 0.1), y3 + low + rng.uniform(0.05, 0.4), z + rng.uniform(-0.1, 0.1)), 0.05, 0.004, 4)
+            if k % 2:
+                cols.rod((x, y3 + 4.6, z), (x + rng.uniform(-0.2, 0.2), y3 + 4.6 - rng.uniform(0.5, 1.1), z + rng.uniform(-0.2, 0.2)), 0.14, 0.05, 10)
+            continue
         cols.rod((x, y3, z), (x, y3 + 4.6, z), 0.17, 0.14, 10)
     cols.build("lantern_columns", paint, root)
+    if struck is not None:
+        struck_side(root, struck, R2, R3, y2, y3, stone, lead, rng)
     octagon(root, "lantern_floor", [(R3 + 0.3, 0.0), (R3 + 0.3, 0.25), (0.0, 0.25)], stone, y3 - 0.25)
     octagon(root, "lantern_entablature", [(R3 + 0.35, 0.0), (R3 + 0.35, 0.55), (R3 + 0.5, 0.7), (0.0, 0.7)], paint, y3 + 4.6)
     bronze = M(BRONZE)
     for k, (bx, by, bz, br) in enumerate(((0.0, 2.6, 0.0, 0.75), (0.5, 1.2, 0.4, 0.45), (-0.55, 1.4, -0.3, 0.4))):
+        if struck is not None and k == 0:            # (it's down in the square: klok.py)
+            continue
         kit.lathe(root, "bell", [(br * 1.05, 0.0), (br, 0.08), (br * 0.62, br * 0.6), (br * 0.5, br * 1.05), (0.0, br * 1.12)],
                   bronze, at=(bx, y3 + by, bz), segments=16)
     point(root, (0.0, y3 + 2.4, 0.0), p.get("lantern", 260.0))
@@ -188,6 +208,40 @@ def munttoren(root, p, w, h, d):
     for ax, az in ((0.0, 9.0), (9.0, 0.0), (-6.0, 6.0)):
         spot(root, (ax, 0.4, az), (0.0, y2 + 4.5, 0.0), fl, size=26.0)
     spot(root, (0.0, 0.4, 7.0), (0.0, base * 0.5, d / 2), fl * 0.25, size=40.0)
+
+
+def struck_side(root, way, R2, R3, y2, y3, stone, lead, rng):
+    """What the rotor did to the lantern: the frame the great bell hung in torn out over the edge, the beam over the
+    gap split, the cornice under it bitten away and its stones on the balcony, a cable down the front."""
+    c, s = math.cos(math.radians(way)), math.sin(math.radians(way))
+    at = lambda out, along, y: (out * c - along * s, y, out * s + along * c)
+    oak = M({"manor": "wood", "color": [0.075, 0.05, 0.032], "dull": 1.0})
+    iron = M({"color": [0.05, 0.036, 0.026], "rough": 0.55, "metal": 0.6})
+    frame = Acc()                                    # squared timbers: one out over the edge, one down, two crossed behind
+    for a, b, q in ((at(-0.8, -0.7, y3 + 0.9), at(R3 + 2.6, -0.25, y3 + 0.35), 0.15), (at(0.2, 0.75, y3 + 3.9), at(R3 + 1.1, 1.0, y3 - 0.9), 0.14),
+                    (at(-0.5, -0.9, y3 + 0.1), at(0.6, 0.6, y3 + 3.6), 0.12), (at(R3 - 0.2, -1.1, y3 + 4.5), at(R3 + 0.5, 0.5, y3 + 2.6), 0.13)):
+        frame.rod(a, b, q, q * 0.94, 4)
+        for _ in range(9):
+            j = tuple(v + rng.uniform(-0.09, 0.09) for v in b)
+            frame.rod(j, tuple(v + (v - u) * rng.uniform(0.02, 0.16) + rng.uniform(-0.05, 0.05) for u, v in zip(a, b)), 0.04, 0.004, 4)
+    frame.build("bell_frame", oak, root, smooth=False)
+    bits = Acc()
+    ap = R2 * math.cos(math.radians(22.5))
+    for _ in range(46):                              # stones out of the cornice, on the terrace and down the wall's foot
+        u = rng.uniform(-1.6, 1.6)
+        x, y, z = at(ap + rng.uniform(0.15, 0.9), u, y2 + rng.uniform(0.0, 0.25))
+        q = rng.uniform(0.06, 0.24)
+        bits.box((x - q, y, z - q * 0.7), (x + q, y + q * 1.1, z + q * 0.7))
+    bits.build("fallen_stone", stone, root, smooth=False)
+    bite = Acc()                                     # (dark: the core of the wall behind the bitten cornice)
+    for _ in range(26):
+        x, y, z = at(ap + 0.27, rng.uniform(-1.2, 1.2), y2 + rng.uniform(5.55, 6.25))
+        q = rng.uniform(0.1, 0.34)
+        bite.box((x - 0.12, y - q * 0.6, z - q * 0.8) if abs(c) > abs(s) else (x - q * 0.8, y - q * 0.6, z - 0.12), (x + 0.12, y + q * 0.6, z + q * 0.8) if abs(c) > abs(s) else (x + q * 0.8, y + q * 0.6, z + 0.12))
+    bite.build("bitten_cornice", M({"ph": "medieval_red_brick", "tint": [0.2, 0.12, 0.1], "scale": 0.6, "bevel": 0.0}), root, smooth=False)
+    line = [at(R3 + 0.4 + 0.5 * math.sin(math.pi * t / 14), -0.9 + 0.05 * math.sin(t), y3 + 0.4 - (y3 - y2 + 6.0) * t / 14) for t in range(15)]
+    for a, b in zip(line, line[1:]):
+        rod(root, "loose_cable", a, b, 0.018, 0.018, iron, seg=6)
 
 
 # ── An art-deco cinema front ─────────────────────────────────────────────────────────

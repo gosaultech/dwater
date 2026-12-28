@@ -168,12 +168,12 @@
   "author": "eltayerkebulan",
   "author_url": "https://sketchfab.com/eltayerkebulan",
   "faces": 401125,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the black cat of Apotheek de Zwarte Kat",
   "title": "Cat decor statue",
   "uid": "0dbacde745794d2e9fe0c7a4d856f478",
-  "url": "https://sketchfab.com/3d-models/cat-decor-statue-0dbacde745794d2e9fe0c7a4d856f478",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/cat-decor-statue-0dbacde745794d2e9fe0c7a4d856f478"
  },
  "clothes_hanging": {
   "author": "nillenice45",
@@ -207,6 +207,17 @@
   "title": "Grand Piano",
   "uid": "eb8242e116134db3891602434d6b55a9",
   "url": "https://sketchfab.com/3d-models/grand-piano-eb8242e116134db3891602434d6b55a9"
+ },
+ "heli_king": {
+  "author": "mgg8",
+  "author_url": "https://sketchfab.com/mgg8",
+  "faces": 189154,
+  "licence": "CC0 1.0",
+  "role": "the rescue helicopter down on the Muntplein",
+  "title": "Westland Sea King HAR.3 — RAF Rescue",
+  "uid": "d549997221334a219d9900cda201cbeb",
+  "url": "https://sketchfab.com/3d-models/westland-sea-king-har3-raf-rescue-d549997221334a219d9900cda201cbeb",
+  "full": true
  },
  "hurricane_lamp": {
   "author": "Chris Torres",
