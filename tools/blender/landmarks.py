@@ -697,8 +697,9 @@ def classic_front(root, f, W, rng):
     lbox(root, "museum_cornice", (-0.3, H - 2.4, -0.5), (W + 0.3, H - 1.6, 0.7), stone)
     lbox(root, "museum_attic", (0.0, H - 1.6, -0.5), (W, H, 0.1), stone)
     text(root, c.get("name", "MUSEUM"), (W / 2, H - 0.8, 0.12), 0.7, M({"color": [0.25, 0.2, 0.15], "rough": 0.6}), font="DejaVuSerif-Bold.ttf", depth=0.02)
-    for k, (title, col) in enumerate(c.get("banners", [])):   # long cloth banners between the pilasters
-        u = bay * (1 + k * 2) if 1 + k * 2 < n else bay * (k + 0.5)
+    for k, b in enumerate(c.get("banners", [])):   # long cloth banners between the pilasters
+        title, col = b if not isinstance(b, int) else ("", (0.3, 0.035, 0.03))      # (a number: only at which bay it hangs, as museum.front has it; from the next street it's a strip of cloth)
+        u = bay * (b + 0.5) if isinstance(b, int) else bay * (1 + k * 2) if 1 + k * 2 < n else bay * (k + 0.5)
         lbox(root, "banner", (u - 0.45, g0 + 1.0, 0.32), (u + 0.45, g0 + 6.8, 0.34), M({"color": list(col), "rough": 0.8}))
         for j, ch in enumerate(title[:10]):
             text(root, ch, (u, g0 + 6.3 - j * 0.55, 0.35), 0.42, M({"color": [0.95, 0.92, 0.85], "rough": 0.6}), font="DejaVuSans-Bold.ttf", depth=0.0)
