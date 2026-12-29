@@ -5,6 +5,7 @@
 //   * <shot>_probe.png, a small picture of all round the shot: bounce light and reflections;
 //   * lights.png, for the first four lamps, how much of each reaches every spot of the room at four
 //     heights, so the shadows of the window bars sweep over him as he walks through a beam;
+//   * <shot>_mist.png, what hangs in the air before the painting, laid over them by how far off they are;
 //   * the film curve (AgX) and the exposure the painting was taken at (the shader, CHAR_FS).
 // Rooms without it keep the old hand-set lights.
 //
@@ -30,8 +31,12 @@ void Game::init_light() {
     char_.locs[SHADER_LOC_MAP_DIFFUSE + 4] = GetShaderLocation(char_, "u_tFacing");
     char_.locs[SHADER_LOC_MAP_DIFFUSE + 5] = GetShaderLocation(char_, "u_tSurface");
     char_.locs[SHADER_LOC_MAP_DIFFUSE + 6] = GetShaderLocation(char_, "u_probe");
-    const int unit = GRID_UNIT;
+    const int unit = GRID_UNIT, mist = MIST_UNIT;
     SetShaderValue(char_, GetShaderLocation(char_, "u_grid"), &unit, SHADER_UNIFORM_INT);
+    l_mistVP_ = GetShaderLocation(char_, "u_mistVP");
+    l_mistReach_ = GetShaderLocation(char_, "u_mistReach");
+    l_mistOn_ = GetShaderLocation(char_, "u_mistOn");
+    SetShaderValue(char_, GetShaderLocation(char_, "u_mist"), &mist, SHADER_UNIFORM_INT);
 }
 
 void Game::unload_light() {
@@ -73,6 +78,17 @@ bool Game::use_real_light() {
         SetShaderValue(char_, l_gridBox_, box, SHADER_UNIFORM_VEC4);
         rlActiveTextureSlot(GRID_UNIT);
         rlEnableTexture(grid.id);
+        rlActiveTextureSlot(0);
+    }
+    const Texture2D mist = light_map(spec_.id + "/" + shot_ + "_mist", false);
+    const int mist_on = mist.id != 0;
+    SetShaderValue(char_, l_mistOn_, &mist_on, SHADER_UNIFORM_INT);
+    if (mist_on) {   // (the whole plate's own view: where on it each point of them lies)
+        const Matrix vp = MatrixMultiply(MatrixLookAt(cam_.position, cam_.target, cam_.up), MatrixPerspective(cam_.fovy * DEG2RAD, 16.0 / 9.0, 0.05, 200.0));
+        SetShaderValueMatrix(char_, l_mistVP_, vp);
+        SetShaderValue(char_, l_mistReach_, &spec_.reach, SHADER_UNIFORM_FLOAT);
+        rlActiveTextureSlot(MIST_UNIT);
+        rlEnableTexture(mist.id);
         rlActiveTextureSlot(0);
     }
     return true;

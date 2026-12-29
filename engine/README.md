@@ -769,6 +769,11 @@ as people and objects rather than smooth clay:
     its normals disagree, and the shader reads that as roughness instead (Toksvig's trick).
   - Low latency: one draw per part as before; three textures bound per character, loaded once and shared
     by everyone built from it (`Character::shared_maps`). Four samples a pixel, no noise functions.
+- **People stand in the painting's mist** (`<shot>_mist.png`, `tools/pipeline/mist.py`, `CHAR_FS`). A headlamp's beam hangs in the damp air of the
+  picture; somebody drawn over it was a black cut-out. The painter saves that hanging light by itself, 256 x 144, with how far off the set is
+  behind it, and the shader lays over each of them the share that is in front of them. ELI5: fog drawn on tracing paper; who stands behind the
+  sheet goes pale, who stands before it doesn't. One small texture read a pixel. For a room whose plates exist already:
+  `render_rooms.py -- --rooms <id> --mist-only` (seconds a view), then pack as usual.
 - **Drawn at twice the size, then shrunk** (`Game::RW/RH`): edges come out smooth. `DW_SCALE=1` on a slow
   machine; `--size 1920x1080` sets the window.
 - **How far the painted depth runs** (`"render": {"reach": metres}` in a room's file; 32 unless it says). Each background

@@ -48,6 +48,7 @@ def parse_args():
     ap.add_argument("--specs", default=str(REPO / "game" / "data" / "rooms"))
     ap.add_argument("--depth-only", action="store_true", help="only how far off everything is (the picture stays)")
     ap.add_argument("--light-only", action="store_true", help="only what the engine lights people by (probes, light grid)")
+    ap.add_argument("--mist-only", action="store_true", help="only what hangs in the air, for the people in it (the depth plates must be there)")
     ap.add_argument("--gpu", action="store_true", help="try Metal/OptiX/CUDA/HIP")
     ap.add_argument("--samples", type=int, default=0, help="override the quality's samples (look development)")
     ap.add_argument("--filter", type=float, default=0.0, help="override the pixel filter's width in pixels (1.5 is soft, 1.0 crisp)")
@@ -470,6 +471,46 @@ def render_probe(s, spec, shot, path, hide=()):
         o.hide_render = False
 
 
+def render_mist(s, path, depth):
+    """What hangs in the air between this shot's lens and its set, small and alone (tools/pipeline/mist.py), for the people the
+    engine draws in it. Needs the shot's depth plate."""
+    import mist
+    import numpy as np
+    vl, r = s.view_layers[0], s.render
+    keep = (r.resolution_x, r.resolution_y, s.cycles.samples, s.cycles.use_denoising)
+    vl.material_override = None
+    vl.cycles.use_pass_volume_direct = vl.cycles.use_pass_volume_indirect = True
+    s.use_nodes = True
+    t = s.node_tree
+    t.nodes.clear()
+    rl, add, out = (t.nodes.new("CompositorNode" + n) for n in ("RLayers", "MixRGB", "Composite"))
+    add.blend_type = "ADD"
+    add.inputs[0].default_value = 1.0
+    t.links.new(rl.outputs["VolumeDir"], add.inputs[1])
+    t.links.new(rl.outputs["VolumeInd"], add.inputs[2])
+    t.links.new(add.outputs[0], out.inputs[0])
+    r.resolution_x, r.resolution_y, s.cycles.samples, s.cycles.use_denoising = mist.W, mist.H, 96, False
+    r.image_settings.file_format, r.image_settings.color_mode, r.image_settings.color_depth = "OPEN_EXR", "RGB", "32"
+    r.filepath = tmp = str(path) + ".exr"
+    bpy.ops.render.render(write_still=True)
+
+    def pixels(f):
+        im = bpy.data.images.load(f)
+        im.colorspace_settings.name = "Non-Color"
+        px = np.empty(im.size[0] * im.size[1] * im.channels, np.float32)
+        im.pixels.foreach_get(px)
+        px = px.reshape(im.size[1], im.size[0], im.channels)[::-1]
+        bpy.data.images.remove(im)
+        return px
+    light = pixels(tmp)[..., :3]
+    os.remove(tmp)
+    light = (light + np.roll(light, 1, 0) + np.roll(light, -1, 0) + np.roll(light, 1, 1) + np.roll(light, -1, 1)) / 5      # (96 samples: a little grain left)
+    save_png(path, mist.pack(light, mist.shrink(pixels(str(depth))[..., 0])))
+    r.resolution_x, r.resolution_y, s.cycles.samples, s.cycles.use_denoising = keep
+    vl.cycles.use_pass_volume_direct = vl.cycles.use_pass_volume_indirect = False
+    s.use_nodes = False
+
+
 GRID_H = (0.15, 0.7, 1.25, 1.8)
 
 
@@ -852,7 +893,7 @@ def main():
         out_dir = Path(a.out) / room_id
         out_dir.mkdir(parents=True, exist_ok=True)
         real = spec.get("lighting") == "physical"
-        if real and not os.environ.get("DW_NO_GRID"):   # (look development: the grid is three minutes in a street)
+        if real and not a.mist_only and not os.environ.get("DW_NO_GRID"):   # (look development: the grid is three minutes in a street)
             t0 = time.time()
             light_grid(s, spec, out_dir / "lights.png", room_id)
             print(f"[light] {room_id} grid in {time.time() - t0:.1f}s")
@@ -860,7 +901,7 @@ def main():
             if shots_wanted and shot["id"] not in shots_wanted:
                 continue
             off = clear_the_lens(shot, room_id)
-            if real and "zone" in shot and not a.depth_only:
+            if real and "zone" in shot and not a.depth_only and not a.mist_only:
                 t0 = time.time()
                 render_probe(s, spec, shot, out_dir / f"{shot['id']}_probe.png", [haze] if haze else [])
                 print(f"[light] {room_id}/{shot['id']} probe in {time.time() - t0:.1f}s")
@@ -874,11 +915,19 @@ def main():
             glow = spec.get("render", {}).get("bloom")
             if spec.get("outdoor") and glow is not None and "haze" not in glow:   # every street's night air
                 glow = dict(glow, haze=HAZE)
+            if a.mist_only:
+                render_mist(s, out_dir / f"{shot['id']}_mist.png", out_dir / f"{shot['id']}_depth16.png")
+                print(f"[mist] {room_id}/{shot['id']} in {time.time() - t0:.1f}s")
+                for o in off:
+                    o.hide_render = False
+                continue
             if not a.depth_only:
                 render_beauty(s, q, out_dir / f"{shot['id']}_color.png", spec.get("render", {}).get("exposure", 0.6), glow)
             render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, [haze] if haze else [])
             if spec.get("manor", {}).get("water") is not None and not a.depth_only:
                 render_depth(s, out_dir / f"{shot['id']}_wet.png", wet_material(), white_world(0.0), [haze] if haze else [], "8")
+            if real and spec.get("outdoor") and haze and not a.depth_only:
+                render_mist(s, out_dir / f"{shot['id']}_mist.png", out_dir / f"{shot['id']}_depth16.png")
             for o in off:
                 o.hide_render = False
             print(f"[render] {room_id}/{shot['id']} {a.quality} {res[0]}x{res[1]} in {time.time() - t0:.1f}s")

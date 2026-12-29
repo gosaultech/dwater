@@ -63,6 +63,9 @@ uniform int u_rope;   // 1 while the strands drawn have the loc tile bound (tool
 // through it. Both from the set builder (render_rooms.py).
 uniform int u_physical; uniform sampler2D u_probe; uniform float u_probeGain;
 uniform sampler2D u_grid; uniform vec4 u_gridBox; uniform int u_gridOn;
+// What hangs in the air of this view between the lens and the painting (tools/pipeline/mist.py): the light, as its square root,
+// and how far off the painting is there, as a share of u_mistReach. Over somebody lies the share of it that is in front of them.
+uniform sampler2D u_mist; uniform mat4 u_mistVP; uniform float u_mistReach; uniform int u_mistOn;
 in vec3 vWorld; in vec3 vNormal; in vec3 vRestN; in vec3 vSurf; in vec3 vRest; in vec4 vColor; in float vAo; in float vAux; flat in int vMat;
 flat in int vRegion;
 uniform int u_skin;     // 1: a skinned body part, so vRest is a place on the standing body
@@ -729,6 +732,11 @@ void main() {
     }
     if (real) {
         if (metal > 0.0) col += probe(reflect(-V, N), 1.5) * metal * ao;
+        if (u_mistOn == 1) {
+            vec4 c = u_mistVP * vec4(vWorld, 1.0);
+            vec4 m = texture(u_mist, vec2(0.5, 0.5) + vec2(0.5, -0.5) * c.xy / max(c.w, 0.01));
+            col += m.rgb * m.rgb * u_probeGain * min(c.w / max(m.a * u_mistReach, 0.1), 1.0);
+        }
         finalColor = vec4(agx(col), 1.0);
         return;
     }

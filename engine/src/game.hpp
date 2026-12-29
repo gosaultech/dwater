@@ -337,9 +337,9 @@ private:
     Shader rain_sh_{};                              // the rain's sheets over the streets (spec_.rain; dw/rain.hpp)
     int l_rTime_ = -1, l_rDist_ = -1, l_rSeed_ = -1, l_rPlate_ = -1, l_rScreen_ = -1;
     // The room's own light on the characters (game_light.cpp).
-    static constexpr int GRID_UNIT = 14;
+    static constexpr int GRID_UNIT = 14, MIST_UNIT = 15;
     std::map<std::string, Texture2D> light_maps_;   // probes and light grids, by file
-    int l_physical_ = -1, l_probeGain_ = -1, l_gridBox_ = -1, l_gridOn_ = -1;
+    int l_physical_ = -1, l_probeGain_ = -1, l_gridBox_ = -1, l_gridOn_ = -1, l_mistVP_ = -1, l_mistReach_ = -1, l_mistOn_ = -1;
     void init_light();
     void unload_light();
     Texture2D light_map(const std::string& name, bool mips);

@@ -93,7 +93,7 @@ def import_text(res_path: str) -> str:
 def process_room(src_room: Path, dst_room: Path, game_root: Path, png: bool = False) -> list[str]:
     dst_room.mkdir(parents=True, exist_ok=True)
     written = []
-    for f in [src_room / "lights.png", *sorted(src_room.glob("*_probe.png"))]:   # (what the engine lights people by: as they are)
+    for f in [src_room / "lights.png", *sorted(src_room.glob("*_probe.png")), *sorted(src_room.glob("*_mist.png"))]:   # (what the engine lights people by: as they are)
         if f.exists():
             shutil.copyfile(f, dst_room / f.name)
     for color in sorted(src_room.glob("*_color.png")):
@@ -135,7 +135,7 @@ def prune(dst_room: Path, spec: dict) -> list[str]:
         shot = color.stem.removesuffix("_color")
         if shot in keep:
             continue
-        for f in (color, dst_room / f"{shot}_depth.png", dst_room / f"{shot}_probe.png"):
+        for f in (color, dst_room / f"{shot}_depth.png", dst_room / f"{shot}_probe.png", dst_room / f"{shot}_mist.png"):
             for g in (f, Path(str(f) + ".import")):
                 if g.exists():
                     g.unlink()

@@ -58,7 +58,7 @@ All twelve views by the same rules, judged small on one sheet, then drawn in ful
 - **Look at every view in the game with him in it** (`still.sh`), at full size. It showed four things no draft could: he was a black cut-out wherever the main lamp was
   behind him (each view now has a lamp of its own for him: `"for_shot"`), white in the queen's floodlight (`"people_power"` on a lamp the picture needs strong), the dead showing
   black in bright mist, blood pools in stripes from a low lens.
-- **Known limit:** the engine puts no mist on people. Somebody far off behind the headlamps' beam is darker than the picture round them.
+- **People stand in the mist now** (`<shot>_mist.png`, the engine's README): new renders of a street make it along with the plates; `--mist-only` makes it for old ones.
 - **A sheet over somebody is dropped, not modelled** (`laken_sim.py`: `baar0` on a stretcher, `op0..2` on the ground).
 
 ## The south Rokin: laid out again, not drawn yet
