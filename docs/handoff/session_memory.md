@@ -1,7 +1,7 @@
 <!-- damned_waters/docs/handoff/session_memory.md -->
 <!-- Purpose: the memory between sessions: where the work stands, how it is made, what was learned, what is open. Update it at the end of each session. -->
 
-# Where Damned Waters stands (last updated 2026-12-28)
+# Where Damned Waters stands (last updated 2026-12-29)
 
 **The current brief is `docs/handoff/rokin_session_prompt.md`. This file is the long record: look things up in it.**
 
@@ -32,7 +32,9 @@ art direction, one vertical slice (hall, parlour, library, Herengracht), then ro
 - **The Rokin, north** (`tools/citygen/rokin_noord.py`, `tools/blender/metro.py`): the metro's mouth full to the street with its lamps on, the river's finds in glass cases between
   the escalators (the real station has them), somebody at the bottom; umbrellas; Queen Wilhelmina (`hero_slim.koningin`: a bronze horseman given her build, scarf and hat);
   the wall of the missing (`tools/art/vermist.py`: the rain has washed the faces off). Both halves drafted; the user (2026-12-28): it "pales in comparison" with the Herengracht. Staging and light to be redone: `rokin_session_prompt.md`.
-- **The Rokin's metro mouth, staged again** (2026-12-28, view `g`, shown to the user, not in the game): see the brief. Tools that came of it: `tools/dev/lookdev.sh`
+- **The Rokin, north, is in the game** (2026-12-29, twelve views, on `claude/vigilant-ride-9mig0k`; the user on its first picture: "looks good. let's keep it for now and keep moving").
+  See the brief for what it taught. Laid out by hand now (`by_hand.py`). Settling a room: run its generator, then `build_city.py` on a copy of the rooms, and keep the copy's version.
+- **The Rokin's metro mouth, staged again** (2026-12-28, view `g`): see the brief. Tools that came of it: `tools/dev/lookdev.sh`
   (a picture again in a minute; `--only` one lamp, `--what` stands there, `--cam` anywhere), `drenkeling.py` (the game's cast posed in a set), a lamp through moving
   water, `"spare"` and `"beyond"` (engine/README.md). A house on the Dam overlaps the Rokin's west row at z 0 to 9: view `g` carries it off with `"clear"`.
 - **`opgebaard` needs the fallen sheets** (`laken_sim.py`, op0 to op2, 12 minutes), so the north Rokin does too, not only the flower market.
