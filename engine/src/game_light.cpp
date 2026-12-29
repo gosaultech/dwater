@@ -67,6 +67,7 @@ bool Game::use_real_light() {
     const int on = probe.id != 0;
     SetShaderValue(char_, l_physical_, &on, SHADER_UNIFORM_INT);
     char_mat_.maps[6].texture = probe;
+    misty_ = false;
     if (!on) return false;
     const float gain = std::exp2(spec_.exposure);
     SetShaderValue(char_, l_probeGain_, &gain, SHADER_UNIFORM_FLOAT);
@@ -82,6 +83,7 @@ bool Game::use_real_light() {
     }
     const Texture2D mist = light_map(spec_.id + "/" + shot_ + "_mist", false);
     const int mist_on = mist.id != 0;
+    misty_ = mist_on != 0;
     SetShaderValue(char_, l_mistOn_, &mist_on, SHADER_UNIFORM_INT);
     if (mist_on) {   // (the whole plate's own view: where on it each point of them lies)
         const Matrix vp = MatrixMultiply(MatrixLookAt(cam_.position, cam_.target, cam_.up), MatrixPerspective(cam_.fovy * DEG2RAD, 16.0 / 9.0, 0.05, 200.0));

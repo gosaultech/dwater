@@ -22,6 +22,23 @@ def shrink(depth: np.ndarray) -> np.ndarray:
     return depth.reshape(H, h // H, W, w // W).mean((1, 3))
 
 
+def smooth(light: np.ndarray, depth: np.ndarray, sigma: float = 2.6) -> np.ndarray:
+    """The light (H, W, 3, linear) without the render's grain: each spot the mean of those round it that lie about as far off, so
+    a statue's dark stays inside its outline and the glow behind it doesn't leak in."""
+    r = int(np.ceil(sigma * 2.5))
+    pad = lambda a: np.pad(a, [(r, r), (r, r)] + [(0, 0)] * (a.ndim - 2), mode="edge")  # noqa: E731
+    L, D, h, w = pad(light.astype(np.float64)), pad(depth.astype(np.float64)), *depth.shape
+    near = 0.12 * depth + 0.008
+    total, weight = np.zeros_like(light, np.float64), np.zeros((h, w))
+    for j in range(-r, r + 1):
+        for i in range(-r, r + 1):
+            box = np.s_[r + j:r + j + h, r + i:r + i + w]
+            k = np.exp(-(i * i + j * j) / (2 * sigma * sigma) - ((D[box] - depth) / near) ** 2)
+            total += L[box] * k[..., None]
+            weight += k
+    return total / weight[..., None]
+
+
 def pack(light: np.ndarray, depth: np.ndarray) -> np.ndarray:
     """The light in the air (H, W, 3, linear) and the depth behind it (0..1), as the engine reads them."""
     rgb = np.sqrt(np.clip(light, 0.0, 1.0))

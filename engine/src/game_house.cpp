@@ -31,7 +31,7 @@ constexpr int VARIANTS[] = {0, 2, 1};   // who they were: the office worker, Pie
 Mesh pane_mesh(float w, float h) {
     MeshData d;
     MeshBuilder b(d);
-    b.material(MAT_STEEL).color({10, 12, 14, 255}).box({w / 2, (0.24f + h - 0.1f) / 2, 0}, {w / 2 - 0.07f, (h - 0.1f - 0.24f) / 2, 0.004f}, 0.0f, 2, 2);
+    b.material(MAT_WATER).color({4, 5, 6, 255}).plank({w / 2, (0.24f + h - 0.1f) / 2, 0}, {w / 2 - 0.07f, (h - 0.1f - 0.24f) / 2, 0.004f});
     return upload(d);
 }
 
@@ -86,12 +86,12 @@ Mesh leaf_mesh(float w, float h, bool grate, bool glass) {
     MeshData d;
     MeshBuilder b(d);
     if (glass) {   // a shop door: a dark anodised frame, a kick plate, a long push bar each side
-        const Color frame{34, 34, 36, 255}, bar{150, 150, 152, 255};
-        b.material(MAT_STEEL).color(frame);
-        for (const float x : {0.035f, w - 0.035f}) b.box({x, h / 2, 0}, {0.035f, h / 2, 0.022f}, 0.1f, 2, 8);   // stiles
-        b.box({w / 2, h - 0.05f, 0}, {w / 2, 0.05f, 0.022f}, 0.1f, 8, 2);                                       // top rail
-        b.box({w / 2, 0.12f, 0}, {w / 2, 0.12f, 0.022f}, 0.1f, 8, 2);                                           // kick plate
-        b.color(bar);
+        const Color frame{24, 24, 25, 255}, bar{150, 150, 152, 255};
+        b.material(MAT_DEFAULT).color(frame);   // (plain paint: brushed steel this thin only glitters from across a street)
+        for (const float x : {0.035f, w - 0.035f}) b.plank({x, h / 2, 0}, {0.035f, h / 2, 0.022f}, 0.003f);   // stiles
+        b.plank({w / 2, h - 0.05f, 0}, {w / 2 - 0.07f, 0.05f, 0.02f}, 0.003f);                                // top rail
+        b.plank({w / 2, 0.12f, 0}, {w / 2 - 0.07f, 0.12f, 0.02f}, 0.003f);                                    // kick plate
+        b.material(MAT_METAL).color(bar);
         for (float side : {-1.0f, 1.0f}) {
             b.tube({0.18f, 1.02f, side * 0.07f}, {w - 0.12f, 1.02f, side * 0.07f}, 0.016f, 0.016f, 10);
             for (const float x : {0.22f, w - 0.16f}) b.tube({x, 1.02f, side * 0.022f}, {x, 1.02f, side * 0.07f}, 0.012f, 0.012f, 8);
@@ -101,8 +101,8 @@ Mesh leaf_mesh(float w, float h, bool grate, bool glass) {
     if (grate) {   // an iron gate: a flat frame, round bars, two rails, a ring to pull it by
         const Color iron{24, 24, 26, 255}, rust{70, 38, 22, 255};
         b.material(MAT_METAL).color(iron);
-        for (const float y : {0.04f, h * 0.5f, h - 0.04f}) b.box({w / 2, y, 0}, {w / 2, 0.025f, 0.012f}, 0.2f, 6, 2);
-        for (const float x : {0.03f, w - 0.03f}) b.box({x, h / 2, 0}, {0.025f, h / 2, 0.015f}, 0.2f, 2, 6);
+        for (const float y : {0.04f, h * 0.5f, h - 0.04f}) b.plank({w / 2, y, 0}, {w / 2, 0.025f, 0.012f}, 0.002f);
+        for (const float x : {0.03f, w - 0.03f}) b.plank({x, h / 2, 0}, {0.025f, h / 2, 0.015f}, 0.002f);
         const int n = std::max(3, int(w / 0.13f));
         for (int k = 1; k < n; ++k) {
             const float x = w * float(k) / float(n);
@@ -679,9 +679,12 @@ void Game::draw_leaves() {
 }
 
 void Game::draw_panes() {
+    const int off = 0, on = int(misty_);   // (a pane only adds what it mirrors: the air in front of it is in the painting behind)
+    SetShaderValue(char_, l_mistOn_, &off, SHADER_UNIFORM_INT);
     for (size_t i = 0; i < pane_meshes_.size(); ++i)
         if (pane_meshes_[i].vertexCount > 0 && rooms_[size_t(doorways_[i].a)].floor == storey_)
             DrawMesh(pane_meshes_[i], char_mat_, leaf_matrix(i));
+    SetShaderValue(char_, l_mistOn_, &on, SHADER_UNIFORM_INT);
 }
 
 }  // namespace dw

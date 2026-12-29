@@ -88,7 +88,8 @@ uniform int u_depthOnly;   // 1 while drawing those depth maps: nothing to shade
 // B tone (0.5 = the material's own colour), A gloss. u_dTile: metres of surface a tile covers.
 uniform sampler2D u_dSkin, u_dLeather, u_dDenim, u_dCotton, u_dWalnut, u_dMetal;
 uniform float u_dTile[6];
-out vec4 finalColor;
+layout(location = 0, index = 0) out vec4 finalColor;
+layout(location = 0, index = 1) out vec4 lets;   // a stain's second answer: how much of the painting under it still shows, colour by colour (Effects::draw_stains)
 
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x) {
@@ -229,6 +230,7 @@ void main() {
     float vAoRope = 1.0;   // a loc's own creases
     float metal = 0.0;   // how much of the surroundings the surface mirrors (bare metal)
     vec3 sss = vec3(0.0);
+    float thick = 0.0, cover = 0.0;   // blood on a floor: how deep it lies, and where it lies at all
     vec3 strand = vec3(0.0); float aniso = 0.0;   // hair: the strand's direction and the strength of its sheen
     float fogf = smoothstep(u_fogRange.x, u_fogRange.y, length(u_camPos - vWorld));
     int mat = vMat;
@@ -532,6 +534,12 @@ void main() {
     } else if (mat == 40) {   // blood: dark red and wet, thicker (darker) where it pools
         albedo *= mix(0.75, 1.1, fbm(p * 90.0)); h = fbm(p * 60.0) * 0.3; bk = 0.0004; spec = 0.6; gloss = 90.0; wrap = 0.3;
         sss = vec3(0.08, 0.0, 0.0);
+    } else if (mat == 43) {   // blood on a floor: thin at its ragged rim, thick in its middle; the rain washes the rim out
+        float grain = fbm(vec3(vWorld.x * 5.0, 1.0, vWorld.z * 5.0)), rain = clamp(u_wet, 0.0, 1.0);
+        thick = clamp(vAux * 2.6 * smoothstep(0.18, 0.62, grain + vAux * 0.35), 0.0, 1.0);
+        cover = smoothstep(0.0, mix(0.18, 0.7, rain), thick);
+        albedo = lin(vColor.rgb) * (u_physical == 1 ? 0.3 : 1.0);   // (the lamps that find people in the dark would make paint of it)
+        spec = mix(0.5, 0.12, rain); gloss = 110.0; wrap = 0.3;   // (a wet street's own shine is in the painting)
     } else if (mat == 39) {   // oiled walnut: a scan of walnut veneer laid along the part
         // The gun's length runs along y here, so the grain does too: the veneer is stamped from
         // the sides and from above with its grain along y (the plain three-way stamp would run it
@@ -738,11 +746,13 @@ void main() {
             col += m.rgb * m.rgb * u_probeGain * min(c.w / max(m.a * u_mistReach, 0.1), 1.0);
         }
         finalColor = vec4(agx(col), 1.0);
+        if (mat == 43) { finalColor = vec4(finalColor.rgb * cover, 0.0); lets = vec4(exp(-cover * (0.35 + 1.3 * thick) * vec3(0.9, 4.0, 4.2)), 1.0); }
         return;
     }
     col += pow(1.0 - max(dot(N, V), 0.0), 4.0) * rim * u_rim * ao;
     col = mix(col, u_fog, fogf * 0.6);
     finalColor = vec4(pow(filmic(max(col, 0.0)), vec3(1.0 / 2.2)), 1.0);
+    if (mat == 43) { finalColor = vec4(finalColor.rgb * cover, 0.0); lets = vec4(exp(-cover * (0.35 + 1.3 * thick) * vec3(0.9, 4.0, 4.2)), 1.0); }
 })";
 
 // What the painting puts in front of the people on their canvas (game_people.cpp): its depth alone. The samples of one

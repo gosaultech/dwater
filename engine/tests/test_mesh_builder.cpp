@@ -1,5 +1,5 @@
 // damned_waters/engine/tests/test_mesh_builder.cpp
-// Purpose: GoogleTest suite for the hard-surface slab (MeshBuilder::slab, used for the guns): it
+// Purpose: GoogleTest suite for the hard-surface slab and plank (MeshBuilder::slab, used for the guns; plank, for doors): it
 // comes out the size it was drawn, closed and facing outward, and concave outlines (a pistol's
 // side view is full of them) fill only their inside.
 #include <gtest/gtest.h>
@@ -65,6 +65,25 @@ TEST(Slab, EitherWindingComesOutTheSame) {
     MeshData d;
     MeshBuilder(d).slab(cw.p, 0.0f, 0.25f, 0.05f);
     EXPECT_GT(volume(d), 0.97f);
+}
+
+TEST(Plank, IsAWholeBoxOfItsSize) {
+    MeshData d;
+    MeshBuilder(d).plank({1, 2, 3}, {0.6f, 1.0f, 0.004f});   // a door's pane
+    EXPECT_EQ(d.count(), 36u);                                // six faces, two triangles each: no half panes
+    EXPECT_NEAR(volume(d), 8 * 0.6f * 1.0f * 0.004f, 1e-5f);
+    const Bounds b = bounds(d);
+    EXPECT_NEAR(b.lo.x, 0.4f, 1e-5f);
+    EXPECT_NEAR(b.hi.y, 3.0f, 1e-5f);
+    EXPECT_NEAR(b.hi.z, 3.004f, 1e-5f);
+}
+
+TEST(Plank, ABrokenEdgeKeepsItClosed) {
+    MeshData d;
+    MeshBuilder(d).plank({}, {0.5f, 0.5f, 0.5f}, 0.1f);
+    EXPECT_EQ(d.count(), 3u * (12 + 24 + 8));
+    // A unit cube less twelve edges (triangles 0.1 x 0.1 over 0.8) and eight corners (0.1 cubes less a sixth).
+    EXPECT_NEAR(volume(d), 1.0f - 12 * 0.005f * 0.8f - 8 * 0.001f * 5 / 6, 1e-4f);
 }
 
 TEST(Outline, ArcsAndCurvesLandWhereAsked) {

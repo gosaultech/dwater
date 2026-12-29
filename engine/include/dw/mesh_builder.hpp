@@ -51,7 +51,8 @@ enum Mat : int {
     MAT_WOOD = 39,       // oiled walnut: grain along the part's length (the shotgun's stock)
     MAT_BLOOD = 40,      // fresh blood: dark red, wet, glossy where it pools
     MAT_POLYMER = 41,    // gun furniture: black synthetic stock and fore-end, faintly stippled
-    MAT_CARD = 42        // card and paper: matte, fibrous, scuffed pale along its edges (ammunition boxes, tags)
+    MAT_CARD = 42,       // card and paper: matte, fibrous, scuffed pale along its edges (ammunition boxes, tags)
+    MAT_STAIN = 43       // blood lying on a floor: a glaze over the painting, not a thing on top of it (aux: 1 in its middle, 0 at its rim)
 };
 
 struct MeshData {
@@ -85,7 +86,10 @@ public:
     void ellipsoid(Vector3 c, Vector3 r, int segs = 20, int rings = 12, const Bump& bump = {}, const Painter& paint = {});
     void tube(Vector3 a, Vector3 b, float r0, float r1, int sides = 8);
     // Rounded box (a superellipsoid): k = 1 is an ellipsoid, smaller k is boxier with rounded edges.
+    // (It is a squashed ball: with fewer than some six segments or four rings it is a sliver. For flat stock use plank.)
     void box(Vector3 c, Vector3 half, float k = 0.3f, int segs = 20, int rings = 12);
+    // A sawn board, a pane: six flat faces, its edges broken by `bevel` (0: sharp).
+    void plank(Vector3 c, Vector3 half, float bevel = 0.0f);
     // Tube through points; flatten < 1 squashes the cross-section (tongues, ribbons).
     void chain(const std::vector<Vector3>& pts, const std::vector<float>& radii, int sides = 8, float flatten = 1.0f);
     // Hanging cloth (coat skirts, sleeves): rings go DOWN from `top`. length(theta) makes the

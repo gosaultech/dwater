@@ -1,3518 +1,4023 @@
 {
-  "_file": "damned_waters/game/data/rooms/rokin_zuid.json \u2014 RoomSpec for Rokin (the city, district 3: Rokin): the south half of Rokin, the main road north to the Dam and Centraal: the basin along its west side with the glass-roofed tour boats at their piers (one heeled over, taking water), the trams' rails, a grand hotel, the Allard Pierson museum in its old bank; dropped luggage, a taxi left with its door open, leaflets everywhere. Modelled after openly licensed photographs; every business name is made up, the landmarks keep theirs. The power is still on; nobody is there. Outdoor (street.py, city.py and landmarks.py build it). Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "rokin_zuid",
-  "display_name": "Rokin",
-  "storey": 12,
-  "origin": [
-    883.4,
-    -144.3
+ "_file": "damned_waters/game/data/rooms/rokin_zuid.json — RoomSpec for Rokin (the city, district 3: Rokin): the south half of Rokin, the main road north to the Dam and Centraal: the basin along its west side, a tour boat sunk at the quay with six caryatids standing on her deck, the Allard Pierson museum with its doors open and its plinths empty, a grand hotel. Every business name is made up; the museum is the real one. Laid out by tools/citygen/rokin_zuid.py. Outdoor: no walls or roof of its own (street.py, city.py and museum.py build it).",
+ "id": "rokin_zuid",
+ "display_name": "Rokin",
+ "storey": 12,
+ "origin": [
+  883.4,
+  -144.3
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   26.0,
+   80.0
+  ]
+ },
+ "height": 10.0,
+ "materials": {
+  "floor": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "wall": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "ceiling": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  }
+ },
+ "footsteps": "marble",
+ "ambience": "amb_street_rain",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.014,
+   0.019,
+   0.036
+  ],
+  "strength": 1.0
+ },
+ "sky": {
+  "hdri": "kloofendal_overcast_puresky",
+  "strength": 0.015,
+  "camera": 0.05,
+  "tint": [
+   0.55,
+   0.68,
+   0.95
+  ],
+  "rotation": 120,
+  "storm": {
+   "seed": 9,
+   "glow": [
+    [
+     256,
+     1.0
+    ],
+    [
+     318,
+     0.4
+    ]
+   ],
+   "moon": [
+    290,
+    0.42
+   ],
+   "light": 0.38
+  }
+ },
+ "render": {
+  "exposure": 0.95,
+  "reach": 64.0,
+  "beyond": 0.35,
+  "bloom": {
+   "threshold": 0.9,
+   "strength": 0.4,
+   "size": 0.6,
+   "haze": {
+    "color": [
+     0.03,
+     0.036,
+     0.05
+    ],
+    "start": 22.0,
+    "depth": 190.0,
+    "strength": 0.34
+   }
+  },
+  "air": 0.0026,
+  "air_box": [
+   [
+    -15.5,
+    -0.3,
+    -6.0
+   ],
+   [
+    25.7,
+    10.0,
+    90.0
+   ]
+  ]
+ },
+ "outdoor": {
+  "window_rooms": [
+   "warm_bar",
+   "fireplace",
+   "small_empty_room_2",
+   "christmas_photo_studio_04",
+   "warm_restaurant_night",
+   "unfinished_office_night"
+  ],
+  "lamp_power": 150.0,
+  "lamp_energy": 1.0,
+  "tide": 0.6,
+  "ground": [
+   {
+    "name": "quay",
     "min": [
-      0.0,
-      0.0
+     0.0,
+     0.0
     ],
     "max": [
-      26.0,
-      80.0
-    ]
-  },
-  "height": 10.0,
-  "materials": {
-    "floor": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "wall": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "ceiling": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
+     6.0,
+     80.0
+    ],
+    "y": -0.012,
+    "swell": 0.018,
+    "material": {
+     "ph": "brick_pavement_02",
+     "tint": [
+      0.4,
+      0.365,
+      0.345
+     ],
+     "wet": 0.95,
+     "puddles": 0.0
     }
-  },
-  "footsteps": "marble",
-  "ambience": "amb_street_rain",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
+   },
+   {
+    "name": "road",
+    "min": [
+     6.0,
+     0.0
+    ],
+    "max": [
+     22.0,
+     80.0
+    ],
+    "y": -0.012,
+    "swell": 0.028,
+    "material": {
+     "ph": "herringbone_brick",
+     "tint": [
+      0.39,
+      0.365,
+      0.38
+     ],
+     "wet": 0.95,
+     "puddles": 0.0
+    }
+   },
+   {
+    "name": "pavement_e",
+    "min": [
+     22.0,
+     0.0
+    ],
+    "max": [
+     26.0,
+     80.0
+    ],
+    "y": -0.012,
+    "swell": 0.028,
+    "material": {
+     "ph": "square_concrete_pavers",
+     "tint": [
+      0.34,
+      0.33,
+      0.325
+     ],
+     "wet": 0.95,
+     "puddles": 0.0
+    }
+   },
+   {
+    "name": "kerb_stone",
+    "min": [
+     5.93,
+     0.0
+    ],
+    "max": [
+     6.07,
+     80.0
+    ],
+    "y": 0.012,
+    "material": {
+     "ph": "large_sandstone_blocks",
+     "tint": [
+      0.15,
+      0.15,
+      0.155
+     ],
+     "scale": 1.0,
+     "wet": 0.9
+    }
+   },
+   {
+    "name": "kerb_stone",
+    "min": [
+     21.93,
+     0.0
+    ],
+    "max": [
+     22.07,
+     80.0
+    ],
+    "y": 0.012,
+    "material": {
+     "ph": "large_sandstone_blocks",
+     "tint": [
+      0.15,
+      0.15,
+      0.155
+     ],
+     "scale": 1.0,
+     "wet": 0.9
+    }
+   },
+   {
+    "name": "under_e",
+    "min": [
+     26.0,
+     -4.0
+    ],
+    "max": [
+     40.0,
+     84.0
+    ],
+    "y": -0.07,
+    "material": {
+     "ph": "square_concrete_pavers",
+     "tint": [
+      0.34,
+      0.33,
+      0.325
+     ],
+     "wet": 0.95,
+     "puddles": 0.0
+    }
+   },
+   {
+    "name": "under_s",
+    "min": [
+     -18.0,
+     80.0
+    ],
+    "max": [
+     26.0,
+     98.0
+    ],
+    "y": -0.07,
+    "material": {
+     "ph": "herringbone_brick",
+     "tint": [
+      0.39,
+      0.365,
+      0.38
+     ],
+     "wet": 0.95,
+     "puddles": 0.0
+    }
+   }
+  ],
+  "canals": [
+   {
+    "axis": "z",
+    "x": 0.0,
+    "side": -1,
+    "width": 16.0,
+    "along": [
+     -0.3,
+     80.3
+    ],
+    "ends": "b",
+    "far_quay": 5.0,
+    "lit": 0.12,
+    "shops": 0.0,
+    "far_span": [
+     -0.3,
+     80.3
+    ],
+    "water": -0.35,
+    "far_lamp_power": 0.0,
+    "solid": true,
+    "fine": true,
+    "paint": 0.0,
+    "surface": {
+     "manor": "gracht",
+     "lamps": [
+      [
+       -2.75,
+       57.0,
+       1.6,
+       2.0
+      ],
+      [
+       -2.75,
+       60.6,
+       1.8,
+       3.2
+      ],
+      [
+       -2.75,
+       64.4,
+       1.8,
+       3.4
+      ],
+      [
+       -2.9,
+       68.4,
+       1.5,
+       2.6
+      ]
+     ]
+    }
+   }
+  ],
+  "tracks": [
+   {
+    "from": [
+     14.0,
+     84.0
+    ],
+    "to": [
+     14.0,
+     -4.0
+    ],
+    "y": 0.0
+   }
+  ],
+  "lamps": [
+   [
+    1.5,
+    16.2
+   ],
+   [
+    1.5,
+    40.6
+   ],
+   [
+    1.5,
+    54.6
+   ],
+   [
+    1.5,
+    79.0
+   ],
+   [
+    23.2,
+    12.2
+   ],
+   [
+    23.2,
+    54.0
+   ]
+  ],
+  "facades": [
+   {
+    "facing": "west",
+    "storeys": [
+     4.4,
+     3.4,
+     3.2,
+     3.0,
+     2.8
+    ],
+    "bays": 4,
+    "gable": "cornice",
+    "seed": 702,
+    "lit": 0.05,
+    "z0": 0.0,
+    "z1": 10.0,
+    "x": 26.0,
+    "shop": {
+     "name": "RONDVAARTEN · TICKETS",
+     "kind": "souvenir",
+     "room": "christmas_photo_studio_04",
+     "sign": [
+      1.0,
+      0.55,
+      0.1
+     ],
+     "frame": [
       0.014,
-      0.019,
-      0.036
-    ],
-    "strength": 1.0
-  },
-  "sky": {
-    "hdri": "kloppenheim_07_puresky",
-    "strength": 0.05,
-    "camera": 0.1,
+      0.022,
+      0.05
+     ],
+     "font": "DejaVuSans-Bold.ttf",
+     "glow": 0.0,
+     "power": 0.0,
+     "door_bay": 1,
+     "neon": false,
+     "blade": "TICKETS",
+     "awning": [
+      [
+       0.1,
+       0.04,
+       0.012
+      ],
+      [
+       0.1,
+       0.092,
+       0.075
+      ]
+     ],
+     "sign_strength": 0.05,
+     "window_neon": false,
+     "awning_fallen": 1.1,
+     "smashed": [
+      0
+     ]
+    },
+    "stoop": 0.0,
+    "brick": "dark_brick_wall",
     "tint": [
-      0.6,
-      0.7,
-      1.0
+     0.62,
+     0.58,
+     0.55
+    ],
+    "fine": {
+     "arch": "flat",
+     "stone": true,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.24,
+     "pipe_gone": null
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     4.4,
+     3.4,
+     3.2,
+     3.0
+    ],
+    "bays": 3,
+    "gable": "neck",
+    "seed": 703,
+    "lit": 0.05,
+    "z0": 10.05,
+    "z1": 19.0,
+    "x": 26.0,
+    "shop": {
+     "name": "DIAMANTSLIJPERIJ DE KROON",
+     "kind": "jeweller",
+     "room": "fireplace",
+     "sign": [
+      1.0,
+      0.85,
+      0.5
+     ],
+     "frame": [
+      0.02,
+      0.02,
+      0.024
+     ],
+     "font": "DejaVuSerif-Bold.ttf",
+     "glow": 0.0,
+     "power": 0.0,
+     "door_bay": 1,
+     "neon": false,
+     "blade": "DIAMANT",
+     "smashed": [
+      1,
+      3
+     ],
+     "sign_strength": 0.05,
+     "window_neon": false
+    },
+    "stoop": 0.0,
+    "gable_h": 3.8,
+    "brick": "medieval_red_brick",
+    "tint": [
+     0.52,
+     0.45,
+     0.42
+    ],
+    "fine": {
+     "arch": "segment",
+     "stone": false,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.24,
+     "pipe_gone": null
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     4.6,
+     3.8,
+     3.6,
+     3.4,
+     3.2
+    ],
+    "bays": 6,
+    "gable": "cornice",
+    "seed": 701,
+    "lit": 0.05,
+    "z0": 19.05,
+    "z1": 34.0,
+    "x": 26.0,
+    "shop": {
+     "name": "GRAND HOTEL DE KEIZERSKROON",
+     "kind": "hotel",
+     "room": "fireplace",
+     "sign": [
+      0.95,
+      0.9,
+      0.8
+     ],
+     "frame": [
+      0.06,
+      0.04,
+      0.022
+     ],
+     "font": "DejaVuSerif-Bold.ttf",
+     "glow": 0.9,
+     "power": 120.0,
+     "door_bay": 5,
+     "neon": false,
+     "blade": "HOTEL",
+     "enter": true,
+     "sign_strength": 2.4,
+     "window_neon": false
+    },
+    "stoop": 0.0,
+    "lean": 0.0,
+    "flags": 3,
+    "brick": "red_brick_03",
+    "tint": [
+     0.56,
+     0.5,
+     0.47
+    ],
+    "fine": {
+     "arch": "segment",
+     "stone": true,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.12,
+     "pipe_gone": null,
+     "sheets": [
+      {
+       "u": 9.0,
+       "v": 8.05,
+       "text": "14 LEVEND|2e VERD."
+      }
+     ],
+     "lit": {
+      "8": [
+       "fireplace",
+       0.4
+      ],
+      "9": [
+       "small_empty_room_2",
+       0.35
+      ],
+      "14": [
+       "small_empty_room_2",
+       0.2
+      ]
+     }
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     4.2,
+     3.3,
+     3.1,
+     2.9
+    ],
+    "bays": 3,
+    "gable": "neck",
+    "seed": 704,
+    "lit": 0.05,
+    "z0": 34.05,
+    "z1": 42.0,
+    "x": 26.0,
+    "door_bay": 1,
+    "stoop": 0.5,
+    "gable_h": 3.8,
+    "brick": "dark_brick_wall",
+    "tint": [
+     0.72,
+     0.66,
+     0.6
+    ],
+    "fine": {
+     "arch": "flat",
+     "stone": false,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.24,
+     "pipe_gone": 1,
+     "ivy": [
+      0.4,
+      3.0,
+      9.5
+     ]
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     4.4,
+     3.4,
+     3.2,
+     3.0
+    ],
+    "bays": 3,
+    "gable": "step",
+    "seed": 705,
+    "lit": 0.05,
+    "z0": 42.05,
+    "z1": 50.0,
+    "x": 26.0,
+    "shop": {
+     "name": "CAFÉ HET BASSIN",
+     "kind": "cafe",
+     "room": "warm_bar",
+     "sign": [
+      1.0,
+      0.8,
+      0.5
+     ],
+     "frame": [
+      0.05,
+      0.018,
+      0.014
+     ],
+     "font": "DejaVuSerif-BoldItalic.ttf",
+     "glow": 0.45,
+     "power": 30.0,
+     "door_bay": 1,
+     "neon": false,
+     "blade": "CAFÉ",
+     "sign_strength": 1.3,
+     "window_neon": false,
+     "awning": [
+      [
+       0.1,
+       0.02,
+       0.016
+      ],
+      [
+       0.105,
+       0.094,
+       0.072
+      ]
+     ],
+     "awning_fallen": 0.5
+    },
+    "stoop": 0.0,
+    "gable_h": 3.6,
+    "brick": "medieval_red_brick",
+    "tint": [
+     0.5,
+     0.43,
+     0.4
+    ],
+    "fine": {
+     "arch": "segment",
+     "stone": true,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.24,
+     "pipe_gone": null
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     4.2,
+     3.3,
+     3.1,
+     2.9
+    ],
+    "bays": 3,
+    "gable": "bell",
+    "seed": 706,
+    "lit": 0.05,
+    "z0": 50.05,
+    "z1": 57.95,
+    "x": 26.0,
+    "door_bay": 1,
+    "stoop": 0.75,
+    "gable_h": 3.6,
+    "brick": "red_brick_03",
+    "tint": [
+     0.5,
+     0.46,
+     0.44
+    ],
+    "fine": {
+     "arch": "segment",
+     "stone": false,
+     "pipe": [
+      "r"
+     ],
+     "drawn": 0.6,
+     "broken": 0.24,
+     "pipe_gone": null,
+     "sheets": [
+      {
+       "u": 3.6,
+       "v": 7.4,
+       "text": "WIJ ZIJN|GEZWOMMEN"
+      }
+     ]
+    }
+   },
+   {
+    "facing": "west",
+    "storeys": [
+     5.0,
+     4.0,
+     4.0
+    ],
+    "bays": 5,
+    "gable": "cornice",
+    "seed": 707,
+    "lit": 0.3,
+    "z0": 58.0,
+    "z1": 80.0,
+    "x": 26.0,
+    "door_bay": 1,
+    "stoop": 0.5,
+    "lean": 0.0,
+    "classic": {
+     "fine": true,
+     "height": 17.0,
+     "name": "ALLARD PIERSON",
+     "bays": 5,
+     "ground": 5.0,
+     "banners": [
+      1,
+      3
+     ],
+     "torn": 3,
+     "hall": 0.36,
+     "lit": {
+      "0": [
+       "small_empty_room_2",
+       0.35
+      ],
+      "6": [
+       "small_empty_room_2",
+       0.45
+      ],
+      "11": [
+       "small_empty_room_2",
+       0.25
+      ]
+     }
+    }
+   }
+  ],
+  "ruin": 0.4
+ },
+ "props": [
+  {
+   "type": "glass_boat",
+   "pos": [
+    -2.75,
+    -2.42,
+    62.0
+   ],
+   "yaw": -90,
+   "roll": 5,
+   "pitch": -2.5,
+   "size": [
+    16.0,
+    2.6,
+    3.9
+   ],
+   "name": "MINERVA",
+   "line": "RONDVAART DE GULDEN BOCHT",
+   "broken": [
+    2,
+    3
+   ],
+   "lamps": 26.0,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    -2.0,
+    -1.28,
+    68.3
+   ],
+   "size": [
+    0.7,
+    2.3,
+    0.6
+   ],
+   "yaw": 86,
+   "collide": false,
+   "name": "caryatid",
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    -3.5,
+    -1.28,
+    68.9
+   ],
+   "size": [
+    0.7,
+    2.3,
+    0.6
+   ],
+   "yaw": 102,
+   "collide": false,
+   "name": "caryatid",
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    -2.5,
+    -1.28,
+    66.9
+   ],
+   "size": [
+    0.7,
+    2.3,
+    0.6
+   ],
+   "yaw": 92,
+   "collide": false,
+   "name": "caryatid",
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    -3.9,
+    -1.28,
+    67.2
+   ],
+   "size": [
+    0.7,
+    2.3,
+    0.6
+   ],
+   "yaw": 70,
+   "collide": false,
+   "name": "caryatid",
+   "roll": -13,
+   "by": "house"
+  },
+  {
+   "type": "loopplank",
+   "pos": [
+    0.9,
+    0.05,
+    63.6
+   ],
+   "yaw": 0,
+   "to": [
+    -3.4,
+    -0.75,
+    63.9
+   ],
+   "wide": 1.05,
+   "size": [
+    4.4,
+    0.4,
+    1.1
+   ],
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "mooring",
+   "pos": [
+    0.5,
+    0.75,
+    53.6
+   ],
+   "to": [
+    -1.4,
+    -0.6,
+    54.8
+   ],
+   "sag": 0.1,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    20.9,
+    0.0,
+    65.0
+   ],
+   "yaw": 78,
+   "size": [
+    0.95,
+    1.0,
+    0.8
+   ],
+   "no": "APM 09019",
+   "holds": "zuilkrater",
+   "wool": 0.4,
+   "sit": 0.36,
+   "lid": -1,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    21.2,
+    0.0,
+    75.4
+   ],
+   "yaw": 96,
+   "size": [
+    0.9,
+    1.5,
+    0.9
+   ],
+   "no": "APM 07701",
+   "open": false,
+   "seed": 5,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    20.1,
+    0.0,
+    76.2
+   ],
+   "yaw": 84,
+   "size": [
+    0.8,
+    1.1,
+    0.8
+   ],
+   "no": "APM 07702",
+   "open": false,
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    19.7,
+    0.0,
+    63.7
+   ],
+   "yaw": 60,
+   "size": [
+    0.75,
+    1.25,
+    0.75
+   ],
+   "no": "APM 16290",
+   "holds": "wachtamfoor",
+   "wool": 0.36,
+   "sit": 0.24,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "beeldkar",
+   "pos": [
+    16.4,
+    0.0,
+    78.2
+   ],
+   "yaw": 214,
+   "size": [
+    2.5,
+    0.3,
+    1.2
+   ],
+   "holds": "marble_lion",
+   "scale": 1.35,
+   "straps": [
+    [
+     -0.35,
+     0.74,
+     0.2
+    ],
+    [
+     0.35,
+     0.62,
+     0.2
     ]
+   ],
+   "seed": 2,
+   "by": "house"
   },
-  "render": {
-    "exposure": 0.85,
-    "bloom": {
-      "threshold": 0.9,
-      "strength": 0.4,
-      "size": 0.55,
-      "haze": {
-        "color": [
-          0.045,
-          0.052,
-          0.068
-        ],
-        "start": 12.0,
-        "depth": 85.0,
-        "strength": 0.5
-      }
-    }
-  },
-  "outdoor": {
-    "window_rooms": [
-      "warm_bar",
-      "fireplace",
-      "small_empty_room_2",
-      "christmas_photo_studio_04",
-      "warm_restaurant_night",
-      "unfinished_office_night"
-    ],
-    "lamp_power": 380.0,
-    "lamp_energy": 1.0,
-    "tide": 0.7,
-    "ground": [
-      {
-        "name": "quay",
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          6.0,
-          80.0
-        ],
-        "y": 0.06,
-        "material": {
-          "ph": "square_concrete_pavers",
-          "tint": [
-            0.7,
-            0.69,
-            0.66
-          ],
-          "wet": 0.75,
-          "puddles": 0.27,
-          "puddle_scale": 0.9
-        },
-        "kerb": false
-      },
-      {
-        "name": "road",
-        "min": [
-          6.0,
-          0.0
-        ],
-        "max": [
-          22.0,
-          80.0
-        ],
-        "y": 0.0,
-        "material": {
-          "ph": "herringbone_brick",
-          "tint": [
-            0.72,
-            0.7,
-            0.72
-          ],
-          "wet": 0.8,
-          "puddles": 0.27,
-          "puddle_scale": 0.9
-        }
-      },
-      {
-        "name": "pavement_e",
-        "min": [
-          22.0,
-          0.0
-        ],
-        "max": [
-          26.0,
-          80.0
-        ],
-        "y": 0.06,
-        "material": {
-          "ph": "square_concrete_pavers",
-          "tint": [
-            0.75,
-            0.74,
-            0.72
-          ],
-          "wet": 0.55,
-          "puddles": 0.12,
-          "puddle_scale": 0.9
-        }
-      }
-    ],
-    "canals": [
-      {
-        "axis": "z",
-        "x": 0.0,
-        "side": -1,
-        "width": 16.0,
-        "along": [
-          -0.3,
-          80.3
-        ],
-        "ends": "b",
-        "far_quay": 5.0,
-        "lit": 0.3,
-        "shops": 0.3,
-        "far_span": [
-          -0.3,
-          80.3
-        ]
-      }
-    ],
-    "tracks": [
-      {
-        "from": [
-          14.0,
-          80.0
-        ],
-        "to": [
-          14.0,
-          0.0
-        ],
-        "y": 0.0
-      }
-    ],
-    "lamps": [
-      [
-        1.4,
-        4.0
-      ],
-      [
-        1.4,
-        16.0
-      ],
-      [
-        1.4,
-        28.0
-      ],
-      [
-        1.4,
-        40.0
-      ],
-      [
-        1.4,
-        52.0
-      ],
-      [
-        1.4,
-        64.0
-      ],
-      [
-        1.4,
-        76.0
-      ],
-      [
-        24.6,
-        10.0
-      ],
-      [
-        24.6,
-        22.0
-      ],
-      [
-        24.6,
-        34.0
-      ],
-      [
-        24.6,
-        46.0
-      ],
-      [
-        24.6,
-        58.0
-      ],
-      [
-        24.6,
-        70.0
-      ]
-    ],
-    "facades": [
-      {
-        "facing": "west",
-        "storeys": [
-          4.4,
-          3.4,
-          3.2,
-          3.0,
-          2.8
-        ],
-        "bays": 4,
-        "gable": "cornice",
-        "seed": 702,
-        "lit": 0.3,
-        "z0": 0.0,
-        "z1": 10.0,
-        "x": 26.0,
-        "shop": {
-          "name": "RONDVAARTEN \u00b7 TICKETS",
-          "kind": "souvenir",
-          "room": "christmas_photo_studio_04",
-          "sign": [
-            1.0,
-            0.55,
-            0.1
-          ],
-          "frame": [
-            0.05,
-            0.08,
-            0.25
-          ],
-          "font": "DejaVuSans-Bold.ttf",
-          "glow": 0.3,
-          "power": 27.2,
-          "door_bay": 1,
-          "neon": false,
-          "blade": "TICKETS",
-          "awning": [
-            [
-              0.9,
-              0.4,
-              0.05
-            ],
-            [
-              0.92,
-              0.9,
-              0.85
-            ]
-          ]
-        },
-        "stoop": 0.0
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          4.4,
-          3.4,
-          3.2,
-          3.0
-        ],
-        "bays": 3,
-        "gable": "neck",
-        "seed": 703,
-        "lit": 0.3,
-        "z0": 10.05,
-        "z1": 19.0,
-        "x": 26.0,
-        "shop": {
-          "name": "DIAMANTSLIJPERIJ DE KROON",
-          "kind": "jeweller",
-          "room": "fireplace",
-          "sign": [
-            1.0,
-            0.85,
-            0.5
-          ],
-          "frame": [
-            0.05,
-            0.05,
-            0.06
-          ],
-          "font": "DejaVuSerif-Bold.ttf",
-          "glow": 0.3,
-          "power": 27.2,
-          "door_bay": 1,
-          "neon": false,
-          "blade": "DIAMANT",
-          "smashed": [
-            1,
-            3
-          ]
-        },
-        "stoop": 0.0,
-        "gable_h": 3.8
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          4.6,
-          3.8,
-          3.6,
-          3.4,
-          3.2
-        ],
-        "bays": 6,
-        "gable": "cornice",
-        "seed": 701,
-        "lit": 0.6,
-        "z0": 19.05,
-        "z1": 34.0,
-        "x": 26.0,
-        "shop": {
-          "name": "GRAND HOTEL DE KEIZERSKROON",
-          "kind": "hotel",
-          "room": "fireplace",
-          "sign": [
-            0.95,
-            0.9,
-            0.8
-          ],
-          "frame": [
-            0.12,
-            0.1,
-            0.08
-          ],
-          "font": "DejaVuSerif-Bold.ttf",
-          "glow": 0.3,
-          "power": 35.2,
-          "door_bay": 5,
-          "neon": false,
-          "blade": "HOTEL",
-          "enter": true
-        },
-        "stoop": 0.0,
-        "lean": 0.0,
-        "flags": 3
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          4.2,
-          3.3,
-          3.1,
-          2.9
-        ],
-        "bays": 3,
-        "gable": "neck",
-        "seed": 704,
-        "lit": 0.3,
-        "z0": 34.05,
-        "z1": 42.0,
-        "x": 26.0,
-        "door_bay": 1,
-        "stoop": 0.5,
-        "gable_h": 3.8
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          4.4,
-          3.4,
-          3.2,
-          3.0
-        ],
-        "bays": 3,
-        "gable": "step",
-        "seed": 705,
-        "lit": 0.3,
-        "z0": 42.05,
-        "z1": 50.0,
-        "x": 26.0,
-        "shop": {
-          "name": "CAF\u00c9 HET BASSIN",
-          "kind": "cafe",
-          "room": "warm_bar",
-          "sign": [
-            1.0,
-            0.8,
-            0.5
-          ],
-          "frame": [
-            0.2,
-            0.05,
-            0.035
-          ],
-          "font": "DejaVuSerif-BoldItalic.ttf",
-          "glow": 0.3,
-          "power": 27.2,
-          "door_bay": 1,
-          "neon": false,
-          "blade": "CAF\u00c9"
-        },
-        "stoop": 0.0,
-        "gable_h": 3.6
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          4.2,
-          3.3,
-          3.1,
-          2.9
-        ],
-        "bays": 3,
-        "gable": "bell",
-        "seed": 706,
-        "lit": 0.3,
-        "z0": 50.05,
-        "z1": 57.95,
-        "x": 26.0,
-        "door_bay": 1,
-        "stoop": 0.75,
-        "gable_h": 3.6
-      },
-      {
-        "facing": "west",
-        "storeys": [
-          5.0,
-          4.0,
-          4.0
-        ],
-        "bays": 5,
-        "gable": "cornice",
-        "seed": 707,
-        "lit": 0.3,
-        "z0": 58.0,
-        "z1": 80.0,
-        "x": 26.0,
-        "door_bay": 1,
-        "stoop": 0.5,
-        "lean": 0.0,
-        "classic": {
-          "height": 17.0,
-          "name": "ALLARD PIERSON",
-          "bays": 5,
-          "ground": 5.0,
-          "banners": [
-            [
-              "GODEN",
-              [
-                0.45,
-                0.06,
-                0.05
-              ]
-            ],
-            [
-              "MUMMIES",
-              [
-                0.06,
-                0.1,
-                0.3
-              ]
-            ]
-          ]
-        }
-      }
+  {
+   "type": "beeldkar",
+   "pos": [
+    8.7,
+    0.0,
+    61.9
+   ],
+   "yaw": 158,
+   "size": [
+    2.0,
+    0.3,
+    0.8
+   ],
+   "holds": "mummiekist_rood",
+   "straps": [
+    [
+     -0.4,
+     0.42,
+     0.28
     ]
+   ],
+   "seed": 4,
+   "by": "house"
   },
-  "props": [
-    {
-      "type": "pier",
-      "pos": [
-        0.0,
-        0.0,
-        22.0
-      ],
-      "yaw": 90,
-      "size": [
-        8.0,
-        0.4,
-        2.2
-      ],
-      "sign": "RONDVAARTEN \u00b7 CANAL CRUISES",
-      "collide": false
-    },
-    {
-      "type": "canal_boat",
-      "pos": [
-        -4.6,
-        -0.95,
-        34.0
-      ],
-      "yaw": 90,
-      "size": [
-        22.0,
-        2.4,
-        4.2
-      ],
-      "name": "RONDVAART 3",
-      "collide": false
-    },
-    {
-      "type": "pier",
-      "pos": [
-        0.0,
-        0.0,
-        40.0
-      ],
-      "yaw": 90,
-      "size": [
-        8.0,
-        0.4,
-        2.2
-      ],
-      "sign": "",
-      "collide": false
-    },
-    {
-      "type": "canal_boat",
-      "pos": [
-        -3.9,
-        -0.95,
-        51.0
-      ],
-      "yaw": 78,
-      "size": [
-        22.0,
-        2.4,
-        4.2
-      ],
-      "name": "RONDVAART 7",
-      "collide": false,
-      "list": 5.0
-    },
-    {
-      "type": "pier",
-      "pos": [
-        0.0,
-        0.0,
-        58.0
-      ],
-      "yaw": 90,
-      "size": [
-        8.0,
-        0.4,
-        2.2
-      ],
-      "sign": "",
-      "collide": false
-    },
-    {
-      "type": "canal_boat",
-      "pos": [
-        -5.0,
-        -0.95,
-        70.0
-      ],
-      "yaw": 95,
-      "size": [
-        20.0,
-        2.4,
-        4.2
-      ],
-      "name": "RONDVAART 2",
-      "list": 14.0,
-      "sunk": 0.7,
-      "glow": 0.6,
-      "collide": false
-    },
-    {
-      "type": "railing",
-      "pos": [
-        0.25,
-        0.0,
-        40.0
-      ],
-      "yaw": 90,
-      "size": [
-        80.0,
-        1.0,
-        0.1
-      ],
-      "collide": false
-    },
-    {
-      "type": "tram",
-      "pos": [
-        14.0,
-        0.0,
-        59.3
-      ],
-      "yaw": 90,
-      "size": [
-        30.0,
-        3.4,
-        2.4
-      ],
-      "board": "",
-      "power": 170.0,
-      "derail": {
-        "yaw": [
-          0.0,
-          9.0,
-          24.0
-        ],
-        "roll": [
-          0.0,
-          2.0,
-          6.5
-        ],
-        "lift": [
-          0.0,
-          0.0,
-          0.1
-        ]
-      },
-      "dark": [
-        2
-      ],
-      "smashed": [
-        1,
-        2
-      ],
-      "pantograph": false,
-      "collide": false
-    },
-    {
-      "type": "evac_board",
-      "pos": [
-        9.0,
-        0.0,
-        76.0
-      ],
-      "yaw": 0,
-      "size": [
-        1.8,
-        1.9,
-        0.6
-      ],
-      "arrow": "up",
-      "to": "CENTRAAL",
-      "collide": false
-    },
-    {
-      "type": "vehicle",
-      "pos": [
-        19.5,
-        0.0,
-        44.0
-      ],
-      "yaw": 84,
-      "size": [
-        4.6,
-        1.5,
-        1.85
-      ],
-      "livery": "taxi",
-      "door_open": "left"
-    },
-    {
-      "type": "luggage",
-      "pos": [
-        10.0,
-        0.0,
-        68.0
-      ],
-      "size": [
-        4.0,
-        0.0,
-        3.0
-      ],
-      "seed": 1,
-      "cases": 3,
-      "bags": 3,
-      "pushchair": true,
-      "collide": false
-    },
-    {
-      "type": "luggage",
-      "pos": [
-        20.0,
-        0.06,
-        31.0
-      ],
-      "size": [
-        3.0,
-        0.0,
-        3.0
-      ],
-      "seed": 2,
-      "cases": 4,
-      "bags": 2,
-      "chair": true,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        12.0,
-        0.0,
-        40.0
-      ],
-      "size": [
-        24.0,
-        0.0,
-        76.0
-      ],
-      "seed": 3,
-      "count": 260,
-      "collide": false
-    },
-    {
-      "type": "fire_pump",
-      "pos": [
-        2.6,
-        0.06,
-        50.0
-      ],
-      "yaw": 90,
-      "size": [
-        0.9,
-        0.8,
-        0.6
-      ],
-      "to": [
-        0.0,
-        -3.2
-      ]
-    },
-    {
-      "type": "sandbags",
-      "pos": [
-        25.3,
-        0.06,
-        23.9425
-      ],
-      "yaw": 90,
-      "size": [
-        4.6,
-        0.6,
-        0.45
-      ],
-      "seed": 4
-    },
-    {
-      "type": "sandbags",
-      "pos": [
-        25.3,
-        0.06,
-        30.7425
-      ],
-      "yaw": 90,
-      "size": [
-        4.6,
-        0.6,
-        0.45
-      ],
-      "seed": 5
-    },
-    {
-      "type": "model",
-      "model": "ph:lifebuoy",
-      "pos": [
-        0.35,
-        0.55,
-        33.0
-      ],
-      "yaw": 90,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:life_jacket",
-      "pos": [
-        3.4,
-        0.06,
-        47.5
-      ],
-      "yaw": 30,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        23.4,
-        0.06,
-        8.0
-      ],
-      "yaw": 40,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "bike",
-      "pos": [
-        23.0,
-        0.06,
-        12.0
-      ],
-      "yaw": 70,
-      "roll": 84,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 140
-    },
-    {
-      "type": "bike",
-      "pos": [
-        23.6,
-        0.06,
-        13.0
-      ],
-      "yaw": 100,
-      "roll": 80,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 141
-    },
-    {
-      "type": "bike",
-      "pos": [
-        22.8,
-        0.06,
-        13.6
-      ],
-      "yaw": 60,
-      "roll": -84,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 142
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_green",
-      "pos": [
-        25.6,
-        0.06,
-        8.43
-      ],
-      "yaw": 270,
-      "size": [
-        1.85,
-        1.0,
-        0.56
-      ],
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        25.56,
-        0.06,
-        12.38
-      ],
-      "yaw": 17,
-      "scale": 0.92,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_01",
-      "pos": [
-        25.51,
-        0.06,
-        12.61
-      ],
-      "yaw": 161,
-      "scale": 0.94,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.54,
-        0.06,
-        17.46
-      ],
-      "yaw": 222,
-      "scale": 0.97,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        25.65,
-        0.06,
-        35.06
-      ],
-      "yaw": 224,
-      "scale": 0.86,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.47,
-        0.06,
-        44.2
-      ],
-      "yaw": 180,
-      "scale": 0.92,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_orange",
-      "pos": [
-        25.6,
-        0.06,
-        48.96
-      ],
-      "yaw": 450,
-      "size": [
-        1.85,
-        1.0,
-        0.56
-      ],
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.51,
-        0.06,
-        52.22
-      ],
-      "yaw": 257,
-      "scale": 0.92,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.43,
-        0.06,
-        51.88
-      ],
-      "yaw": 217,
-      "scale": 0.91,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.69,
-        0.06,
-        56.17
-      ],
-      "yaw": 95,
-      "scale": 0.86,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.53,
-        0.06,
-        56.02
-      ],
-      "yaw": 145,
-      "scale": 0.86,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_crate_01",
-      "pos": [
-        25.68,
-        0.06,
-        55.99
-      ],
-      "yaw": 219,
-      "scale": 0.94,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.48,
-        0.06,
-        59.03
-      ],
-      "yaw": 170,
-      "scale": 0.86,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.41,
-        0.06,
-        59.26
-      ],
-      "yaw": 71,
-      "scale": 0.98,
-      "collide": false,
-      "junk": true
-    },
-    {
-      "type": "tram_section",
-      "pos": [
-        14.0,
-        0.0,
-        71.24
-      ],
-      "yaw": 90.0,
-      "size": [
-        6.12,
-        3.4,
-        2.4
-      ],
-      "hero": false,
-      "catastrophe": true
-    },
-    {
-      "type": "tram_section",
-      "pos": [
-        13.73,
-        0.0,
-        64.64
-      ],
-      "yaw": 94.5,
-      "size": [
-        6.51,
-        3.4,
-        2.4
-      ],
-      "hero": true,
-      "catastrophe": true
-    },
-    {
-      "type": "tram_section",
-      "pos": [
-        13.16,
-        0.0,
-        59.34
-      ],
-      "yaw": 99.0,
-      "size": [
-        3.55,
-        3.4,
-        2.4
-      ],
-      "hero": true,
-      "catastrophe": true
-    },
-    {
-      "type": "tram_section",
-      "pos": [
-        11.9,
-        0.0,
-        54.18
-      ],
-      "yaw": 106.5,
-      "size": [
-        6.51,
-        3.4,
-        2.4
-      ],
-      "hero": true,
-      "catastrophe": true
-    },
-    {
-      "type": "tram_section",
-      "pos": [
-        9.62,
-        0.0,
-        47.98
-      ],
-      "yaw": 114.0,
-      "size": [
-        6.12,
-        3.4,
-        2.4
-      ],
-      "hero": true,
-      "catastrophe": true
-    },
-    {
-      "type": "wire_down",
-      "pos": [
-        10.2,
-        0.0,
-        41.8
-      ],
-      "yaw": 0,
-      "from": [
-        3.8,
-        5.8,
-        4.6
-      ],
-      "sag": 0.7,
-      "slack": 3.2,
-      "seed": 4,
-      "collide": false,
-      "hero": true,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        43.4
-      ],
-      "yaw": -90,
-      "size": [
-        2.3,
-        2.3,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 11,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        48.7
-      ],
-      "yaw": -90,
-      "size": [
-        2.3,
-        2.3,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 12,
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.86,
-        1.0,
-        43.4
-      ],
-      "yaw": -90,
-      "size": [
-        2.1,
-        0.8,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "spray",
-        "text": "GEEN ETEN",
-        "color": [
-          0.92,
-          0.9,
-          0.86
-        ],
-        "aspect": 2.62,
-        "seed": 13,
-        "id": "7b7b40f4559f"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.86,
-        1.1,
-        48.7
-      ],
-      "yaw": -90,
-      "size": [
-        2.1,
-        0.75,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "spray",
-        "text": "GEEN WATER",
-        "color": [
-          0.92,
-          0.9,
-          0.86
-        ],
-        "aspect": 2.8,
-        "seed": 14,
-        "id": "509308bdeefe"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        20.3
-      ],
-      "yaw": -90,
-      "size": [
-        2.2,
-        2.4,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 21,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        22.8
-      ],
-      "yaw": -90,
-      "size": [
-        2.2,
-        2.4,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 22,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        25.3
-      ],
-      "yaw": -90,
-      "size": [
-        2.2,
-        2.4,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 23,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        27.8
-      ],
-      "yaw": -90,
-      "size": [
-        2.2,
-        2.4,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 24,
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        30.3
-      ],
-      "yaw": -90,
-      "size": [
-        2.2,
-        2.4,
-        0.05
-      ],
-      "collide": false,
-      "x": false,
-      "seed": 25,
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.86,
-        0.9,
-        25.3
-      ],
-      "yaw": -90,
-      "size": [
-        6.2,
-        1.7,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "spray",
-        "text": "HOTEL VOL\n14 LEVEND \u00b7 2e VERD.",
-        "color": [
-          0.72,
-          0.04,
-          0.03
-        ],
-        "aspect": 3.65,
-        "seed": 26,
-        "id": "1ae34c479ad5"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "boards",
-      "pos": [
-        25.9,
-        0.3,
-        38.0
-      ],
-      "yaw": -90,
-      "size": [
-        1.3,
-        2.3,
-        0.05
-      ],
-      "collide": false,
-      "x": true,
-      "seed": 31,
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.85,
-        0.9,
-        38.0
-      ],
-      "yaw": -90,
-      "size": [
-        1.15,
-        1.15,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "xcode",
-        "top": "8/11 04:10",
-        "left": "BRW-3",
-        "right": "WATER",
-        "bottom": "2 DOOD",
-        "color": [
-          0.95,
-          0.45,
-          0.02
-        ],
-        "seed": 32,
-        "id": "9b25c360c1c3"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.95,
-        0.8,
-        54.0
-      ],
-      "yaw": -90,
-      "size": [
-        1.1,
-        1.1,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "xcode",
-        "top": "8/11 04:40",
-        "left": "BRW-3",
-        "right": "GAS",
-        "bottom": "0",
-        "color": [
-          0.95,
-          0.45,
-          0.02
-        ],
-        "seed": 33,
-        "id": "6c72dbb19e77"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.95,
-        0.7,
-        66.0
-      ],
-      "yaw": -90,
-      "size": [
-        6.5,
-        0.9,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.012,
-      "decal": {
-        "style": "spray",
-        "text": "ZE KOMEN UIT HET WATER",
-        "color": [
-          0.88,
-          0.88,
-          0.84
-        ],
-        "aspect": 7.22,
-        "seed": 41,
-        "id": "798a901ed104"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:rollershutter_window_02",
-      "pos": [
-        25.75,
-        0.06,
-        6.3
-      ],
-      "yaw": -90,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.6,
-        1.25,
-        5.7
-      ],
-      "yaw": -90,
-      "size": [
-        0.42,
-        0.5915492957746479,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.006,
-      "decal": {
-        "style": "poster",
-        "text": "VERMIST\nSANNE DE VRIES \u00b7 9 JAAR\nLAATST GEZIEN: ROKIN\nZIE CENTRAAL",
-        "photo": true,
-        "seed": 42,
-        "id": "a8d1d7cf1e9b"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.95,
-        1.3,
-        34.3
-      ],
-      "yaw": -90,
-      "size": [
-        0.42,
-        0.5915492957746479,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.006,
-      "decal": {
-        "style": "poster",
-        "text": "VERMIST\nJOOST BAKKER \u00b7 71 JAAR\nIN PYJAMA, BLOTE VOETEN\nBEL 112",
-        "photo": true,
-        "seed": 43,
-        "id": "3c629c97f593"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "spray",
-      "pos": [
-        25.95,
-        1.35,
-        50.1
-      ],
-      "yaw": -90,
-      "size": [
-        0.42,
-        0.5915492957746479,
-        0.01
-      ],
-      "collide": false,
-      "out": 0.006,
-      "decal": {
-        "style": "poster",
-        "text": "MEDEDELING\nEVACUATIE\nVERLAAT DE STAD VIA CENTRAAL\nNEEM NIETS MEE\nDRINK GEEN KRAANWATER",
-        "photo": false,
-        "seed": 44,
-        "id": "a0468cf8e242"
-      },
-      "catastrophe": true
-    },
-    {
-      "type": "bike",
-      "pos": [
-        0.55,
-        0.06,
-        31.2
-      ],
-      "yaw": 95,
-      "roll": 70,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 150,
-      "catastrophe": true
-    },
-    {
-      "type": "bike",
-      "pos": [
-        0.5,
-        0.25,
-        32.1
-      ],
-      "yaw": 80,
-      "roll": -60,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 151,
-      "catastrophe": true
-    },
-    {
-      "type": "bike",
-      "pos": [
-        0.6,
-        0.06,
-        36.4
-      ],
-      "yaw": 100,
-      "roll": 82,
-      "size": [
-        1.8,
-        1.1,
-        0.5
-      ],
-      "collide": false,
-      "seed": 152,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_01",
-      "pos": [
-        -1.6,
-        -1.02,
-        33.5
-      ],
-      "yaw": 40,
-      "collide": false,
-      "tip": 20,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:old_tyre",
-      "pos": [
-        -2.4,
-        -1.05,
-        35.2
-      ],
-      "yaw": 0,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_crate_02",
-      "pos": [
-        -1.2,
-        -1.08,
-        37.0
-      ],
-      "yaw": 70,
-      "collide": false,
-      "tip": 10,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        -0.8,
-        -1.0,
-        34.4
-      ],
-      "yaw": 10,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        -3.0,
-        -1.06,
-        31.0
-      ],
-      "yaw": 120,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        -1.8,
-        -1.0,
-        29.0
-      ],
-      "yaw": 30,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "silt",
-      "pos": [
-        13.0,
-        0.0,
-        40.0
-      ],
-      "size": [
-        26.0,
-        0.0,
-        80.0
-      ],
-      "material": {
-        "ph": "brown_mud_02",
-        "wet": 0.75,
-        "puddles": 0.3
-      },
-      "cover": 0.5,
-      "seed": 71,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "blood",
-      "pos": [
-        7.75,
-        0.0,
-        44.2
-      ],
-      "yaw": 116.6,
-      "size": [
-        1.57,
-        0.0,
-        0.4
-      ],
-      "smear": true,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        6.0,
-        0.0,
-        76.875
-      ],
-      "yaw": 90,
-      "size": [
-        6.45,
-        1.1,
-        0.6
-      ],
-      "seed": 700,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        12.0,
-        0.0,
-        4.975
-      ],
-      "yaw": 90,
-      "size": [
-        10.15,
-        1.1,
-        0.6
-      ],
-      "seed": 701,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        12.0,
-        0.0,
-        15.125
-      ],
-      "yaw": 90,
-      "size": [
-        10.15,
-        1.1,
-        0.6
-      ],
-      "seed": 702,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        12.0,
-        0.0,
-        25.275
-      ],
-      "yaw": 90,
-      "size": [
-        10.15,
-        1.1,
-        0.6
-      ],
-      "seed": 703,
-      "tape": false,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        15.5,
-        0.0,
-        44.183
-      ],
-      "yaw": 90,
-      "size": [
-        9.067,
-        1.1,
-        0.6
-      ],
-      "seed": 704,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        15.5,
-        0.0,
-        53.25
-      ],
-      "yaw": 90,
-      "size": [
-        9.067,
-        1.1,
-        0.6
-      ],
-      "seed": 705,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        15.5,
-        0.0,
-        62.317
-      ],
-      "yaw": 90,
-      "size": [
-        9.067,
-        1.1,
-        0.6
-      ],
-      "seed": 706,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        18.0,
-        0.0,
-        26.0
-      ],
-      "yaw": 90,
-      "size": [
-        8.7,
-        1.1,
-        0.6
-      ],
-      "seed": 707,
-      "tape": false,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        22.0,
-        0.0,
-        76.875
-      ],
-      "yaw": 90,
-      "size": [
-        6.45,
-        1.1,
-        0.6
-      ],
-      "seed": 708,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        21.375,
-        0.0,
-        22.0
-      ],
-      "yaw": 0,
-      "size": [
-        7.45,
-        1.1,
-        0.6
-      ],
-      "seed": 709,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        15.0,
-        0.0,
-        30.0
-      ],
-      "yaw": 0,
-      "size": [
-        6.7,
-        1.1,
-        0.6
-      ],
-      "seed": 710,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        3.888,
-        0.0,
-        40.0
-      ],
-      "yaw": 0,
-      "size": [
-        7.975,
-        1.1,
-        0.6
-      ],
-      "seed": 711,
-      "tape": false,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        11.862,
-        0.0,
-        40.0
-      ],
-      "yaw": 0,
-      "size": [
-        7.975,
-        1.1,
-        0.6
-      ],
-      "seed": 712,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        9.25,
-        0.0,
-        74.0
-      ],
-      "yaw": 0,
-      "size": [
-        7.2,
-        1.1,
-        0.6
-      ],
-      "seed": 713,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        23.875,
-        0.0,
-        74.0
-      ],
-      "yaw": 0,
-      "size": [
-        4.45,
-        1.1,
-        0.6
-      ],
-      "seed": 714,
-      "tape": true,
-      "barricade": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        25.71,
-        0.06,
-        5.48
-      ],
-      "yaw": 214.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.42,
-        0.06,
-        6.01
-      ],
-      "yaw": 250.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        25.73,
-        0.06,
-        13.33
-      ],
-      "yaw": 99.8,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        25.53,
-        0.06,
-        12.87
-      ],
-      "yaw": 150.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        25.03,
-        0.06,
-        13.0
-      ],
-      "yaw": 12.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.67,
-        0.06,
-        38.89
-      ],
-      "yaw": 90.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        25.3,
-        0.06,
-        38.38
-      ],
-      "yaw": 47.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        25.17,
-        0.06,
-        38.82
-      ],
-      "yaw": 122.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        25.22,
-        0.06,
-        46.66
-      ],
-      "yaw": 98.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        25.74,
-        0.06,
-        47.01
-      ],
-      "yaw": 144.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.21,
-        0.06,
-        53.52
-      ],
-      "yaw": 174.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        25.55,
-        0.06,
-        53.24
-      ],
-      "yaw": 127.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        25.07,
-        0.06,
-        64.88
-      ],
-      "yaw": 111.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        25.17,
-        0.06,
-        64.34
-      ],
-      "yaw": 58.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        25.58,
-        0.06,
-        64.67
-      ],
-      "yaw": 191.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        25.24,
-        0.06,
-        71.0
-      ],
-      "yaw": 239.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        25.47,
-        0.06,
-        71.39
-      ],
-      "yaw": 149.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        25.74,
-        0.06,
-        71.09
-      ],
-      "yaw": 153.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        0.58,
-        0.06,
-        75.72
-      ],
-      "yaw": 37.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        0.5,
-        0.06,
-        68.48
-      ],
-      "yaw": 230.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        0.62,
-        0.06,
-        59.87
-      ],
-      "yaw": 171.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        0.43,
-        0.06,
-        59.42
-      ],
-      "yaw": 219.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        0.7,
-        0.06,
-        49.95
-      ],
-      "yaw": 275.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        0.27,
-        0.06,
-        50.2
-      ],
-      "yaw": 229.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        0.3,
-        0.06,
-        41.44
-      ],
-      "yaw": 218.0,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        0.61,
-        0.06,
-        32.95
-      ],
-      "yaw": 82.0,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        0.65,
-        0.06,
-        32.5
-      ],
-      "yaw": 111.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        0.75,
-        0.06,
-        23.8
-      ],
-      "yaw": 263.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        0.42,
-        0.06,
-        14.22
-      ],
-      "yaw": 14.0,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        0.74,
-        0.06,
-        14.48
-      ],
-      "yaw": 296.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        0.42,
-        0.06,
-        4.92
-      ],
-      "yaw": 182.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        0.32,
-        0.06,
-        4.31
-      ],
-      "yaw": 149.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_blue",
-      "pos": [
-        24.62,
-        0.06,
-        25.6
-      ],
-      "yaw": 19.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        24.39,
-        0.06,
-        26.32
-      ],
-      "yaw": 330.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        24.05,
-        0.06,
-        26.05
-      ],
-      "yaw": 334.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        24.7,
-        0.06,
-        30.52
-      ],
-      "yaw": 146.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        24.59,
-        0.06,
-        30.07
-      ],
-      "yaw": 221.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        23.95,
-        0.06,
-        30.76
-      ],
-      "yaw": 215.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        24.45,
-        0.06,
-        29.55
-      ],
-      "yaw": 198.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        23.85,
-        0.06,
-        29.61
-      ],
-      "yaw": 356.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        11.81,
-        0.0,
-        47.35
-      ],
-      "yaw": 235.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        11.42,
-        0.0,
-        47.79
-      ],
-      "yaw": 167.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:dry_branches_medium_01",
-      "pos": [
-        11.99,
-        0.0,
-        47.84
-      ],
-      "yaw": 347.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        11.97,
-        0.0,
-        48.28
-      ],
-      "yaw": 237.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        11.73,
-        0.0,
-        48.63
-      ],
-      "yaw": 253.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_bottle_gallon",
-      "pos": [
-        11.1,
-        0.0,
-        47.36
-      ],
-      "yaw": 322.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        23.32,
-        0.06,
-        57.99
-      ],
-      "yaw": 185.0,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        24.15,
-        0.06,
-        57.25
-      ],
-      "yaw": 305.0,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        23.94,
-        0.06,
-        57.85
-      ],
-      "yaw": 85.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        24.67,
-        0.06,
-        58.26
-      ],
-      "yaw": 119.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        24.34,
-        0.06,
-        57.86
-      ],
-      "yaw": 75.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_blue",
-      "pos": [
-        1.12,
-        0.06,
-        64.7
-      ],
-      "yaw": 58.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        0.51,
-        0.06,
-        64.25
-      ],
-      "yaw": 31.4,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        1.66,
-        0.06,
-        65.18
-      ],
-      "yaw": 251.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        1.23,
-        0.06,
-        65.44
-      ],
-      "yaw": 178.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        0.35,
-        0.06,
-        65.08
-      ],
-      "yaw": 183.8,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_blue",
-      "pos": [
-        0.65,
-        0.06,
-        52.08
-      ],
-      "yaw": 110.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        0.92,
-        0.06,
-        52.92
-      ],
-      "yaw": 125.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        1.4,
-        0.06,
-        52.36
-      ],
-      "yaw": 299.1,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        0.99,
-        0.06,
-        51.26
-      ],
-      "yaw": 297.9,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bark_debris_01",
-      "pos": [
-        1.35,
-        0.06,
-        51.64
-      ],
-      "yaw": 341.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        0.46,
-        0.06,
-        52.76
-      ],
-      "yaw": 263.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        0.45,
-        0.06,
-        51.34
-      ],
-      "yaw": 157.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_orange",
-      "pos": [
-        1.04,
-        0.06,
-        4.42
-      ],
-      "yaw": 218.7,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_green",
-      "pos": [
-        1.83,
-        0.06,
-        28.35
-      ],
-      "yaw": 10.1,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    }
-  ],
-  "walls": {
-    "south": {
-      "openings": [
-        {
-          "kind": "passage",
-          "center": 13.0,
-          "width": 26.0,
-          "height": 10.0
-        }
-      ]
-    },
-    "north": {
-      "openings": [
-        {
-          "kind": "passage",
-          "center": 13.0,
-          "width": 26.0,
-          "height": 10.0
-        }
-      ]
-    },
-    "east": {
-      "openings": [
-        {
-          "kind": "door",
-          "style": "glass",
-          "center": 27.2425,
-          "width": 1.335,
-          "height": 2.25,
-          "hinge": "left"
-        }
-      ]
-    }
+  {
+   "type": "krat",
+   "pos": [
+    5.4,
+    0.0,
+    69.4
+   ],
+   "yaw": -52,
+   "size": [
+    0.7,
+    1.2,
+    0.7
+   ],
+   "no": "APM 07955",
+   "holds": "thoth_pillar",
+   "wool": 0.5,
+   "sit": 0.4,
+   "lid": 1,
+   "seed": 9,
+   "by": "house"
   },
-  "lights": [
-    {
-      "kind": "sun",
-      "dir_from": [
-        -0.35,
-        0.55,
-        1.0
-      ],
-      "color": [
-        0.55,
-        0.66,
-        1.0
-      ],
-      "blender_power": 0.12,
-      "godot_energy": 0.25,
-      "angle": 2.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        14.0,
-        2.6,
-        59.3
-      ],
-      "color": [
-        1.0,
-        0.9,
-        0.75
-      ],
-      "blender_power": 0,
-      "godot_energy": 0.6,
-      "range": 8.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        19.5,
-        1.0,
-        46.5
-      ],
-      "color": [
-        1.0,
-        0.95,
-        0.85
-      ],
-      "blender_power": 0,
-      "godot_energy": 0.4,
-      "range": 5.0
-    }
-  ],
-  "shots": [
-    {
-      "pos": [
-        10.87,
-        3.1,
-        15.48
-      ],
-      "look_at": [
-        7.96,
-        1.5,
-        10.48
-      ],
-      "fov": 47.1,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          12.25,
-          10.75
-        ]
-      },
-      "priority": 1,
-      "id": "a"
-    },
-    {
-      "pos": [
-        11.87,
-        3.1,
-        24.98
-      ],
-      "look_at": [
-        8.58,
-        1.4,
-        20.26
-      ],
-      "fov": 46.3,
-      "zone": {
-        "min": [
-          0.0,
-          9.25
-        ],
-        "max": [
-          12.25,
-          20.75
-        ]
-      },
-      "priority": 1,
-      "id": "b"
-    },
-    {
-      "pos": [
-        11.87,
-        3.1,
-        34.97
-      ],
-      "look_at": [
-        8.57,
-        1.39,
-        30.25
-      ],
-      "fov": 46.4,
-      "zone": {
-        "min": [
-          0.0,
-          19.25
-        ],
-        "max": [
-          12.25,
-          30.75
-        ]
-      },
-      "priority": 1,
-      "id": "c"
-    },
-    {
-      "pos": [
-        18.8,
-        2.4,
-        33.66
-      ],
-      "look_at": [
-        21.57,
-        0.2,
-        28.82
-      ],
-      "fov": 44.7,
-      "zone": {
-        "min": [
-          17.75,
-          21.75
-        ],
-        "max": [
-          26.0,
-          30.75
-        ]
-      },
-      "priority": 1,
-      "id": "d"
-    },
-    {
-      "pos": [
-        8.88,
-        2.4,
-        43.32
-      ],
-      "look_at": [
-        6.06,
-        1.11,
-        38.18
-      ],
-      "fov": 50.2,
-      "zone": {
-        "min": [
-          0.0,
-          29.25
-        ],
-        "max": [
-          9.5,
-          40.25
-        ]
-      },
-      "priority": 1,
-      "id": "e"
-    },
-    {
-      "pos": [
-        7.98,
-        3.1,
-        43.84
-      ],
-      "look_at": [
-        11.29,
-        1.53,
-        39.09
-      ],
-      "fov": 50.6,
-      "zone": {
-        "min": [
-          8.0,
-          29.25
-        ],
-        "max": [
-          18.0,
-          40.75
-        ]
-      },
-      "priority": 1,
-      "id": "f"
-    },
-    {
-      "pos": [
-        19.07,
-        4.0,
-        46.21
-      ],
-      "look_at": [
-        20.4,
-        2.23,
-        40.64
-      ],
-      "fov": 46.3,
-      "zone": {
-        "min": [
-          16.5,
-          29.25
-        ],
-        "max": [
-          26.0,
-          40.75
-        ]
-      },
-      "priority": 1,
-      "id": "g"
-    },
-    {
-      "pos": [
-        14.74,
-        3.1,
-        35.49
-      ],
-      "look_at": [
-        18.19,
-        1.39,
-        40.09
-      ],
-      "fov": 44.7,
-      "zone": {
-        "min": [
-          15.25,
-          39.25
-        ],
-        "max": [
-          26.0,
-          52.0
-        ]
-      },
-      "priority": 1,
-      "id": "h"
-    },
-    {
-      "pos": [
-        22.87,
-        4.0,
-        63.14
-      ],
-      "look_at": [
-        21.59,
-        2.32,
-        57.52
-      ],
-      "fov": 49.6,
-      "zone": {
-        "min": [
-          15.25,
-          50.5
-        ],
-        "max": [
-          26.0,
-          57.75
-        ]
-      },
-      "priority": 1,
-      "id": "i"
-    },
-    {
-      "pos": [
-        19.87,
-        4.0,
-        69.89
-      ],
-      "look_at": [
-        20.49,
-        2.81,
-        64.04
-      ],
-      "fov": 45.7,
-      "zone": {
-        "min": [
-          15.25,
-          56.25
-        ],
-        "max": [
-          26.0,
-          63.5
-        ]
-      },
-      "priority": 1,
-      "id": "j"
-    },
-    {
-      "pos": [
-        15.54,
-        3.1,
-        79.29
-      ],
-      "look_at": [
-        18.11,
-        1.3,
-        74.17
-      ],
-      "fov": 44.1,
-      "zone": {
-        "min": [
-          14.75,
-          62.0
-        ],
-        "max": [
-          26.0,
-          74.75
-        ]
-      },
-      "priority": 1,
-      "id": "k"
-    },
-    {
-      "pos": [
-        21.51,
-        2.4,
-        82.66
-      ],
-      "look_at": [
-        18.28,
-        0.37,
-        78.03
-      ],
-      "fov": 48.0,
-      "zone": {
-        "min": [
-          13.25,
-          73.25
-        ],
-        "max": [
-          22.25,
-          80.0
-        ]
-      },
-      "priority": 1,
-      "id": "l"
-    },
-    {
-      "pos": [
-        6.62,
-        2.4,
-        83.05
-      ],
-      "look_at": [
-        9.77,
-        0.56,
-        78.29
-      ],
-      "fov": 45.6,
-      "zone": {
-        "min": [
-          5.75,
-          73.75
-        ],
-        "max": [
-          14.75,
-          80.0
-        ]
-      },
-      "priority": 1,
-      "id": "m"
-    }
-  ],
-  "spawns": {
-    "from_muntplein": {
-      "pos": [
-        13.0,
-        0.0,
-        78.4
-      ],
-      "yaw": 0
-    },
-    "from_hotel": {
-      "pos": [
-        24.6,
-        0.06,
-        27.2425
-      ],
-      "yaw": 90
-    }
+  {
+   "type": "krat",
+   "pos": [
+    2.3,
+    0.0,
+    57.0
+   ],
+   "yaw": -94,
+   "size": [
+    1.0,
+    0.8,
+    0.8
+   ],
+   "no": "APM 08801",
+   "open": false,
+   "seed": 10,
+   "by": "house"
   },
-  "interactables": [
+  {
+   "type": "krat",
+   "pos": [
+    3.9,
+    0.0,
+    56.6
+   ],
+   "yaw": -86,
+   "size": [
+    0.8,
+    1.35,
+    0.8
+   ],
+   "no": "APM 08802",
+   "open": false,
+   "seed": 11,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    22.2,
+    0.0,
+    73.5
+   ],
+   "yaw": 88,
+   "size": [
+    0.9,
+    0.9,
+    0.9
+   ],
+   "no": "APM 07703",
+   "open": false,
+   "seed": 7,
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    19.0,
+    0.0,
+    77.3
+   ],
+   "yaw": 86,
+   "size": [
+    5.0,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    23.2,
+    0.0,
+    74.4
+   ],
+   "yaw": 3,
+   "size": [
+    5.4,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    21.5,
+    0.0,
+    61.4
+   ],
+   "yaw": 89,
+   "size": [
+    7.5,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    23.9,
+    0.0,
+    57.5
+   ],
+   "yaw": 2,
+   "size": [
+    5.0,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    22.1,
+    0.0,
+    65.5
+   ],
+   "yaw": 84,
+   "size": [
+    0.8,
+    0.8,
+    0.7
+   ],
+   "no": "APM 07704",
+   "open": false,
+   "seed": 13,
+   "by": "house"
+  },
+  {
+   "type": "evac_board",
+   "pos": [
+    9.2,
+    0.0,
+    73.2
+   ],
+   "yaw": 6,
+   "size": [
+    2.0,
+    1.8,
+    0.8
+   ],
+   "to": "CENTRAAL",
+   "arrow": "up",
+   "after": true,
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    21.4,
+    0,
+    78.9
+   ],
+   "yaw": 4,
+   "size": [
+    3.0,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    2.6,
+    0,
+    77.6
+   ],
+   "yaw": -4,
+   "size": [
+    4.8,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    6.9,
+    0.0,
+    76.4
+   ],
+   "yaw": 90,
+   "size": [
+    7.5,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    3.4,
+    0,
+    71.2
+   ],
+   "yaw": 1,
+   "size": [
+    6.6,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "beeldkar",
+   "pos": [
+    13.2,
+    0.0,
+    52.0
+   ],
+   "yaw": 100,
+   "size": [
+    2.1,
+    0.3,
+    1.15
+   ],
+   "holds": "gladiator",
+   "turn": 270,
+   "straps": [
+    [
+     0.0,
+     1.25,
+     0.3
+    ]
+   ],
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "krat",
+   "pos": [
+    15.2,
+    0.0,
+    54.9
+   ],
+   "yaw": 24,
+   "size": [
+    0.8,
+    0.7,
+    0.7
+   ],
+   "no": "APM 01884",
+   "holds": "marble_prince",
+   "wool": 0.42,
+   "sit": 0.18,
+   "lid": 1,
+   "seed": 12,
+   "by": "house"
+  },
+  {
+   "type": "bike",
+   "pos": [
+    7.4,
+    0.030000000000000002,
+    55.2
+   ],
+   "size": [
+    1.8,
+    1.1,
+    0.5
+   ],
+   "yaw": 84,
+   "collide": false,
+   "roll": 74,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "wreck_wagon",
+   "pos": [
+    16.0,
+    -0.05,
+    43.6
+   ],
+   "yaw": -80,
+   "size": [
+    4.2,
+    1.45,
+    1.8
+   ],
+   "by": "house"
+  },
+  {
+   "type": "taxilicht",
+   "pos": [
+    16.0,
+    1.4,
+    43.5
+   ],
+   "yaw": -80,
+   "size": [
+    0.5,
+    0.18,
+    0.2
+   ],
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    15.62,
+    0.62,
+    45.72
+   ],
+   "size": [
+    0.13,
+    0.13,
+    0.13
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    0.86,
+    0.94,
+    1.0
+   ],
+   "strength": 8.0,
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    16.98,
+    0.62,
+    45.5
+   ],
+   "size": [
+    0.13,
+    0.13,
+    0.13
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    0.86,
+    0.94,
+    1.0
+   ],
+   "strength": 8.0,
+   "by": "house"
+  },
+  {
+   "type": "jam",
+   "pos": [
+    24.0,
+    0.0,
+    47.6
+   ],
+   "yaw": 84,
+   "size": [
+    3.4,
+    1.15,
+    2.4
+   ],
+   "seed": 61,
+   "chairs": 14,
+   "tables": 3,
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    25.2,
+    0,
+    23.9425
+   ],
+   "yaw": 90,
+   "size": [
+    4.4,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    25.2,
+    0,
+    30.6425
+   ],
+   "yaw": 90,
+   "size": [
+    4.4,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "lakentouw",
+   "pos": [
+    25.92,
+    0.0,
+    22.8
+   ],
+   "yaw": -90,
+   "size": [
+    0.3,
+    9.2,
+    0.3
+   ],
+   "high": 9.2,
+   "foot": 0.7,
+   "thick": 1.5,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    23.4,
+    0.0,
+    31.8
+   ],
+   "size": [
+    4.0,
+    0.7,
+    1.3
+   ],
+   "yaw": 86,
+   "collide": false,
+   "count": 11,
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    20.7,
+    0.0,
+    28.8
+   ],
+   "size": [
+    2.0,
+    0.7,
+    1.0
+   ],
+   "yaw": 12,
+   "collide": false,
+   "count": 4,
+   "seed": 14,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    23.6,
+    0.0,
+    20.8
+   ],
+   "size": [
+    2.6,
+    0.7,
+    1.1
+   ],
+   "yaw": 96,
+   "collide": false,
+   "count": 5,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    16.4,
+    0.0,
+    37.6
+   ],
+   "size": [
+    2.4,
+    0.7,
+    1.1
+   ],
+   "yaw": 24,
+   "collide": false,
+   "count": 5,
+   "seed": 10,
+   "by": "house"
+  },
+  {
+   "type": "glass_boat",
+   "pos": [
+    -3.0,
+    -0.98,
+    25.6
+   ],
+   "yaw": 90,
+   "roll": 1,
+   "size": [
+    16.0,
+    2.6,
+    3.9
+   ],
+   "name": "JUNO",
+   "line": "RONDVAART DE GULDEN BOCHT",
+   "broken": [
+    5
+   ],
+   "seed": 9,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "glass_boat",
+   "pos": [
+    -10.6,
+    -1.02,
+    25.0
+   ],
+   "yaw": 78,
+   "roll": -4,
+   "size": [
+    16.0,
+    2.6,
+    3.9
+   ],
+   "name": "CERES",
+   "line": "",
+   "broken": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "lamps": 0.0,
+   "color": [
+    0.012,
+    0.011,
+    0.01
+   ],
+   "seed": 12,
+   "burning": true,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "mooring",
+   "pos": [
+    0.5,
+    0.75,
+    18.2
+   ],
+   "to": [
+    -1.5,
+    0.45,
+    19.2
+   ],
+   "sag": 0.16,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "mooring",
+   "pos": [
+    0.5,
+    0.75,
+    33.4
+   ],
+   "to": [
+    -1.4,
+    0.2,
+    32.4
+   ],
+   "sag": 0.14,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    -1.6,
+    -0.58,
+    43.0
+   ],
+   "size": [
+    1.92,
+    0.56,
+    0.53
+   ],
+   "yaw": 62,
+   "collide": false,
+   "name": "mummiekist",
+   "roll": 5,
+   "pitch": -3,
+   "by": "house"
+  },
+  {
+   "type": "pier",
+   "pos": [
+    0.0,
+    0.0,
+    15.0
+   ],
+   "yaw": 90,
+   "size": [
+    5.0,
+    0.4,
+    2.2
+   ],
+   "sign": "RONDVAARTEN",
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    9.6,
+    0.0,
+    5.0
+   ],
+   "yaw": 3,
+   "size": [
+    7.5,
+    1.1,
+    0.5
+   ],
+   "down": [
+    1
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    22.1,
+    0.0,
+    4.2
+   ],
+   "yaw": 88,
+   "size": [
+    7.5,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    24.2,
+    0.0,
+    8.4
+   ],
+   "yaw": 4,
+   "size": [
+    5.0,
+    1.1,
+    0.5
+   ],
+   "down": [
+    1
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    3.4,
+    0,
+    4.6
+   ],
+   "yaw": 0,
+   "size": [
+    4.6,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "light_tower_site",
+   "pos": [
+    23.4,
+    0.0,
+    2.4
+   ],
+   "yaw": 215,
+   "size": [
+    1.6,
+    5.0,
+    1.6
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    22.81,
+    4.72,
+    2.55
+   ],
+   "size": [
+    0.24,
+    0.2,
+    0.24
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    0.74,
+    0.88,
+    1.0
+   ],
+   "strength": 55.0,
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    23.15,
+    4.72,
+    2.75
+   ],
+   "size": [
+    0.24,
+    0.2,
+    0.24
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    0.74,
+    0.88,
+    1.0
+   ],
+   "strength": 55.0,
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    23.49,
+    4.72,
+    2.95
+   ],
+   "size": [
+    0.24,
+    0.2,
+    0.24
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    0.74,
+    0.88,
+    1.0
+   ],
+   "strength": 55.0,
+   "by": "house"
+  },
+  {
+   "type": "bike",
+   "pos": [
+    15.4,
+    0.030000000000000002,
+    17.4
+   ],
+   "size": [
+    1.8,
+    1.1,
+    0.5
+   ],
+   "yaw": 58,
+   "collide": false,
+   "roll": 78,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "wreck_blue",
+   "pos": [
+    9.2,
+    -0.05,
+    14.8
+   ],
+   "yaw": 68,
+   "size": [
+    3.75,
+    1.5,
+    1.75
+   ],
+   "by": "house"
+  },
+  {
+   "type": "rubble",
+   "pos": [
+    24.0,
+    0,
+    11.6
+   ],
+   "yaw": 88,
+   "size": [
+    7.0,
+    0.8,
+    3.6
+   ],
+   "seed": 37,
+   "beams": 6,
+   "by": "house"
+  },
+  {
+   "type": "jam",
+   "pos": [
+    2.5,
+    0.0,
+    11.6
+   ],
+   "yaw": 8,
+   "size": [
+    3.2,
+    1.15,
+    2.8
+   ],
+   "seed": 67,
+   "chairs": 13,
+   "tables": 3,
+   "by": "house"
+  },
+  {
+   "type": "bike",
+   "pos": [
+    4.9,
+    -0.02,
+    9.4
+   ],
+   "size": [
+    1.8,
+    1.1,
+    0.5
+   ],
+   "yaw": 82,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "bike",
+   "pos": [
+    4.8,
+    -0.02,
+    14.2
+   ],
+   "size": [
+    1.8,
+    1.1,
+    0.5
+   ],
+   "yaw": 96,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    2.7,
+    0.0,
+    9.0
+   ],
+   "yaw": 3,
+   "size": [
+    5.0,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    2.8,
+    0,
+    9.6
+   ],
+   "yaw": 2,
+   "size": [
+    4.8,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bank",
+   "pos": [
+    4.6,
+    0.0,
+    44.6
+   ],
+   "yaw": -90,
+   "size": [
+    1.8,
+    0.85,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bank",
+   "pos": [
+    4.6,
+    0.0,
+    49.6
+   ],
+   "yaw": -90,
+   "size": [
+    1.8,
+    0.85,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "elm",
+   "pos": [
+    4.6,
+    0.0,
+    55.0
+   ],
+   "size": [
+    0.5,
+    12.5,
+    0.5
+   ],
+   "seed": 41,
+   "depth": 6,
+   "by": "house"
+  },
+  {
+   "type": "elm",
+   "pos": [
+    4.6,
+    0.0,
+    36.6
+   ],
+   "size": [
+    0.5,
+    12.5,
+    0.5
+   ],
+   "seed": 42,
+   "depth": 6,
+   "by": "house"
+  },
+  {
+   "type": "elm",
+   "pos": [
+    4.6,
+    0.0,
+    21.0
+   ],
+   "size": [
+    0.5,
+    12.5,
+    0.5
+   ],
+   "seed": 43,
+   "depth": 6,
+   "by": "house"
+  },
+  {
+   "type": "railing",
+   "pos": [
+    0.25,
+    0.0,
+    31.2
+   ],
+   "yaw": 90,
+   "size": [
+    62.4,
+    1.05,
+    0.1
+   ],
+   "by": "house"
+  },
+  {
+   "type": "railing",
+   "pos": [
+    0.25,
+    0.0,
+    76.2
+   ],
+   "yaw": 90,
+   "size": [
+    7.6,
+    1.05,
+    0.1
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    24.4,
+    0.0,
+    66.15
+   ],
+   "yaw": 0,
+   "size": [
+    3.1,
+    1.4,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    24.4,
+    0.0,
+    71.85
+   ],
+   "yaw": 0,
+   "size": [
+    3.1,
+    1.4,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    25.3,
+    0.0,
+    69.0
+   ],
+   "yaw": 0,
+   "size": [
+    1.5,
+    1.4,
+    6.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.2,
+    0.0,
+    67.4
+   ],
+   "yaw": 90,
+   "size": [
+    10.000000000000007,
+    1.4,
+    0.3
+   ],
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    8.4,
+    0.015,
+    68.4
+   ],
+   "size": [
+    5.0,
+    0,
+    3.2
+   ],
+   "yaw": 12,
+   "collide": false,
+   "seed": 72,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    18.6,
+    0.015,
+    69.6
+   ],
+   "size": [
+    4.6,
+    0,
+    3.0
+   ],
+   "yaw": -9,
+   "collide": false,
+   "seed": 73,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    17.4,
+    0.015,
+    57.0
+   ],
+   "size": [
+    5.0,
+    0,
+    3.2
+   ],
+   "yaw": 8,
+   "collide": false,
+   "seed": 75,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    9.4,
+    0.015,
+    48.6
+   ],
+   "size": [
+    5.0,
+    0,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 76,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    14.6,
+    0.015,
+    43.0
+   ],
+   "size": [
+    5.2,
+    0,
+    3.2
+   ],
+   "yaw": -12,
+   "collide": false,
+   "seed": 77,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    21.6,
+    0.015,
+    37.0
+   ],
+   "size": [
+    4.4,
+    0,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 78,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    10.4,
+    0.015,
+    36.4
+   ],
+   "size": [
+    5.0,
+    0,
+    3.0
+   ],
+   "yaw": 10,
+   "collide": false,
+   "seed": 79,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    20.6,
+    0.015,
+    27.4
+   ],
+   "size": [
+    4.6,
+    0,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 80,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    14.6,
+    0.015,
+    20.0
+   ],
+   "size": [
+    5.0,
+    0,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 82,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    15.0,
+    0.015,
+    11.4
+   ],
+   "size": [
+    5.0,
+    0,
+    3.0
+   ],
+   "yaw": 14,
+   "collide": false,
+   "seed": 83,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    8.0,
+    0.015,
+    2.6
+   ],
+   "size": [
+    4.6,
+    0,
+    2.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 84,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    7.0,
+    0.015,
+    71.0
+   ],
+   "size": [
+    6.4,
+    0,
+    5.0
+   ],
+   "yaw": -20,
+   "collide": false,
+   "seed": 85,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    6.6,
+    0.015,
+    64.6
+   ],
+   "size": [
+    5.6,
+    0,
+    4.0
+   ],
+   "yaw": 14,
+   "collide": false,
+   "seed": 86,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    7.0,
+    0.015,
+    45.4
+   ],
+   "size": [
+    6.2,
+    0,
+    4.6
+   ],
+   "yaw": -8,
+   "collide": false,
+   "seed": 87,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    7.6,
+    0.015,
+    54.4
+   ],
+   "size": [
+    6.0,
+    0,
+    4.2
+   ],
+   "yaw": 10,
+   "collide": false,
+   "seed": 89,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    8.4,
+    0.015,
+    33.0
+   ],
+   "size": [
+    6.2,
+    0,
+    4.6
+   ],
+   "yaw": -14,
+   "collide": false,
+   "seed": 90,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    4.2,
+    0.015,
+    27.4
+   ],
+   "size": [
+    5.0,
+    0,
+    4.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 91,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    12.6,
+    0.015,
+    24.6
+   ],
+   "size": [
+    6.4,
+    0,
+    4.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 93,
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    77.0
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    74.6
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    72.2
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    56.6
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    54.2
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    46.6
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    34.0
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    31.6
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    20.4
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    18.0
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "bollard",
+   "pos": [
+    6.0,
+    0.0,
+    8.2
+   ],
+   "size": [
+    0.2,
+    0.9,
+    0.2
+   ],
+   "by": "house"
+  }
+ ],
+ "walls": {
+  "south": {
+   "openings": [
     {
-      "id": "to_muntplein",
-      "kind": "door",
-      "pos": [
-        13.0,
-        1.0,
-        79.8
-      ],
-      "radius": 1.6,
-      "target_room": "muntplein",
-      "target_spawn": "from_rokin"
-    },
-    {
-      "id": "door_hotel",
-      "kind": "door",
-      "pos": [
-        25.55,
-        1.0,
-        27.2425
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "boats",
-      "kind": "examine",
-      "pos": [
-        1.0,
-        1.0,
-        34.0
-      ],
-      "radius": 1.6,
-      "text": "The tour boats, moored for the night. One of them is heeling over, slowly filling. Its lights are still on inside."
-    },
-    {
-      "id": "taxi",
-      "kind": "examine",
-      "pos": [
-        20.5,
-        1.0,
-        46.6
-      ],
-      "radius": 1.2,
-      "text": "The meter's still running. The keys are in it. The driver's door is open; the seat is soaked."
-    },
-    {
-      "id": "ammo_taxi",
-      "kind": "pickup",
-      "item": "handgun_ammo",
-      "count": 8,
-      "pos": [
-        21.0,
-        0.06,
-        47.2
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "museum",
-      "kind": "examine",
-      "pos": [
-        25.0,
-        1.0,
-        69.0
-      ],
-      "radius": 1.6,
-      "text": "The Allard Pierson. Its doors are shut and chained."
-    },
-    {
-      "id": "evac_board",
-      "kind": "examine",
-      "pos": [
-        9.0,
-        1.0,
-        75.0
-      ],
-      "radius": 1.4,
-      "text": "EVACUATIEROUTE. CENTRAAL. Sprayed in a hurry, the paint run down the board. They were sending everyone north."
+     "kind": "passage",
+     "center": 13.0,
+     "width": 26.0,
+     "height": 10.0
     }
+   ]
+  },
+  "north": {
+   "openings": [
+    {
+     "kind": "passage",
+     "center": 13.0,
+     "width": 26.0,
+     "height": 10.0
+    }
+   ]
+  },
+  "east": {
+   "openings": [
+    {
+     "kind": "door",
+     "style": "glass",
+     "center": 27.2425,
+     "width": 1.335,
+     "height": 2.25,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    15.62,
+    0.62,
+    45.72
+   ],
+   "color": [
+    0.86,
+    0.94,
+    1.0
+   ],
+   "blender_power": 8000,
+   "godot_energy": 5.0,
+   "range": 24.0,
+   "look_at": [
+    12.2,
+    1.3,
+    55.0
+   ],
+   "spot_angle": 44,
+   "blend": 0.6,
+   "radius": 0.04,
+   "shadow": 3.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -9.2,
+    2.6,
+    18.2
+   ],
+   "color": [
+    1.0,
+    0.44,
+    0.15
+   ],
+   "blender_power": 64000,
+   "godot_energy": 4.0,
+   "range": 46.0,
+   "look_at": [
+    26.0,
+    6.4,
+    27.5425
+   ],
+   "spot_angle": 42,
+   "blend": 0.6,
+   "radius": 0.09,
+   "flicker": true,
+   "unseen": true,
+   "spare": [
+    "air"
+   ],
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    23.0,
+    4.7,
+    3.0
+   ],
+   "color": [
+    0.74,
+    0.88,
+    1.0
+   ],
+   "blender_power": 4200,
+   "godot_energy": 4.0,
+   "range": 30.0,
+   "look_at": [
+    13.0,
+    0.0,
+    15.0
+   ],
+   "spot_angle": 60,
+   "blend": 0.6,
+   "radius": 0.06,
+   "shadow": 3.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    25.2,
+    2.5,
+    69.0
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 6000,
+   "godot_energy": 3.4,
+   "range": 26.0,
+   "look_at": [
+    6.0,
+    0.2,
+    67.6
+   ],
+   "spot_angle": 44,
+   "blend": 0.5,
+   "radius": 0.07,
+   "shadow": 3.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    25.0,
+    2.6,
+    69.0
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 420,
+   "godot_energy": 0.0,
+   "range": 13.0,
+   "look_at": [
+    14.0,
+    0.0,
+    68.0
+   ],
+   "size": 2.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    16.98,
+    0.62,
+    45.5
+   ],
+   "color": [
+    0.86,
+    0.94,
+    1.0
+   ],
+   "blender_power": 1300,
+   "godot_energy": 0.0,
+   "range": 24.0,
+   "look_at": [
+    19.4,
+    0.9,
+    58.0
+   ],
+   "spot_angle": 44,
+   "blend": 0.6,
+   "radius": 0.04,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    21.9,
+    0.3,
+    60.2
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 2600,
+   "godot_energy": 0.7,
+   "range": 18.0,
+   "look_at": [
+    25.7,
+    9.6,
+    60.5
+   ],
+   "spot_angle": 66,
+   "blend": 0.8,
+   "radius": 0.06,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    21.9,
+    0.3,
+    64.2
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 3000,
+   "godot_energy": 0.7,
+   "range": 18.0,
+   "look_at": [
+    25.7,
+    9.6,
+    64.5
+   ],
+   "spot_angle": 66,
+   "blend": 0.8,
+   "radius": 0.06,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    21.9,
+    0.3,
+    73.8
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 2800,
+   "godot_energy": 0.7,
+   "range": 18.0,
+   "look_at": [
+    25.7,
+    9.6,
+    73.5
+   ],
+   "spot_angle": 66,
+   "blend": 0.8,
+   "radius": 0.06,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -0.7,
+    -0.3,
+    70.4
+   ],
+   "color": [
+    0.5,
+    0.95,
+    0.74
+   ],
+   "blender_power": 240,
+   "godot_energy": 0.0,
+   "range": 9.0,
+   "look_at": [
+    -3.0,
+    1.3,
+    67.9
+   ],
+   "spot_angle": 78,
+   "radius": 0.05,
+   "unseen": true,
+   "water": {
+    "scale": 9.0,
+    "depth": 0.5
+   },
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -5.4,
+    -0.3,
+    66.2
+   ],
+   "color": [
+    0.5,
+    0.95,
+    0.74
+   ],
+   "blender_power": 150,
+   "godot_energy": 0.0,
+   "range": 9.0,
+   "look_at": [
+    -2.9,
+    1.2,
+    68.0
+   ],
+   "spot_angle": 84,
+   "radius": 0.05,
+   "unseen": true,
+   "water": {
+    "scale": 9.0,
+    "depth": 0.5,
+    "seed": 2.0
+   },
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    18.3,
+    0.24,
+    80.6
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 420,
+   "godot_energy": 0.0,
+   "range": 8.0,
+   "look_at": [
+    16.3,
+    1.0,
+    78.2
+   ],
+   "spot_angle": 60,
+   "blend": 0.5,
+   "radius": 0.05,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    -2.6,
+    0.5,
+    66.0
+   ],
+   "color": [
+    0.5,
+    0.95,
+    0.74
+   ],
+   "blender_power": 0,
+   "godot_energy": 1.8,
+   "range": 12.0,
+   "look_at": [
+    5.0,
+    1.0,
+    62.0
+   ],
+   "size": 5.0,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    1.5,
+    4.6,
+    40.6
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 1500,
+   "godot_energy": 0.0,
+   "range": 12.0,
+   "look_at": [
+    -1.6,
+    -0.3,
+    43.0
+   ],
+   "spot_angle": 32,
+   "blend": 0.6,
+   "radius": 0.05,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -10.6,
+    1.9,
+    24.0
+   ],
+   "color": [
+    1.0,
+    0.44,
+    0.15
+   ],
+   "blender_power": 4200,
+   "godot_energy": 2.6,
+   "range": 40.0,
+   "radius": 0.8,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    9.6,
+    0.4,
+    76.2
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 160,
+   "godot_energy": 0.0,
+   "range": 6.0,
+   "look_at": [
+    9.2,
+    1.2,
+    73.2
+   ],
+   "spot_angle": 60,
+   "radius": 0.05,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    24.6,
+    2.6,
+    27.2425
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.24
+   ],
+   "blender_power": 300,
+   "godot_energy": 2.2,
+   "range": 11.0,
+   "look_at": [
+    16.0,
+    0.4,
+    27.2425
+   ],
+   "size": 3.2,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    25.4,
+    1.9,
+    46.0
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.24
+   ],
+   "blender_power": 110,
+   "godot_energy": 1.0,
+   "range": 8.0,
+   "look_at": [
+    19.0,
+    0.5,
+    46.0
+   ],
+   "size": 2.6,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    -1.2,
+    1.2,
+    25.6
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.24
+   ],
+   "blender_power": 60,
+   "godot_energy": 0.9,
+   "range": 8.0,
+   "look_at": [
+    4.0,
+    0.4,
+    25.6
+   ],
+   "size": 5.0,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    12.0,
+    4.6,
+    82.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    13.0,
+    1.0,
+    72.0
+   ],
+   "people_power": 460.0,
+   "for_shot": "a",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.0,
+    4.6,
+    74.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    14.0,
+    1.0,
+    66.0
+   ],
+   "people_power": 460.0,
+   "for_shot": "b",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    8.0,
+    4.6,
+    73.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    5.0,
+    1.0,
+    62.0
+   ],
+   "people_power": 420.0,
+   "for_shot": "c",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    11.0,
+    4.6,
+    64.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    15.0,
+    1.0,
+    54.0
+   ],
+   "people_power": 440.0,
+   "for_shot": "d",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    10.6,
+    4.6,
+    57.6
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    13.6,
+    1.0,
+    50.6
+   ],
+   "people_power": 260.0,
+   "for_shot": "k",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    10.4,
+    4.6,
+    52.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    17.0,
+    1.0,
+    42.0
+   ],
+   "people_power": 420.0,
+   "for_shot": "e",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    7.0,
+    4.6,
+    55.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    4.4,
+    1.0,
+    45.0
+   ],
+   "people_power": 440.0,
+   "for_shot": "g",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.0,
+    4.6,
+    46.4
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    2.6,
+    1.0,
+    40.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "j",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    12.0,
+    4.6,
+    40.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    18.0,
+    1.0,
+    28.0
+   ],
+   "people_power": 440.0,
+   "for_shot": "f",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    7.4,
+    4.6,
+    37.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    4.0,
+    1.0,
+    25.0
+   ],
+   "people_power": 420.0,
+   "for_shot": "i",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    15.6,
+    4.6,
+    29.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    15.4,
+    1.0,
+    17.0
+   ],
+   "people_power": 440.0,
+   "for_shot": "n",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    14.0,
+    4.6,
+    20.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    13.0,
+    1.0,
+    7.0
+   ],
+   "people_power": 440.0,
+   "for_shot": "h",
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    9.6,
+    1.35,
+    85.0
+   ],
+   "look_at": [
+    16.3,
+    3.2,
+    66.0
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     69.0
+    ],
+    "max": [
+     26.0,
+     80.0
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "b",
+   "pos": [
+    -5.4,
+    1.2,
+    74.2
+   ],
+   "look_at": [
+    6.6,
+    2.7,
+    62.0
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     8.0,
+     61.0
+    ],
+    "max": [
+     26.0,
+     70.5
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false,
+   "least": 0.1
+  },
+  {
+   "id": "c",
+   "pos": [
+    7.8,
+    1.45,
+    73.0
+   ],
+   "look_at": [
+    -0.6,
+    0.6,
+    60.6
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     50.4
+    ],
+    "max": [
+     8.4,
+     71.4
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "d",
+   "pos": [
+    10.4,
+    1.35,
+    66.6
+   ],
+   "look_at": [
+    18.6,
+    2.1,
+    46.2
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     7.8,
+     46.4
+    ],
+    "max": [
+     26.0,
+     61.6
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "k",
+   "pos": [
+    10.5,
+    1.0,
+    58.6
+   ],
+   "look_at": [
+    14.4,
+    1.9,
+    48.6
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     8.2,
+     46.8
+    ],
+    "max": [
+     18.6,
+     54.2
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "e",
+   "pos": [
+    9.7,
+    1.4,
+    54.6
+   ],
+   "look_at": [
+    17.1,
+    2.3,
+    42.2
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     8.8,
+     34.6
+    ],
+    "max": [
+     26.0,
+     47.6
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "f",
+   "pos": [
+    11.1,
+    1.4,
+    42.7
+   ],
+   "look_at": [
+    18.6,
+    4.2,
+    25.0
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     8.9,
+     19.6
+    ],
+    "max": [
+     26.0,
+     35.8
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "g",
+   "pos": [
+    6.5,
+    1.4,
+    54.2
+   ],
+   "look_at": [
+    -0.6,
+    0.6,
+    37.2
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     34.4
+    ],
+    "max": [
+     8.8,
+     50.6
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "j",
+   "pos": [
+    3.3,
+    2.7,
+    48.4
+   ],
+   "look_at": [
+    -0.7,
+    -0.4,
+    40.4
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     37.0
+    ],
+    "max": [
+     4.6,
+     44.4
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "i",
+   "pos": [
+    7.6,
+    1.45,
+    38.8
+   ],
+   "look_at": [
+    0.9,
+    0.9,
+    23.4
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     10.4
+    ],
+    "max": [
+     9.4,
+     34.4
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "n",
+   "pos": [
+    20.6,
+    1.3,
+    33.2
+   ],
+   "look_at": [
+    17.4,
+    2.3,
+    13.0
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     8.0,
+     9.6
+    ],
+    "max": [
+     26.0,
+     21.0
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "h",
+   "pos": [
+    13.6,
+    1.45,
+    22.4
+   ],
+   "look_at": [
+    12.0,
+    2.3,
+    0.0
+   ],
+   "fov": 46,
+   "zone": {
+    "min": [
+     0.0,
+     0.0
+    ],
+    "max": [
+     26.0,
+     10.4
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_muntplein": {
+   "pos": [
+    13.0,
+    0.0,
+    78.4
+   ],
+   "yaw": 0
+  },
+  "from_hotel": {
+   "pos": [
+    24.6,
+    0.06,
+    27.2425
+   ],
+   "yaw": 90
+  }
+ },
+ "interactables": [
+  {
+   "id": "to_muntplein",
+   "kind": "door",
+   "pos": [
+    13.0,
+    1.0,
+    79.8
+   ],
+   "radius": 1.6,
+   "target_room": "muntplein",
+   "target_spawn": "from_rokin"
+  },
+  {
+   "id": "door_hotel",
+   "kind": "door",
+   "pos": [
+    25.55,
+    1.0,
+    27.2425
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "boats",
+   "kind": "examine",
+   "pos": [
+    1.3,
+    1.0,
+    63.6
+   ],
+   "radius": 1.7,
+   "text": "The Minerva, a tour boat. Six stone women aboard and she went down at her rope. The lamps are on under the water. Four of the women are still standing."
+  },
+  {
+   "id": "taxi",
+   "kind": "examine",
+   "pos": [
+    17.9,
+    1.0,
+    43.8
+   ],
+   "radius": 1.5,
+   "text": "The meter's still running. 214 euro. The keys are in it. The back seat is soaked, and there's a hotel key on it: 2e verdieping."
+  },
+  {
+   "id": "ammo_taxi",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 8,
+   "pos": [
+    18.2,
+    0.06,
+    45.6
+   ],
+   "radius": 0.9
+  },
+  {
+   "id": "museum",
+   "kind": "examine",
+   "pos": [
+    22.4,
+    1.0,
+    69.0
+   ],
+   "radius": 2.0,
+   "text": "The Allard Pierson. They carried out seven thousand years in one night, the gods first. The plinths are still lit. Every label is still there."
+  },
+  {
+   "id": "evac_board",
+   "kind": "examine",
+   "pos": [
+    9.4,
+    1.0,
+    74.8
+   ],
+   "radius": 1.5,
+   "text": "EVACUATIEROUTE. CENTRAAL. Sprayed in a hurry, the paint run down the board. They were sending everyone north."
+  },
+  {
+   "id": "gladiator",
+   "kind": "examine",
+   "pos": [
+    12.4,
+    1.0,
+    54.2
+   ],
+   "radius": 1.8,
+   "text": "A fighter, strapped to a trolley. The label says marble, first century BC. In the taxi's lights you'd have sworn he moved."
+  },
+  {
+   "id": "mummiekist",
+   "kind": "examine",
+   "pos": [
+    1.2,
+    1.0,
+    42.6
+   ],
+   "radius": 1.7,
+   "text": "A coffin, afloat, face up. Ankh-Khonsu, doorkeeper of the temple of Amun. It rides low, as if there were somebody in it. There isn't supposed to be."
+  },
+  {
+   "id": "hotel_lakens",
+   "kind": "examine",
+   "pos": [
+    24.4,
+    1.0,
+    22.4
+   ],
+   "radius": 1.3,
+   "text": "Sheets, knotted together, down from the second floor. They stop a metre short. The last one is torn, not cut."
+  }
+ ],
+ "enemies": [
+  {
+   "id": "bij_de_boten",
+   "kind": "verdronkene",
+   "pos": [
+    4.2,
+    0.0,
+    27.0
+   ],
+   "yaw": 70
+  },
+  {
+   "id": "bij_de_tram",
+   "kind": "verdronkene",
+   "pos": [
+    16.8,
+    0.0,
+    57.0
+   ],
+   "yaw": 200
+  }
+ ],
+ "lighting": "physical",
+ "flood": 0.6,
+ "manor": {
+  "water": 0.015,
+  "water_box": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    26.0,
+    98.0
+   ]
   ],
-  "enemies": [
-    {
-      "id": "bij_de_boten",
-      "kind": "verdronkene",
-      "pos": [
-        3.0,
-        0.06,
-        26.0
-      ],
-      "yaw": 70
-    },
-    {
-      "id": "bij_de_tram",
-      "kind": "verdronkene",
-      "pos": [
-        18.5,
-        0.0,
-        56.0
-      ],
-      "yaw": 200,
-      "pos0": [
-        11.0,
-        0.0,
-        52.0
-      ]
-    }
-  ],
-  "fx": [
-    {
-      "kind": "flicker",
-      "pos": [
-        13.16,
-        1.8,
-        59.34
-      ],
-      "radius": 4.5,
-      "amount": 0.45,
-      "seed": 3,
-      "catastrophe": true
-    },
-    {
-      "kind": "sparks",
-      "pos": [
-        10.2,
-        0.05,
-        41.8
-      ],
-      "every": 2.4,
-      "seed": 5,
-      "catastrophe": true
-    }
-  ],
-  "dead": [
-    {
-      "pos": [
-        7.2,
-        0.0,
-        43.1
-      ],
-      "yaw": 160,
-      "variant": 0,
-      "prone": true,
-      "blood": 0.7,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        11.0,
-        0.0,
-        56.6
-      ],
-      "yaw": 75,
-      "variant": 1,
-      "prone": false,
-      "blood": 0.55,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        24.7,
-        0.06,
-        21.0
-      ],
-      "yaw": 250,
-      "variant": 2,
-      "prone": true,
-      "blood": 0.8,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        3.1,
-        0.06,
-        24.2
-      ],
-      "yaw": 20,
-      "variant": 0,
-      "prone": false,
-      "blood": 0.0,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        20.9,
-        0.0,
-        46.3
-      ],
-      "yaw": 300,
-      "variant": 1,
-      "prone": true,
-      "blood": 0.6,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        -2.6,
-        -1.06,
-        43.5
-      ],
-      "yaw": 120,
-      "variant": 2,
-      "prone": true,
-      "blood": 0.0,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        25.62,
-        0.06,
-        44.15
-      ],
-      "yaw": -90.0,
-      "variant": 0,
-      "prone": false,
-      "sitting": true,
-      "blood": 0.35,
-      "catastrophe": true,
-      "catastrophe_sat": true
-    },
-    {
-      "pos": [
-        25.62,
-        0.06,
-        16.05
-      ],
-      "yaw": -90.0,
-      "variant": 1,
-      "prone": false,
-      "sitting": true,
-      "blood": 0.35,
-      "catastrophe": true,
-      "catastrophe_sat": true
-    }
-  ]
+  "film": {
+   "manor": "film",
+   "tint": [
+    0.4,
+    0.4,
+    0.37
+   ],
+   "ripple": 0.09,
+   "rain": 1.6,
+   "rough": 0.02,
+   "mud": 0.018
+  }
+ },
+ "fx": [
+  {
+   "kind": "fire",
+   "pos": [
+    -10.6,
+    0.7,
+    20.4
+   ],
+   "size": 1.5,
+   "seed": 0
+  },
+  {
+   "kind": "fire",
+   "pos": [
+    -10.6,
+    0.7,
+    23.4
+   ],
+   "size": 2.5,
+   "seed": 1
+  },
+  {
+   "kind": "fire",
+   "pos": [
+    -10.6,
+    0.7,
+    26.8
+   ],
+   "size": 2.0,
+   "seed": 2
+  },
+  {
+   "kind": "fire",
+   "pos": [
+    -10.6,
+    0.7,
+    29.6
+   ],
+   "size": 1.3,
+   "seed": 3
+  },
+  {
+   "kind": "smoke",
+   "pos": [
+    -10.6,
+    3.0,
+    25.0
+   ],
+   "size": 3.4,
+   "seed": 9
+  },
+  {
+   "kind": "flicker",
+   "pos": [
+    16.0,
+    1.55,
+    43.5
+   ],
+   "radius": 3.0,
+   "amount": 0.3,
+   "seed": 3
+  }
+ ],
+ "dead": [
+  {
+   "pos": [
+    18.0,
+    -0.012,
+    28.2
+   ],
+   "yaw": 250,
+   "variant": 2,
+   "prone": true,
+   "blood": 0.5
+  },
+  {
+   "pos": [
+    25.55,
+    -0.012,
+    41.4
+   ],
+   "yaw": -90.0,
+   "variant": 0,
+   "prone": false,
+   "sitting": true,
+   "blood": 0.35
+  },
+  {
+   "pos": [
+    10.8,
+    -0.012,
+    58.0
+   ],
+   "yaw": 160,
+   "variant": 1,
+   "prone": true,
+   "blood": 0.4
+  }
+ ]
 }

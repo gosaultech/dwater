@@ -274,6 +274,40 @@ void MeshBuilder::box(Vector3 c, Vector3 half, float k, int segs, int rings) {
     grid(g);
 }
 
+void MeshBuilder::plank(Vector3 c, Vector3 half, float bevel) {
+    const float h[3] = {half.x, half.y, half.z};
+    // Every corner is three points, one on each of the faces that meet there, `bevel` in from the edges.
+    auto at = [&](int axis, int corner) {
+        float v[3];
+        for (int k = 0; k < 3; ++k) v[k] = (corner >> k & 1 ? 1.0f : -1.0f) * (k == axis ? h[k] : h[k] - bevel);
+        return Vector3{c.x + v[0], c.y + v[1], c.z + v[2]};
+    };
+    const Color col[3] = {col_, col_, col_};
+    auto flat = [&](Vector3 a, Vector3 b, Vector3 d) {
+        Vector3 n = Vector3CrossProduct(Vector3Subtract(b, a), Vector3Subtract(d, a));
+        const Vector3 out = Vector3Subtract(Vector3Scale(Vector3Add(Vector3Add(a, b), d), 1.0f / 3), c);
+        if (Vector3DotProduct(n, out) < 0) { std::swap(b, d); n = Vector3Negate(n); }
+        if (Vector3Length(n) < 1e-12f) return;   // (no bevel: nothing there)
+        n = Vector3Normalize(n);
+        const Vector3 p[3] = {a, b, d}, nn[3] = {n, n, n};
+        tri(p, nn, col, mat_);
+    };
+    for (int x = 0; x < 3; ++x) {
+        const int y = (x + 1) % 3, z = (x + 2) % 3, Y = 1 << y, Z = 1 << z;
+        for (int s : {0, 1 << x}) {   // the two faces across this axis
+            flat(at(x, s), at(x, s | Y), at(x, s | Y | Z));
+            flat(at(x, s), at(x, s | Y | Z), at(x, s | Z));
+        }
+        if (bevel <= 0) continue;
+        for (int e : {0, Y, Z, Y | Z}) {   // the four edges along it
+            flat(at(y, e), at(y, e | 1 << x), at(z, e | 1 << x));
+            flat(at(y, e), at(z, e | 1 << x), at(z, e));
+        }
+    }
+    if (bevel > 0)
+        for (int k = 0; k < 8; ++k) flat(at(0, k), at(1, k), at(2, k));
+}
+
 void MeshBuilder::chain(const std::vector<Vector3>& pts, const std::vector<float>& radii, int sides, float flatten) {
     Grid g;
     Vector3 ref{1, 0, 0};

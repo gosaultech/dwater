@@ -36,6 +36,16 @@ class MistTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             mist.shrink(np.zeros((1000, 2048)))
 
+    def test_the_grain_goes_and_a_statues_outline_stays(self):
+        light, depth = np.full((mist.H, mist.W, 3), 0.2), np.full((mist.H, mist.W), 0.5)
+        light[40:110, 100:120], depth[40:110, 100:120] = 0.0, 0.1            # a statue near the lens, dark against the beam
+        rough = light * np.random.default_rng(1).uniform(0.2, 1.8, (mist.H, mist.W, 1))
+        out = mist.smooth(rough, depth)
+        self.assertLess(out[10:30, 20:90].std(), 0.2 * rough[10:30, 20:90].std())
+        self.assertAlmostEqual(out[10:30, 20:90].mean(), 0.2, delta=0.01)
+        self.assertLess(out[50:100, 101:119].max(), 0.01)
+        self.assertGreater(out[50:100, 94:99].min(), 0.12)
+
     def test_it_goes_to_the_game_with_the_plates_and_is_pruned_with_them(self):
         with tempfile.TemporaryDirectory() as t:
             src, dst = Path(t) / "src", Path(t) / "game" / "assets" / "rooms" / "r"

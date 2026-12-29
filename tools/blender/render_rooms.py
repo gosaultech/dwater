@@ -504,8 +504,8 @@ def render_mist(s, path, depth):
         return px
     light = pixels(tmp)[..., :3]
     os.remove(tmp)
-    light = (light + np.roll(light, 1, 0) + np.roll(light, -1, 0) + np.roll(light, 1, 1) + np.roll(light, -1, 1)) / 5      # (96 samples: a little grain left)
-    save_png(path, mist.pack(light, mist.shrink(pixels(str(depth))[..., 0])))
+    far = mist.shrink(pixels(str(depth))[..., 0])
+    save_png(path, mist.pack(mist.smooth(np.clip(light, 0, 8), far), far))      # (96 samples leave grain, which would blotch whoever stands in it)
     r.resolution_x, r.resolution_y, s.cycles.samples, s.cycles.use_denoising = keep
     vl.cycles.use_pass_volume_direct = vl.cycles.use_pass_volume_indirect = False
     s.use_nodes = False

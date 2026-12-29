@@ -4,6 +4,7 @@
 // set_bounds (the hall is a corridor, so that's enough).
 #include "dw/fxlive.hpp"
 #include "effects.hpp"
+#include "rlgl.h"
 
 #include <algorithm>
 #include <cmath>
@@ -18,23 +19,22 @@ const Color BLOOD{88, 6, 6, 255}, BLOOD_DARK{48, 3, 3, 255}, BRASS{176, 136, 62,
 float Effects::rnd() { rng_ ^= rng_ << 13; rng_ ^= rng_ >> 17; rng_ ^= rng_ << 5; return float(rng_ & 0xFFFF) / 65535.0f; }
 
 namespace {
-// A spatter: a flat disc with a ragged edge, lying in the floor plane and facing up; darker (and
-// thicker-looking) in the middle.
+// A spatter: a flat disc with a ragged edge, lying in the floor plane and facing up; thickest in the middle.
 void splat_disc(MeshData& d, float ph) {
     constexpr int N = 28;
-    auto edge = [ph](float a) { return 1.0f + 0.22f * std::sin(a * 5 + ph) + 0.12f * std::sin(a * 11 + ph * 2.3f); };
-    auto put = [&d](Vector3 p, Color c) {
+    auto edge = [ph](float a) { return 1.0f + 0.13f * std::sin(a * 3 + ph) + 0.07f * std::sin(a * 7 + ph * 2.3f); };
+    auto put = [&d](Vector3 p, float thick) {
         d.pos.insert(d.pos.end(), {p.x, p.y, p.z});
         d.nrm.insert(d.nrm.end(), {0.0f, 1.0f, 0.0f});
-        d.uv.insert(d.uv.end(), {float(MAT_BLOOD), 1.0f});
-        d.tan.insert(d.tan.end(), {p.x * 3, 0.0f, p.z * 3, 0.0f});
-        d.col.insert(d.col.end(), {c.r, c.g, c.b, c.a});
+        d.uv.insert(d.uv.end(), {float(MAT_STAIN), 1.0f});
+        d.tan.insert(d.tan.end(), {p.x * 3, 0.0f, p.z * 3, thick});
+        d.col.insert(d.col.end(), {BLOOD_DARK.r, BLOOD_DARK.g, BLOOD_DARK.b, BLOOD_DARK.a});
     };
     for (int i = 0; i < N; ++i) {
         const float a0 = 2 * PI * float(i) / N, a1 = 2 * PI * float(i + 1) / N;
-        put({0, 0, 0}, BLOOD_DARK);   // counter-clockwise from above: centre, the next edge point, this one
-        put({std::cos(a1) * edge(a1), 0, std::sin(a1) * edge(a1)}, BLOOD);
-        put({std::cos(a0) * edge(a0), 0, std::sin(a0) * edge(a0)}, BLOOD);
+        put({0, 0, 0}, 1);   // counter-clockwise from above: centre, the next edge point, this one
+        put({std::cos(a1) * edge(a1), 0, std::sin(a1) * edge(a1)}, 0);
+        put({std::cos(a0) * edge(a0), 0, std::sin(a0) * edge(a0)}, 0);
     }
 }
 
@@ -285,7 +285,15 @@ void Effects::update(float dt) {
     }
 }
 
-void Effects::draw(const Material& m) const {
+void Effects::draw_stains(const Material& m) const {
+    if (splats_.empty()) return;
+    // A glaze, not paint: what comes out is the blood's own light plus the floor seen through it, each colour let through by
+    // its own share (the shader's second answer), so the floor's reflections go on, red.
+    constexpr int GL_ONE = 1, GL_SRC1_COLOR = 0x88F9, GL_FUNC_ADD = 0x8006;
+    rlDrawRenderBatchActive();
+    rlDisableDepthMask();
+    rlSetBlendFactors(GL_ONE, GL_SRC1_COLOR, GL_FUNC_ADD);
+    BeginBlendMode(BLEND_CUSTOM);
     // Pools and spatters lie on the painted floor, whose depth is only known to a pixel: seen at a
     // low angle a stain a few millimetres above it fights the floor in bands. Drawn a little along
     // the line to the camera instead (stain_lift), they sit in front of the floor wherever they
@@ -296,6 +304,11 @@ void Effects::draw(const Material& m) const {
         DrawMesh(splat_mesh_[s.shape], m, MatrixMultiply(MatrixMultiply(MatrixScale(s.r, 1, s.r), MatrixRotateY(s.yaw)),
                                                         MatrixTranslate(at.x, at.y, at.z)));
     }
+    EndBlendMode();
+    rlEnableDepthMask();
+}
+
+void Effects::draw(const Material& m) const {
     for (const auto& d : drops_) {
         const float stretch = 1 + 0.35f * Vector3Length(d.v);
         DrawMesh(drop_mesh_, m, MatrixMultiply(MatrixScale(d.r, d.r * stretch, d.r), MatrixTranslate(d.p.x, d.p.y, d.p.z)));

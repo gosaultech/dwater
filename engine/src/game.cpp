@@ -1953,7 +1953,8 @@ void Game::render() {
         if (white_) people_white(false);
     }
     fx_.eye = cam_.position;
-    fx_.draw(char_mat_);   // blood, brass, what came off
+    fx_.draw_stains(char_mat_);   // blood on the floor
+    fx_.draw(char_mat_);          // blood in the air, brass, what came off
     draw_loot();           // what's lying about to be picked up
     draw_leaves();         // the doors, where they hang now
     rlEnableBackfaceCulling();

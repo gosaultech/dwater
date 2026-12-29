@@ -438,6 +438,8 @@ flat: the camera crew moves room to room, nobody has to change the scenery.
   the next room moving there. Stand at an open door and press Cross, and it slams shut, and the
   Drowned hear that; pressed on the way through, or as it's still swinging, it does nothing (it used
   to shut in his face). A locked door waits for its key.
+  Flat parts (a shop door's frame and pane, an iron gate) are sawn boards (`MeshBuilder::plank`): its `box` is a squashed ball, and with
+  only a few segments a door made of it was slivers and half a pane.
   The leaf is double-acting: it swings away from whoever pushes it, like a saloon door with a temper.
 - **The Drowned follow him through the house.** They see him only with nothing in between (a wall
   or a shut door blocks the line), hear through walls at half the distance, and keep after a noise
@@ -773,7 +775,12 @@ as people and objects rather than smooth clay:
   picture; somebody drawn over it was a black cut-out. The painter saves that hanging light by itself, 256 x 144, with how far off the set is
   behind it, and the shader lays over each of them the share that is in front of them. ELI5: fog drawn on tracing paper; who stands behind the
   sheet goes pale, who stands before it doesn't. One small texture read a pixel. For a room whose plates exist already:
-  `render_rooms.py -- --rooms <id> --mist-only` (seconds a view), then pack as usual.
+  `render_rooms.py -- --rooms <id> --mist-only` (a minute and a half a view), then pack as usual. The render's grain is smoothed out of it
+  (`mist.smooth`), but never across the outline of something nearer, or a statue's dark would glow.
+- **Blood lies in the picture, not on it** (`Effects::draw_stains`, `MAT_STAIN`). A pool used to be a red shape laid on the painting, flat and
+  hard-edged. It is a glaze now: the shader answers twice for each pixel, the blood's own light and how much of the floor still shows through it,
+  colour by colour, and the card multiplies the two (dual-source blending, one draw as before). So a street lamp's reflection goes on through
+  the pool, red. Thick in the middle, thin at a ragged rim, washed wider and fainter in the rain. ELI5: red varnish on a photograph instead of a red sticker.
 - **Drawn at twice the size, then shrunk** (`Game::RW/RH`): edges come out smooth. `DW_SCALE=1` on a slow
   machine; `--size 1920x1080` sets the window.
 - **How far the painted depth runs** (`"render": {"reach": metres}` in a room's file; 32 unless it says). Each background
