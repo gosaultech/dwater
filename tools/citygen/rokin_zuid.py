@@ -37,7 +37,7 @@ def ground():
     slabs = {"ph": "square_concrete_pavers", "tint": [0.34, 0.33, 0.325], "wet": 0.95, "puddles": 0.0}
     quay = {"ph": "brick_pavement_02", "tint": [0.4, 0.365, 0.345], "wet": 0.95, "puddles": 0.0}
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
-    out = [{"name": n, "min": a, "max": b, "y": -0.012, "swell": 0.028, "material": m} for n, a, b, m in (("quay", [0.0, 0.0], [6.0, D], quay), ("road", [6.0, 0.0], [22.0, D], clinker), ("pavement_e", [22.0, 0.0], [W, D], slabs))]
+    out = [{"name": n, "min": a, "max": b, "y": -0.012, "swell": q, "material": m} for n, a, b, m, q in (("quay", [0.0, 0.0], [6.0, D], quay, 0.018), ("road", [6.0, 0.0], [22.0, D], clinker, 0.028), ("pavement_e", [22.0, 0.0], [W, D], slabs, 0.028))]      # (a flatter quay: seen from above, its high stones stood out of the water like plates)
     out += [{"name": "kerb_stone", "min": [x - 0.07, 0.0], "max": [x + 0.07, D], "y": 0.012, "material": kerb} for x in (6.0, 22.0)]
     return out + [{"name": "under_e", "min": [W, -4.0], "max": [W + 14.0, D + 4.0], "y": -0.07, "material": slabs}, {"name": "under_s", "min": [-18.0, D], "max": [W, D + 18.0], "y": -0.07, "material": clinker}]
 
@@ -98,10 +98,10 @@ def rokin_zuid(s):
         {"type": "beeldkar", "pos": [8.7, 0.0, 61.9], "yaw": 158, "size": [2.0, 0.3, 0.8], "holds": "mummiekist_rood", "straps": [[-0.4, 0.42, 0.28]], "seed": 4},
         krat(5.4, 69.4, -52, 0.7, 1.2, 0.7, "APM 07955", holds="thoth_pillar", wool=0.5, sit=0.4, lid=1, seed=9), krat(2.3, 57.0, -94, 1.0, 0.8, 0.8, "APM 08801", open=False, seed=10), krat(3.9, 56.6, -86, 0.8, 1.35, 0.8, "APM 08802", open=False, seed=11),
         krat(22.2, 73.5, 88, 0.9, 0.9, 0.9, "APM 07703", open=False, seed=7), hek(19.0, 77.3, 86, 5.0), hek(23.2, 74.4, 3, 5.4), hek(21.5, 61.4, 89, 7.5), hek(23.9, 57.5, 2, 5.0), krat(22.1, 65.5, 84, 0.8, 0.8, 0.7, "APM 07704", open=False, seed=13), {"type": "evac_board", "pos": [9.2, 0.0, 73.2], "yaw": 6, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
-        bags(21.4, 78.9, 4, 3.0), bags(2.6, 77.6, -4, 4.8, 0.72), hek(6.9, 76.4, 90, 7.5), hek(3.4, 71.2, 1, 6.6),      # (their fence, along the quay: nobody was to get near the gangway)
+        bags(21.4, 78.9, 4, 3.0), bags(2.6, 77.6, -4, 4.8, 0.72), hek(6.9, 76.4, 90, 7.5), bags(3.4, 71.2, 1, 6.6),      # (their fence, along the quay: nobody was to get near the gangway)
         # ── the gladiator: they meant to push him all the way ──
         {"type": "beeldkar", "pos": [13.2, 0.0, 52.0], "yaw": 100, "size": [2.1, 0.3, 1.15], "holds": "gladiator", "turn": 270, "straps": [[0.0, 1.25, 0.3]], "seed": 6},
-        krat(13.7, 56.5, 24, 0.8, 0.7, 0.7, "APM 01884", holds="marble_prince", wool=0.42, sit=0.18, lid=1, seed=12), bike(7.4, 55.2, 84, 74),
+        krat(15.2, 54.9, 24, 0.8, 0.7, 0.7, "APM 01884", holds="marble_prince", wool=0.42, sit=0.18, lid=1, seed=12), bike(7.4, 55.2, 84, 74),
         # ── the taxi, and the caf\u00e9's chairs ──
         hero("wreck_wagon", [16.0, -0.05, 43.6], -80, [4.2, 1.45, 1.8]), {"type": "taxilicht", "pos": [16.0, 1.4, 43.5], "yaw": -80, "size": [0.5, 0.18, 0.2], "collide": False}, *[loose("bulb", list(q), [0.13, 0.13, 0.13], color=XENON, strength=8.0) for q in HEADLAMPS],
         {"type": "jam", "pos": [24.0, 0.0, 47.6], "yaw": 84, "size": [3.4, 1.15, 2.4], "seed": 61, "chairs": 14, "tables": 3},
@@ -117,15 +117,15 @@ def rokin_zuid(s):
         {"type": "pier", "pos": [0.0, 0.0, 15.0], "yaw": 90, "size": [5.0, 0.4, 2.2], "sign": "RONDVAARTEN", "collide": False},
         # ── the north end: a line that was meant to hold ──
         hek(9.6, 5.0, 3, 7.5, down=[1]), hek(22.1, 4.2, 88, 7.5), hek(24.2, 8.4, 4, 5.0, down=[1]), bags(3.4, 4.6, 0, 4.6), hero("light_tower_site", [23.4, 0.0, 2.4], 215, [1.6, 5.0, 1.6]), *[loose("bulb", [round(23.15 + 0.34 * k, 2), 4.72, round(2.75 + 0.2 * k, 2)], [0.24, 0.2, 0.24], color=COLD, strength=55.0) for k in (-1, 0, 1)],
-        hero("wreck_blue", [9.2, -0.05, 14.8], 68, [3.75, 1.5, 1.75]), {"type": "rubble", "pos": [24.0, 0, 11.6], "yaw": 88, "size": [7.0, 0.8, 3.6], "seed": 37, "beams": 6}, {"type": "jam", "pos": [2.5, 0.0, 11.6], "yaw": 8, "size": [3.2, 1.15, 2.8], "seed": 67, "chairs": 13, "tables": 3}, bike(4.9, 9.4, 82), bike(4.8, 14.2, 96), hek(2.7, 9.0, 3, 5.0), bags(2.8, 9.6, 2, 4.8),
+        bike(15.4, 17.4, 58, 78), hero("wreck_blue", [9.2, -0.05, 14.8], 68, [3.75, 1.5, 1.75]), {"type": "rubble", "pos": [24.0, 0, 11.6], "yaw": 88, "size": [7.0, 0.8, 3.6], "seed": 37, "beams": 6}, {"type": "jam", "pos": [2.5, 0.0, 11.6], "yaw": 8, "size": [3.2, 1.15, 2.8], "seed": 67, "chairs": 13, "tables": 3}, bike(4.9, 9.4, 82), bike(4.8, 14.2, 96), hek(2.7, 9.0, 3, 5.0), bags(2.8, 9.6, 2, 4.8),
         {"type": "bank", "pos": [4.6, 0.0, 44.6], "yaw": -90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [4.6, 0.0, 49.6], "yaw": -90, "size": [1.8, 0.85, 0.5]},
         *({"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((55.0, 41), (36.6, 42), (21.0, 43))),
         rail(0.0, GAP[0]), rail(GAP[1], D),
     ]
     s["props"] += [{"type": "collider", "pos": [24.4, 0.0, MUSEUM + q * 2.85], "yaw": 0, "size": [3.1, 1.4, 0.7]} for q in (-1, 1)] + [{"type": "collider", "pos": [25.3, 0.0, MUSEUM], "yaw": 0, "size": [1.5, 1.4, 6.4]}, {"type": "collider", "pos": [0.2, 0.0, sum(GAP) / 2], "yaw": 90, "size": [GAP[1] - GAP[0], 1.4, 0.3]}]
-    s["props"] += [drift(12.0, 74.6, 5.4, 3.4, 71), drift(8.4, 68.4, 5.0, 3.2, 72, 12), drift(18.6, 69.6, 4.6, 3.0, 73, -9), drift(9.0, 59.6, 5.0, 3.0, 74), drift(17.4, 57.0, 5.0, 3.2, 75, 8), drift(9.4, 48.6, 5.0, 3.0, 76), drift(14.6, 43.0, 5.2, 3.2, 77, -12),
-                   drift(21.6, 37.0, 4.4, 3.0, 78), drift(10.4, 36.4, 5.0, 3.0, 79, 10), drift(20.6, 27.4, 4.6, 3.0, 80), drift(9.6, 27.0, 5.0, 3.4, 81, -6), drift(14.6, 20.0, 5.0, 3.0, 82), drift(15.0, 11.4, 5.0, 3.0, 83, 14), drift(8.0, 2.6, 4.6, 2.6, 84), drift(7.0, 71.0, 6.4, 5.0, 85, -20), drift(6.6, 64.6, 5.6, 4.0, 86, 14), drift(7.0, 45.4, 6.2, 4.6, 87, -8), drift(4.0, 40.6, 4.6, 4.0, 88), drift(7.6, 54.4, 6.0, 4.2, 89, 10),
-                   drift(8.4, 33.0, 6.2, 4.6, 90, -14), drift(4.2, 27.4, 5.0, 4.4, 91), drift(13.0, 47.4, 6.0, 4.0, 92, 6), drift(12.6, 24.6, 6.4, 4.4, 93), drift(13.4, 79.6, 6.4, 4.0, 94)]
+    s["props"] += [drift(8.4, 68.4, 5.0, 3.2, 72, 12), drift(18.6, 69.6, 4.6, 3.0, 73, -9), drift(17.4, 57.0, 5.0, 3.2, 75, 8), drift(9.4, 48.6, 5.0, 3.0, 76), drift(14.6, 43.0, 5.2, 3.2, 77, -12),
+                   drift(21.6, 37.0, 4.4, 3.0, 78), drift(10.4, 36.4, 5.0, 3.0, 79, 10), drift(20.6, 27.4, 4.6, 3.0, 80), drift(14.6, 20.0, 5.0, 3.0, 82), drift(15.0, 11.4, 5.0, 3.0, 83, 14), drift(8.0, 2.6, 4.6, 2.6, 84), drift(7.0, 71.0, 6.4, 5.0, 85, -20), drift(6.6, 64.6, 5.6, 4.0, 86, 14), drift(7.0, 45.4, 6.2, 4.6, 87, -8), drift(7.6, 54.4, 6.0, 4.2, 89, 10),
+                   drift(8.4, 33.0, 6.2, 4.6, 90, -14), drift(4.2, 27.4, 5.0, 4.4, 91), drift(12.6, 24.6, 6.4, 4.4, 93)]
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 72.2, 56.6, 54.2, 46.6, 34.0, 31.6, 20.4, 18.0, 8.2)]
     o["lamps"], o["lamp_power"] = [[1.5, 16.2], [1.5, 40.6], [1.5, 54.6], [1.5, 79.0], [23.2, 12.2], [23.2, 54.0]], 150.0
 
@@ -134,7 +134,7 @@ def rokin_zuid(s):
         # The gladiator's: the taxi's headlamps, hard, straight at his back.
         light("spot", list(HEADLAMPS[0]), XENON, 5200, 5.0, 24.0, look_at=[12.2, 1.3, 55.0], spot_angle=44, blend=0.6, radius=0.04, shadow=3.0, unseen=True),
         # The hotel's: a tour boat burning across the water. Its light comes over low and aslant, so the elm on the quay lies across the front, branch by branch.
-        light("spot", [fx + 1.4, 2.6, fz - 6.8], FIRELIGHT, 64000, 4.0, 46.0, look_at=[W, 6.4, HOTEL + 0.3], spot_angle=42, blend=0.6, radius=0.09, flicker=True, unseen=True),
+        light("spot", [fx + 1.4, 2.6, fz - 6.8], FIRELIGHT, 64000, 4.0, 46.0, look_at=[W, 6.4, HOTEL + 0.3], spot_angle=42, blend=0.6, radius=0.09, flicker=True, unseen=True, spare=["air"]),
         # The north end's: the army's lamps.
         light("spot", [23.0, 4.7, 3.0], COLD, 4200, 4.0, 30.0, look_at=[13.0, 0.0, 15.0], spot_angle=60, blend=0.6, radius=0.06, shadow=3.0, unseen=True),
         # The south end's: the museum's own, out of its open doors and down the steps.
@@ -142,14 +142,15 @@ def rokin_zuid(s):
         light("area", [25.0, 2.6, MUSEUM], WARM, 420, 0.0, 13.0, look_at=[14.0, 0.0, MUSEUM - 1.0], size=2.2, unseen=True),
         light("spot", list(HEADLAMPS[1]), XENON, 1300, 0.0, 24.0, look_at=[19.4, 0.9, 58.0], spot_angle=44, blend=0.6, radius=0.04, unseen=True),
     ]
-    for z, power in ((60.2, 2600), (64.2, 3000), (73.8, 2800), (77.8, 500)):                                                                   # its floodlights, at the columns' feet; one is dying
+    for z, power in ((60.2, 2600), (64.2, 3000), (73.8, 2800)):                                                                   # its floodlights, at the columns' feet; the fourth was knocked over (below)
         s["lights"].append(light("spot", [21.9, 0.3, z], WARM, power, 0.7, 18.0, look_at=[25.7, 9.6, z + (0.3 if z < 69 else -0.3)], spot_angle=66, blend=0.8, radius=0.06, unseen=True))
     s["lights"] += [
         light("spot", [-0.7, -0.3, 70.4], GREEN, 240, 0.0, 9.0, look_at=[-3.0, 1.3, 67.9], spot_angle=78, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5}),      # the drowned boat's lamps, up through the water at the women
         light("spot", [-5.4, -0.3, 66.2], GREEN, 150, 0.0, 9.0, look_at=[-2.9, 1.2, 68.0], spot_angle=84, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5, "seed": 2.0}),
+        light("spot", [20.6, 0.24, 78.9], WARM, 1500, 0.0, 10.0, look_at=[15.6, 1.1, 78.0], spot_angle=64, blend=0.5, radius=0.05, unseen=True),                          # on its side by the crates, at the lion's flank
         light("area", [-2.6, 0.5, 66.0], GREEN, 0, 1.8, 12.0, look_at=[5.0, 1.0, 62.0], size=5.0),
         light("spot", [1.5, 4.6, 40.6], WARM, 1500, 0.0, 12.0, look_at=[-1.6, -0.3, 43.0], spot_angle=32, blend=0.6, radius=0.05, unseen=True),       # the quay lamp, on the painted face
-        light("point", [fx, 1.7, fz - 1.0], FIRELIGHT, 2600, 2.6, 40.0, radius=0.8, unseen=True),                                                # the fire on its own boat and the water round it
+        light("point", [fx, 1.9, fz - 1.0], FIRELIGHT, 4200, 2.6, 40.0, radius=0.8, unseen=True),                                                # the fire on its own boat and the water round it
         light("spot", [9.6, 0.4, 76.2], WARM, 160, 0.0, 6.0, look_at=[9.2, 1.2, 73.2], spot_angle=60, radius=0.05, unseen=True),
         light("area", [24.6, 2.6, HOTEL], LAMP, 300, 2.2, 11.0, look_at=[16.0, 0.4, HOTEL], size=3.2),                                           # the hotel's lobby
         light("area", [25.4, 1.9, 46.0], LAMP, 110, 1.0, 8.0, look_at=[19.0, 0.5, 46.0], size=2.6),                                             # the caf\u00e9

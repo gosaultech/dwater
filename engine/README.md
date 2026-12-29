@@ -739,6 +739,7 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   that water a metre over the street. ELI5: a torch under the bedclothes; what stands in front of it ends up on the wall, ten times its size.
   - A lamp in a room's file can shine through moving water (`"water": {"scale", "depth"}`, `render_rooms.through_water`: the dancing net on a
     swimming pool's ceiling), and leave alone what stands so close that it would burn out (`"spare": ["lamel", ...]`; it still casts its shadow).
+    `"spare": ["air"]` keeps its beam out of the mist: a boat on fire lights the street, but not like a projector.
   - `"render": {"beyond": 0.35}` turns down the lamps and bulbs of the districts past a street's end, so the funfair doesn't outshine what the
     street is about.
   - The drowned behind the glass are the game's own cast, posed once (`tools/blender/drenkeling.py`, `tools/characters/posing.py`).

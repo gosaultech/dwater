@@ -413,6 +413,11 @@ def air(spec):
     coll = bpy.data.collections.get("room_" + spec["id"])   # (the room's lamps light only what's in its collection)
     if coll:
         coll.objects.link(ob)
+    for L in bpy.data.objects:                             # ("spare": ["air"]: a lamp that stands in for a whole fire: no projector's beam in the mist)
+        but = L.light_linking.receiver_collection if "air" in str(L.get("spare", "")).split(",") else None
+        if but:
+            but.objects.link(ob)
+            but.collection_objects[-1].light_linking.link_state = "EXCLUDE"
     return ob
 
 

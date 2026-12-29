@@ -66,6 +66,16 @@ class RokinZuidTests(unittest.TestCase):
     def test_run_twice_it_is_the_same(self):
         self.assertEqual(json.dumps(canal_house.make(copy.deepcopy(W.made))), json.dumps(W.made))
 
+    def test_each_part_has_a_light_of_its_own_and_none_hangs_over_the_roofs(self):
+        lights = W.made["lights"]
+        self.assertFalse([l for l in lights if l["pos"][1] > 9.0], "a light over the roofs washes the street to one grey")
+        cold, warm = lights[0]["color"], lights[1]["color"]
+        self.assertGreater(cold[2], cold[0])                          # the taxi's headlamps, against
+        self.assertGreater(warm[0], 2 * warm[1])                      # the boat on fire
+        self.assertEqual(lights[1]["spare"], ["air"])                 # (a fire throws no projector's beam)
+        (boat,) = [p for p in W.made["props"] if p["type"] == "glass_boat" and p.get("burning")]
+        self.assertLess(abs(lights[1]["pos"][2] - boat["pos"][2]), 8.0)      # (its light comes from the boat: she's sixteen metres long)
+
     def test_every_view_has_its_own_lamp_on_him(self):
         shots, lamps = {c["id"] for c in W.made["shots"]}, [l for l in W.made["lights"] if "for_shot" in l]
         self.assertEqual({l["for_shot"] for l in lamps}, shots)
