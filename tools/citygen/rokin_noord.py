@@ -112,7 +112,7 @@ def rokin_noord(s):
     o["tracks"] = [{"from": [16.6, D + 16.0], "to": [16.6, -20.0], "y": 0.0}]                 # (its masts clear of the lens)
     o["canals"][0].update(water=CANAL, far_lamp_power=0.0, lit=0.12, solid=True, fine=True, paint=0.0, shops=0.0, surface={"manor": "gracht"})
     o["rows"] = []
-    s["manor"] = {"water": WATER, "water_box": [[-6.0, 0.0], [W, D + 18.0]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[-6.0, 0.0], [W, D - 0.3]], "water_hole": [round(q, 2) for q in HOLE], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bags = lambda x, z, yaw, w, h=0.72: {"type": "sandbags", "pos": [x, 0, z], "yaw": yaw, "size": [w, h, 0.45]}
@@ -141,7 +141,7 @@ def rokin_noord(s):
         {"type": "hulppost", "pos": [17.6, 0.0, 29.2], "yaw": 12, "size": [1.9, 0.8, 0.8], "litter": [0.2, 1.5], "seed": 3, "power": 90.0}, hek(19.9, 27.4, 74, 5.0),
         # ── the south end: they came this far for a tram ──
         {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [18.4, -0.05, 61.6], -118, [3.95, 1.5, 1.8]), *[loose("bulb", [x, 0.62, z], [0.13, 0.13, 0.13], color=HALOGEN, strength=13.0) for x, z in ((16.98, 62.98), (18.02, 63.52))], hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
-        loose("koffers", [14.9, 0.0, 68.2], [5.4, 0.7, 1.4], 84, count=11, seed=9), loose("koffers", [8.2, 0.0, 43.0], [2.0, 0.7, 1.2], 24, count=4, seed=21), brollies(12.2, 65.0, 3.4, 2.6, 3, 14), {"type": "jam", "pos": [2.5, 0.0, 70.6], "yaw": -8, "size": [3.2, 1.15, 2.8], "seed": 69, "chairs": 13, "tables": 3}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
+        loose("koffers", [15.5, 0.0, 69.2], [5.6, 0.7, 1.2], 87, count=12, seed=9), shut(15.5, 69.2, 1.3, 5.4), {"type": "hek", "pos": [17.6, 0.0, 54.0], "yaw": 14, "size": [2.5, 1.1, 0.5], "down": [0]}, loose("koffers", [8.2, 0.0, 43.0], [2.0, 0.7, 1.2], 24, count=4, seed=21), brollies(12.2, 65.0, 3.4, 2.6, 3, 14), {"type": "jam", "pos": [2.5, 0.0, 70.6], "yaw": -8, "size": [3.2, 1.15, 2.8], "seed": 69, "chairs": 13, "tables": 3}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
         # ── the army's line, and the one block out of place ──
         block(1.6, 4.2, 2), block(4.7, 4.0, -3), block(7.9, 4.3, 3), block(10.7, 4.1, -2, text="DAM = DOOD"), block(15.6, 2.4, 58), block(17.6, 4.4, 1), block(20.7, 4.2, -3), block(24.2, 4.3, 2),
         loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
@@ -185,15 +185,15 @@ def rokin_noord(s):
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -12.0], [25.7, 10.0, 90.0]]}
-    s["fx"] = [{"kind": "strobe", "pos": [20.4, 1.6, 47.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
+    s["fx"] = [{"kind": "blaze", "pos": [-5.3, y, 4.7], "radius": 9.0, "seed": i} for i, y in enumerate((4.5, 10.0))] + [{"kind": "smoke", "pos": [-6.6, 15.5, 4.0], "size": 4.5, "seed": 9}, {"kind": "strobe", "pos": [20.4, 1.6, 47.0], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 16}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
         zoned("a", [12.3, 1.5, 90.2], [12.6, 2.5, 62.0], 46, [0.0, 64.6], [W, D]),                    # in: the street's whole length, one umbrella
         zoned("b", [17.6, 1.45, 75.8], [9.6, 2.3, 53.0], 46, [0.0, 52.0], [W, 65.0]),                # toward the queen, the blue light on her
-        zoned("c", [12.6, 1.4, 63.0], [7.6, 2.8, 42.0], 46, [0.0, 40.0], [17.5, 53.0]),                 # her, the balloon, the green beyond
+        zoned("c", [12.6, 1.4, 63.0], [7.6, 2.8, 42.0], 46, [0.0, 38.4], [17.5, 53.0]),                 # her, the balloon, the green beyond
         zoned("q", [9.4, 1.0, 55.0], [2.4, 3.3, 42.5], 46, [2.0, 44.6], [9.4, 50.0], 2),          # up at her
-        zoned("d", [10.4, 1.5, 48.8], [6.2, 2.1, 27.0], 46, [0.0, 29.0], [15.4, 40.6]),              # the green light in the road
+        zoned("d", [11.4, 1.5, 46.9], [6.2, 2.1, 26.0], 46, [0.0, 29.0], [15.4, 39.0]),              # the green light in the road
         zoned("m", [9.0, 4.7, 37.6], [8.5, -0.5, 26.6], 52, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("p", [15.9, 1.45, 58.8], [21.4, 1.9, 42.0], 46, [16.5, 41.0], [W, 53.0]),               # behind the police car: its blue light, its lamps along the wall
         zoned("e", [15.2, 1.4, 50.4], [22.4, 1.8, 36.5], 46, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post

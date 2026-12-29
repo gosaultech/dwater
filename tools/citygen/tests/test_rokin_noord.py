@@ -98,6 +98,13 @@ class RokinNoordTests(unittest.TestCase):
         self.assertTrue(any(b[6] == "red" for b in near), near)
         self.assertGreaterEqual(len(near), 3)
 
+    def test_the_two_halves_water_meets_and_never_overlaps(self):
+        import rokin_zuid  # noqa: F401
+        south = canal_house.make(json.loads((HERE.parents[3] / "game/data/rooms/rokin_zuid.json").read_text(encoding="utf-8")))
+        edge = 0.15                                           # (manor.film lays each sheet this much wider than its box)
+        ours, theirs = W.made["manor"]["water_box"][1][1] + edge, south["manor"]["water_box"][0][1] + street.D - edge
+        self.assertAlmostEqual(ours, theirs, 3)               # (two sheets one on the other: light goes through both, twice, and the road is black)
+
     def test_the_story_is_all_still_there(self):
         self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
         self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])
