@@ -35,7 +35,7 @@ CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.36, -0.5], "yaw": 184,
          {"who": "woman_dress", "pose": "hangt", "at": [0.12, -2.7], "yaw": 205, "seed": 6, "high": 0.92, "hair": 3}, {"who": "pieter", "pose": "drijft", "at": [-1.2, -4.0], "yaw": 140, "seed": 8, "high": 1.12},
          {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (and she hangs between the lamps and the row across the street: her shadow goes up the fronts, seven metres of it)
          {"who": "woman_dress", "pose": "roept", "at": [-2.85, -7.3], "yaw": 60, "seed": 10, "high": 1.15, "hair": 2},
-         {"who": "office_worker", "pose": "hangt", "at": [2.6, -7.06], "yaw": -70, "seed": 13, "high": 1.1}]      # (his goes up the other side, by the metro's hall)
+         {"who": "office_worker", "pose": "haak", "at": [2.6, -7.06], "yaw": -70, "seed": 13, "high": 1.15}]      # (his goes up the other side, by the metro's hall)
 LOOSE = (11.8, 49.4)                         # her floodlight, torn off its foot, lying in the road and still on (x, z)
 HALOGEN = [1.0, 0.88, 0.7]
 GAP = 14.1                                   # the block that was shoved aside (x)
@@ -73,12 +73,13 @@ def fronts(o):
         f["fine"] = {"arch": "segment" if i % 3 else "flat", "stone": i % 2 == 0, "pipe": ["r"], "drawn": 0.6, "broken": 0.24, "pipe_gone": 1 if i == 4 else None}
         if f.get("shop") and f is not metro:
             f["shop"].update(dark)
+    metro["shop"].update(glow=0.9, power=120.0, frame=[0.012, 0.03, 0.11])                     # (the hall he goes into: its door is the lit one)
     mode["shop"].update(awning=None, smashed=[0, 2], frame=[0.02, 0.02, 0.024])
     books["shop"].update(awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]], awning_fallen=1.2, smashed=[1], frame=[0.012, 0.03, 0.022])
     police["shop"].update(glow=0.55, power=60.0, sign_strength=2.4, sign=[0.55, 0.75, 1.0], frame=[0.014, 0.022, 0.05])
     cafe["shop"].update(awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.9, smashed=[0], frame=[0.05, 0.018, 0.014])
-    cafe["shop"].update(glow=0.3, power=18.0)
-    cigars["shop"].update(glow=0.4, power=24.0, sign_strength=1.3, frame=[0.05, 0.03, 0.014])
+    cafe["shop"].update(glow=0.7, power=55.0)
+    cigars["shop"].update(glow=0.8, power=70.0, sign_strength=1.3, frame=[0.05, 0.03, 0.014])
     change["shop"].update(smashed=[1, 2], frame=[0.02, 0.03, 0.03])
     house1["fine"].update(sheets=[{"u": 3.0, "v": 7.0, "text": "GEEN PLAATS|MEER"}])
     books["fine"].update(ivy=[0.4, 2.8, 9.0])
@@ -146,6 +147,8 @@ def rokin_noord(s):
         loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
         hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(22.0, 5.5, 0, 8.0), hek(18.8, 9.0, 84, 5.0), hek(20.6, 11.5, 3, 5.0), bags(1.0, 9.6, 2, 2.2), hek(8.6, 6.6, 86, 5.0), hero("light_tower_site", [18.3, 0.0, 1.5], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
         loose("hero", [12.0, 0.85, 4.06], [0.2, 0.35, 0.2], 30, name="hurricane_lamp"), loose("bulb", [12.0, 1.0, 4.06], [0.04, 0.06, 0.04], color=LAMP, strength=22.0),
+        *[loose("bulb", [18.05 + 0.34 * k, 4.72, 1.85 + 0.2 * k], [0.24, 0.2, 0.24], color=COLD, strength=55.0) for k in (-1, 0, 1)],      # (its lamps, seen: they face up the street)
+        {"type": "prikkeldraad", "pos": [10.9, 0.0, 12.4], "yaw": 12, "size": [3.6, 0.95, 0.9], "seed": 11},
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
     s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
@@ -162,9 +165,9 @@ def rokin_noord(s):
         light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
         # The one against it: the house on fire at the end of the row.
         light("point", [-3.0, 5.0, 3.4], FIRE, 700, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
-        light("spot", [mx, -0.3, mz + 0.4], STATION, 52000, 5.0, 26.0, look_at=[W, 4.8, mz - 6.0], spot_angle=58, blend=0.6, radius=0.03, unseen=True, spare=ROOF, water={"scale": 27.0, "depth": 0.36, "seed": 3.0}),   # the station again, out of its other side: the metro's hall, the bookshop
+        light("spot", [mx, -0.3, mz + 0.4], STATION, 72000, 5.0, 26.0, look_at=[W, 4.8, mz - 6.0], spot_angle=58, blend=0.6, radius=0.03, unseen=True, spare=ROOF, water={"scale": 27.0, "depth": 0.36, "seed": 3.0}),   # the station again, out of its other side: the metro's hall, the bookshop
         light("spot", [LOOSE[0], 0.24, LOOSE[1]], WARM, 30000, 4.0, 22.0, look_at=[-9.4, 6.4, 38.0], spot_angle=46, blend=0.5, radius=0.03, unseen=True, spare=["blok", "trede"]),      # the queen's floodlight: horse and rider up the blank wall behind her
-        light("spot", [17.5, 0.62, 63.3], HALOGEN, 900, 4.0, 20.0, look_at=[13.4, 0.1, 73.0], spot_angle=84, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
+        light("spot", [17.5, 0.62, 63.3], HALOGEN, 1700, 4.0, 22.0, look_at=[14.4, 0.0, 77.0], spot_angle=80, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
         light("spot", [21.2, 0.66, 45.2], [1.0, 0.95, 0.86], 3000, 4.0, 18.0, look_at=[25.0, 1.5, 36.6], spot_angle=60, blend=0.5, radius=0.04, unseen=True),               # the police car's, along the names
         light("point", [12.3, 1.06, 4.75], LAMP, 70, 3.0, 9.0, radius=0.03, unseen=True),                                                                      # the lantern somebody left on the concrete, by the gap
         light("spot", [18.1, 4.7, 1.7], COLD, 2300, 4.0, 24.0, look_at=[12.6, 0.0, 8.4], spot_angle=70, blend=0.5, radius=0.06, unseen=True),                              # the army's, from behind its own line
@@ -196,7 +199,7 @@ def rokin_noord(s):
         zoned("f", [17.8, 1.5, 36.4], [18.4, 2.4, 14.0], 46, [5.8, 18.6], [W, 29.2]),               # past the mouth, the metro's hall
         zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 29.3], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
         zoned("n", [13.3, 1.4, 28.9], [16.7, 2.5, 10.0], 46, [5.8, 9.2], [W, 19.2]),                 # the metro's hall, his shadow by its door, the army's line beyond
-        zoned("h", [13.7, 1.35, 18.4], [12.9, 2.0, 1.0], 46, [0.0, 0.0], [W, 9.6]),                   # out: the army's line, the gap in it
+        zoned("h", [13.2, 1.2, 15.8], [13.7, 2.0, 0.0], 46, [0.0, 0.0], [W, 9.6]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")
     interactable(s, "checkpoint", pos=[11.0, 1.0, 5.6], radius=2.4, text="The army's line across the end of Rokin. Concrete, wire, lamps, and no army. One of the blocks has been pushed aside. It weighs two tonnes. It was pushed from the Dam's side.")
