@@ -23,6 +23,8 @@ from thorbeckeplein import WATER, hero
 W, D = 26.0, 80.0
 CANAL = -0.35                        # the basin, brim full
 COLD, WARM, GREEN = [0.74, 0.88, 1.0], [1.0, 0.74, 0.46], [0.5, 0.95, 0.74]
+XENON, FIRELIGHT = [0.86, 0.94, 1.0], [1.0, 0.4, 0.12]      # the taxi's headlamps; a boat burning
+HEADLAMPS = ((15.62, 0.62, 45.72), (16.98, 0.62, 45.5))
 MUSEUM, STEPS = 69.0, 22.75          # the middle of its front (z), where its steps end (x)
 HOTEL = 27.2425                      # the hotel's door (z)
 BOAT = [-2.75, -2.42, 62.0]          # the one that went down: the flat of her bottom, amidships
@@ -92,21 +94,21 @@ def rokin_zuid(s):
         # ── moving day: from the steps to the gangway ──
         krat(20.9, 65.0, 78, 0.95, 1.0, 0.8, "APM 09019", holds="zuilkrater", wool=0.4, sit=0.36, lid=-1, seed=3), krat(20.8, 73.4, 96, 0.9, 1.5, 0.9, "APM 07701", open=False, seed=5), krat(19.6, 74.0, 84, 0.8, 1.1, 0.8, "APM 07702", open=False, seed=6),
         krat(19.7, 63.7, 60, 0.75, 1.25, 0.75, "APM 16290", holds="wachtamfoor", wool=0.36, sit=0.24, seed=8),
-        {"type": "beeldkar", "pos": [15.0, 0.0, 67.6], "yaw": 186, "size": [1.9, 0.3, 0.95], "holds": "marble_lion", "straps": [[-0.35, 0.74, 0.2], [0.35, 0.62, 0.2]], "seed": 2},
-        {"type": "beeldkar", "pos": [5.6, 0.0, 61.2], "yaw": 168, "size": [2.0, 0.3, 0.8], "holds": "mummiekist_rood", "straps": [[-0.4, 0.42, 0.28]], "seed": 4},
+        {"type": "beeldkar", "pos": [15.8, 0.0, 77.0], "yaw": 214, "size": [1.9, 0.3, 0.95], "holds": "marble_lion", "straps": [[-0.35, 0.74, 0.2], [0.35, 0.62, 0.2]], "seed": 2},
+        {"type": "beeldkar", "pos": [8.7, 0.0, 61.9], "yaw": 158, "size": [2.0, 0.3, 0.8], "holds": "mummiekist_rood", "straps": [[-0.4, 0.42, 0.28]], "seed": 4},
         krat(5.4, 69.4, -52, 0.7, 1.2, 0.7, "APM 07955", holds="thoth_pillar", wool=0.5, sit=0.4, lid=1, seed=9), krat(2.3, 57.0, -94, 1.0, 0.8, 0.8, "APM 08801", open=False, seed=10), krat(3.9, 56.6, -86, 0.8, 1.35, 0.8, "APM 08802", open=False, seed=11),
         krat(22.2, 73.5, 88, 0.9, 0.9, 0.9, "APM 07703", open=False, seed=7), hek(19.0, 77.3, 86, 5.0), hek(21.5, 61.4, 89, 7.5), hek(23.9, 57.5, 2, 5.0), krat(22.1, 65.5, 84, 0.8, 0.8, 0.7, "APM 07704", open=False, seed=13), {"type": "evac_board", "pos": [17.2, 0.0, 72.6], "yaw": -6, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
-        bags(21.4, 78.9, 4, 3.0), bags(2.6, 77.6, -4, 4.8, 0.72),
+        bags(21.4, 78.9, 4, 3.0), bags(2.6, 77.6, -4, 4.8, 0.72), hek(6.9, 76.4, 90, 7.5), hek(3.4, 71.9, 1, 6.6),      # (their fence, along the quay: nobody was to get near the gangway)
         # ── the gladiator: they meant to push him all the way ──
         {"type": "beeldkar", "pos": [13.2, 0.0, 52.0], "yaw": 100, "size": [2.1, 0.3, 1.15], "holds": "gladiator", "turn": 270, "straps": [[0.0, 1.25, 0.3]], "seed": 6},
-        krat(16.0, 53.6, 24, 0.8, 0.7, 0.7, "APM 01884", holds="marble_prince", wool=0.42, sit=0.38, lid=1, seed=12), bike(7.4, 55.2, 84, 74),
+        krat(12.9, 56.2, 24, 0.8, 0.7, 0.7, "APM 01884", holds="marble_prince", wool=0.42, sit=0.38, lid=1, seed=12), bike(7.4, 55.2, 84, 74),
         # ── the taxi, and the caf\u00e9's chairs ──
-        hero("wreck_wagon", [16.0, -0.05, 43.6], -80, [4.2, 1.45, 1.8]), {"type": "taxilicht", "pos": [16.0, 1.4, 43.5], "yaw": -80, "size": [0.5, 0.18, 0.2], "collide": False},
+        hero("wreck_wagon", [16.0, -0.05, 43.6], -80, [4.2, 1.45, 1.8]), {"type": "taxilicht", "pos": [16.0, 1.4, 43.5], "yaw": -80, "size": [0.5, 0.18, 0.2], "collide": False}, *[loose("bulb", list(q), [0.13, 0.13, 0.13], color=XENON, strength=13.0) for q in HEADLAMPS],
         {"type": "jam", "pos": [24.0, 0.0, 47.6], "yaw": 84, "size": [3.4, 1.15, 2.4], "seed": 61, "chairs": 14, "tables": 3},
         # ── the hotel: they were told to wait for the army ──
         bags(25.2, HOTEL - 3.3, 90, 4.4), bags(25.2, HOTEL + 3.4, 90, 4.4),
         {"type": "lakentouw", "pos": [25.92, 0.0, 22.8], "yaw": -90, "size": [0.3, 9.2, 0.3], "high": 9.2, "foot": 0.7, "thick": 1.5, "collide": False},
-        loose("koffers", [23.4, 0.0, 31.8], [4.0, 0.7, 1.3], 86, count=11, seed=6), loose("koffers", [23.6, 0.0, 20.8], [2.6, 0.7, 1.1], 96, count=5, seed=8),
+        loose("koffers", [23.4, 0.0, 31.8], [4.0, 0.7, 1.3], 86, count=11, seed=6), loose("koffers", [23.6, 0.0, 20.8], [2.6, 0.7, 1.1], 96, count=5, seed=8), loose("koffers", [16.4, 0.0, 37.6], [2.4, 0.7, 1.1], 24, count=5, seed=10),
         # ── the boat that never sailed, and the coffin that did ──
         {"type": "glass_boat", "pos": [-3.0, -0.98, 25.6], "yaw": 90, "roll": 1, "size": [16.0, 2.6, 3.9], "name": "JUNO", "line": "RONDVAART DE GULDEN BOCHT", "broken": [5], "seed": 9, "collide": False},
         {"type": "glass_boat", "pos": [BURNING[0], -1.02, BURNING[1]], "yaw": 78, "roll": -4, "size": [16.0, 2.6, 3.9], "name": "CERES", "line": "", "broken": list(range(10)), "lamps": 0.0, "color": [0.012, 0.011, 0.01], "seed": 12, "collide": False},      # the one that caught fire
@@ -115,7 +117,7 @@ def rokin_zuid(s):
         {"type": "pier", "pos": [0.0, 0.0, 15.0], "yaw": 90, "size": [5.0, 0.4, 2.2], "sign": "RONDVAARTEN", "collide": False},
         # ── the north end: a line that was meant to hold ──
         hek(9.6, 5.0, 3, 7.5, down=[1]), hek(22.1, 4.2, 88, 7.5), hek(24.2, 8.4, 4, 5.0, down=[1]), bags(3.4, 4.6, 0, 4.6), hero("light_tower_site", [23.8, 0.0, 2.4], 150, [1.6, 5.0, 1.6]),
-        hero("wreck_blue", [9.2, -0.05, 14.8], 68, [3.75, 1.5, 1.75]), {"type": "rubble", "pos": [24.0, 0, 11.6], "yaw": 88, "size": [7.0, 0.8, 3.6], "seed": 37, "beams": 6}, {"type": "jam", "pos": [2.5, 0.0, 11.6], "yaw": 8, "size": [3.2, 1.15, 2.8], "seed": 67, "chairs": 13, "tables": 3}, bike(4.9, 9.4, 82), bike(4.8, 14.2, 96), hek(2.7, 8.7, 6, 5.0),
+        hero("wreck_blue", [9.2, -0.05, 14.8], 68, [3.75, 1.5, 1.75]), {"type": "rubble", "pos": [24.0, 0, 11.6], "yaw": 88, "size": [7.0, 0.8, 3.6], "seed": 37, "beams": 6}, {"type": "jam", "pos": [2.5, 0.0, 11.6], "yaw": 8, "size": [3.2, 1.15, 2.8], "seed": 67, "chairs": 13, "tables": 3}, bike(4.9, 9.4, 82), bike(4.8, 14.2, 96), hek(2.7, 9.0, 3, 5.0), bags(2.8, 9.6, 2, 4.8),
         {"type": "bank", "pos": [4.6, 0.0, 44.6], "yaw": -90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [4.6, 0.0, 49.6], "yaw": -90, "size": [1.8, 0.85, 0.5]},
         *({"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((55.0, 41), (36.6, 42), (21.0, 43))),
         rail(0.0, GAP[0]), rail(GAP[1], D),
@@ -127,54 +129,57 @@ def rokin_zuid(s):
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 72.2, 56.6, 54.2, 46.6, 34.0, 31.6, 20.4, 18.0, 8.2)]
     o["lamps"], o["lamp_power"] = [[1.5, 16.2], [1.5, 40.6], [1.5, 54.6], [1.5, 79.0], [23.2, 12.2], [23.2, 54.0]], 150.0
 
-    s["lights"] = []
-    for z, power in ((60.2, 2600), (64.2, 3000), (73.8, 2800), (77.8, 700)):                                                                   # its floodlights, at the columns' feet; one is dying
-        s["lights"].append(light("spot", [21.9, 0.3, z], WARM, power, 0.7, 18.0, look_at=[25.7, 9.6, z + (0.3 if z < 69 else -0.3)], spot_angle=66, blend=0.8, radius=0.1, unseen=True))
+    fx, fz = BURNING
+    s["lights"] = [
+        # The gladiator's: the taxi's headlamps, hard, straight at his back.
+        light("spot", list(HEADLAMPS[0]), XENON, 9000, 5.0, 24.0, look_at=[12.2, 1.3, 55.0], spot_angle=44, blend=0.6, radius=0.04, shadow=3.0, unseen=True),
+        # The hotel's: a tour boat burning across the water. Its light comes over low, so the trees on the quay lie across the fronts, branch by branch.
+        light("spot", [fx + 1.6, 1.6, fz], FIRELIGHT, 60000, 4.0, 46.0, look_at=[W, 6.6, HOTEL - 1.0], spot_angle=66, blend=0.7, radius=0.12, flicker=True, unseen=True),
+        # The north end's: the army's lamps.
+        light("spot", [23.4, 4.7, 2.9], COLD, 4200, 4.0, 30.0, look_at=[11.0, 0.2, 14.0], spot_angle=60, blend=0.6, radius=0.06, shadow=3.0, unseen=True),
+        # The south end's: the museum's own, out of its open doors and down the steps.
+        light("area", [25.0, 2.6, MUSEUM], WARM, 420, 3.4, 13.0, look_at=[14.0, 0.0, MUSEUM - 1.0], size=2.2, unseen=True),
+        light("spot", list(HEADLAMPS[1]), XENON, 3400, 0.0, 24.0, look_at=[19.4, 0.9, 58.0], spot_angle=44, blend=0.6, radius=0.04, unseen=True),
+    ]
+    for z, power in ((60.2, 2600), (64.2, 3000), (73.8, 2800), (77.8, 500)):                                                                   # its floodlights, at the columns' feet; one is dying
+        s["lights"].append(light("spot", [21.9, 0.3, z], WARM, power, 0.7, 18.0, look_at=[25.7, 9.6, z + (0.3 if z < 69 else -0.3)], spot_angle=66, blend=0.8, radius=0.06, unseen=True))
     s["lights"] += [
-        light("area", [25.0, 2.6, MUSEUM], WARM, 420, 3.4, 13.0, look_at=[14.0, 0.0, MUSEUM - 1.0], size=2.2, unseen=True),                        # the hall, out through the doors and down the steps
-        light("spot", [-0.7, -0.3, 70.4], GREEN, 420, 0.0, 9.0, look_at=[-3.0, 1.3, 67.9], spot_angle=78, radius=0.3, unseen=True),                   # the drowned boat's lamps, up through the water at the women
-        light("spot", [-5.4, -0.3, 66.2], GREEN, 240, 0.0, 9.0, look_at=[-2.9, 1.2, 68.0], spot_angle=84, radius=0.3, unseen=True),
+        light("spot", [-0.7, -0.3, 70.4], GREEN, 700, 0.0, 9.0, look_at=[-3.0, 1.3, 67.9], spot_angle=78, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5}),      # the drowned boat's lamps, up through the water at the women
+        light("spot", [-5.4, -0.3, 66.2], GREEN, 420, 0.0, 9.0, look_at=[-2.9, 1.2, 68.0], spot_angle=84, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5, "seed": 2.0}),
         light("area", [-2.6, 0.5, 66.0], GREEN, 0, 1.8, 12.0, look_at=[5.0, 1.0, 62.0], size=5.0),
-        light("spot", [15.7, 0.62, 45.85], [1.0, 0.86, 0.64], 2200, 5.0, 24.0, look_at=[14.4, 1.0, 56.0], spot_angle=48, radius=0.06, shadow=3.0, unseen=True),       # the taxi's headlamps, at the gladiator's back
-        light("spot", [17.0, 0.62, 45.6], [1.0, 0.86, 0.64], 2200, 0.0, 24.0, look_at=[16.4, 1.0, 56.0], spot_angle=48, radius=0.06, unseen=True),
-        light("spot", [1.5, 4.6, 40.6], WARM, 2600, 0.0, 12.0, look_at=[-2.7, -0.3, 41.4], spot_angle=40, blend=0.8, radius=0.12, unseen=True),       # the quay lamp, on the painted face
-        light("spot", [6.0, 6.4, 72.0], COLD, 900, 0.0, 20.0, look_at=[3.0, 0.0, 62.0], spot_angle=70, blend=1.0, radius=0.4, unseen=True),
-        light("point", [BURNING[0], 1.7, BURNING[1] - 1.0], FLAME, 5200, 2.6, 46.0, radius=1.1, flicker=True, unseen=True),                              # the boat on fire
-        light("point", [BURNING[0] + 0.5, 1.2, BURNING[1] + 3.4], FLAME, 1800, 0.0, 30.0, radius=0.8, unseen=True),
-        light("spot", [17.0, 0.4, 75.8], WARM, 260, 0.0, 6.0, look_at=[17.2, 1.2, 72.6], spot_angle=60, radius=0.1, unseen=True),
+        light("spot", [1.5, 4.6, 40.6], WARM, 1500, 0.0, 12.0, look_at=[-2.7, -0.3, 41.4], spot_angle=32, blend=0.6, radius=0.05, unseen=True),       # the quay lamp, on the painted face
+        light("point", [fx, 1.7, fz - 1.0], FIRELIGHT, 2600, 2.6, 40.0, radius=0.8, unseen=True),                                                # the fire on its own boat and the water round it
+        light("spot", [17.0, 0.4, 75.8], WARM, 160, 0.0, 6.0, look_at=[17.2, 1.2, 72.6], spot_angle=60, radius=0.05, unseen=True),
         light("area", [24.6, 2.6, HOTEL], LAMP, 300, 2.2, 11.0, look_at=[16.0, 0.4, HOTEL], size=3.2),                                           # the hotel's lobby
         light("area", [25.4, 1.9, 46.0], LAMP, 110, 1.0, 8.0, look_at=[19.0, 0.5, 46.0], size=2.6),                                             # the caf\u00e9
         light("area", [-1.2, 1.2, 25.6], LAMP, 60, 0.9, 8.0, look_at=[4.0, 0.4, 25.6], size=5.0),                                                 # the boat that floats, every table lit
-        light("spot", [21.6, 5.0, 2.2], COLD, 5600, 4.0, 40.0, look_at=[9.0, 0.2, 20.0], spot_angle=56, blend=0.8, radius=0.15, shadow=3.0, unseen=True),    # the army's lamps at the north end
-        light("spot", [4.0, 7.6, 58.0], COLD, 4600, 0.0, 34.0, look_at=[25.6, 6.0, 40.0], spot_angle=56, radius=0.1, unseen=True),                  # raking along the row
-        light("spot", [5.0, 7.6, 40.0], COLD, 4400, 0.0, 34.0, look_at=[25.6, 6.4, 20.0], spot_angle=58, radius=0.1, unseen=True),
-        light("spot", [-12.0, 10.0, 84.0], COLD, 2600, 0.0, 60.0, look_at=[-16.0, 3.0, 46.0], spot_angle=60, radius=0.3, unseen=True),              # and along the far bank
-        light("area", [12.0, 22.0, 40.0], [0.62, 0.74, 1.0], 0, 0.6, 80.0, look_at=[12.0, 0.0, 40.0], size=22.0),                            # a little sky on him; the picture gets none (at 4200 it washed the whole street to one grey)
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((13.0, 82.0, 13.0, 72.0, 460.0), (4.0, 76.0, 14.0, 68.0, 420.0), (13.0, 64.0, 13.0, 55.0, 460.0), (7.0, 54.0, 16.0, 44.0, 420.0), (10.0, 41.0, 18.0, 31.0, 420.0), (9.0, 38.0, 5.0, 29.0, 400.0), (14.0, 24.0, 13.0, 12.0, 460.0)):
+    for x, z, tx, tz, power in ((12.0, 82.0, 13.0, 72.0, 460.0), (4.0, 74.0, 14.0, 66.0, 420.0), (8.0, 73.0, 5.0, 62.0, 400.0), (11.0, 64.0, 15.0, 54.0, 440.0), (9.6, 52.0, 17.0, 42.0, 420.0), (6.6, 51.0, 4.0, 40.0, 400.0),
+                                (13.0, 40.0, 19.0, 28.0, 420.0), (7.4, 37.0, 4.0, 25.0, 400.0), (15.6, 30.0, 15.0, 17.0, 440.0), (14.0, 20.0, 13.0, 7.0, 440.0)):      # a b c d e g f i n h
         s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
-                "storm": {"seed": 47, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 0.3, [0.62, 0.2, 0.055]]], "moon": [214, 0.4], "light": 1.05}}
-    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
+                "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}      # (the north half's sky)
+    s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -6.0], [25.7, 10.0, 90.0]]}
     s["fx"] = [{"kind": "fire", "pos": [BURNING[0], 0.7, BURNING[1] + q], "size": z, "seed": n} for n, (q, z) in enumerate(((-4.6, 1.5), (-1.6, 2.5), (1.8, 2.0), (4.6, 1.3)))] + [
                {"kind": "smoke", "pos": [BURNING[0], 3.0, BURNING[1]], "size": 3.4, "seed": 9}, {"kind": "flicker", "pos": [16.0, 1.55, 43.5], "radius": 3.0, "amount": 0.3, "seed": 3}]
 
-    zoned = lambda i, pos, look, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
+    zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
-        zoned("a", [7.9, 1.9, 93.8], [11.5, 4.2, 61.0], 41, [0.0, 69.0], [W, D]),                 # in: the museum lit from below, its doors open, the green water across from it
-        dict(zoned("b", [-5.3, 1.4, 76.2], [9.2, 2.4, 61.6], 44, [9.5, 61.0], [W, 70.5]), least=0.1),              # from the water: him between the stone women and the way they came
-        zoned("c", [10.0, 2.1, 76.9], [-3.9, 0.0, 59.2], 48, [0.0, 55.0], [10.2, 70.5]),           # the quay: her roof, her lamps, who's still aboard
-        zoned("d", [9.5, 1.2, 71.1], [17.7, 2.1, 46.2], 42, [6.0, 46.4], [W, 61.6]),              # up the street, a figure in a car's lamps
-        zoned("k", [9.4, 1.05, 60.9], [15.1, 1.7, 47.3], 44, [8.2, 48.2], [18.6, 55.4], 2),         # the gladiator
-        zoned("e", [8.6, 1.7, 54.9], [22.0, 2.3, 37.9], 45, [10.0, 34.6], [W, 47.6]),              # the taxi, the caf\u00e9
-        zoned("f", [9.9, 1.55, 45.1], [22.6, 4.4, 23.0], 36, [10.0, 11.0], [W, 35.8]),              # the hotel, the sheets down its front
-        zoned("g", [10.8, 1.9, 60.9], [-4.3, 0.0, 36.1], 38, [0.0, 34.4], [10.8, 55.6]),            # the coffin, face up
-        zoned("j", [8.4, 3.2, 50.6], [-2.6, -0.4, 36.0], 42, [0.0, 34.4], [9.4, 44.4], 2),         # leaning over it
-        zoned("i", [10.7, 1.7, 41.5], [-3.3, 0.6, 18.5], 38, [0.0, 11.0], [10.8, 35.6]),            # the boat that never sailed, every table lit
-        zoned("h", [12.8, 2.0, 30.1], [11.1, 2.2, 2.5], 36, [0.0, 0.0], [W, 12.0]),              # out: north, into the army's light
+        zoned("a", [9.6, 1.35, 85.0], [16.3, 3.2, 66.0], 46, [0.0, 69.0], [W, D]),                       # in: a lion on a trolley, black against the museum's lit doors
+        zoned("b", [-5.4, 1.2, 74.2], [6.6, 2.7, 62.0], 46, [9.5, 61.0], [W, 70.5], least=0.1),            # from the water: him between the stone women and the way they came
+        zoned("c", [8.9, 1.5, 74.8], [-0.6, 0.7, 58.6], 46, [0.0, 55.0], [10.2, 72.4]),                  # the quay: her roof, her lamps, who's still aboard
+        zoned("d", [10.4, 1.35, 66.6], [18.6, 2.1, 46.2], 46, [8.4, 46.4], [W, 61.6]),                   # up the street past a painted coffin, a figure in a car's lamps
+        zoned("k", [10.5, 1.0, 58.6], [14.4, 1.9, 48.6], 46, [8.2, 46.8], [18.6, 54.2], 2),               # the gladiator
+        zoned("e", [9.8, 1.4, 54.4], [18.6, 2.3, 42.6], 46, [10.0, 34.6], [W, 47.6]),                    # past his shoulder: the taxi, the caf\u00e9
+        zoned("f", [11.1, 1.4, 42.7], [18.6, 4.2, 25.0], 46, [9.2, 19.6], [W, 35.8]),                   # the hotel, the trees across it, the sheets down its front
+        zoned("g", [7.6, 1.5, 58.2], [-1.4, 0.6, 38.0], 46, [0.0, 34.4], [10.2, 55.0]),                  # the coffin, face up, and the fire it came past
+        zoned("j", [3.6, 2.9, 47.4], [-2.6, -0.5, 39.0], 46, [0.0, 35.0], [6.0, 43.4], 2),                # leaning over it
+        zoned("i", [7.6, 1.45, 38.8], [0.9, 0.9, 23.4], 46, [0.0, 10.4], [9.4, 34.4]),                 # the boat that never sailed, every table lit
+        zoned("n", [15.6, 1.45, 32.0], [16.0, 2.4, 12.0], 46, [8.0, 9.6], [W, 21.0]),                     # on: the car in the road, the army's lamps
+        zoned("h", [13.6, 1.45, 22.4], [12.0, 2.3, 0.0], 46, [0.0, 0.0], [W, 10.4]),                      # out: north, into them
     ]
     interactable(s, "museum", pos=[22.4, 1.0, MUSEUM], radius=2.0, text="The Allard Pierson. They carried out seven thousand years in one night, the gods first. The plinths are still lit. Every label is still there.")
     interactable(s, "boats", pos=[1.3, 1.0, 63.6], radius=1.7, text="The Minerva, a tour boat. Six stone women aboard and she went down at her rope. The lamps are on under the water. Four of the women are still standing.")

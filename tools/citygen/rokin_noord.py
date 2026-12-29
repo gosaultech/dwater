@@ -178,7 +178,8 @@ def rokin_noord(s):
         light("area", [mx, 3.0, mz + PIT[1] / 2 + 0.25], [0.85, 0.94, 1.0], 26, 1.2, 6.0, look_at=[mx, 0.6, mz + PIT[1] / 2 + 0.05], size=2.6, unseen=True),   # what its name throws down on their hands
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((13.0, 82.0, 13.0, 72.0, 460.0), (13.0, 68.0, 13.0, 58.0, 460.0), (12.0, 56.0, 12.0, 46.0, 440.0), (14.0, 44.0, 12.0, 34.0, 420.0), (13.0, 36.0, 20.0, 27.0, 420.0), (18.0, 26.0, 16.0, 14.0, 440.0), (12.0, 18.0, 12.0, 7.0, 440.0)):
+    for x, z, tx, tz, power in ((12.6, 82.0, 12.6, 72.0, 460.0), (15.5, 69.0, 11.0, 58.0, 460.0), (12.0, 57.0, 8.5, 46.0, 440.0), (17.5, 55.0, 21.0, 46.0, 420.0), (11.4, 44.0, 8.0, 34.0, 420.0), (17.0, 45.0, 21.0, 34.0, 420.0),
+                                (17.8, 35.0, 16.0, 24.0, 420.0), (5.4, 34.0, 2.8, 23.0, 320.0), (15.0, 25.0, 16.0, 14.0, 440.0), (13.0, 15.4, 13.0, 5.0, 440.0)):      # a b c p d e f g n h
         s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,

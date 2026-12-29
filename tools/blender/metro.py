@@ -17,6 +17,7 @@ import random
 import bpy
 from mathutils import Matrix, Vector, noise
 
+import bloemen
 import builders
 import combino
 import hero_props
@@ -732,20 +733,11 @@ def hulppost(root, p, w, h, d):
         manor.tube([(bx - 1.12, 0.2, bz + z), (bx + 1.12, 0.2, bz + z)], 0.018, steel, 10, "boom").parent = root
         for x in (-0.7, 0.7):
             manor.tube([(bx + x, 0.2, bz + z), (bx + x, 0.0, bz + z)], 0.014, steel, 8, "poot").parent = root
-    cloth = mat({"ph": "rough_linen", "mono": 1.0, "tint": [0.075, 0.066, 0.056], "rough": 0.95, "grime": 0.5, "silt": 0.7, "bevel": 0.0})
     kit.soft(root, "doek", (bx, 0.2, bz), (1.9, 0.02, 0.54), green, 0.004, 2)
-    nx, nz, V = 90, 44, []
-    body = lambda x: 0.12 * math.exp(-((x + 0.8) / 0.13) ** 2) + 0.17 * math.exp(-((x + 0.32) / 0.34) ** 4) + 0.1 * math.exp(-((x - 0.32) / 0.42) ** 4) + 0.13 * math.exp(-((x - 0.86) / 0.07) ** 2)
-    for j in range(nz + 1):
-        for i in range(nx + 1):
-            x, z = (i / nx - 0.5) * 2.06, (j / nz - 0.5) * 1.1
-            half = 0.13 if x < -0.62 else 0.25 if x < 0.1 else 0.19
-            up = body(x) * max(0.0, 1 - (abs(z) / half) ** 2.6) if abs(z) < half else 0.0
-            over = max(0.0, abs(z) - 0.29)
-            fold = 0.012 * noise.noise((x * 5, z * 9, 1.0)) + 0.009 * abs(noise.noise((x * 11 + z * 6, z * 13 - x * 5, 7.0))) + 0.008 * math.sin(26 * x + 8 * z + 3 * noise.noise((x * 2, z * 2, 4.0))) * min(1.0, abs(z) / 0.2)
-            V.append((bx + x, 0.222 + up + fold - over * 0.78, bz + math.copysign(min(abs(z), 0.29 + 0.12 * over + 0.02 * abs(math.sin(9 * x))), z)))
-    c = nx + 1
-    kit.mesh("deken", V, [(j * c + i, (j + 1) * c + i, (j + 1) * c + i + 1, j * c + i + 1) for j in range(nz) for i in range(nx)], cloth, root, smooth=True)
+    vs, fs, uv = bloemen.under("baar0")                      # a sheet that really fell over somebody, its head end at -x
+    ob = manor.fab("deken", [(bx + float(q[2]) - 1.0, float(q[1]), bz - float(q[0])) for q in vs], fs, mat({"manor": "doek"}), root, 180)
+    for q in ob.data.loops:
+        ob.data.uv_layers[0].data[q.index].uv = uv[q.vertex_index]
 
 
 def sokkel(root, p, w, h, d):

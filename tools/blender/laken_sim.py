@@ -1,6 +1,7 @@
 # damned_waters/tools/blender/laken_sim.py
 # Purpose: bed sheets that really fell over somebody. Lets a cotton sheet drop onto a body lying on its back (or
-# rucks one up and lets it go, for the ones who got up again) and keeps how it came to rest, for tools/blender/bloemen.py.
+# rucks one up and lets it go, for the ones who got up again) and keeps how it came to rest, for tools/blender/bloemen.py
+# and the first aid post's stretcher (metro.py).
 #
 #   blender -b --factory-startup -P tools/blender/laken_sim.py [-- op0 plat1 ...]     into pipeline_out/assets/dutch/doek_<name>.npz
 #
@@ -18,7 +19,8 @@ from mathutils import noise
 
 ART = Path(__file__).resolve().parents[2] / "pipeline_out" / "assets" / "dutch"
 NX, NZ, WIDE, LONG = 116, 168, 1.62, 2.36
-NAMES = ["op0", "op1", "op2", "plat0", "plat1", "plat2"]
+NAMES = ["op0", "op1", "op2", "plat0", "plat1", "plat2", "baar0"]      # laid over them on the ground, thrown off, over a stretcher
+BED, NARROW = 0.2, 1.3                                             # how high a stretcher stands; its blanket is less wide than a sheet
 
 
 def body(seed):
@@ -84,13 +86,14 @@ def solid(ob, thick=0.006, rub=18.0):
 def sheet(kind, seed):
     """The sheet before it falls: a little rumpled, held over them; or gathered up in someone's fist and thrown off."""
     r = random.Random(seed)
-    X, Z = np.meshgrid(np.linspace(-WIDE / 2, WIDE / 2, NX), np.linspace(-0.16, LONG - 0.16, NZ))
+    wide = NARROW if kind == "baar" else WIDE
+    X, Z = np.meshgrid(np.linspace(-wide / 2, wide / 2, NX), np.linspace(-0.16, LONG - 0.16, NZ))
     N = np.vectorize(lambda x, z, k: noise.noise((x, z, k)))
     uv = np.stack([X, Z], -1).reshape(-1, 2)
-    if kind == "op":
+    if kind in ("op", "baar"):
         turn = r.uniform(-0.06, 0.06)
         x, z = X * 0.965 + 0.05 * (Z - 1) * turn * 10, Z * 0.965 + 0.03
-        y = 0.34 + 0.03 * N(X * 2.1, Z * 2.1, seed + 0.4) + 0.012 * N(X * 6.0, Z * 6.0, seed + 3.4)
+        y = 0.34 + BED * (kind == "baar") + 0.03 * N(X * 2.1, Z * 2.1, seed + 0.4) + 0.012 * N(X * 6.0, Z * 6.0, seed + 3.4)
     else:
         a = r.uniform(0.5, 1.1)
         ruck = np.clip((Z - 0.35 + 0.4 * X * r.choice((-1, 1))) / 1.4, 0, 1) ** 1.3
@@ -111,6 +114,16 @@ def sheet(kind, seed):
     return ob, uv
 
 
+def stretcher():
+    """Canvas between two poles, for them to lie on."""
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -1.0, BED - 0.02))
+    bpy.context.object.scale = (0.54, 1.9, 0.03)
+    solid(bpy.context.object)
+    for x in (-0.27, 0.27):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.02, depth=2.24, location=(x, -1.0, BED), rotation=(math.pi / 2, 0, 0))
+        solid(bpy.context.object)
+
+
 def fall(name, frames=95):
     kind, seed = name.rstrip("0123456789"), 5 + 11 * int(name[-1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -118,8 +131,12 @@ def fall(name, frames=95):
     sc.frame_start, sc.frame_end = 1, frames
     bpy.ops.mesh.primitive_plane_add(size=8)
     solid(bpy.context.object, 0.004, 30.0)
-    if kind == "op":
-        solid(body(seed))
+    if kind in ("op", "baar"):
+        them = body(seed)
+        them.location.z = BED * (kind == "baar")
+        solid(them)
+    if kind == "baar":
+        stretcher()
     ob, uv = sheet(kind, seed)
     ob.modifiers["cloth"].point_cache.frame_end = frames
     for f in range(1, frames + 1):
