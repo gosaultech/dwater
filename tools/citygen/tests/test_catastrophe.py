@@ -44,23 +44,22 @@ class Catastrophe(unittest.TestCase):
         self.assertEqual(json.dumps(catastrophe.apply(copy.deepcopy(other)), sort_keys=True), json.dumps(other, sort_keys=True))
         self.assertNotIn("fx", other)
 
-    def test_the_derailed_tram_stays_off_the_lanes(self):
-        spec = room("rokin_zuid")
-        tram = next(p for p in spec["props"] if p["type"] == "tram")
+    def test_a_derailed_tram_stands_in_sections_from_the_rails_out(self):
+        """(On a street of the test's own: the Rokin, where it stood, is laid out by hand now.)"""
+        tram = {"type": "tram", "pos": [12.0, 0.0, 50.0], "yaw": 90, "size": [29.0, 3.4, 2.4]}
+        spec = {"id": "rokin_zuid", "props": [tram]}
+        props, _, _ = catastrophe.rokin_zuid(spec)
         self.assertFalse(tram.get("collide", True))   # (its sections stand in for it)
-        secs = catastrophe.tram_sections(tram, "rokin_zuid" in catastrophe.LOOK2)
-        n = 5 if "rokin_zuid" in catastrophe.LOOK2 else 3   # (the Amsterdam car's five sections once its plates show them)
-        self.assertEqual(len(secs), n)
-        self.assertAlmostEqual(secs[0][0], tram["pos"][0], places=3)   # the back still on the rails
-        for x, z, yaw, seg in secs[1:]:   # (the back section is where the tram always stood)
-            a = math.radians(yaw)
-            for sx in (-0.5, 0.5):
-                for sz in (-0.5, 0.5):
-                    cx = x + sx * seg * math.cos(a) + sz * 2.4 * math.sin(a)
-                    cz = z - sx * seg * math.sin(a) + sz * 2.4 * math.cos(a)
-                    self.assertFalse(in_lane(cx, cz, "rokin_zuid", grow=-0.05), (x, z, cx, cz))
-        sections = [p for p in spec["props"] if p["type"] == "tram_section" and p.get("catastrophe")]
-        self.assertEqual(len(sections), n)
+        secs = catastrophe.tram_sections(tram, True)
+        self.assertEqual(len(secs), 5)                # (the Amsterdam car's five)
+        self.assertAlmostEqual(secs[0][0], 12.0, places=3)      # the back still on the rails
+        off = [abs(x - 12.0) for x, _, _, _ in secs]
+        self.assertEqual(off, sorted(off))            # each further off them than the one behind it
+        self.assertGreater(off[-1], 2.0)
+        for (x0, z0, _, a), (x1, z1, _, b) in zip(secs, secs[1:]):
+            self.assertLess(math.hypot(x1 - x0, z1 - z0), (a + b) / 2 + 1.5)      # and still coupled to it
+        sections = [p for p in props if p["type"] == "tram_section"]
+        self.assertEqual(len(sections), 5)
         self.assertTrue(all(p.get("collide", True) for p in sections))
 
     def test_what_the_night_left_lies_where_it_has_a_reason(self):
