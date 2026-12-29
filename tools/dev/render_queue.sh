@@ -31,7 +31,7 @@ print(",".join(s["id"] for s in spec["shots"] if not ((out / f"{s['id']}_color.p
 PY
 )
   if [ -n "$shots" ]; then
-    while [ "$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)" -lt 8 ]; do sleep 15; done
+    while [ "$(awk '/MemAvailable/ {print int($2/1048576)}' /proc/meminfo)" -lt 14 ]; do sleep 15; done      # (a street at full size takes over 13 GB: with anything beside it, the kernel kills it)
     echo "start $room ($shots) $(date +%T)"
     "$BLENDER" -b --factory-startup -P tools/blender/render_rooms.py -- --specs "$SPECS" --rooms "$room" --shots "$shots" \
       --quality preview --res "$RES" --out "$OUT" "$@" > "$LOGS/$room.log" 2>&1

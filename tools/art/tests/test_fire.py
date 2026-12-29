@@ -77,6 +77,18 @@ class Filming(unittest.TestCase):
         away = dict(SHOT, look_at=[10.6, 0, 60.0])
         self.assertIsNone(vuur.fit(tank, vuur.camera(away), -0.35, 1.6, 1e9))
 
+    def test_a_film_keeps_to_what_shows_and_to_its_budget(self):
+        a = np.zeros((40, 60, 3))
+        a[10:20, 30:45, 0] = 0.5
+        b = np.zeros((40, 60, 3))
+        b[30:32, 5:8, 2] = 0.1
+        got = vuur.trim([a, b], [0.0, 0.0, 0.6, 0.8])
+        np.testing.assert_allclose(got, [0.04, 0.18, 0.46, 0.66], atol=1e-9)     # both frames' marks, a cell round them
+        self.assertIsNone(vuur.trim([np.zeros((4, 4, 3))], [0, 0, 1, 1]))
+        w, h = vuur.cut([0, 0, 1, 1], 1.6, 150000)
+        self.assertLess(w * h, 165000)
+        self.assertEqual(vuur.cut([0, 0, 0.1, 0.1], 1.6, 150000), (128, 72))
+
     def test_flames_hide_nothing_and_smoke_does(self):
         tank = vuur.Tank(BOX, [0, 0, 0], 0.0, 0.0)
         shape = tuple(BOX["shape"])

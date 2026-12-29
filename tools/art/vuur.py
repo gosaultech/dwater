@@ -229,6 +229,25 @@ def fit(tank: Tank, cam, water: float, pitch: int, top: float) -> tuple[list[flo
     return [*lo, *hi], size
 
 
+def trim(films: list[np.ndarray], rect: list[float], least: float = 0.012) -> list[float] | None:
+    """The part of `rect` where anything ever shows in these frames, with a little round it."""
+    seen = np.max([m.max(-1) for m in films], 0) > least
+    if not seen.any():
+        return None
+    h, w = seen.shape
+    r, c = np.nonzero(seen.any(1))[0], np.nonzero(seen.any(0))[0]
+    x0, x1, y0, y1 = max(c[0] - 1, 0) / w, min(c[-1] + 2, w) / w, max(r[0] - 1, 0) / h, min(r[-1] + 2, h) / h
+    W, H = rect[2] - rect[0], rect[3] - rect[1]
+    return [rect[0] + x0 * W, rect[1] + y0 * H, rect[0] + x1 * W, rect[1] + y1 * H]
+
+
+def cut(rect: list[float], pitch: float, most: int) -> tuple[int, int]:
+    """How many pixels a frame gets: one to `pitch` of the painting's, coarser if that comes to more than `most`."""
+    w, h = (rect[2] - rect[0]) * 2048, (rect[3] - rect[1]) * 1152
+    pitch = max(pitch, math.sqrt(w * h / most))
+    return tuple(max(8, int(math.ceil(v / pitch / 8 - 1e-9)) * 8) for v in (w, h))
+
+
 # ── the colour, as the shader mixes it ───────────────────────────────────────────────────────
 def colour(film: np.ndarray, under: np.ndarray) -> np.ndarray:
     """VUUR_FS in numpy: `film` (.., 3: flame, firelight, hidden) over the painting `under` (0..1)."""
@@ -252,6 +271,7 @@ def main(argv=None) -> None:
     ap.add_argument("--frames", type=int, default=64)
     ap.add_argument("--seam", type=int, default=14)
     ap.add_argument("--pitch", type=float, default=1.6, help="the plate's pixels to one of the film's")
+    ap.add_argument("--most", type=int, default=150000, help="pixels a frame, at the most: 64 of them make the sheet the card holds")
     ap.add_argument("--top", type=float, default=1e9, help="m: leave out what is higher in the tank")
     ap.add_argument("--foot", type=float, default=0.62)
     ap.add_argument("--flame", type=float, default=1.0)
@@ -307,7 +327,12 @@ def main(argv=None) -> None:
             print("[vuur]", shot["id"], "still", size, [round(v, 3) for v in rect])
             continue
         with ProcessPoolExecutor(A.jobs) as pool:
-            films = list(pool.map(frame, jobs))
+            rough = (max(8, size[0] // 5), max(8, size[1] // 5))                      # a quick look at some of it first: what does it fill?
+            rect = trim(list(pool.map(frame, [(*j[:5], rough, *j[6:]) for j in jobs[::7]])), rect)
+            if rect is None:
+                continue
+            size = cut(rect, A.pitch, A.most)
+            films = list(pool.map(frame, [(*j[:4], rect, size, *j[6:]) for j in jobs]))
         cols = max(1, min(A.frames, int(math.ceil(math.sqrt(A.frames * size[1] / size[0])))))
         rows = -(-A.frames // cols)
         sheet = np.zeros((rows * size[1], cols * size[0], 3), np.uint8)
