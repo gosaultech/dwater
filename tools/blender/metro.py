@@ -63,6 +63,7 @@ def lichtwater(n, out, k):
     em, ab, both = n.node("ShaderNodeEmission"), n.node("ShaderNodeVolumeAbsorption"), n.node("ShaderNodeAddShader")
     veil = n.ss(n.add(n.noise(0.9, 4.0, stretch=(1, 1, 0.6), rough=0.62), n.mul(n.noise(3.1, 3.0, stretch=(1, 1, 0.35)), 0.25)), 0.42, 0.78)
     deep = n.add(0.28, n.mul(n.ss(n.z, 1.25, -1.6), 1.7))
+    deep = n.mul(deep, n.sub(1.0, n.mul(n.ss(n.z, -0.9, -3.2), 0.9)))      # (from above you look six metres down: if all of it shone you'd see a white sheet, not the stairs)
     if k.get("core"):                                       # (its lamps are somewhere: it burns there, and thins out to the glass)
         far, tc = n.node("ShaderNodeVectorMath", operation="DISTANCE"), n.node("ShaderNodeTexCoord")
         n.nt.links.new(tc.outputs["Object"], far.inputs[0])
