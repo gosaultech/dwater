@@ -446,10 +446,15 @@ def flames(root, u0, u1, v0, v1, r):
     for i in range(2):
         w, z = (u1 - u0) * r.uniform(0.8, 1.0), -0.08 + 0.12 * i
         c, foot, top = (u0 + u1) / 2 + r.uniform(-0.06, 0.06), v1 - (v1 - v0) * r.uniform(0.25, 0.5), v1 + r.uniform(0.35, 1.15)
-        ob = kit.mesh("vlam", [(c - w / 2, foot, z), (c + w / 2, foot, z), (c + w / 2, top, z + 0.2), (c - w / 2, top, z + 0.2)], [(0, 1, 2, 3)], M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 2.2}), root)
-        for lo, uv in zip(ob.data.uv_layers[0].data, ((0, 0), (1, 0), (1, 1), (0, 1))):
-            lo.uv = uv
-        ob.visible_shadow = False
+        tongue(root, c, w, foot, top, z, 0.2, r)
+
+
+def tongue(root, x, w, foot, top, z, lean, r):
+    """One card of flame, upright, its foot at `foot`; its top `lean` metres further out."""
+    ob = kit.mesh("vlam", [(x - w / 2, foot, z), (x + w / 2, foot, z), (x + w / 2, top, z + lean), (x - w / 2, top, z + lean)], [(0, 1, 2, 3)], M({"manor": "vlam", "seed": r.randrange(1, 60), "strength": 2.2}), root)
+    for lo, uv in zip(ob.data.uv_layers[0].data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        lo.uv = uv
+    ob.visible_shadow = False
 
 
 def lost_curtain(root, u0, u1, v0, r):

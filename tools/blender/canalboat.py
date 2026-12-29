@@ -2,7 +2,7 @@
 # Purpose: a glass-roofed Amsterdam canal boat, the kind that takes visitors round, as the flood left it: up on
 # the street, its painted hull showing its whole belly with the green weed and the mussels that grow below the
 # waterline, its cabin still lit, a lamp on every table.
-#   {"type": "glass_boat", "pos": .., "yaw": .., "roll": .., "size": [16, 2.6, 3.9], "name": "JACOBA"}
+#   {"type": "glass_boat", "pos": .., "yaw": .., "roll": .., "size": [16, 2.6, 3.9], "name": "JACOBA"}      ("burning": true: fire out of its windows, both sides)
 #   {"type": "mooring", "pos": .., "to": [x, y, z], "sag": .., "round": .., "post": [dx, dz]}   a rope from a post
 # Local x runs along it (the bow at +x), y is up from the flat of its bottom.
 #
@@ -208,6 +208,17 @@ def glass_boat(root, p, w, h, d):
     for x in (AFT + 1.6, -1.6, FORE - 2.4):                # what the lamps throw on the benches, and out through the panes
         ob = street.area_light(root, (x, y1 + 0.2, 0), 2.4, 1.0, p.get("power", 34.0), (1.0, 0.62, 0.3), "cabin")
         ob.rotation_euler = (0, 0, 0)
+
+    if p.get("burning"):
+        for s in (-1, 1):
+            for i in range(count):
+                if r.random() < 0.12:
+                    continue
+                for k in range(2):                              # (two tongues to a window, up past the eave and over the roof)
+                    x, ww = (posts[i] + posts[i + 1]) / 2 + r.uniform(-0.15, 0.15), BAY * r.uniform(1.0, 1.5)
+                    z, up = s * (cab(x) - 0.05 + 0.1 * k), r.uniform(3.0, 4.9 if k == 0 else 3.8)
+                    street.tongue(root, x, ww, r.uniform(0.7, 1.3), up, z, s * r.uniform(-0.5, 0.15), r)
+        kit.soft(root, "gloed", ((AFT + FORE) / 2, 0.5, 0), (FORE - AFT - 1.0, 0.1, 1.5), builders.emissive("gloed", (1.0, 0.24, 0.03), 5.0), 0.03, 2)
 
     # ── what stands on its decks ──
     for x, z in ((FORE + 1.5, 0.42), (FORE + 1.5, -0.42), (AFT - 0.85, 1.1), (AFT - 0.85, -1.1)):
