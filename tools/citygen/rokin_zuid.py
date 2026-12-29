@@ -150,7 +150,7 @@ def rokin_zuid(s):
         light("spot", [18.3, 0.24, 80.6], WARM, 420, 0.0, 8.0, look_at=[16.3, 1.0, 78.2], spot_angle=60, blend=0.5, radius=0.05, unseen=True),                          # on its side in the road, at the lion's flank
         light("area", [-2.6, 0.5, 66.0], GREEN, 0, 1.8, 12.0, look_at=[5.0, 1.0, 62.0], size=5.0),
         light("spot", [1.5, 4.6, 40.6], WARM, 1500, 0.0, 12.0, look_at=[-1.6, -0.3, 43.0], spot_angle=32, blend=0.6, radius=0.05, unseen=True),       # the quay lamp, on the painted face
-        light("spot", [1.6, 4.3, 40.7], WARM, 1100, 0.0, 9.0, look_at=[3.0, 0.0, 43.4], spot_angle=128, blend=1.0, radius=0.12, unseen=True, spare=["air"]),      # and what it lays on the stones he leans over from
+        light("spot", [1.6, 4.3, 40.7], WARM, 1700, 0.0, 9.0, look_at=[3.0, 0.0, 43.4], spot_angle=128, blend=1.0, radius=0.12, unseen=True, spare=["air"]),      # and what it lays on the stones he leans over from
         light("point", [fx, 1.9, fz - 1.0], FIRELIGHT, 4200, 2.6, 40.0, radius=0.8, unseen=True),                                                # the fire on its own boat and the water round it
         light("spot", [9.6, 0.4, 76.2], WARM, 160, 0.0, 6.0, look_at=[9.2, 1.2, 73.2], spot_angle=60, radius=0.05, unseen=True),
         light("area", [24.6, 2.6, HOTEL], LAMP, 300, 2.2, 11.0, look_at=[16.0, 0.4, HOTEL], size=3.2),                                           # the hotel's lobby

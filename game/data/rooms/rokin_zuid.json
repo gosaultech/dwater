@@ -3013,6 +3013,35 @@
    "by": "house"
   },
   {
+   "kind": "spot",
+   "pos": [
+    1.6,
+    4.3,
+    40.7
+   ],
+   "color": [
+    1.0,
+    0.74,
+    0.46
+   ],
+   "blender_power": 1700,
+   "godot_energy": 0.0,
+   "range": 9.0,
+   "look_at": [
+    3.0,
+    0.0,
+    43.4
+   ],
+   "spot_angle": 128,
+   "blend": 1.0,
+   "radius": 0.12,
+   "unseen": true,
+   "spare": [
+    "air"
+   ],
+   "by": "house"
+  },
+  {
    "kind": "point",
    "pos": [
     -10.6,
