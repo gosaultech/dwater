@@ -2,7 +2,7 @@
 # Purpose: a glass-roofed Amsterdam canal boat, the kind that takes visitors round, as the flood left it: up on
 # the street, its painted hull showing its whole belly with the green weed and the mussels that grow below the
 # waterline, its cabin still lit, a lamp on every table.
-#   {"type": "glass_boat", "pos": .., "yaw": .., "roll": .., "size": [16, 2.6, 3.9], "name": "JACOBA"}      ("burning": true: fire out of its windows, both sides)
+#   {"type": "glass_boat", "pos": .., "yaw": .., "roll": .., "size": [16, 2.6, 3.9], "name": "JACOBA"}      ("burning": true: a wreck alight from end to end, burnt down to its ribs; its flames are filmed: tools/art/brand.py, vuur.py)
 #   {"type": "mooring", "pos": .., "to": [x, y, z], "sag": .., "round": .., "post": [dx, dz]}   a rope from a post
 # Local x runs along it (the bow at +x), y is up from the flat of its bottom.
 #
@@ -113,6 +113,12 @@ def glass_boat(root, p, w, h, d):
     brass = mat({"color": [0.42, 0.28, 0.1], "rough": 0.3, "metal": 1.0, "noise": 0.25, "bevel": 0.0})
     glow = mat({"manor": "shade", "color": [1.0, 0.58, 0.24], "strength": p.get("lamps", 16.0)})
     pane = combino._glass("boat_glass", (0.72, 0.78, 0.77), 0.5)
+    burnt = p.get("burning")
+    if burnt:                                              # what paint, wood and rubber leave; the frame's metal scaled and dull
+        soot = mat({"color": [0.007, 0.0065, 0.006], "color2": [0.032, 0.03, 0.028], "rough": 0.88, "noise": 1.3, "grime": 0.4, "silt": 0.0, "bevel": 0.0})
+        navy = mat({"color": [0.012, 0.0115, 0.011], "color2": [0.045, 0.03, 0.022], "rough": 0.7, "noise": 1.2, "grime": 1.0, "streaks": 1.0, "rust": 0.55, "silt": 0.0, "bevel": 0.0})
+        line, white, deck, rubber, wood, leather, brass = navy, soot, soot, soot, soot, soot, soot
+        alu = mat({"color": [0.012, 0.0105, 0.0095], "color2": [0.03, 0.02, 0.014], "rough": 0.75, "metal": 0.4, "noise": 1.0, "rust": 0.4, "bevel": 0.0})
 
     # ── the hull ──
     rows(root, "belly", 0, 5, weed, xs)
@@ -146,13 +152,25 @@ def glass_boat(root, p, w, h, d):
     for s in (-1, 1):
         for i, x in enumerate(posts):
             a, b = foot(x, s), eave(x, s)
+            if burnt:                                      # the posts still stand, bowed by the heat; some hold nothing any more
+                bow, high = r.uniform(-0.05, 0.16), 1.0 if r.random() < 0.72 else r.uniform(0.35, 0.8)
+                manor.tube([tuple(a[m] + (b[m] - a[m]) * q + (0, 0, s * bow * math.sin(q * 3))[m] + (r.uniform(-0.02, 0.02), 0, 0)[m] for m in range(3)) for q in (k / 6 * high for k in range(7))], 0.026, alu, 8, "post").parent = root
+                continue
             manor.tube([a, b] + [(x, y1 + v, s * (cab(x) - lean - u)) for u, v in arch[1:]], 0.026, alu, 8, "post").parent = root
         coam = [q for x in posts for q in ((x, sheer(x) - 0.02, s * (cab(x) + 0.015)), (x, y0(x), s * (cab(x) + 0.015)), (x, y0(x), s * (cab(x) - 0.05)))]
         manor.fab("coaming", coam, [((i + 1) * 3 + j, i * 3 + j, i * 3 + j + 1, (i + 1) * 3 + j + 1)[::s] for i in range(count) for j in range(2)], white, root, 40)
         for f in (foot, eave):
+            if burnt and f is eave:                        # the eave's rail, sagging between them, parted once
+                gap = r.randrange(3, 7)
+                for lo, hi in ((0, gap), (gap + 1, count)):
+                    run = [posts[lo] + (posts[hi] - posts[lo]) * k / 24 for k in range(25)]
+                    manor.tube([(x, eave(x, s)[1] - 0.16 * abs(math.sin((x - AFT) / BAY * 1.57)) - 0.5 * max(0.0, 1 - abs(x - posts[gap]) / 1.6) ** 2, eave(x, s)[2]) for x in run], 0.024, alu, 8, "rail").parent = root
+                continue
             manor.tube([f(x, s) for x in posts], 0.024, alu, 8, "rail").parent = root
         for i in range(count):
             a, b = posts[i] + 0.02, posts[i + 1] - 0.02
+            if burnt:
+                continue
             if s == open_side and i in gone:      # what's left of it, in its frame
                 for _ in range(9):
                     t, up = r.random(), r.random() < 0.35
@@ -167,13 +185,26 @@ def glass_boat(root, p, w, h, d):
             manor.fab("window", [foot(a, s), foot(b, s), eave(b, s), eave(a, s)], [(0, 1, 2, 3)[::s]], pane, root)
         for i in range(count):
             a, b = posts[i] + 0.02, posts[i + 1] - 0.02
+            if burnt:
+                continue
             vs = [(x, y1 + v, s * (cab(x) - lean - u)) for x in (a, b) for u, v in arch]
             c = len(arch)
             manor.fab("roof_pane", vs, [(j, c + j, c + j + 1, j + 1)[::s] for j in range(c - 1)], pane, root, 180)
     half = B - 0.27 - lean - arch[-1][0] + 0.03
-    kit.soft(root, "roof", ((AFT + FORE) / 2, y1 + 0.3, 0), (FORE - AFT + 0.24, 0.06, half * 2), white, 0.028, 4)
-    kit.soft(root, "roof_hatch", (-1.4, y1 + 0.35, 0), (1.5, 0.05, half * 1.3), white, 0.022, 3)
-    for z in (-half + 0.06, half - 0.06):
+    if burnt:
+        for x in posts[::1]:                               # the roof is gone; what carried it hangs across, or in
+            if r.random() < 0.3:
+                continue
+            drop = r.uniform(0.02, 0.5)
+            c = cab(x) - lean
+            manor.tube([(x + r.uniform(-0.05, 0.05), y1 + 0.24 - drop * (1 - (q / 5 * 2 - 1) ** 2) - 0.2 * (q / 5 * 2 - 1) ** 4, c * (q / 5 * 2 - 1)) for q in range(6)], 0.024, alu, 8, "spant").parent = root
+        for x, up, tip, z in ((AFT + 1.5, 1.42, 17, 0.1), (FORE - 2.0, 1.2, -24, -0.2)):      # two sheets of it, fallen in
+            sheet = kit.soft(root, "dakplaat", (0, 0, 0), (2.3, 0.03, half * 1.7), soot, 0.01, 2)
+            sheet.location, sheet.rotation_euler = builders.g2b((x, up, z)), (math.radians(r.uniform(-8, 8)), math.radians(tip), 0)
+    else:
+        kit.soft(root, "roof", ((AFT + FORE) / 2, y1 + 0.3, 0), (FORE - AFT + 0.24, 0.06, half * 2), white, 0.028, 4)
+        kit.soft(root, "roof_hatch", (-1.4, y1 + 0.35, 0), (1.5, 0.05, half * 1.3), white, 0.022, 3)
+    for z in (-half + 0.06, half - 0.06) if not burnt else ():
         manor.tube([(AFT + 0.1, y1 + 0.37, z), (FORE - 0.1, y1 + 0.37, z)], 0.013, alu, 8, "roof_rail").parent = root
         for x in posts[1:-1:2]:
             manor.tube([(x, y1 + 0.31, z), (x, y1 + 0.37, z)], 0.01, alu, 6, "roof_rail").parent = root
@@ -183,16 +214,17 @@ def glass_boat(root, p, w, h, d):
         up = [(-1, -(c - lean - 0.1), y1 + 0.13), (0, -c / 3, y1 + 0.27), (0, c / 3, y1 + 0.27), (1, c - lean - 0.1, y1 + 0.13)]
         for z, (_, zt, yt) in zip(zs, up):
             manor.tube([(x, y0(x), z), (x - rake, yt, zt)], 0.028, alu, 8, "pillar").parent = root
-        for i in range(3):
+        for i in range(3 if not burnt else 0):
             manor.fab("screen", [(x, y0(x), zs[i]), (x, y0(x), zs[i + 1]), (x - rake, up[i + 1][2], up[i + 1][1]), (x - rake, up[i][2], up[i][1])], [(0, 1, 2, 3)], pane, root)
         kit.soft(root, "sill", (x, (sheer(x) + y0(x)) / 2 - 0.01, 0), (0.05, y0(x) - sheer(x) + 0.03, 2 * c + 0.05), white, 0.012, 2)
 
     # ── inside: two rows of tables, a lamp to each, the skipper's wheel ──
     builders.part(root, "sole", ((AFT + FORE) / 2, 0.34, 0), (FORE - AFT, 0.03, 2 * (B - 0.3)), wood)
-    kit.soft(root, "soffit", ((AFT + FORE) / 2, y1 + 0.262, 0), (FORE - AFT, 0.015, half * 2 - 0.06), wood, 0.004, 1)
+    if not burnt:
+        kit.soft(root, "soffit", ((AFT + FORE) / 2, y1 + 0.262, 0), (FORE - AFT, 0.015, half * 2 - 0.06), wood, 0.004, 1)
     for s in (-1, 1):
         x = AFT + 0.75
-        while x < FORE - 2.2:
+        while x < FORE - 2.2 and not burnt:
             z0, z1 = s * 0.3, s * (cab(x) - 0.06)
             bench(root, x, z0, z1, -1, leather, wood)
             table(root, x + 0.72, (z0 + z1) / 2, wood, brass, glow, r)
@@ -218,7 +250,20 @@ def glass_boat(root, p, w, h, d):
                     x, ww = (posts[i] + posts[i + 1]) / 2 + r.uniform(-0.15, 0.15), BAY * r.uniform(1.0, 1.5)
                     z, up = s * (cab(x) - 0.05 + 0.1 * k), r.uniform(3.0, 4.9 if k == 0 else 3.8)
                     street.tongue(root, x, ww, r.uniform(0.7, 1.3), up, z, s * r.uniform(-0.5, 0.15), r)
-        kit.soft(root, "gloed", ((AFT + FORE) / 2, 0.5, 0), (FORE - AFT - 1.0, 0.1, 1.5), builders.emissive("gloed", (1.0, 0.24, 0.03), 5.0), 0.03, 2)
+        for ob in root.children:                                    # (these only light the wet street and show in it: the lens sees the filmed fire, live)
+            if ob.name.startswith("vlam"):
+                ob.visible_camera = False
+        # what is left inside: benches and tables burnt down to a bed of coals, black on top, red in the cracks
+        heaps = [street.Acc() for _ in range(3)]
+        for _ in range(900):
+            x, z = r.uniform(AFT + 0.3, FORE - 0.5), r.uniform(-1.35, 1.35)
+            top = 0.42 + 0.5 * math.exp(-(z / 1.0) ** 2) * (0.6 + 0.4 * math.sin(x * 2.1) * math.sin(x * 0.7 + 1))
+            size, a = r.uniform(0.05, 0.2), r.random() * 6.3
+            k = 0 if r.random() < 0.6 else 1 if r.random() < 0.6 else 2
+            heaps[k].rod((x, top - 0.1 * k + r.uniform(-0.1, 0.03), z), (x + size * math.cos(a), top - 0.1 * k + r.uniform(-0.08, 0.1), z + size * math.sin(a)), size * 0.3, size * 0.22, 5)
+        for h, m, name in zip(heaps, (soot, builders.emissive("kool_dof", (1.0, 0.13, 0.012), 2.2), builders.emissive("kool_heet", (1.0, 0.34, 0.06), 9.0)), ("kolen", "gloed", "gloed_heet")):
+            h.build(name, m, root)
+        builders.part(root, "gloedbed", ((AFT + FORE) / 2, 0.44, 0), (FORE - AFT - 0.6, 0.05, 2.5), builders.emissive("gloedbed", (1.0, 0.16, 0.015), 1.6))
 
     # ── what stands on its decks ──
     for x, z in ((FORE + 1.5, 0.42), (FORE + 1.5, -0.42), (AFT - 0.85, 1.1), (AFT - 0.85, -1.1)):
@@ -229,6 +274,8 @@ def glass_boat(root, p, w, h, d):
     y = sheer(FORE + 0.8)
     manor.tube([(FORE + 0.75 + (0.13 + 0.012 * t / 18) * math.cos(t * 0.35), y + 0.012 + 0.018 * ((t // 54) % 3), 0.72 + (0.13 + 0.012 * t / 18) * math.sin(t * 0.35)) for t in range(150)], 0.013, rope, 7, "coil").parent = root
     kit.soft(root, "fore_hatch", (FORE + 0.62, sheer(FORE + 0.6) + 0.03, 0), (0.6, 0.07, 0.62), white, 0.02, 3)
+    if burnt:
+        return
     ring = street.Acc()
     street.torus(ring, (0, 0, 0), 0.3, 0.06, 0, 2 * math.pi, 48, 14)
     ob = ring.build("life_ring", mat({"color": [0.62, 0.13, 0.02], "rough": 0.45, "noise": 0.4, "grime": 0.9, "bevel": 0.0}), root)

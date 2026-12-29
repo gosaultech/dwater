@@ -29,6 +29,9 @@ void Game::init_fx() {
     }
     l_glow_[0] = GetShaderLocation(glow_sh_, "u_color");
     l_glow_[1] = GetShaderLocation(glow_sh_, "u_power");
+    vuur_sh_ = LoadShaderFromMemory(shaders::VUUR_VS, shaders::VUUR_FS);
+    int n = 0;
+    for (const char* name : {"u_plateVP", "u_rect", "u_cells", "u_now", "u_next", "u_mix", "u_power"}) l_vuur_[n++] = GetShaderLocation(vuur_sh_, name);
     l_pFxPos_ = GetShaderLocation(plate_, "u_fxPos");
     l_pFxCol_ = GetShaderLocation(plate_, "u_fxCol");
 }
@@ -39,6 +42,10 @@ void Game::update_fx(float dt) {
         const Fx& f = spec_.fx[i];
         if (f.kind == "sparks") sparks_[i].update(dt, time_, {f.pos.x, f.pos.y, f.pos.z}, f.every, f.seed);
     }
+    // A film's sheet comes up a moment after its plate if he outran the streaming: it fades in, it doesn't pop.
+    const bool there = plates_.film(spec_.id, shot_) != nullptr, cut = film_shot_ != spec_.id + "/" + shot_;
+    if (cut) film_shot_ = spec_.id + "/" + shot_;
+    film_on_ = cut ? (there ? 1.0f : 0.0f) : std::min(1.0f, film_on_ + (there ? dt / 0.4f : 0.0f));
 }
 
 void Game::fx_plate() {
@@ -58,6 +65,9 @@ void Game::fx_plate() {
         if (f.kind == "fire" || f.kind == "blaze") {   // (a blaze: fire that's painted in; only its light breathes)
             const float b = (fxlive::fire(time_, f.seed) - 1.0f) * 1.6f;
             d = {b, b * 0.45f, b * 0.12f};
+        } else if (f.kind == "film") {
+            const float b = (film_light(f) - 1.0f) * 1.3f;
+            d = {b, b * 0.42f, b * 0.1f};
         } else if (f.kind == "strobe" || f.kind == "flash") {
             const float s = f.kind == "flash" ? fxlive::flash(time_, f.every, f.seed) * 2.6f : fxlive::strobe(time_, f.rate, f.seed) * 1.2f;
             d = {f.color.x * s, f.color.y * s, f.color.z * s};
@@ -115,6 +125,8 @@ void Game::draw_fx() const {
         SetShaderValue(sh, loc[1], &seed, SHADER_UNIFORM_FLOAT);
         SetShaderValue(sh, loc[2], &power, SHADER_UNIFORM_FLOAT);
     };
+    for (const Fx& f : spec_.fx)
+        if (f.kind == "film") draw_film(f);
     for (const Fx& f : spec_.fx) {   // smoke first (it's behind the flames that make it)
         if (f.kind != "smoke") continue;
         BeginBlendMode(BLEND_ALPHA);

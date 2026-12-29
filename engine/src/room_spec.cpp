@@ -156,6 +156,8 @@ RoomSpec RoomSpec::load(const std::string& path) {
         F.seed = f.value("seed", 0);
         F.high = f.value("high", 1.0f);
         F.yaw = f.value("yaw", 0.0f);
+        F.water = f.value("water", -100.0f);
+        if (f.contains("wind")) F.wind = {f["wind"][0].get<float>(), f["wind"][1].get<float>()};
         r.fx.push_back(F);
     }
     for (const auto& b : d.value("dead", json::array())) {

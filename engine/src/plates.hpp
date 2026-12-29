@@ -23,6 +23,8 @@
 #include <utility>
 #include <vector>
 
+#include "dw/film.hpp"
+
 namespace dw {
 
 class PlateStore {
@@ -47,9 +49,19 @@ public:
     // kept on the CPU (SMALL_W x SMALL_H; reach: the room's, dw/room_spec.hpp): is he behind something in the painting? -1: not loaded.
     float depth_at(const std::string& room, const std::string& shot, float u, float v, float reach) const;
     static constexpr int SMALL_W = 320, SMALL_H = 180;
+    // A shot's filmed fire (dw/film.hpp), streamed after its plate and put on the GPU a band a frame, so a big sheet never
+    // costs a frame; null until all of it is there (or if the shot has none).
+    struct Film { Texture2D sheet{}; film::Reel reel; };
+    const Film* film(const std::string& room, const std::string& shot) const;
 
 private:
-    struct Job { std::string room, shot; };
+    struct Job { std::string room, shot; bool film = false; };
+    struct Rising { std::string key; Image im{}; Film film; int row = 0; };       // a sheet on its way up
+    void want_film(const std::string& room, const std::string& shot);             // (m_ held)
+    void raise_films();
+    std::map<std::string, Film> films_;
+    std::deque<Rising> rising_;             // the worker's (m_ held) and then the main thread's
+    std::set<std::string> film_queued_;
     struct Done { std::string room, shot; Image color{}, depth{}; std::vector<uint16_t> small; };
     void work();
     bool upload(const std::string& room, const std::string& shot, Image& c, Image& d, std::vector<uint16_t>&& small);

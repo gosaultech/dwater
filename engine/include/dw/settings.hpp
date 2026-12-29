@@ -13,10 +13,10 @@
 namespace dw {
 
 struct Settings {
-    Scheme scheme = Scheme::TypeA;   // the controller layout
+    Scheme scheme = Scheme::TypeD;   // the controller layout
     bool slowmo = false;             // slow motion on a perfect dodge (off: the opening and the bonus only)
     bool tank = false;               // classic tank controls (modern, camera-relative, by default)
-    RunMode run = RunMode::Analog;   // how running is asked for: the stick's tilt, L3 held or clicked, or a button held
+    RunMode run = RunMode::StickHold;   // how running is asked for: the stick's tilt, L3 held or clicked, or a button held
     bool back_turn = true;           // the stick back + the right face button quick-turns (where that button dodges)
 
     // Missing file or rows: the defaults. A value out of range falls back too.

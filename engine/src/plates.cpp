@@ -3,6 +3,8 @@
 // main thread, which owns the OpenGL context.
 #include "plates.hpp"
 
+#include <rlgl.h>
+
 #include <algorithm>
 
 #include "dw/core.hpp"
@@ -58,6 +60,11 @@ void PlateStore::stop() {
     done_.clear();
     for (auto& [room, shots] : loaded_)
         for (auto& [id, p] : shots) { UnloadTexture(p.first); UnloadTexture(p.second); }
+    for (auto& r : rising_) { UnloadImage(r.im); if (r.film.sheet.id) UnloadTexture(r.film.sheet); }
+    rising_.clear();
+    for (auto& [k, f] : films_) UnloadTexture(f.sheet);
+    films_.clear();
+    film_queued_.clear();
     loaded_.clear();
     small_.clear();
     queued_.clear();
@@ -82,6 +89,17 @@ void PlateStore::work() {
             jobs_.pop_front();
         }
         const std::string base = dir_ + "/" + j.room + "/" + j.shot;
+        if (j.film) {
+            Rising r;
+            r.key = key(j.room, j.shot);
+            if (char* text = LoadFileText((base + "_vuur.json").c_str())) { r.film.reel = film::parse(text); UnloadFileText(text); }
+            if (r.film.reel.ok()) r.im = LoadImage((base + "_vuur.jpg").c_str());
+            if (r.im.data) ImageFormat(&r.im, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+            std::lock_guard<std::mutex> lk(m_);
+            if (quit_ || !r.im.data) { UnloadImage(r.im); if (quit_) return; continue; }
+            rising_.push_back(r);
+            continue;
+        }
         Done d{j.room, j.shot, painting(base), LoadImage((base + "_depth.png").c_str()), {}};
         d.small = shrink(d.depth);   // (here, off the main thread)
         std::lock_guard<std::mutex> lk(m_);
@@ -123,6 +141,7 @@ void PlateStore::want(const std::string& room, const std::vector<std::string>& s
             if (has(room, s) || queued_.count(key(room, s))) continue;
             queued_.insert(key(room, s));
             jobs_.push_back({room, s});
+            want_film(room, s);
         }
     }
     cv_.notify_one();
@@ -135,8 +154,10 @@ bool PlateStore::need(const std::string& room, const std::vector<std::string>& s
         {   // take it out of the worker's queue if it hasn't started on it (a duplicate later is harmless)
             std::lock_guard<std::mutex> lk(m_);
             for (auto it = jobs_.begin(); it != jobs_.end(); ++it)
-                if (it->room == room && it->shot == s) { jobs_.erase(it); break; }
+                if (it->room == room && it->shot == s && !it->film) { jobs_.erase(it); break; }
+            want_film(room, s);
         }
+        cv_.notify_one();
         const std::string base = dir_ + "/" + room + "/" + s;
         Image c = painting(base), d = LoadImage((base + "_depth.png").c_str());
         ok = upload(room, s, c, d, shrink(d)) && ok;
@@ -144,7 +165,41 @@ bool PlateStore::need(const std::string& room, const std::vector<std::string>& s
     return ok;
 }
 
+void PlateStore::want_film(const std::string& room, const std::string& shot) {
+    const std::string k = key(room, shot);
+    if (films_.count(k) || film_queued_.count(k) || !FileExists((dir_ + "/" + k + "_vuur.json").c_str())) return;
+    film_queued_.insert(k);
+    jobs_.push_back({room, shot, true});
+}
+
+const PlateStore::Film* PlateStore::film(const std::string& room, const std::string& shot) const {
+    const auto it = films_.find(key(room, shot));
+    return it == films_.end() ? nullptr : &it->second;
+}
+
+// One band of one sheet a frame: about a megabyte and a half.
+void PlateStore::raise_films() {
+    std::lock_guard<std::mutex> lk(m_);
+    if (rising_.empty()) return;
+    Rising& r = rising_.front();
+    constexpr int BAND = 128;
+    if (!r.film.sheet.id) {
+        r.film.sheet = {rlLoadTexture(nullptr, r.im.width, r.im.height, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, 1), r.im.width, r.im.height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
+        SetTextureFilter(r.film.sheet, TEXTURE_FILTER_BILINEAR);
+        SetTextureWrap(r.film.sheet, TEXTURE_WRAP_CLAMP);
+    }
+    const int high = std::min(BAND, r.im.height - r.row);
+    rlUpdateTexture(r.film.sheet.id, 0, r.row, r.im.width, high, r.im.format, static_cast<const unsigned char*>(r.im.data) + size_t(r.row) * size_t(r.im.width) * 4);
+    r.row += high;
+    if (r.row < r.im.height) return;
+    UnloadImage(r.im);
+    films_[r.key] = r.film;
+    film_queued_.erase(r.key);
+    rising_.pop_front();
+}
+
 void PlateStore::pump(int budget) {
+    raise_films();
     for (int i = 0; i < budget; ++i) {
         Done d;
         {
@@ -169,6 +224,7 @@ void PlateStore::want(const std::vector<std::string>& keys) {
             if (has(room, shot) || queued_.count(k)) continue;
             queued_.insert(k);
             jobs_.push_back({room, shot});
+            want_film(room, shot);
         }
     }
     cv_.notify_one();
@@ -180,9 +236,14 @@ void PlateStore::keep_only(const std::set<std::string>& keep) {
         for (auto it = jobs_.begin(); it != jobs_.end();) {
             const std::string k = key(it->room, it->shot);
             if (keep.count(k)) { ++it; continue; }
-            queued_.erase(k);
+            (it->film ? film_queued_ : queued_).erase(k);
             it = jobs_.erase(it);
         }
+    }
+    for (auto f = films_.begin(); f != films_.end();) {
+        if (keep.count(f->first)) { ++f; continue; }
+        UnloadTexture(f->second.sheet);
+        f = films_.erase(f);
     }
     for (auto r = loaded_.begin(); r != loaded_.end();) {
         for (auto s = r->second.begin(); s != r->second.end();) {

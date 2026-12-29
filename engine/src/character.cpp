@@ -190,6 +190,7 @@ bool Character::load_body(const std::string& path) {
             if (j == J_PELVIS || j == J_SPINE) torso_[1].add(in(J_PELVIS));
         }
     for (auto& t : torso_) t.finish();
+    if (const std::string moves = path.substr(0, path.size() - 4) + ".face"; FileExists(moves.c_str())) load_face(moves);
     for (const auto& a : f.anchors)
         anchors_.push_back({a.name, a.joint, {a.pos[0], a.pos[1], a.pos[2]}, {a.dir[0], a.dir[1], a.dir[2]}});
     return true;
@@ -486,10 +487,10 @@ void Character::fk() {
                                  MatrixTranslate(0, pivot_ + lift_, 0));
     root = MatrixMultiply(MatrixMultiply(root, MatrixRotateY(yaw_)), MatrixTranslate(pos_.x, pos_.y, pos_.z));
     for (int j = 0; j < J_COUNT; ++j) {
-        const Vector3 a = Vector3Add(ang_[j], twitch_[j]);
+        const Vector3 a = Vector3Add(Vector3Add(ang_[j], twitch_[j]), Vector3Add(glance(j), bearing(j)));
         Matrix R = MatrixMultiply(MatrixMultiply(MatrixRotateZ(a.z), MatrixRotateX(a.x)), MatrixRotateY(a.y));
         Vector3 o = off_[j];
-        if (j == J_PELVIS) o = {off_[j].x + sway_.x, pelvis_h_ + bob_, off_[j].z + sway_.y};
+        if (j == J_PELVIS) o = {off_[j].x + sway_.x, pelvis_h_ + bob_ - weight.sink, off_[j].z + sway_.y};
         Matrix L = MatrixMultiply(R, MatrixTranslate(o.x, o.y, o.z));
         W_[j] = MatrixMultiply(L, PARENT[j] < 0 ? root : W_[PARENT[j]]);
     }
@@ -577,7 +578,7 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free) {
     W_[wri] = MatrixMultiply(bend, X);
     const int f0 = right ? J_THUMB1_R : J_THUMB1_L;
     for (int j = f0; j < f0 + 15; ++j) {   // the fingers ride the wrist
-        const Vector3 a = Vector3Add(ang_[j], twitch_[j]);
+        const Vector3 a = Vector3Add(Vector3Add(ang_[j], twitch_[j]), Vector3Add(glance(j), bearing(j)));
         const Matrix Rj = MatrixMultiply(MatrixMultiply(MatrixRotateZ(a.z), MatrixRotateX(a.x)), MatrixRotateY(a.y));
         W_[j] = MatrixMultiply(MatrixMultiply(Rj, MatrixTranslate(off_[j].x, off_[j].y, off_[j].z)), W_[PARENT[j]]);
     }
@@ -776,7 +777,7 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     // The motion capture's joints follow it closely (eased as slowly as a change of pose, a walk's
     // swing would be dulled to half of itself).
     const float km = smoothing(30.0f, dt);
-    auto captured = [&](int j) { return mocap_feet_ && (j <= J_HEAD || (j >= J_HIP_L && j <= J_ANK_R)); };
+    auto captured = [&](int j) { return mocap_feet_ && ((!legs_walk_ && j <= J_HEAD) || (j >= J_HIP_L && j <= J_ANK_R)); };
     for (int j = 0; j < J_COUNT; ++j)
         ang_[j] = j >= J_THUMB1_L ? slerp_angles(ang_[j], T[j], k)
                   : carrying && arm(j) ? angles_near(slerp_angles(ang_[j], T[j], k), T[j])   // (written as the pose has it, once there)
@@ -1406,6 +1407,33 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
             want_support_ = &grips::PISTOL_LEFT;
         }
     }
+    // Walking with the gun up, or while he loads it: his chest stays on what he aims at and his hips turn into the way he goes, as far
+    // as hips turn; past that he walks backwards. The steps are the captured walk's, so his feet plant under him as ever.
+    legs_walk_ = false;
+    if (!drowned && (pose == Pose::Aim || pose == Pose::Reload)) {
+        const float go = std::hypot(stepping.x, stepping.y), way = std::atan2(-stepping.x, stepping.y);
+        const bool back = std::fabs(way) > 1.85f;
+        const float into = back ? wrap_pi(way + kPi) : way;
+        stepped_ += (std::clamp(go / 0.5f, 0.0f, 1.0f) - stepped_) * smoothing(12.0f, dt);
+        hips_ += (std::clamp(into, -0.95f, 0.95f) * std::clamp(go / 0.3f, 0.0f, 1.0f) - hips_) * smoothing(9.0f, dt);
+        if (stepped_ > 0.01f) {
+            const float scale = pelvis_h_ / mocap::WALK.hip_height;
+            const mocap::Pace p = mocap::pace(std::max(go, 0.3f), scale, SNEAK_SPEED, WALK_SPEED, RUN_SPEED);
+            loco_ += (back ? -1.0f : 1.0f) * dt * go / std::max(p.stride, 0.2f);
+            loco_ -= std::floor(loco_);
+            const mocap::Frame f = mocap::at(p, loco_, 0, 0);
+            const std::pair<int, int> legs[] = {{J_HIP_L, mocap::HIP_L}, {J_KNE_L, mocap::KNE_L}, {J_ANK_L, mocap::ANK_L}, {J_HIP_R, mocap::HIP_R}, {J_KNE_R, mocap::KNE_R}, {J_ANK_R, mocap::ANK_R}};
+            for (const auto& [j, m] : legs) T[j] = Vector3Lerp(T[j], f.ang[m], stepped_);
+            T[J_PELVIS] = Vector3Lerp(T[J_PELVIS], Vector3Scale(f.ang[mocap::PELVIS], 0.5f), stepped_);
+            bob = Lerp(bob, (f.off.y * scale - pelvis_h_), stepped_);
+            legs_walk_ = mocap_feet_ = true;
+        }
+        T[J_PELVIS].y += hips_;
+        T[J_SPINE].y -= 0.55f * hips_;
+        T[J_CHEST].y -= 0.45f * hips_;
+    } else {
+        stepped_ = hips_ = 0;
+    }
     if (want_support_)
         for (int k = 0; k < 15; ++k) T[J_THUMB1_L + k] = want_support_->fingers[k];
     if (steps_) {   // the fingers as the reload's steps have them, from one step's to the next
@@ -1446,7 +1474,11 @@ void Character::draw(const Material& m, bool shadow_caster) const {
         SetShaderValue(m.shader, skin_loc, &on, SHADER_UNIFORM_INT);
         SetShaderValue(m.shader, hidden_loc, &hidden, SHADER_UNIFORM_INT);
         for (int k = 0; k < 3; ++k) m.maps[3 + k].texture = maps_[k];   // (a sculpted body's: colour, facing, surface)
-        for (const auto& s : skinned_) DrawMesh(s.mesh, m, MatrixIdentity());
+        for (size_t i = 0; i < skinned_.size(); ++i) {
+            face_uniforms(m.shader, i);
+            DrawMesh(skinned_[i].mesh, m, MatrixIdentity());
+        }
+        face_uniforms(m.shader, skinned_.size());
         SetShaderValue(m.shader, hidden_loc, &none, SHADER_UNIFORM_INT);
         SetShaderValue(m.shader, skin_loc, &off, SHADER_UNIFORM_INT);
     }

@@ -19,6 +19,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+#include "dw/face.hpp"
+#include "dw/handling.hpp"
 #include "dw/anatomy.hpp"
 #include "dw/clearance.hpp"
 #include "dw/combat.hpp"
@@ -179,6 +181,12 @@ public:
     // A tool (--fitgrips, grip_fit.cpp): fit his hands to his guns the way people hold them, write
     // the result to `out_path` (src/grips_fitted.inc) and say how close it came.
     std::string fit_grips(const std::string& out_path);
+    // His face (dw/face.hpp): told what is going on, once a frame before animate(), which adds its turn of the head.
+    face::Face face;
+    void express(float dt, const face::Cue& c);
+    bool has_face() const { return has_face_; }
+    handling::Body weight;                    // the lean, the lead of the chest and the sink that moving him by (dw/handling.hpp) asks of his body
+    Vector2 stepping{};                       // walking with the gun up or being loaded: how fast to his right (x) and ahead (y), m/s
     float limp = 0;                           // 0..1: how badly the survivor limps (the only sign of his health)
     float pump = 0;                           // 0..1: the 870's fore-end racked back
     float slide = 0;                          // 0..1: the M92FS's slide back (1 and staying: locked open, empty)
@@ -323,6 +331,43 @@ private:
     void add_drip_source(int joint, Vector3 off, bool blood = false, int region = R_BODY);
     void step_drips(float dt);
     void add_skinned(const FilePart& p);
+    void load_face(const std::string& path);                        // character_face.cpp
+    void face_uniforms(const Shader& sh, size_t part) const;
+    struct FaceShift { int move, v; Vector3 d, n; };
+    struct FacePart {
+        size_t mesh = 0; bool eye = false, tints = false; Vector3 centre{}; int first = 1 << 30, last = -1;
+        std::vector<FaceShift> shifts; std::vector<float> rest, rest_n, turned;
+        struct Swing { int v, eye; float upper, lower; };
+        std::vector<Swing> lids;                                     // the points of the lids: they swing about the ball, never through it
+    };
+    std::vector<FacePart> face_parts_;
+    Vector3 eye_at_[2]{};
+    float eye_r_ = 0;
+    bool has_face_ = false;
+    // What his weight does to a joint, on top of the pose: he leans from the ankles up, his head keeps nearly level, his chest goes
+    // round before his hips, and a plant folds both legs, the feet staying where they are.
+    Vector3 bearing(int j) const {
+        if (kind != Kind::Survivor) return {};
+        const float p = weight.pitch, r = weight.roll, l = weight.lead;
+        const float fold = std::acos(std::clamp(1.0f - std::max(weight.sink, 0.0f) / 0.87f, -1.0f, 1.0f));
+        switch (j) {
+            case J_PELVIS: return {-0.42f * p, -0.20f * l, 0.55f * r};
+            case J_SPINE: return {-0.34f * p, 0.45f * l, 0.20f * r};
+            case J_CHEST: return {-0.24f * p, 0.75f * l, 0.10f * r};
+            case J_NECK: return {0.45f * p, 0.10f * l, -0.40f * r};
+            case J_HEAD: return {0.25f * p, 0.10f * l, -0.25f * r};
+            case J_HIP_L: case J_HIP_R: return {fold, 0, 0};
+            case J_KNE_L: case J_KNE_R: return {-2 * fold, 0, 0};
+            case J_ANK_L: case J_ANK_R: return {fold, 0, 0};
+            default: return {};
+        }
+    }
+    float stepped_ = 0, hips_ = 0;            // how much of a walk is in his legs under the raised gun, and how far his hips are turned into it
+    Vector3 glance(int j) const {                                     // his look about, shared between neck and head; a head turned far tips a little
+        if (!has_face_ || (j != J_NECK && j != J_HEAD)) return {};
+        const float k = j == J_NECK ? 0.42f : 0.58f;
+        return {face.head().pitch * k, face.head().yaw * k, -0.10f * face.head().yaw * k};
+    }
     void add_rigid(int joint, int region, MeshData& d, int tag = 0, int drive = 0, Vector3 travel = {},
                    const std::array<Texture2D, 3>& maps = {}, const Matrix& lay = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1});
     Matrix gun_frame() const;                                       // the gun in hand -> world
@@ -342,6 +387,7 @@ private:
     float pelvis_h_ = 0.95f, bob_ = 0, t_ = 0, phase_ = 0, yaw_ = 0;
     float loco_ = 0, idle_ = 0;                                     // the motion capture's phases: his stride (loops), standing (loops)
     Vector2 sway_{}, sway_t_{};                                     // the pelvis off his line (x across, y along), and where it's going
+    bool legs_walk_ = false;                  // the capture has only his legs: the gun has the rest
     bool mocap_feet_ = false;                                       // his legs and spine from the motion capture this frame (mocap.hpp)
     int gait_ = 0;                                                  // a Drowned's shamble: 0 dragging a leg, 1 staggering, 2 lurching
     float pitch_ = 0, pivot_ = 0, lift_ = 0;                        // root: falls and crawling

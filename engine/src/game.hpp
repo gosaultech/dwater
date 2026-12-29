@@ -164,6 +164,7 @@ private:
     void upload_studio_lights();
     void set_lights(const Vector4* pos, const Vector4* col, const Vector4* dir, int n);   // uploads and remembers them
     void move_player(float dt, Vector2 in, float speed_scale);   // walking and running
+    void walk_him(float dt);                                      // as far as his weight carries him and the walls let him
     void collide(float& x, float& z, float r) const;
     void animate(float dt);
     // Combat (game_combat.cpp).
@@ -374,7 +375,8 @@ private:
     // The survivor in a fight.
     PMode pmode_ = PMode::Normal;
     float pmode_t_ = 0, invuln_ = 0, dodge_cd_ = 0, aim_pitch_ = 0, aim_snap_ = 0, dead_t_ = 0;
-    Vector2 vel_{};                              // his velocity on the floor (m/s): gets up to speed in a few frames
+    handling::Mover mover_;                      // how he moves on the floor, and what his body makes of it (dw/handling.hpp)
+    bool creeping_ = false;                      // the pad's sneak button, on until it's pressed again or he runs
     Vector2 aim_look_{};                         // the aim cursor over the target's body (-1..1; controls.hpp body_aim)
     FlickDetector flick_;
     float focus_t_ = 0;                          // after a perfect dodge: the next shot does double
@@ -446,7 +448,10 @@ private:
     int l_rScene_ = -1;
     int l_rWin_ = -1, l_sWin_ = -1, l_sFwd_ = -1, l_sDepth_ = -1, l_sDmax_ = -1, l_fill_ = -1, l_lay_ = -1, l_wet_ = -1;
     // The live layer over the painting (dw/fxlive.hpp, game_fx.cpp): flames, smoke, sparks, beacons.
-    Shader fire_sh_{}, smoke_sh_{}, glow_sh_{};
+    Shader fire_sh_{}, smoke_sh_{}, glow_sh_{}, vuur_sh_{};
+    int l_vuur_[8]{};                             // u_plateVP, u_rect, u_cells, u_now, u_next, u_mix, u_power
+    float film_on_ = 0;                           // a filmed fire fading in once its sheet is there (0..1)
+    std::string film_shot_;
     int l_fire_[3]{-1, -1, -1}, l_smoke_[3]{-1, -1, -1}, l_glow_[2]{-1, -1}, l_pFxPos_ = -1, l_pFxCol_ = -1;
     std::vector<fxlive::Sparks> sparks_;          // one per "sparks" fx in this room (others unused)
     // The dead in the streets (the rooms' "dead"): the cast's bodies posed once where they fell, still.
@@ -458,6 +463,11 @@ private:
     void update_fx(float dt);
     void fx_plate();                              // the live lights' change, for the plate shader
     void draw_fx() const;
+    void draw_film(const Fx& f) const;            // a filmed fire, its mirror image, its embers and its glow (game_film.cpp)
+    face::Cue face_cue();                         // what his face goes by (game_face.cpp)
+    int face_shots_ = 0;
+    float face_health_ = 100;
+    float film_light(const Fx& f) const;          // how bright it burns now: 1 its average
     Vector2 stream_at_{1e9f, 1e9f};                  // where he stood when the plates were last thought about
     HeldFrame frame_;                // the camera directions the stick is read by: kept through cuts while it's held (controls.hpp)
     Vector2 frame_fwd_{0, -1};       // this frame's forward on the floor (x, z), from update_player

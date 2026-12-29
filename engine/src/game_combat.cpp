@@ -29,8 +29,6 @@ constexpr float VIEW_HALF = 60.0f * kPi / 180.0f;          // ... and how wide (
 constexpr float STRIKE_HALF = 55.0f * kPi / 180.0f;        // a lunge only lands in front of it
 constexpr float PLAYER_R = 0.28f, ENEMY_R = 0.32f;         // bodies on the floor plane (m)
 constexpr float LOCK_HALF = 15.0f * kPi / 180.0f;          // auto-aim holds while the gun faces this close to the target
-constexpr float ACCEL = 24.0f, DECEL = 32.0f;              // m/s^2: full run in a sixth of a second, a stop in an eighth
-constexpr float TURN = 14.0f, PIVOT = 24.0f;               // rad/s turning to the stick; a reversal pivots faster
 
 float ease_out(float t) { return 1.0f - (1.0f - t) * (1.0f - t); }
 Vector3 flat_forward(float yaw) { const V2 f = forward_from_yaw(yaw); return {f.x, 0, f.z}; }
@@ -99,7 +97,9 @@ void Game::reset_fight() {
     focus_t_ = slowmo_t_ = 0;
     time_scale_ = 1;
     dodge_dir_ = knock_ = {};
-    vel_ = aim_look_ = {};
+    mover_ = {};
+    creeping_ = false;
+    aim_look_ = {};
     flick_ = {};
     aim_target_ = kick_target_ = -1;
     pump_t_ = slide_t_ = -1;
@@ -177,7 +177,14 @@ void Game::update_player(float dt) {
                                         chord_on && in_.hit(ACT_BACK_TURN), chord_on);
     work_actions(dt);
     if (pmode_ != PMode::Aim) aim_pitch_ -= aim_pitch_ * smoothing(10.0f, dt);
-    if (pmode_ != PMode::Normal) vel_ = approach(vel_, {0, 0}, DECEL * dt);   // verbs stop the walk
+    if (in_.pad && in_.hit(ACT_SNEAK)) creeping_ = !creeping_;
+    if (gait_ == Gait::Run) creeping_ = false;
+    if (creeping_ && gait_ == Gait::Walk) gait_ = Gait::Sneak;
+    hero_.stepping = {};
+    if (pmode_ != PMode::Normal && pmode_ != PMode::Aim) {   // verbs stop the walk (aiming doesn't: aim())
+        float yaw = p.yaw;
+        mover_.step(dt, {}, yaw);
+    }
     switch (pmode_) {
         case PMode::Dead:
             dead_t_ += dt;
@@ -205,7 +212,8 @@ void Game::update_player(float dt) {
             collide(p.x, p.z, PLAYER_R);
             p.pose = Pose::Dodge;
             if (pmode_t_ >= DODGE_TIME) {
-                vel_ = {dodge_dir_.x * v, dodge_dir_.z * v};   // he lands moving: no dead stop
+                mover_.stop();
+                mover_.v = {dodge_dir_.x * v, dodge_dir_.z * v};   // he lands moving: no dead stop
                 if (aim_held()) enter_aim();
                 else set_pmode(PMode::Normal);
             }
@@ -262,49 +270,58 @@ void Game::update_player(float dt) {
         return;
     }
     if (in_.hit(ACT_KICK) && try_kick()) return;
-    if (in_.hit(ACT_INTERACT) && interact()) { vel_ = {}; return; }   // nothing to kick: whatever he's facing
-    if (guns_[gun_].is_reloading()) {   // he stands still to reload; walking off stops the 870's shells
-        const bool moving = gait_ != Gait::Still;
-        if (!moving || !guns_[gun_].spec().single_load) { p.pose = Pose::Reload; vel_ = {}; return; }
-        guns_[gun_].stop_loading();
+    if (in_.hit(ACT_INTERACT) && interact()) { mover_.stop(); return; }   // nothing to kick: whatever he's facing
+    if (guns_[gun_].is_reloading()) {   // he walks on, slower, his hands going through it; a run stops the 870's shells, and waits for the magazine
+        if (gait_ == Gait::Run && guns_[gun_].spec().single_load) guns_[gun_].stop_loading();
+        else {
+            if (gait_ == Gait::Run) gait_ = Gait::Walk;
+            move_player(dt, in, limp_speed(cond) * 0.72f);
+            const V2 f = forward_from_yaw(p.yaw);
+            hero_.stepping = {-f.z * mover_.v.x + f.x * mover_.v.z, f.x * mover_.v.x + f.z * mover_.v.z};
+            p.pose = Pose::Reload;
+            return;
+        }
     }
     move_player(dt, in, limp_speed(cond));
 }
 
-// Walking and running. How hard he's pushed picks the gait (update_player: a light touch sneaks,
-// half walks, all the way runs, or the run option's button); he gets up to speed and stops in a
-// few frames, and turns to the stick fast (a reversal pivots faster still), so circling a Drowned
-// is a matter of skill, not of fighting the controls.
+// Walking and running. How hard he's pushed picks the gait (update_player: a light touch sneaks, half walks, all the way runs, or
+// the run option's button); how he gets there is his weight's business (dw/handling.hpp): he answers at once, gathers speed,
+// bends round corners at a run, plants a foot to turn about.
 void Game::move_player(float dt, Vector2 in, float speed_scale) {
     Actor& p = player_;
-    const float speed = gait_speed(gait_) * speed_scale;
-    Vector2 want{};
+    handling::Ask ask{forward_from_yaw(p.yaw), 0};
     if (settings_.tank) {   // classic: left/right turn him, forward/back move him (backing up is slower)
         p.yaw -= in.x * 2.6f * dt;
         const V2 f = forward_from_yaw(p.yaw);
-        const float k = in.y > 0.02f ? speed : in.y < -0.02f ? -0.6f * speed : 0.0f;
-        want = {f.x * k, f.z * k};
-    } else if (gait_ != Gait::Still) {   // by the camera he set off on while the stick stays pushed (update_player)
-        const Vector2 w = stick_world(in, frame_fwd_);
-        const float wl = std::hypot(w.x, w.y);
-        if (wl > 1e-5f) {
-            const Vector2 d{w.x / wl, w.y / wl};
-            want = {d.x * speed, d.y * speed};
-            const float to = yaw_towards(0, 0, d.x, d.y);
-            const bool reversal = std::fabs(wrap_pi(to - p.yaw)) > 2.4f;
-            p.yaw = step_yaw(p.yaw, to, (reversal ? PIVOT : TURN) * dt);
+        const float speed = gait_speed(gait_) * speed_scale, back = -0.6f * std::min(speed, WALK_SPEED * speed_scale);
+        const float want = in.y > 0.02f ? speed : in.y < -0.02f ? back : 0.0f, now = mover_.v.x * f.x + mover_.v.z * f.z;
+        const float to = now + std::clamp(want - now, -handling::BRAKE * dt, (want < 0 ? handling::BRAKE : handling::PUSH) * dt);
+        const V2 was = mover_.v;
+        mover_.v = {f.x * to, f.z * to};
+        mover_.show(dt, was, p.yaw + in.x * 2.6f * dt, p.yaw, false);
+    } else {
+        if (gait_ != Gait::Still) {   // by the camera he set off on while the stick stays pushed (update_player)
+            const Vector2 w = stick_world(in, frame_fwd_);
+            const float wl = std::hypot(w.x, w.y);
+            if (wl > 1e-5f) ask = {{w.x / wl, w.y / wl}, gait_speed(gait_) * speed_scale};
         }
+        mover_.step(dt, ask, p.yaw);
     }
-    const bool faster = Vector2LengthSqr(want) > Vector2LengthSqr(vel_);
-    vel_ = approach(vel_, want, (faster ? ACCEL : DECEL) * dt);
-    const float ox = p.x, oz = p.z;
-    p.x += vel_.x * dt;
-    p.z += vel_.y * dt;
+    walk_him(dt);
+    p.pose = p.speed > 2.6f ? Pose::Run : p.speed > 0.1f ? Pose::Walk : Pose::Idle;
+}
+
+// Moves him as far as his weight carries him and the walls let him, and makes his footsteps heard.
+void Game::walk_him(float dt) {
+    Actor& p = player_;
+    const float ox = p.x, oz = p.z, meant = mover_.speed() * dt;
+    p.x += mover_.v.x * dt;
+    p.z += mover_.v.z * dt;
     collide(p.x, p.z, PLAYER_R);
     const float moved = std::hypot(p.x - ox, p.z - oz);
-    if (dt > 0 && moved < Vector2Length(vel_) * dt * 0.5f) vel_ = Vector2Scale(vel_, 0.5f);   // ran into a wall: lose the momentum
+    if (dt > 0 && moved < meant * 0.5f) mover_.v = {mover_.v.x * 0.5f, mover_.v.z * 0.5f};   // ran into a wall: lose the momentum
     p.speed = dt > 0 ? moved / dt : 0.0f;
-    p.pose = p.speed > 2.6f ? Pose::Run : p.speed > 0.1f ? Pose::Walk : Pose::Idle;
     // Footsteps, as the Drowned hear them: one a stride (a sneak only at arm's length; a run across
     // the hall). What the player hears is on the feet themselves (foley, game_sound.cpp).
     const Footfall ff = footfall(gait_);
@@ -556,7 +573,7 @@ void Game::aim(float dt) {
     } else {
         aim_look_.x = std::clamp(aim_look_.x + in_.mouse.x * 0.006f, -1.0f, 1.0f);
         aim_look_.y = std::clamp(aim_look_.y - in_.mouse.y * 0.006f, -1.0f, 1.0f);
-        if (std::fabs(in_.move.y) > 0.1f) aim_look_ = {0, in_.move.y > 0 ? 1.0f : -1.0f};
+        if (settings_.tank && std::fabs(in_.move.y) > 0.1f) aim_look_ = {0, in_.move.y > 0 ? 1.0f : -1.0f};
         if (in_.wheel != 0) switch_target(in_.wheel < 0 ? 1 : -1);
     }
     // Nothing locked (none in sight when the gun came up, or the last one fell): the next that comes
@@ -567,7 +584,22 @@ void Game::aim(float dt) {
         if (aim_target_ == before) aim_snap_ = 0;   // (the same: no new snap)
     }
     const Enemy* t = aim_target_ >= 0 ? &enemies_[size_t(aim_target_)] : nullptr;
-    const float turn = in_.pad || !t ? in_.move.x : (std::fabs(in_.move.x) > 0.1f ? in_.move.x : 0.0f);
+    // The left stick walks him, any way, his eyes and the gun staying where they are; with nothing to lock on to, the right stick
+    // (or the mouse) turns him. On tank controls the left one turns him, as it always did.
+    float turn = 0;
+    if (settings_.tank) turn = in_.pad || !t ? in_.move.x : (std::fabs(in_.move.x) > 0.1f ? in_.move.x : 0.0f);
+    else if (!t) turn = in_.pad ? in_.look.x : std::clamp(in_.mouse.x * 0.09f, -3.0f, 3.0f);
+    if (!settings_.tank) {
+        handling::Ask ask;
+        const Vector2 w = stick_world(in_.move, frame_fwd_);
+        const float wl = std::hypot(w.x, w.y);
+        if (gait_ != Gait::Still && wl > 1e-5f) ask = {{w.x / wl, w.y / wl}, (gait_ == Gait::Sneak ? SNEAK_SPEED : WALK_SPEED) * limp_speed(condition(health_))};
+        mover_.step_aiming(dt, ask, p.yaw);
+        if (gait_ == Gait::Run) gait_ = Gait::Walk;
+        walk_him(dt);
+        const V2 f = forward_from_yaw(p.yaw);
+        hero_.stepping = {-f.z * mover_.v.x + f.x * mover_.v.z, f.x * mover_.v.x + f.z * mover_.v.z};
+    }
     const Vector3 ap = t ? aim_point(*t) : Vector3{}, mz = hero_.muzzle();
     if (t && std::fabs(turn) < 0.2f) {   // turn onto it fast, then follow it round (the left stick or A/D takes over)
         const float want = aim_yaw(*t);

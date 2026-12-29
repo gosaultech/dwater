@@ -25,7 +25,7 @@ enum Act : int {
     ACT_BACK_TURN,    // with the stick pulled back: a quick turn (an option; the button may also dodge)
     ACT_COUNT
 };
-enum class Scheme : int { TypeA, TypeB, TypeC, Count };
+enum class Scheme : int { TypeA, TypeB, TypeC, TypeD, Count };
 
 inline const char* act_name(int a) {
     static const char* N[ACT_COUNT] = {"Aim", "Fire", "Dodge", "Interact", "Kick", "Quick turn", "Reload", "Status",
@@ -38,6 +38,7 @@ inline const char* scheme_name(Scheme s) {
         case Scheme::TypeA: return "Type A (RE Remake)";
         case Scheme::TypeB: return "Type B (Souls)";
         case Scheme::TypeC: return "Type C (Shooter)";
+        case Scheme::TypeD: return "Type D (RE Requiem)";
         default: return "";
     }
 }
@@ -49,7 +50,7 @@ inline int pad_button(Scheme s, int act) {
                   R2 = GAMEPAD_BUTTON_RIGHT_TRIGGER_2, CROSS = GAMEPAD_BUTTON_RIGHT_FACE_DOWN, CIRCLE = GAMEPAD_BUTTON_RIGHT_FACE_RIGHT,
                   SQUARE = GAMEPAD_BUTTON_RIGHT_FACE_LEFT, TRIANGLE = GAMEPAD_BUTTON_RIGHT_FACE_UP, UP = GAMEPAD_BUTTON_LEFT_FACE_UP,
                   DOWN = GAMEPAD_BUTTON_LEFT_FACE_DOWN, LEFT = GAMEPAD_BUTTON_LEFT_FACE_LEFT, RIGHT = GAMEPAD_BUTTON_LEFT_FACE_RIGHT,
-                  SELECT = GAMEPAD_BUTTON_MIDDLE_LEFT, START = GAMEPAD_BUTTON_MIDDLE_RIGHT, L3 = GAMEPAD_BUTTON_LEFT_THUMB;
+                  SELECT = GAMEPAD_BUTTON_MIDDLE_LEFT, START = GAMEPAD_BUTTON_MIDDLE_RIGHT, L3 = GAMEPAD_BUTTON_LEFT_THUMB, R3 = GAMEPAD_BUTTON_RIGHT_THUMB;
     // Aim Fire Dodge Interact Kick QuickTurn Reload Status Flashlight WeaponNext Weapon1 Weapon2 Run Pause Confirm Back,
     // then Sneak RunHold BackTurn. Every comfortable button is already taken in every layout, so the
     // hold-to-run button is the one that fires: it fires only while aiming, and aiming stops him, so
@@ -62,6 +63,9 @@ inline int pad_button(Scheme s, int act) {
         {L1, R1, CIRCLE, CROSS, SQUARE, R2, TRIANGLE, SELECT, L2, UP, LEFT, RIGHT, L3, START, CROSS, CIRCLE, 0, R1, CIRCLE},
         // Type C, shooter (The Last of Us): triggers aim and fire, R1 reloads, Circle dodges, Square kicks.
         {L2, R2, CIRCLE, CROSS, SQUARE, L1, R1, SELECT, DOWN, TRIANGLE, LEFT, RIGHT, L3, START, CROSS, CIRCLE, 0, R2, CIRCLE},
+        // Type D, RE Requiem's Leon: triggers aim and fire, L1 gets him out of the way (where Leon parries), R1 kicks (where he
+        // swings), Circle turns him about, Square reloads, L3 held runs, R3 crouches: here, sneaks, on and off.
+        {L2, R2, L1, CROSS, R1, CIRCLE, SQUARE, TRIANGLE, DOWN, UP, LEFT, RIGHT, L3, START, CROSS, CIRCLE, R3, R2, CIRCLE},
     };
     return (int(s) >= 0 && s < Scheme::Count && act >= 0 && act < ACT_COUNT) ? T[int(s)][act] : 0;
 }

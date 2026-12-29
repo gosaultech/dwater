@@ -387,7 +387,7 @@ void Game::update_doors(float dt, Vector2 want, float tilt) {
                 const float back = across * float(side) + BRACE;
                 player_.x -= d.nx * float(side) * back;
                 player_.z -= d.nz * float(side) * back;
-                vel_ = {};
+                mover_.stop();
             }
             if (std::fabs(L.angle) >= 0.3f) {   // leaning on the crack: the view through it
                 const int mine = side > 0 ? d.a : d.b;
@@ -470,7 +470,7 @@ void Game::start_beat(const std::string& room, const std::string& spawn) {
     beat_.start();
     beat_room_ = room;
     beat_spawn_ = spawn;
-    vel_ = {};
+    mover_.stop();
     peek_ = -1;
     {   // the shots round where he'll come out, ahead of the dark
         const RoomSpec& to = rooms_[size_t(room_index(room))];

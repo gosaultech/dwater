@@ -27,7 +27,8 @@ struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; f
 // light alone), "smoke", "sparks", "strobe" (a beacon),
 // "flicker" (a failing light). size: a fire's or smoke's width (m); radius: how far its light reaches;
 // amount: how much a flicker dims; rate: a beacon's turns a second; every: seconds between bursts.
-struct Fx { std::string kind; V3 pos; V3 color{1.0f, 0.55f, 0.2f}; float size = 1, radius = 5, amount = 0.4f, rate = 2, every = 2.5f; int seed = 0; float high = 1, yaw = 0; };   // (high, yaw: a "screen", `size` wide)
+struct Fx { std::string kind; V3 pos; V3 color{1.0f, 0.55f, 0.2f}; float size = 1, radius = 5, amount = 0.4f, rate = 2, every = 2.5f; int seed = 0; float high = 1, yaw = 0;   // (high, yaw: a "screen", `size` wide)
+             float water = -100; V2 wind{0, 0}; };                                      // (a "film": a filmed fire, dw/film.hpp; `size` long, `high` across, `water`: the level it is mirrored in)
 // One of the dead, where they fell (the room's "dead"; never rises, unlike a "lying" Drowned): who they
 // were (variant: the cast's bodies), face down or on the back, how far their blood has spread (m).
 struct DeadSpawn { V3 pos; float yaw = 0; int variant = 0; bool prone = false, sitting = false; float blood = 0.55f; };   // (sitting: slumped against what's behind it)

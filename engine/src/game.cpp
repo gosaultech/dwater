@@ -473,6 +473,8 @@ void Game::collide(float& x, float& z, float r) const {
 
 void Game::animate(float dt) {
     hero_.place({player_.x, 0, player_.z}, player_.yaw);
+    hero_.weight = mover_.body;
+    hero_.express(dt, face_cue());
     hero_.animate(player_.pose, player_.speed, dt, aim_pitch_);
     fx_.follow_flash(hero_.muzzle(), hero_.barrel_dir());   // the flame stays on the barrel as it kicks
     for (auto& e : enemies_) {
@@ -1657,6 +1659,7 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
     float speed_opt = -1, extra_t = 0;
     std::vector<int> cuts;
     float pitch = 0;
+    face::Cue cue;
     bool live = false;   // /live: a reload played up to its moment as the game plays it, not posed and settled there
     for (size_t i = 0; i < opts.size();) {
         const size_t j = std::min(opts.find('/', i + 1), opts.size());
@@ -1684,6 +1687,16 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
         if (key == "rack") c.reloading.kind = reload::Kind::ShellRack;
         if (key == "port") c.reloading.from_grip = false;
         if (key == "live") live = true;
+        if (key == "face")                                // a feeling, held at its full: /face=focus (dw/face.hpp)
+            for (int f = 0; f < face::MOODS; ++f) if (val == face::MOOD_NAME[f]) { c.face.hold(true); c.face.feel(face::Mood(f), 1.0f); }
+        if (key == "right") c.stepping.x = std::stof(val);           // walking with the gun up: m/s to his right, ahead
+        if (key == "ahead") c.stepping.y = std::stof(val);
+        if (key == "lean") c.weight.roll = std::stof(val);           // his weight, as dw/handling.hpp gives it
+        if (key == "drive") c.weight.pitch = std::stof(val);
+        if (key == "lead") c.weight.lead = std::stof(val);
+        if (key == "sink") c.weight.sink = std::stof(val);
+        if (key == "blink") c.face.hold(true), c.face.feel(face::DEAD, 2.2f);     // (his lids right down)
+        if (key == "look") cue.sees = cue.keen = true, cue.at.yaw = float(std::atof(val.c_str())) * DEG2RAD;      // looking that way (degrees, + his left)
         if (key == "speed") speed_opt = std::stof(val);   // m/s (walk, run: the stride the motion capture takes at it)
         if (key == "t") extra_t = std::stof(val);         // s more of it (a filmstrip: a frame of the stride each)
         i = j;
@@ -1714,6 +1727,7 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
     }
     if (!live) for (int f = 0; f < 60 + int(extra_t * 60); ++f) c.animate(pose, speed, 1.0f / 60, pitch);
     else c.animate(pose, speed, 1.0f / 60, pitch);
+    if (c.has_face()) for (int f = 0; f < 90; ++f) { c.express(1.0f / 60, cue); c.animate(pose, speed, 1.0f / 60, pitch); }
     render_shadows({&c});
     bind_shadows();
     float a = orbit * DEG2RAD;

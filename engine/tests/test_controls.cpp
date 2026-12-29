@@ -3,6 +3,7 @@
 // keyboard layout, the stick maths (dead zone, weight, flicks, body aim), the gaits (sneak, walk,
 // run by tilt with hysteresis, and the run options), and the stick-back quick turn's chord.
 #include <gtest/gtest.h>
+#include <sqlite3.h>
 #include <cmath>
 #include <cstdio>
 #include <set>
@@ -84,11 +85,25 @@ TEST(Layouts, TheHoldToRunButtonIsOneThatDoesNothingOutsideTheAim) {
         EXPECT_EQ(run, pad_button(Scheme(s), ACT_FIRE)) << scheme_name(Scheme(s));   // it fires only while aiming
         for (int a : moving_about) EXPECT_NE(run, pad_button(Scheme(s), a)) << scheme_name(Scheme(s)) << ": " << act_name(a);
         EXPECT_EQ(pad_button(Scheme(s), ACT_RUN), GAMEPAD_BUTTON_LEFT_THUMB);          // the click is L3
-        EXPECT_EQ(pad_button(Scheme(s), ACT_SNEAK), 0);                               // a pad sneaks by touch
+        EXPECT_EQ(pad_button(Scheme(s), ACT_SNEAK), Scheme(s) == Scheme::TypeD ? GAMEPAD_BUTTON_RIGHT_THUMB : 0);   // a pad sneaks by touch; Type D has a button for it too
     }
     EXPECT_EQ(pad_button(Scheme::TypeA, ACT_RUN_HOLD), GAMEPAD_BUTTON_RIGHT_TRIGGER_2);   // R2
     EXPECT_EQ(pad_button(Scheme::TypeB, ACT_RUN_HOLD), GAMEPAD_BUTTON_RIGHT_TRIGGER_1);   // R1
     EXPECT_EQ(pad_button(Scheme::TypeC, ACT_RUN_HOLD), GAMEPAD_BUTTON_RIGHT_TRIGGER_2);   // R2
+}
+
+TEST(Layouts, TypeDIsRequiemsLeon) {
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_AIM), GAMEPAD_BUTTON_LEFT_TRIGGER_2);       // L2
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_FIRE), GAMEPAD_BUTTON_RIGHT_TRIGGER_2);     // R2
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_RUN), GAMEPAD_BUTTON_LEFT_THUMB);           // L3, held (the default way of running)
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_SNEAK), GAMEPAD_BUTTON_RIGHT_THUMB);        // R3
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_RELOAD), GAMEPAD_BUTTON_RIGHT_FACE_LEFT);   // Square
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_INTERACT), GAMEPAD_BUTTON_RIGHT_FACE_DOWN); // Cross
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_DODGE), GAMEPAD_BUTTON_LEFT_TRIGGER_1);     // L1: out of its way
+    EXPECT_EQ(pad_button(Scheme::TypeD, ACT_QUICK_TURN), GAMEPAD_BUTTON_RIGHT_FACE_RIGHT);
+    EXPECT_FALSE(back_turn_shares_dodge(Scheme::TypeD));
+    EXPECT_EQ(Settings{}.scheme, Scheme::TypeD);
+    EXPECT_EQ(Settings{}.run, RunMode::StickHold);
 }
 
 TEST(Layouts, BackPlusTheRightFaceButtonOnEveryPad) {
@@ -319,7 +334,7 @@ TEST(Sticks, TheStickIsACursorOverTheBody) {
 TEST(Settings, TheyComeBackAfterARestart) {
     const std::string path = testing::TempDir() + "dw_settings_test.db";
     std::remove(path.c_str());
-    EXPECT_EQ(Settings::load(path).scheme, Scheme::TypeA);   // nothing saved yet: the defaults
+    EXPECT_EQ(Settings::load(path).scheme, Scheme::TypeD);   // nothing saved yet: the defaults
     EXPECT_FALSE(Settings::load(path).slowmo);
     Settings s;
     s.scheme = Scheme::TypeC;
@@ -338,7 +353,7 @@ TEST(Settings, TheyComeBackAfterARestart) {
 TEST(Settings, TheRunOptionAndTheBackTurnComeBackToo) {
     const std::string path = testing::TempDir() + "dw_settings_run_test.db";
     std::remove(path.c_str());
-    EXPECT_EQ(Settings::load(path).run, RunMode::Analog);   // the defaults: by the tilt, back + Circle on
+    EXPECT_EQ(Settings::load(path).run, RunMode::StickHold);   // the defaults: L3 held, back + Circle on
     EXPECT_TRUE(Settings::load(path).back_turn);
     for (int m = 0; m < int(RunMode::Count); ++m) {
         Settings s;
@@ -352,7 +367,27 @@ TEST(Settings, TheRunOptionAndTheBackTurnComeBackToo) {
     Settings bad;
     bad.run = RunMode(int(RunMode::Count) + 3);             // a value from some future version: the default
     EXPECT_TRUE(bad.save(path));
-    EXPECT_EQ(Settings::load(path).run, RunMode::Analog);
+    EXPECT_EQ(Settings::load(path).run, RunMode::StickHold);
+    std::remove(path.c_str());
+}
+
+TEST(Settings, OptionsFromBeforeHeHadHisWeightGiveWayOnce) {
+    const std::string path = testing::TempDir() + "dw_settings_old_test.db";
+    std::remove(path.c_str());
+    Settings s;
+    s.scheme = Scheme::TypeB, s.run = RunMode::Analog, s.slowmo = true;
+    EXPECT_TRUE(s.save(path));
+    sqlite3* db = nullptr;                                  // as the game wrote it before 2026-12-29: no "handling" row
+    ASSERT_EQ(sqlite3_open(path.c_str(), &db), SQLITE_OK);
+    sqlite3_exec(db, "DELETE FROM settings WHERE key = 'handling'", nullptr, nullptr, nullptr);
+    sqlite3_close(db);
+    Settings r = Settings::load(path);
+    EXPECT_EQ(r.scheme, Scheme::TypeD);
+    EXPECT_EQ(r.run, RunMode::StickHold);
+    EXPECT_TRUE(r.slowmo);                                  // (what has nothing to do with it stays)
+    r.scheme = Scheme::TypeA;                               // and what he chooses now, stays chosen
+    EXPECT_TRUE(r.save(path));
+    EXPECT_EQ(Settings::load(path).scheme, Scheme::TypeA);
     std::remove(path.c_str());
 }
 

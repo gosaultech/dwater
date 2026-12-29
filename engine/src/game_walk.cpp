@@ -107,7 +107,7 @@ int Game::walkthrough(const std::string& report) {
                      const Interactable* door, bool steer, const Interactable* press) {
         ready(from);
         player_ = {x, z, yaw_towards(0, 0, dx, dz)};
-        vel_ = {};
+        mover_ = {};
         frame_ = {};
         set_pmode(PMode::Normal);
         enter_room(from);
@@ -148,14 +148,14 @@ int Game::walkthrough(const std::string& report) {
             if (std::getenv("DW_WALK_TRACE") && rooms_[size_t(from)].id == std::getenv("DW_WALK_TRACE") && f % 6 == 0)
                 TraceLog(LOG_INFO, "TRACE %s f%d room %s at %.2f,%.2f vel %.2f,%.2f frame %.2f,%.2f hold %d stick %.2f,%.2f beat %d",
                          what, f, rooms_[size_t(room_)].id.c_str(), player_.x - rooms_[size_t(room_)].bounds.x0, player_.z - rooms_[size_t(room_)].bounds.z0,
-                         vel_.x, vel_.y, frame_fwd_.x, frame_fwd_.y, int(frame_.holding), staged_in_.x, staged_in_.y, int(beat_.busy()));
+                         mover_.v.x, mover_.v.z, frame_fwd_.x, frame_fwd_.y, int(frame_.holding), staged_in_.x, staged_in_.y, int(beat_.busy()));
             if (crossed && room_ == from) bounced = true;
             const std::string now = rooms_[size_t(room_)].id + "/" + shot_;
             cuts += now != was;
             was = now;
         }
         const float progress = crossed ? ((player_.x - ax) * adx + (player_.z - az) * adz) / std::hypot(adx, adz) : 0;
-        const float heading = angle_deg(vel_.x, vel_.y, adx, adz) - (steer ? 40.0f : 0.0f);
+        const float heading = angle_deg(mover_.v.x, mover_.v.z, adx, adz) - (steer ? 40.0f : 0.0f);
         // Let go, then push the same way again: the new camera's directions now.
         float repress = 0;
         if (crossed && !bounced) {
@@ -306,7 +306,7 @@ int Game::doortest(const std::string& report) {
                 }
                 if (!clear) continue;
                 player_ = {sx, sz, yaw_towards(sx, sz, it.pos.x, it.pos.z)};
-                vel_ = {};
+                mover_ = {};
                 frame_ = {};
                 set_pmode(PMode::Normal);
                 enter_room(int(r));
@@ -327,7 +327,7 @@ int Game::doortest(const std::string& report) {
                     update(DT);
                     if (std::getenv("DW_DOOR_TRACE") && it.id == std::getenv("DW_DOOR_TRACE") && f % 4 == 0)
                         TraceLog(LOG_INFO, "DOOR f%d %s/%s at %.2f,%.2f yaw %.0f vel %.2f,%.2f stick %.2f,%.2f pmode %d", f, rooms_[size_t(room_)].id.c_str(),
-                                 shot_.c_str(), player_.x, player_.z, player_.yaw * RAD2DEG, vel_.x, vel_.y, staged_in_.x, staged_in_.y, int(pmode_));
+                                 shot_.c_str(), player_.x, player_.z, player_.yaw * RAD2DEG, mover_.v.x, mover_.v.z, staged_in_.x, staged_in_.y, int(pmode_));
                     if (beat_.busy() || (di >= 0 && leaves_[size_t(di)].target != 0)) break;   // (walking into it opened it)
                 }
                 const float leaf0 = di >= 0 ? leaves_[size_t(di)].target : 0;

@@ -65,7 +65,7 @@ int Game::shoottest(const std::string& report, const std::string& room_id) {
                     e.submerged = false;   // (the first of the basement lies under the water, where no shot finds him)
                     e.damage = {};
                     player_ = {px, pz, yaw};
-                    vel_ = {};
+                    mover_ = {};
                     frame_ = {};
                     aim_target_ = -1;
                     set_pmode(PMode::Normal);

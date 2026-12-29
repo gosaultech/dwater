@@ -166,8 +166,8 @@ def rokin_zuid(s):
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}      # (the north half's sky)
     s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[-15.5, -0.3, -6.0], [25.7, 10.0, 90.0]]}
-    s["fx"] = [{"kind": "fire", "pos": [BURNING[0], 0.7, BURNING[1] + q], "size": z, "seed": n} for n, (q, z) in enumerate(((-4.6, 1.5), (-1.6, 2.5), (1.8, 2.0), (4.6, 1.3)))] + [
-               {"kind": "smoke", "pos": [BURNING[0], 3.0, BURNING[1]], "size": 3.4, "seed": 9}, {"kind": "flicker", "pos": [16.0, 1.55, 43.5], "radius": 3.0, "amount": 0.3, "seed": 3}]
+    s["fx"] = [{"kind": "film", "pos": [BURNING[0], -0.4, BURNING[1]], "yaw": 78, "size": 11.0, "high": 2.6, "radius": 15.0, "water": CANAL, "wind": [1.1, 0.3], "seed": 5},      # the boat's own fire, simulated and filmed (tools/art/brand.py, vuur.py)
+               {"kind": "flicker", "pos": [16.0, 1.55, 43.5], "radius": 3.0, "amount": 0.3, "seed": 3}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [

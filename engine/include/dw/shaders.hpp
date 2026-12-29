@@ -10,6 +10,8 @@ extern const char* FRONT_FS;   // the people's side canvas (game_people.cpp): wh
 extern const char* PEOPLE_FS;  // and the canvas averaged down over the picture
 extern const char* FIRE_FS;    // the live layer (dw/fxlive.hpp): flames,
 extern const char* SMOKE_FS;   // smoke,
+extern const char* VUUR_VS;    // a filmed fire (dw/film.hpp),
+extern const char* VUUR_FS;
 extern const char* GLOW_FS;    // and a lamp's halo
 extern const char* BLOB_FS;
 extern const char* POST_FS;

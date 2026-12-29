@@ -88,6 +88,9 @@ uniform int u_depthOnly;   // 1 while drawing those depth maps: nothing to shade
 // B tone (0.5 = the material's own colour), A gloss. u_dTile: metres of surface a tile covers.
 uniform sampler2D u_dSkin, u_dLeather, u_dDenim, u_dCotton, u_dWalnut, u_dMetal;
 uniform float u_dTile[6];
+// His face (character_face.cpp): 1 while drawing the part that has one, whose vertex colour then says how its normals turned; where
+// his eyes are at rest (half the way between them, their height, their depth); how hard his brow is knit and raised, his eyes narrowed (left, right).
+uniform int u_face; uniform vec4 u_eyes; uniform vec4 u_crease;
 layout(location = 0, index = 0) out vec4 finalColor;
 layout(location = 0, index = 1) out vec4 lets;   // a stain's second answer: how much of the painting under it still shows, colour by colour (Effects::draw_stains)
 
@@ -223,6 +226,7 @@ void main() {
     vec3 p = vSurf;
     float up = u_skin == 1 ? vRest.y : 1.0;   // metres above his soles at rest (things he carries: clear of the mud)
     bool baked = vMat >= 100;
+    float crease = 0.0;       // a line his face is folding into here (0..1)
     float rough = 0.6, flesh = 0.0, occ = 1.0, mirror = 0.0;   // a baked part's surface, from its maps
     vec3 albedo = lin(vColor.rgb);
     float spec = 0.04, gloss = 12.0, wrap = 0.2, h = 0.0, bk = 0.0, rim = 0.2;
@@ -238,16 +242,33 @@ void main() {
         mat = -1;   // (none of the painted-on materials below)
         vec4 c = texture(u_tColor, vUv), f = texture(u_tSurface, vUv);
         if (c.a < 0.35) discard;
-        albedo = lin(c.rgb) * vColor.rgb;
+        albedo = lin(c.rgb) * (u_face == 1 ? vec3(1.0) : vColor.rgb);
         occ = f.r; rough = clamp(f.g, 0.06, 1.0); mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
         vec3 n = texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
         // From afar the map's finest detail averages out: the average of normals that disagree is shorter
         // than one of them, and by how much says how rough they look together (Toksvig). No sparkle.
         float len = clamp(length(n), 0.3, 1.0);
         rough = clamp(sqrt(rough * rough + 0.55 * (1.0 - len) / len), 0.06, 1.0);
+        if (u_face == 1) {
+            n += (vColor.rgb * 255.0 - 128.0) / 100.0 * len;
+            // The lines a face folds along, there for as long as it folds: two between the brows, some across the forehead, a fan
+            // at the corner of each eye. (Heights in metres; q: millimetres from the bridge of his nose.)
+            vec3 q = (vRest - vec3(0.0, u_eyes.y, 0.0)) * 1000.0;
+            float ax = abs(q.x), wob = noise(vRest * 160.0) - 0.5, line = 0.0;
+            line += u_crease.x * exp(-pow((ax - 5.5 - 1.2 * wob - 0.05 * q.y) / 1.0, 2.0)) * smoothstep(2.0, 9.0, q.y) * smoothstep(31.0, 17.0, q.y);
+            line += 0.7 * u_crease.x * exp(-pow((q.y - 3.5 - 1.5 * wob) / 1.1, 2.0)) * smoothstep(9.0, 3.0, ax);
+            for (int i = 0; i < 3; ++i) line += 0.75 * u_crease.y * exp(-pow((q.y - 33.0 - 8.5 * float(i) - 3.0 * wob + 0.004 * ax * ax) / 1.2, 2.0)) * smoothstep(42.0, 24.0, ax);
+            float side = q.x < 0.0 ? u_crease.z : u_crease.w;                          // (his left is -x)
+            vec2 f = vec2(ax - u_eyes.x * 1000.0 - 15.0, q.y - 1.0);
+            float fan = atan(f.y, max(f.x, 0.01));
+            line += side * smoothstep(1.0, 5.0, f.x) * smoothstep(20.0, 9.0, f.x) * smoothstep(0.9, 0.5, abs(fan)) * pow(0.5 + 0.5 * cos(fan * 13.0 + wob), 4.0) * 0.7;
+            line *= step(vRest.z, u_eyes.z + 0.03);
+            crease = line;
+        }
         N = normalize(vTurn * n);
         if (!gl_FrontFacing) { N = -N; albedo *= 0.35; }
     }
+    if (u_face == 1) { N = bumpN(N, -crease, 0.0011); occ *= 1.0 - 0.38 * min(crease, 1.0); }
     // Seen from the inside, a body is meat: a torn scalp, a split, the far side of a cut.
     bool skinlike = mat == 1 || mat == 2 || mat == 20 || mat == 23 || mat == 24;
     if (!gl_FrontFacing && skinlike) { mat = 12; albedo = lin(vec3(0.13, 0.03, 0.03)); }
@@ -940,6 +961,37 @@ const char* SMOKE_FS = "#version 330\n"
     float a = clamp(puff * (n * 1.4 - 0.2), 0.0, 1.0) * 0.6 * u_power;
     vec3 c = mix(vec3(0.3, 0.13, 0.05), vec3(0.055, 0.055, 0.06), smoothstep(0.0, 0.3, y));
     finalColor = vec4(c, a);
+})";
+
+// A filmed fire (tools/art/vuur.py; dw/film.hpp): the sheet holds flame, firelight in the smoke and how much the smoke hides,
+// each as its square root; here they take their colours. The same mix as vuur.py's colour(): change both.
+const char* VUUR_VS = R"(#version 330
+in vec3 vertexPosition; uniform mat4 mvp; out vec3 vAt;
+void main() { vAt = vertexPosition; gl_Position = mvp * vec4(vertexPosition, 1.0); })";
+const char* VUUR_FS = R"(#version 330
+in vec3 vAt; out vec4 finalColor;
+uniform sampler2D texture0; uniform mat4 u_plateVP; uniform vec4 u_rect; uniform vec2 u_cells;
+uniform vec3 u_now, u_next; uniform float u_mix, u_power;      // two frames and how far between them, twice
+vec3 cell(float n, vec2 q) {
+    vec2 c = vec2(mod(n, u_cells.x), floor(n / u_cells.x)), size = 1.0 / u_cells, half_px = 0.5 / vec2(textureSize(texture0, 0));
+    vec3 m = texture(texture0, clamp((c + q) * size, c * size + half_px, (c + 1.0) * size - half_px)).rgb;
+    return m * m;
+}
+void main() {
+    vec4 p = u_plateVP * vec4(vAt, 1.0);
+    vec2 uv = vec2(0.5, 0.5) + vec2(0.5, -0.5) * p.xy / p.w, q = (uv - u_rect.xy) / (u_rect.zw - u_rect.xy);
+    if (p.w <= 0.0 || any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0)))) discard;
+    vec3 m = mix(cell(u_now.x, q), cell(u_now.y, q), u_now.z);
+    if (u_mix > 0.0) m = mix(m, mix(cell(u_next.x, q), cell(u_next.y, q), u_next.z), u_mix);
+    m *= u_power;
+    float e = m.r, s = m.g, a = m.b;
+    vec3 c = mix(vec3(0.0), vec3(0.36, 0.055, 0.008), smoothstep(0.0, 0.17, e));
+    c = mix(c, vec3(0.86, 0.29, 0.035), smoothstep(0.12, 0.40, e));
+    c = mix(c, vec3(1.0, 0.62, 0.19), smoothstep(0.36, 0.66, e));
+    c = mix(c, vec3(1.0, 0.91, 0.66), smoothstep(0.62, 0.92, e));
+    vec3 smoke = vec3(0.052, 0.047, 0.050) * a + vec3(0.78, 0.30, 0.085) * pow(s, 1.25);
+    float clear = (1.0 - a) * (1.0 - 0.85 * smoothstep(0.05, 0.6, e));
+    finalColor = vec4(c + smoke * (1.0 - 0.8 * smoothstep(0.1, 0.6, e)), 1.0 - clear);
 })";
 
 // A glow: a lamp's halo (a beacon at its flash, the arc where a wire touches the road).
