@@ -51,7 +51,8 @@ user calls the flooded station "very cool". **For later, their words:** the peop
 - **Where the Anker is still ahead, by the numbers:** 43% middling grey against its 31% (it reads darker than it measures), a little less detail near the lens.
 
 ## The rest of the north Rokin (2026-12-29, in the game on `claude/vigilant-ride-9mig0k`)
-All twelve views by the same rules, judged small on one sheet, then drawn in full (12 min a view, 24 samples). What it settled:
+All twelve views by the same rules, judged small on one sheet, then drawn in full (12 min a view, 24 samples). Every playtest passed. View `d` out of the game, under the Anker:
+`docs/handoff/pictures/rokin_station_beside_anker.jpg`. What it settled:
 - **Main lights, one to a part of the street:** the station's; the queen's floodlight, torn loose (horse and rider thrown up the blank wall); the muddy wreck's headlamps at the
   south end; the police car's along the names; the army's at the north end.
 - **Look at every view in the game with him in it** (`still.sh`), at full size. It showed four things no draft could: he was a black cut-out wherever the main lamp was
