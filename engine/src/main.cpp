@@ -51,7 +51,9 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <sstream>
 #include <string>
+#include <vector>
 
 #include "dw/character.hpp"
 #include "dw/room_spec.hpp"
@@ -59,7 +61,7 @@
 #include "game.hpp"
 
 int main(int argc, char** argv) {
-    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, shot, walk, clip, clip_out, shoot, wander;
+    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander;
     long max_frames = -1;
     int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
@@ -76,6 +78,7 @@ int main(int argc, char** argv) {
         else if (a == "--view" && i + 2 < argc) { view = argv[++i]; view_png = argv[++i]; }
         else if (a == "--room") { room = argv[++i]; chose_room = true; }
         else if (a == "--still" && i + 2 < argc) { still = argv[++i]; still_png = argv[++i]; }
+        else if (a == "--script" && i + 1 < argc) script = argv[++i];
         else if (a == "--clip" && i + 2 < argc) { clip = argv[++i]; clip_out = argv[++i]; }
         else if (a == "--cast") cast = argv[++i];   // (who else is in a still: "aim;drowned:x,z,yaw,who")
         else if (a == "--shot") shot = argv[++i];
@@ -199,8 +202,31 @@ int main(int argc, char** argv) {
         int n = 0, every = 1;
         if (std::sscanf(clip.c_str(), "%f,%f,%f,%f,%f,%d,%d", &x, &z, &yaw, &mx, &my, &n, &every) == 7) {
             game.pose_still(x, z, yaw, shot);
+            if (!cast.empty()) game.cast_still(cast);
+            struct Beat { float until = 0; Vector2 stick{}; bool run = false, aim = false, sneak = false; int press = -1; };
+            std::vector<Beat> beats;
+            std::stringstream list(script);
+            float total = 0;
+            for (std::string b; std::getline(list, b, ';');) {
+                Beat q;
+                float secs = 0;
+                std::sscanf(b.c_str(), "%f:%f,%f", &secs, &q.stick.x, &q.stick.y);
+                auto has = [&](const char* w) { return b.find(w) != std::string::npos; };
+                q.run = has("run"), q.aim = has("aim"), q.sneak = has("sneak");
+                q.press = has("fire") ? int(dw::ACT_FIRE) : has("reload") ? int(dw::ACT_RELOAD) : has("dodge") ? int(dw::ACT_DODGE) : has("kick") ? int(dw::ACT_KICK) : -1;
+                q.until = total += secs;
+                beats.push_back(q);
+            }
+            size_t beat = 0;
+            bool pressed = false;
             for (int f = 0; f < n; ++f) {
-                game.hold_stick({mx, my});
+                if (beats.empty()) game.hold_stick({mx, my});
+                else {
+                    while (beat + 1 < beats.size() && float(f) / 60 >= beats[beat].until) ++beat, pressed = false;
+                    const Beat& q = beats[beat];
+                    game.hands(q.stick, q.run, q.aim, q.sneak, pressed ? -1 : q.press);      // (pressed once, as its beat begins)
+                    pressed = true;
+                }
                 game.update(1.0f / 60);
                 game.render();
                 BeginDrawing();

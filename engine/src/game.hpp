@@ -100,6 +100,8 @@ public:
     void pose_still(float x, float z, float yaw_deg, const std::string& shot);
     // Extra people for a still ("aim": him with the pistol up; "drowned:x,z,yaw[,who[,pose]]", world metres).
     void cast_still(const std::string& cast);
+    // (--clip --script: play on by a script, "0.8:0,1,run;0.5:1,0,aim;0.1:0,0,aim,fire": seconds, the stick, what's held or pressed)
+    void hands(Vector2 stick, bool run, bool aim, bool sneak, int press) { staged_in_ = stick, staged_run_ = run, staged_aim_ = aim, staged_sneak_ = sneak, staged_hit_ = press; }
     void hold_stick(Vector2 m) { staged_in_ = m; }   // (--clip: play on with the stick held, as captures do)
     std::string trace_line() const;   // one frame, for tools/dev/play_keys.py
     std::string where() const;                        // (--clip: the room, the shot and his heading, for the log)
@@ -396,6 +398,7 @@ private:
     unsigned rng_ = 0x9E3779B9u;
     Stats stats_;
     int staged_hit_ = -1;                        // a test presses a button from code (an ACT_*), once
+    bool staged_run_ = false, staged_sneak_ = false;
     bool staged_aim_ = false;                    // capture setups hold the aim and the stick from code
     Vector2 staged_in_{};
     std::vector<const Character*> casters_, gun_lit_;   // who casts shadows this frame (kept: no allocation per frame)

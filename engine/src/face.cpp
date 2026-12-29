@@ -28,16 +28,16 @@ const Weights& at_rest() {
 const Weights& look_of(Mood m) {
     static const std::array<Weights, MOODS> T = {
         of({{LID_SHUT_L, .45f}, {LID_SHUT_R, .55f}, {LIPS_PART, .8f}, {MOUTH_OPEN, .12f}}),                                                                   // dead
-        of({{BROW_DOWN_L, .95f}, {BROW_DOWN_R, 1.f}, {LID_SHUT_L, .62f}, {LID_SHUT_R, .8f}, {NOSE_WRINKLE, .7f}, {SNARL, .32f}, {GRIMACE, .65f}, {MOUTH_OPEN, .12f}, {LIPS_PART, .6f}, {NECK_TENSE, .7f}}),
-        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, 1.1f}, {LID_WIDE_R, 1.1f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .17f}, {LIPS_PART, .8f}, {GRIMACE, .45f}, {NECK_TENSE, .8f}}),
+        of({{BROW_DOWN_L, .95f}, {BROW_DOWN_R, 1.f}, {LID_SHUT_L, .62f}, {LID_SHUT_R, .8f}, {NOSE_WRINKLE, .7f}, {SNARL, .32f}, {GRIMACE, .65f}, {MOUTH_OPEN, .06f}, {LIPS_PART, .3f}, {NECK_TENSE, .7f}}),
+        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, 1.1f}, {LID_WIDE_R, 1.1f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .10f}, {LIPS_PART, .45f}, {GRIMACE, .55f}, {NECK_TENSE, .8f}}),
         of({{BROW_DOWN_L, .95f}, {BROW_DOWN_R, .8f}, {SQUINT_L, .85f}, {SQUINT_R, .35f}, {NOSE_WRINKLE, .16f}, {NOSTRILS, .35f}, {LIPS_PRESS, .55f}, {FROWN, .25f}, {NECK_TENSE, .25f}}),   // (the left eye narrows: the right one is on the sights)
-        of({{BROW_DOWN_L, .55f}, {BROW_DOWN_R, .6f}, {SQUINT_L, .3f}, {SQUINT_R, .3f}, {NOSTRILS, .7f}, {MOUTH_OPEN, .10f}, {LIPS_PART, 1.f}, {GRIMACE, .28f}, {NECK_TENSE, .35f}}),
-        of({{BROW_DOWN_L, .35f}, {BROW_DOWN_R, .3f}, {BROW_IN_UP_L, .2f}, {BROW_IN_UP_R, .2f}, {SQUINT_L, .35f}, {SQUINT_R, .35f}, {LIPS_PART, .35f}}),
-        of({{BROW_DOWN_L, .4f}, {BROW_DOWN_R, .35f}, {BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .5f}, {LID_WIDE_L, .65f}, {LID_WIDE_R, .65f}, {NOSTRILS, .45f}, {LIPS_PART, .55f}, {MOUTH_OPEN, .03f}, {NECK_TENSE, .25f}}),
-        of({{BROW_IN_UP_L, .65f}, {BROW_IN_UP_R, .55f}, {BROW_DOWN_L, .2f}, {BROW_DOWN_R, .25f}, {LID_SHUT_L, .16f}, {LID_SHUT_R, .2f}, {MOUTH_OPEN, .09f}, {LIPS_PART, .9f}, {FROWN, .4f}, {NOSTRILS, .4f}}),
-        of({{BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .4f}, {BROW_UP_L, .55f}, {BROW_UP_R, .3f}, {LID_WIDE_L, .4f}, {LID_WIDE_R, .4f}, {LIPS_PART, .75f}, {MOUTH_OPEN, .035f}}),
+        of({{BROW_DOWN_L, .55f}, {BROW_DOWN_R, .6f}, {SQUINT_L, .3f}, {SQUINT_R, .3f}, {NOSTRILS, .7f}, {MOUTH_OPEN, .045f}, {LIPS_PART, .4f}, {GRIMACE, .55f}, {SNARL, .12f}, {NECK_TENSE, .35f}}),
+        of({{BROW_DOWN_L, .35f}, {BROW_DOWN_R, .3f}, {BROW_IN_UP_L, .2f}, {BROW_IN_UP_R, .2f}, {SQUINT_L, .35f}, {SQUINT_R, .35f}, {LIPS_PART, .15f}}),
+        of({{BROW_DOWN_L, .4f}, {BROW_DOWN_R, .35f}, {BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .5f}, {LID_WIDE_L, .65f}, {LID_WIDE_R, .65f}, {NOSTRILS, .45f}, {LIPS_PART, .28f}, {MOUTH_OPEN, .015f}, {GRIMACE, .15f}, {NECK_TENSE, .25f}}),
+        of({{BROW_IN_UP_L, .65f}, {BROW_IN_UP_R, .55f}, {BROW_DOWN_L, .2f}, {BROW_DOWN_R, .25f}, {LID_SHUT_L, .16f}, {LID_SHUT_R, .2f}, {MOUTH_OPEN, .045f}, {LIPS_PART, .4f}, {GRIMACE, .15f}, {FROWN, .4f}, {NOSTRILS, .4f}}),
+        of({{BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .4f}, {BROW_UP_L, .55f}, {BROW_UP_R, .3f}, {LID_WIDE_L, .4f}, {LID_WIDE_R, .4f}, {LIPS_PART, .32f}, {MOUTH_OPEN, .018f}}),
         of({{BROW_DOWN_L, .45f}, {BROW_UP_R, .75f}, {SQUINT_L, .45f}, {LIPS_PRESS, .3f}, {FROWN, .3f}, {PUCKER, .06f}}),
-        of({{BROW_DOWN_L, .5f}, {BROW_DOWN_R, .45f}, {BROW_IN_UP_L, .15f}, {SQUINT_L, .4f}, {SQUINT_R, .4f}, {LIPS_PART, .3f}, {NOSTRILS, .15f}}),
+        of({{BROW_DOWN_L, .5f}, {BROW_DOWN_R, .45f}, {BROW_IN_UP_L, .15f}, {SQUINT_L, .4f}, {SQUINT_R, .4f}, {LIPS_PART, .12f}, {NOSTRILS, .15f}}),
     };
     return T[size_t(m)];
 }
@@ -102,7 +102,7 @@ void Face::update(float dt, const Cue& c) {
     breath_ -= std::floor(breath_);
     const float in = 0.5f - 0.5f * std::cos(breath_ * 6.2831853f);
     w[NOSTRILS] += (0.10f + 0.35f * work) * in * (1 - dead);
-    w[MOUTH_OPEN] += 0.09f * work * in * (1 - dead);
+    w[MOUTH_OPEN] += 0.055f * work * in * (1 - dead);
     w[NECK_TENSE] += 0.25f * work * in * (1 - dead);
 
     // Where he looks. What matters to him, or what might: his eyes hop from one thing to the next, and his head comes after.

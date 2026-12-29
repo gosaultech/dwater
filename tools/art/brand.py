@@ -33,10 +33,13 @@ class Air:
         self.n, self.h = n, h
         self.v = np.zeros((3, *n), np.float32)
         kx, ky = (2 * np.pi * fft.fftfreq(m, h) for m in n[:2])
+        for k, m in ((kx, n[0]), (ky, n[1])):                 # (the finest wave a row can hold only says yes, no, yes, no: it has no slope)
+            if m % 2 == 0:
+                k[m // 2] = 0
         self.kx, self.ky = kx.astype(np.float32)[:, None, None], ky.astype(np.float32)[None, :, None]
         self.kz = (np.pi * np.arange(n[2]) / (n[2] * h)).astype(np.float32)[None, None, :]
         self.k2 = self.kx ** 2 + self.ky ** 2 + self.kz ** 2
-        self.k2[0, 0, 0] = 1
+        self.k2[self.k2 == 0] = 1
         self.at = np.stack(np.meshgrid(*(np.arange(m, dtype=np.float32) for m in n), indexing="ij"))
         self.pool = ThreadPoolExecutor(CORES)
 
