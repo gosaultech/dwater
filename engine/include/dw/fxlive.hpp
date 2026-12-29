@@ -31,6 +31,15 @@ std::array<Band, 4> glitch(float t, int seed);
 // ...and how much light it throws meanwhile: near 1, dipping during a fit.
 float screen(float t, int seed);
 
+// How far along the line to the eye a stain on the floor is drawn (0..1), the eye `above` metres over it: far enough to
+// come up over a road that isn't quite flat, however low the lens. Never nearer than CLEAR over the floor it lies on.
+// ELI5: a wet leaf stuck to the pavement still shows on top, even seen from a worm's height.
+constexpr float STAIN_CLEAR = 0.05f;   // m: the road's own swell, and then some
+constexpr float stain_lift(float above) {
+    const float t = STAIN_CLEAR / (above > 0.1f ? above : 0.1f);
+    return t < 0.015f ? 0.015f : t > 0.1f ? 0.1f : t;
+}
+
 struct Spark {
     Vector3 p{}, v{};
     float age = 0, life = 0;   // life 0: not in use

@@ -77,8 +77,9 @@ void Game::cast_people() {
     if (peek_ < 0) add(hero_);   // (peeking, the camera is his eye at the crack)
     for (const auto& e : enemies_)
         if (e.active) add(e.body);
-    for (const auto& c : corpses_)   // the dead in the streets, the ones near enough to be seen
-        if (std::hypot(c.at.x - cam_.position.x, c.at.z - cam_.position.z) < 40.0f) add(c.body);
+    constexpr float DEAD_SEEN = 30.0f;   // m: past it one lying down is a few pixels, and too dark for the mist the painting has there
+    for (const auto& c : corpses_)       // the dead in the streets, the ones near enough to be seen
+        if (std::hypot(c.at.x - cam_.position.x, c.at.z - cam_.position.z) < DEAD_SEEN) add(c.body);
     crowd_ = people::plan(boxes.data(), int(std::min(bodies_.size(), boxes.size())), aa_.fold());
 }
 

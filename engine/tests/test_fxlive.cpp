@@ -130,3 +130,9 @@ TEST(FxLive, SparksBurstFallNeverThroughTheRoadAndBurnOut) {
     for (int i = 0; i < 60 * 2; ++i) quiet.update(1.0f / 60, t, at, 2.0f, 4);
     EXPECT_EQ(quiet.alive(), 0);
 }
+
+TEST(FxLive, AStainShowsOnARoadThatIsntFlat) {   // (from the Rokin's low lenses the pools came through the road in stripes)
+    for (const float above : {1.0f, 1.4f, 2.0f}) EXPECT_GE(stain_lift(above) * above, 0.049f) << above;
+    EXPECT_FLOAT_EQ(stain_lift(5.0f), 0.015f);   // from high up, as it was
+    EXPECT_LE(stain_lift(0.0f), 0.1f);           // the eye on the floor: no leaping into the lens
+}

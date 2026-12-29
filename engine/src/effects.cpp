@@ -2,6 +2,7 @@
 // Purpose: see effects.hpp. Simple ballistic physics: gravity, a floor at y = 0, a little bounce
 // and friction, then everything rests where it fell. The room's walls are the rectangle given by
 // set_bounds (the hall is a corridor, so that's enough).
+#include "dw/fxlive.hpp"
 #include "effects.hpp"
 
 #include <algorithm>
@@ -287,11 +288,11 @@ void Effects::update(float dt) {
 void Effects::draw(const Material& m) const {
     // Pools and spatters lie on the painted floor, whose depth is only known to a pixel: seen at a
     // low angle a stain a few millimetres above it fights the floor in bands. Drawn a little along
-    // the line to the camera instead (1.5 percent of the way), they sit in front of the floor
-    // wherever they land and stay where they are on the screen.
+    // the line to the camera instead (stain_lift), they sit in front of the floor wherever they
+    // land and stay where they are on the screen.
     for (const auto& s : splats_) {
         Vector3 at{s.p.x, s.p.y + 0.0035f + s.r * 0.004f, s.p.z};
-        at = Vector3Lerp(at, eye, 0.015f);
+        at = Vector3Lerp(at, eye, fxlive::stain_lift(eye.y - at.y));
         DrawMesh(splat_mesh_[s.shape], m, MatrixMultiply(MatrixMultiply(MatrixScale(s.r, 1, s.r), MatrixRotateY(s.yaw)),
                                                         MatrixTranslate(at.x, at.y, at.z)));
     }

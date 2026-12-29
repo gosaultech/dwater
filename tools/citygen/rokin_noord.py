@@ -207,7 +207,7 @@ def rokin_noord(s):
     interactable(s, "checkpoint", pos=[11.0, 1.0, 5.6], radius=2.4, text="The army's line across the end of Rokin. Concrete, wire, lamps, and no army. One of the blocks has been pushed aside. It weighs two tonnes. It was pushed from the Dam's side.")
     interactable(s, "aid_post", pos=[15.6, 1.0, 29.8], radius=1.6)
     interactable(s, "dressing_aid", pos=[16.9, 0.78, 29.2], radius=1.2)
-    interactable(s, "shells_van", pos=[18.6, 0.0, 48.8], radius=1.0)
+    interactable(s, "shells_van", pos=[23.0, 0.0, 48.8], radius=1.0)
     if not any(i["id"] == "metromond" for i in s["interactables"]):
         s["interactables"] += [
             {"id": "metromond", "kind": "examine", "pos": [9.6, 1.0, 30.4], "radius": 2.0,
@@ -219,7 +219,7 @@ def rokin_noord(s):
             if e["id"] == i:
                 e["pos"] = p
                 e.pop("pos0", None)
-    s["dead"] = [{"pos": [17.0, -0.012, 36.4], "yaw": 40, "variant": 1, "prone": True, "blood": 0.4}, {"pos": [14.6, -0.012, 60.6], "yaw": 160, "variant": 0, "prone": True, "blood": 0.5}]
+    s["dead"] = [{"pos": [13.8, -0.012, 36.6], "yaw": 40, "variant": 1, "prone": True, "blood": 0.4}, {"pos": [9.2, -0.012, 60.7], "yaw": 160, "variant": 0, "prone": True, "blood": 0.5}]
     return s
 
 
