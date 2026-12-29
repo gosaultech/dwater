@@ -132,13 +132,13 @@ def rokin_zuid(s):
     fx, fz = BURNING
     s["lights"] = [
         # The gladiator's: the taxi's headlamps, hard, straight at his back.
-        light("spot", list(HEADLAMPS[0]), XENON, 5200, 5.0, 24.0, look_at=[12.2, 1.3, 55.0], spot_angle=44, blend=0.6, radius=0.04, shadow=3.0, unseen=True),
+        light("spot", list(HEADLAMPS[0]), XENON, 8000, 5.0, 24.0, look_at=[12.2, 1.3, 55.0], spot_angle=44, blend=0.6, radius=0.04, shadow=3.0, unseen=True),
         # The hotel's: a tour boat burning across the water. Its light comes over low and aslant, so the elm on the quay lies across the front, branch by branch.
         light("spot", [fx + 1.4, 2.6, fz - 6.8], FIRELIGHT, 64000, 4.0, 46.0, look_at=[W, 6.4, HOTEL + 0.3], spot_angle=42, blend=0.6, radius=0.09, flicker=True, unseen=True, spare=["air"]),
         # The north end's: the army's lamps.
         light("spot", [23.0, 4.7, 3.0], COLD, 4200, 4.0, 30.0, look_at=[13.0, 0.0, 15.0], spot_angle=60, blend=0.6, radius=0.06, shadow=3.0, unseen=True),
         # The south end's: the museum's own, out of its open doors and down the steps.
-        light("spot", [25.2, 2.5, MUSEUM], WARM, 9000, 3.4, 26.0, look_at=[6.0, 0.2, MUSEUM - 1.4], spot_angle=44, blend=0.5, radius=0.07, shadow=3.0, unseen=True),      # one long shaft of it over the road, to the gangway
+        light("spot", [25.2, 2.5, MUSEUM], WARM, 6000, 3.4, 26.0, look_at=[6.0, 0.2, MUSEUM - 1.4], spot_angle=44, blend=0.5, radius=0.07, shadow=3.0, unseen=True),      # one long shaft of it over the road, to the gangway
         light("area", [25.0, 2.6, MUSEUM], WARM, 420, 0.0, 13.0, look_at=[14.0, 0.0, MUSEUM - 1.0], size=2.2, unseen=True),
         light("spot", list(HEADLAMPS[1]), XENON, 1300, 0.0, 24.0, look_at=[19.4, 0.9, 58.0], spot_angle=44, blend=0.6, radius=0.04, unseen=True),
     ]
@@ -147,7 +147,7 @@ def rokin_zuid(s):
     s["lights"] += [
         light("spot", [-0.7, -0.3, 70.4], GREEN, 240, 0.0, 9.0, look_at=[-3.0, 1.3, 67.9], spot_angle=78, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5}),      # the drowned boat's lamps, up through the water at the women
         light("spot", [-5.4, -0.3, 66.2], GREEN, 150, 0.0, 9.0, look_at=[-2.9, 1.2, 68.0], spot_angle=84, radius=0.05, unseen=True, water={"scale": 9.0, "depth": 0.5, "seed": 2.0}),
-        light("spot", [20.6, 0.24, 78.9], WARM, 1500, 0.0, 10.0, look_at=[15.6, 1.1, 78.0], spot_angle=64, blend=0.5, radius=0.05, unseen=True),                          # on its side by the crates, at the lion's flank
+        light("spot", [18.3, 0.24, 80.6], WARM, 420, 0.0, 8.0, look_at=[16.3, 1.0, 78.2], spot_angle=60, blend=0.5, radius=0.05, unseen=True),                          # on its side in the road, at the lion's flank
         light("area", [-2.6, 0.5, 66.0], GREEN, 0, 1.8, 12.0, look_at=[5.0, 1.0, 62.0], size=5.0),
         light("spot", [1.5, 4.6, 40.6], WARM, 1500, 0.0, 12.0, look_at=[-1.6, -0.3, 43.0], spot_angle=32, blend=0.6, radius=0.05, unseen=True),       # the quay lamp, on the painted face
         light("point", [fx, 1.9, fz - 1.0], FIRELIGHT, 4200, 2.6, 40.0, radius=0.8, unseen=True),                                                # the fire on its own boat and the water round it
