@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/rokin_noord/b_color.png"
+source_file="res://assets/rooms/rokin_noord/g_color.jpg"
 
 [params]
 
