@@ -1,5 +1,5 @@
 <!-- damned_waters/docs/handoff/rokin_session_prompt.md -->
-<!-- Purpose: the current brief (2026-12-29): bring the Rokin up to the approved street, one picture at a time. Written so a brand-new session can pick up without the old one. The block below is the first message to paste. -->
+<!-- Purpose: the current brief (2026-12-29): bring every street and room up to the approved ones, one picture at a time (the Rokin is done). Written so a brand-new session can pick up without the old one. The block below is the first message to paste. -->
 
 # The Rokin, one picture at a time
 
@@ -16,9 +16,10 @@ on the branch this session is given. Then read CLAUDE.md and docs/handoff/rokin_
 (this brief), and look at docs/handoff/pictures/anker_the_standard.jpg. Don't read
 session_memory.md through: look things up in it when you need them.
 
-THE JOB: the north half of the Rokin is done and in the game. Bring the south half up to it: draft
-its twelve views, judge them on one sheet beside the Anker, finish them, put them in the game, and
-show me the best. My go-ahead (2026-12-29): "let's keep it for now and keep moving".
+THE JOB: both halves of the Rokin are done and in the game. Next is the hotel on it (hotel_lobby):
+its second draft and what is wrong with it are in the brief. Bring it up to the parlour and the
+library, finish its views, put it in the game, and show me the best. My go-ahead (2026-12-29):
+"let's keep it for now and keep moving".
 ```
 
 ## What the user said
@@ -61,10 +62,14 @@ All twelve views by the same rules, judged small on one sheet, then drawn in ful
 - **People stand in the mist now** (`<shot>_mist.png`, the engine's README): new renders of a street make it along with the plates; `--mist-only` makes it for old ones.
 - **A sheet over somebody is dropped, not modelled** (`laken_sim.py`: `baar0` on a stretcher, `op0..2` on the ground).
 
-## The south Rokin: laid out again, not drawn yet
-`tools/citygen/rokin_zuid.py` (2026-12-29): a main lamp to each part (the museum's doors; the taxi's headlamps at the gladiator's back; the burning boat across the water, on the hotel;
-the army's), twelve cameras by eye, something near every lens. Its layout tests pass. Draft it (`lookdev.sh rokin_zuid a,b,c,d,k,e,f,g,j,i,n,h`), judge it on one sheet beside the
-Anker, then the same road as the north half. When it's done, draw `rokin_noord` view `a` again if its north end changed.
+## The south Rokin (2026-12-29, in the game on `claude/vigilant-ride-9mig0k`)
+`tools/citygen/rokin_zuid.py`, twelve views. View `e` out of the game, under the Anker: `docs/handoff/pictures/rokin_gladiator_beside_anker.jpg` (contrast .174 against
+.162, middling grey 55% against 31%, most of it headlamp mist). `rokin_noord` view `a` was drawn again to match. What it settled:
+- **Main lights:** the museum's own, out of its open doors; the taxi's headlamps at the gladiator's back; a tour boat burning across the water, with an elm between it and the
+  hotel; the army's at the north end.
+- **Stand him in every view before calling the paintings done.** Four faults only showed that way: the quay under the coffin too dark to walk on (view `j`, now under its
+  lamp), blood like red paper, mist maps full of grain (people came out blotched), and glass doors that had been slivers and half a pane in every shop.
+- **Never playtest beside a render:** 16 GB doesn't hold both. The people test draws everybody two ways and compares: it caught blood drawn over who lay in it.
 
 ## The rules now
 1. **One picture first**, finished, beside the Anker (`tools/dev/beside.py` makes the pair). The user approves it before any other view.
@@ -81,9 +86,9 @@ bottom, Queen Wilhelmina and her balloon, the wall of names, the hotel lobby lit
 
 ## Where everything stands
 - **In the game, tested, on `claude/canal-house-playtest`:** hall, parlour, library, Herengracht, cellar, souterrain, water gate, Thorbeckeplein,
-  Rembrandtplein. The north Rokin is in the game on this session's branch only: it goes there when the user says so. The user hasn't said yet how Rembrandtplein plays: ask. He's lit by the lamps that reach him since 2026-12-28, not the ones pointing away: he was a
+  Rembrandtplein. Both halves of the Rokin are in the game on `claude/vigilant-ride-9mig0k` only: they go there when the user says so (asked 2026-12-29). The user hasn't said yet how Rembrandtplein plays: ask. He's lit by the lamps that reach him since 2026-12-28, not the ones pointing away: he was a
   black shape in places on all three streets.
-- **Laid out, not in the game:** `rokin_zuid`, `hotel_lobby`; the premiere street `reguliersbreestraat` with `bioscoop` and
+- **Laid out, not in the game:** `hotel_lobby`; the premiere street `reguliersbreestraat` with `bioscoop` and
   `apotheek_zwarte_kat`; `muntplein`; `bloemenmarkt` and `bloemenkraam`. Hold each to the same comparison. `muntplein`, `reguliersbreestraat` and
   `bloemenmarkt` still have a light over the roofs (1000 to 1400; the Rokin's was 4200, the approved Herengracht has none): try each without it.
 - **The hotel lobby, second draft** (2026-12-28): the stair, the keys, the lift's lamp and the wine-red chairs came right, and view `c` (the cage lift, two lamps, one

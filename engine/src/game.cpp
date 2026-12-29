@@ -1947,14 +1947,14 @@ void Game::render() {
     crop_frustum();
     SetShaderValue(char_, l_cam_, &cam_.position, SHADER_UNIFORM_VEC3);
     rlDisableBackfaceCulling();
+    fx_.eye = cam_.position;
+    fx_.draw_stains(char_mat_);   // blood on the floor: before anybody, so it never laps over who lies in it
     if (!crowd_.fits) {
         if (white_) people_white(true);
         for (const Character* c : bodies_) c->draw(char_mat_);
         if (white_) people_white(false);
     }
-    fx_.eye = cam_.position;
-    fx_.draw_stains(char_mat_);   // blood on the floor
-    fx_.draw(char_mat_);          // blood in the air, brass, what came off
+    fx_.draw(char_mat_);   // blood in the air, brass, what came off
     draw_loot();           // what's lying about to be picked up
     draw_leaves();         // the doors, where they hang now
     rlEnableBackfaceCulling();
