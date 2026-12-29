@@ -73,7 +73,7 @@ def fronts(o):
         f["fine"] = {"arch": "segment" if i % 3 else "flat", "stone": i % 2 == 0, "pipe": ["r"], "drawn": 0.6, "broken": 0.24, "pipe_gone": 1 if i == 4 else None}
         if f.get("shop") and f is not metro:
             f["shop"].update(dark)
-    metro["shop"].update(glow=0.9, power=120.0, frame=[0.012, 0.03, 0.11])                     # (the hall he goes into: its door is the lit one)
+    metro["shop"].update(glow=0.9, power=120.0, frame=[0.03, 0.032, 0.036])                     # (the hall he goes into: its door is the lit one)
     mode["shop"].update(awning=None, smashed=[0, 2], frame=[0.02, 0.02, 0.024])
     books["shop"].update(awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]], awning_fallen=1.2, smashed=[1], frame=[0.012, 0.03, 0.022])
     police["shop"].update(glow=0.55, power=60.0, sign_strength=2.4, sign=[0.55, 0.75, 1.0], frame=[0.014, 0.022, 0.05])
@@ -160,15 +160,16 @@ def rokin_noord(s):
     s["lights"] = [
         # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
         light("spot", [mx, -0.3, mz + 0.9], [0.8, 1.0, 0.9], 72000, 5.0, 26.0, look_at=[-6.0, 5.4, mz - 8.2], spot_angle=46, spare=ROOF, blend=0.6, radius=0.03, shadow=3.0, unseen=True, water={"scale": 27.0, "depth": 0.36}),
+        light("spot", [mx, -0.3, mz + 0.4], STATION, 72000, 5.0, 26.0, look_at=[W, 4.8, mz - 6.0], spot_angle=58, blend=0.6, radius=0.03, unseen=True, spare=ROOF, water={"scale": 27.0, "depth": 0.36, "seed": 3.0}),   # the station again, out of its other side: the metro's hall, the bookshop
+        light("spot", [17.5, 0.62, 63.3], HALOGEN, 1700, 4.0, 22.0, look_at=[14.4, 0.0, 77.0], spot_angle=80, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
+        light("spot", [21.2, 0.66, 45.2], [1.0, 0.95, 0.86], 3000, 4.0, 18.0, look_at=[25.0, 1.5, 36.6], spot_angle=60, blend=0.5, radius=0.04, unseen=True),               # the police car's, along the names
         light("spot", [mx - 0.2, 1.08, mz + 2.4], STATION, 2200, 5.0, 20.0, look_at=[mx - 1.6, -0.6, mz + 11.0], spot_angle=96, blend=0.8, radius=0.05, shadow=3.0, unseen=True),
         light("spot", [mx - 0.4, 0.5, mz + 2.2], STATION, 110, 0.0, 6.0, look_at=[mx - 0.4, 4.0, mz + 2.4], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 5.0, "depth": 0.92, "seed": 4.0}),   # and what the water makes of it on the roof
         light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
         # The one against it: the house on fire at the end of the row.
         light("point", [-3.0, 5.0, 3.4], FIRE, 700, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
-        light("spot", [mx, -0.3, mz + 0.4], STATION, 72000, 5.0, 26.0, look_at=[W, 4.8, mz - 6.0], spot_angle=58, blend=0.6, radius=0.03, unseen=True, spare=ROOF, water={"scale": 27.0, "depth": 0.36, "seed": 3.0}),   # the station again, out of its other side: the metro's hall, the bookshop
         light("spot", [LOOSE[0], 0.24, LOOSE[1]], WARM, 30000, 4.0, 22.0, look_at=[-9.4, 6.4, 38.0], spot_angle=46, blend=0.5, radius=0.03, unseen=True, spare=["blok", "trede"]),      # the queen's floodlight: horse and rider up the blank wall behind her
-        light("spot", [17.5, 0.62, 63.3], HALOGEN, 1700, 4.0, 22.0, look_at=[14.4, 0.0, 77.0], spot_angle=80, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
-        light("spot", [21.2, 0.66, 45.2], [1.0, 0.95, 0.86], 3000, 4.0, 18.0, look_at=[25.0, 1.5, 36.6], spot_angle=60, blend=0.5, radius=0.04, unseen=True),               # the police car's, along the names
+        light("spot", [17.0, 0.62, 63.1], HALOGEN, 5200, 4.0, 30.0, look_at=[12.4, 0.5, 90.0], spot_angle=19, blend=0.7, radius=0.04, unseen=True, also=["rokin_zuid"]),            # (one of them straight down the road, to whoever comes in)
         light("point", [12.3, 1.06, 4.75], LAMP, 70, 3.0, 9.0, radius=0.03, unseen=True),                                                                      # the lantern somebody left on the concrete, by the gap
         light("spot", [18.1, 4.7, 1.7], COLD, 2300, 4.0, 24.0, look_at=[12.6, 0.0, 8.4], spot_angle=70, blend=0.5, radius=0.06, unseen=True),                              # the army's, from behind its own line
         light("area", [24.4, 0.55, 39.3], [1.0, 0.42, 0.16], 60, 2.2, 8.0, look_at=[25.2, 1.2, 39.3], size=6.0, unseen=True),                     # the candles, on the names
@@ -198,7 +199,7 @@ def rokin_noord(s):
         zoned("e", [15.2, 1.4, 50.4], [22.4, 1.8, 36.5], 46, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
         zoned("f", [17.8, 1.5, 36.4], [18.4, 2.4, 14.0], 46, [5.8, 18.6], [W, 29.2]),               # past the mouth, the metro's hall
         zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 29.3], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
-        zoned("n", [13.3, 1.4, 28.9], [16.7, 2.5, 10.0], 46, [5.8, 9.2], [W, 19.2]),                 # the metro's hall, his shadow by its door, the army's line beyond
+        zoned("n", [13.5, 1.4, 31.2], [18.3, 2.7, 11.0], 46, [5.8, 9.2], [W, 19.2]),                 # the metro's hall, his shadow by its door, the army's line beyond
         zoned("h", [13.2, 1.2, 15.8], [13.7, 2.0, 0.0], 46, [0.0, 0.0], [W, 9.6]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")

@@ -122,6 +122,7 @@ def main():
     lights = [rr.add_light(l, i) for i, l in enumerate(spec["lights"])]
     settle()
     rr.link_lights(lights, coll)
+    rr.cross_borders()
     s.world = rr.make_world(spec, q)
     rr.air(spec)
     rr.dim_beyond(a.room, spec.get("render", {}).get("beyond", 1.0))

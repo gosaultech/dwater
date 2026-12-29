@@ -264,6 +264,8 @@ def add_light(spec_light, i):
     if "look_at" in spec_light:
         d = Vector(g2b(spec_light["look_at"])) - ob.location
         ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    if spec_light.get("also"):
+        ob["also"] = ",".join(spec_light["also"])
     if spec_light.get("spare"):
         ob["spare"] = ",".join(spec_light["spare"])
     if spec_light.get("water"):
@@ -689,12 +691,25 @@ def build_house(specs, room_id):
         ext = spec.get("exterior")
         always = isinstance(ext, dict) and ext.get("always")   # (the world seen down a tunnel from next door)
         _place(spec, "room_" + rid, outside=rid == room_id or bool(always), rendering=room_id)
+    cross_borders()
     if not specs[room_id].get("outdoor"):   # (from indoors only its own district's streets show)
         return
     for rid in house.neighbour_streets(specs, room_id):
         if rid in skip:
             continue
         _place(dict(house.beyond(specs[rid], specs[room_id]), _far=True), "far_" + rid, outside=False, rendering=room_id)
+
+
+def cross_borders():
+    """A lamp near the end of a street lights the next one's paving too ("also": ["rokin_zuid"]); each room's lamps otherwise light only
+    their own things, and the ground would go black along a ruled line. Once every room stands."""
+    for ob in [o for o in bpy.data.objects if o.type == "LIGHT" and o.get("also")]:
+        rooms = [c for c in (bpy.data.collections.get("room_" + r) for r in ob["also"].split(",")) if c]
+        if rooms and ob.light_linking.receiver_collection:
+            both = bpy.data.collections.new(ob.name + "_also")
+            for c in [ob.light_linking.receiver_collection, *rooms]:
+                both.children.link(c)
+            ob.light_linking.receiver_collection = both
 
 
 def pictures_of(objects):
