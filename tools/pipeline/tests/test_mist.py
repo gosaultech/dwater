@@ -23,9 +23,10 @@ class MistTests(unittest.TestCase):
 
     def test_far_off_in_the_beam_is_pale_and_close_by_is_not(self):
         black = np.zeros(3)
-        near, far, wall = (mist.over(black, self.map[80, 130], d, 64.0) for d in (4.0, 28.0, 40.0))
-        self.assertLess(near.max(), 0.06)
-        self.assertGreater(far.min(), 0.25)
+        near, half, far, wall = (mist.over(black, self.map[80, 130], d, 64.0) for d in (4.0, 16.0, 29.0, 40.0))
+        self.assertLess(near.max(), 0.01)
+        self.assertLess(half.max(), 0.05)
+        self.assertGreater(far.min(), 0.2)
         np.testing.assert_allclose(wall, (0.3, 0.32, 0.36), atol=0.004)      # (never more than hangs there)
 
     def test_out_of_the_beam_nothing_changes(self):

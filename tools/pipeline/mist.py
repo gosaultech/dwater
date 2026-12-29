@@ -47,6 +47,7 @@ def pack(light: np.ndarray, depth: np.ndarray) -> np.ndarray:
 
 
 def over(colour: np.ndarray, packed: np.ndarray, far: float, reach: float) -> np.ndarray:
-    """What the shader does with it: somebody of this colour, `far` metres off, seen at this spot of the map."""
+    """What the shader does with it: somebody of this colour, `far` metres off, seen at this spot of the map. Cubed, because what glows
+    is mostly the air round the lamp, at the far end of the look: somebody half way there has little of it before them."""
     m = packed.astype(np.float64) / 255
-    return colour + m[:3] ** 2 * min(1.0, far / max(m[3] * reach, 0.1))
+    return colour + m[:3] ** 2 * min(1.0, far / max(m[3] * reach, 0.1)) ** 3

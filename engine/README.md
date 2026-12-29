@@ -773,7 +773,7 @@ as people and objects rather than smooth clay:
     by everyone built from it (`Character::shared_maps`). Four samples a pixel, no noise functions.
 - **People stand in the painting's mist** (`<shot>_mist.png`, `tools/pipeline/mist.py`, `CHAR_FS`). A headlamp's beam hangs in the damp air of the
   picture; somebody drawn over it was a black cut-out. The painter saves that hanging light by itself, 256 x 144, with how far off the set is
-  behind it, and the shader lays over each of them the share that is in front of them. ELI5: fog drawn on tracing paper; who stands behind the
+  behind it, and the shader lays over each of them the share that is in front of them (cubed: the glow is mostly the air by the lamp). ELI5: fog drawn on tracing paper; who stands behind the
   sheet goes pale, who stands before it doesn't. One small texture read a pixel. For a room whose plates exist already:
   `render_rooms.py -- --rooms <id> --mist-only` (a minute and a half a view), then pack as usual. The render's grain is smoothed out of it
   (`mist.smooth`), but never across the outline of something nearer, or a statue's dark would glow.

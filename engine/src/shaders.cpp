@@ -743,7 +743,8 @@ void main() {
         if (u_mistOn == 1) {
             vec4 c = u_mistVP * vec4(vWorld, 1.0);
             vec4 m = texture(u_mist, vec2(0.5, 0.5) + vec2(0.5, -0.5) * c.xy / max(c.w, 0.01));
-            col += m.rgb * m.rgb * u_probeGain * min(c.w / max(m.a * u_mistReach, 0.1), 1.0);
+            float s = min(c.w / max(m.a * u_mistReach, 0.1), 1.0);
+            col += m.rgb * m.rgb * u_probeGain * s * s * s;   // (what glows is the air by the lamp, at the far end: half way there has little of it)
         }
         finalColor = vec4(agx(col), 1.0);
         if (mat == 43) { finalColor = vec4(finalColor.rgb * cover, 0.0); lets = vec4(exp(-cover * (0.35 + 1.3 * thick) * vec3(0.9, 4.0, 4.2)), 1.0); }
