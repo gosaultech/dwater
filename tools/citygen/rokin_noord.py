@@ -34,7 +34,8 @@ CROWD = [{"who": "woman_dress", "pose": "glas", "at": [-0.36, -0.5], "yaw": 184,
          {"who": "office_worker", "pose": "glas", "at": [-2.3, -0.56], "yaw": 166, "seed": 7, "high": 1.06}, {"who": "office_worker", "pose": "drijft", "at": [2.5, -0.75], "yaw": 74, "seed": 5, "high": 1.12},
          {"who": "woman_dress", "pose": "hangt", "at": [0.12, -2.7], "yaw": 205, "seed": 6, "high": 0.92, "hair": 3}, {"who": "pieter", "pose": "drijft", "at": [-1.2, -4.0], "yaw": 140, "seed": 8, "high": 1.12},
          {"who": "pieter", "pose": "hangt", "at": [2.3, -4.6], "yaw": 150, "seed": 9, "high": 0.8}, # (and she hangs between the lamps and the row across the street: her shadow goes up the fronts, seven metres of it)
-         {"who": "woman_dress", "pose": "roept", "at": [-2.85, -7.3], "yaw": 60, "seed": 10, "high": 1.15, "hair": 2}]
+         {"who": "woman_dress", "pose": "roept", "at": [-2.85, -7.3], "yaw": 60, "seed": 10, "high": 1.15, "hair": 2},
+         {"who": "office_worker", "pose": "hangt", "at": [2.6, -7.06], "yaw": -70, "seed": 13, "high": 1.1}]      # (his goes up the other side, by the metro's hall)
 LOOSE = (11.8, 49.4)                         # her floodlight, torn off its foot, lying in the road and still on (x, z)
 HALOGEN = [1.0, 0.88, 0.7]
 GAP = 14.1                                   # the block that was shoved aside (x)
@@ -76,6 +77,7 @@ def fronts(o):
     books["shop"].update(awning=[[0.014, 0.036, 0.022], [0.095, 0.088, 0.058]], awning_fallen=1.2, smashed=[1], frame=[0.012, 0.03, 0.022])
     police["shop"].update(glow=0.55, power=60.0, sign_strength=2.4, sign=[0.55, 0.75, 1.0], frame=[0.014, 0.022, 0.05])
     cafe["shop"].update(awning=[[0.1, 0.02, 0.016], [0.105, 0.094, 0.072]], awning_fallen=0.9, smashed=[0], frame=[0.05, 0.018, 0.014])
+    cafe["shop"].update(glow=0.3, power=18.0)
     cigars["shop"].update(glow=0.4, power=24.0, sign_strength=1.3, frame=[0.05, 0.03, 0.014])
     change["shop"].update(smashed=[1, 2], frame=[0.02, 0.03, 0.03])
     house1["fine"].update(sheets=[{"u": 3.0, "v": 7.0, "text": "GEEN PLAATS|MEER"}])
@@ -135,21 +137,22 @@ def rokin_noord(s):
         {"type": "vermistwand", "pos": [25.1, 0.0, 39.3], "yaw": -90, "size": [9.8, 2.3, 0.14], "count": 430, "seed": 8}, loose("noveenkaarsen", [24.3, 0.0, 39.2], [8.6, 0.2, 0.9], -90, count=46, seed=4, out=0.45), {"type": "bollard", "pos": [22.0, 0.0, 36.2], "size": [0.2, 0.9, 0.2]},
         {"type": "rubble", "pos": [24.3, 0, 48.0], "yaw": 88, "size": [6.4, 0.8, 3.0], "seed": 41, "beams": 5}, {"type": "politieauto", "pos": [20.2, -0.05, 47.4], "yaw": 65, "size": [4.7, 1.5, 1.8]}, bags(25.0, 30.4, 90, 2.6), hek(23.4, 29.2, 8, 5.0),
         # ── the aid post ──
-        {"type": "hulppost", "pos": [17.6, 0.0, 29.2], "yaw": 12, "size": [1.9, 0.8, 0.8], "litter": [0.2, 1.5], "seed": 3}, hek(19.9, 27.4, 74, 5.0),
+        {"type": "hulppost", "pos": [17.6, 0.0, 29.2], "yaw": 12, "size": [1.9, 0.8, 0.8], "litter": [0.2, 1.5], "seed": 3, "power": 90.0}, hek(19.9, 27.4, 74, 5.0),
         # ── the south end: they came this far for a tram ──
-        {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [18.4, -0.05, 61.6], -118, [3.95, 1.5, 1.8]), *[loose("bulb", [x, 0.62, z], [0.13, 0.13, 0.13], color=HALOGEN, strength=40.0) for x, z in ((16.98, 62.98), (18.02, 63.52))], hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
+        {"type": "jam", "pos": [23.6, 0.0, 53.6], "yaw": 86, "size": [4.0, 1.15, 2.6], "seed": 63, "chairs": 15, "tables": 3}, hero("wreck_white", [18.4, -0.05, 61.6], -118, [3.95, 1.5, 1.8]), *[loose("bulb", [x, 0.62, z], [0.13, 0.13, 0.13], color=HALOGEN, strength=13.0) for x, z in ((16.98, 62.98), (18.02, 63.52))], hek(21.8, 60.4, 89, 12.5), hek(23.9, 66.8, 3, 5.0, down=[1]), hek(21.2, 76.2, 87, 7.5), bags(23.7, 72.3, 2, 4.8), hek(4.6, 76.2, 88, 7.5),
         loose("koffers", [14.9, 0.0, 68.2], [5.4, 0.7, 1.4], 84, count=11, seed=9), loose("koffers", [8.2, 0.0, 43.0], [2.0, 0.7, 1.2], 24, count=4, seed=21), brollies(12.2, 65.0, 3.4, 2.6, 3, 14), {"type": "jam", "pos": [2.5, 0.0, 70.6], "yaw": -8, "size": [3.2, 1.15, 2.8], "seed": 69, "chairs": 13, "tables": 3}, bike(4.9, 67.6, 84), bike(4.8, 73.6, 96), bike(8.6, 75.6, 20, 74),
         # ── the army's line, and the one block out of place ──
         block(1.6, 4.2, 2), block(4.7, 4.0, -3), block(7.9, 4.3, 3), block(10.7, 4.1, -2, text="DAM = DOOD"), block(15.6, 2.4, 58), block(17.6, 4.4, 1), block(20.7, 4.2, -3), block(24.2, 4.3, 2),
         loose("prikkeldraad", [5.2, 0.0, 2.6], [9.0, 0.9, 0.9], 1, seed=3), loose("prikkeldraad", [21.4, 0.0, 2.7], [8.0, 0.9, 0.9], -2, seed=4), loose("prikkeldraad", [9.4, 0.0, 6.6], [3.4, 0.8, 0.9], 24, seed=6), {"type": "prikkeldraad", "pos": [10.4, 0.0, 1.4], "yaw": 84, "size": [3.0, 0.9, 0.9], "seed": 7}, {"type": "prikkeldraad", "pos": [17.6, 0.0, 1.4], "yaw": 96, "size": [3.0, 0.9, 0.9], "seed": 8},
         hero("truck_cargo", [4.4, -0.05, 9.4], 6, [6.7, 2.8, 2.4]), bags(22.0, 5.5, 0, 8.0), hek(18.8, 9.0, 84, 5.0), hek(20.6, 11.5, 3, 5.0), bags(1.0, 9.6, 2, 2.2), hek(8.6, 6.6, 86, 5.0), hero("light_tower_site", [18.3, 0.0, 1.5], 215, [1.6, 5.0, 1.6]), {"type": "rubble", "pos": [24.4, 0, 9.6], "yaw": 88, "size": [4.2, 0.7, 2.0], "seed": 39, "beams": 4},
+        loose("hero", [12.0, 0.85, 4.06], [0.2, 0.35, 0.2], 30, name="hurricane_lamp"), loose("bulb", [12.0, 1.0, 4.06], [0.04, 0.06, 0.04], color=LAMP, strength=22.0),
         loose("opgebaard", [2.6, 0.0, 17.6], [3.6, 0.4, 2.0], 90, count=3, seed=11),
     ]
     s["props"] += [drift(12.0, 74.4, 5.4, 3.4, 91), drift(14.6, 63.4, 5.0, 3.2, 92, 12), drift(8.4, 56.0, 5.0, 3.0, 93, -9), drift(17.0, 51.0, 5.0, 3.0, 94), drift(9.0, 45.6, 5.0, 3.2, 95, 8), drift(17.6, 40.0, 5.0, 3.0, 96), drift(6.6, 34.0, 5.2, 3.2, 97, -12),
                    drift(20.6, 22.0, 4.4, 3.0, 98), drift(15.6, 14.0, 5.0, 3.0, 99, 10), drift(12.6, 8.4, 5.0, 3.0, 100), drift(2.6, 27.0, 4.0, 3.4, 101, -6), drift(9.6, 78.6, 6.4, 4.4, 102), drift(12.4, 58.0, 6.4, 4.6, 103, 10), drift(13.4, 36.8, 6.0, 4.4, 104, -10), drift(9.2, 51.6, 6.0, 4.4, 105), drift(13.6, 18.4, 5.4, 4.4, 106, 8), drift(2.8, 21.0, 4.4, 4.4, 107)]
     s["props"] += [{"type": "elm", "pos": [4.6, 0.0, z], "size": [0.5, 12.5, 0.5], "seed": n, "depth": 6} for z, n in ((66.0, 44), (57.0, 45))]
     s["props"] += [{"type": "bollard", "pos": [6.0, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (77.0, 74.6, 64.0, 57.4, 55.0, 41.6)]
-    o["lamps"], o["lamp_power"] = [[1.5, 77.0], [1.5, 56.0], [1.2, 40.6], [23.2, 60.0], [23.2, 25.4], [1.2, 13.6]], 150.0
+    o["lamps"], o["lamp_power"] = [[1.5, 77.0], [6.5, 56.6], [1.2, 40.6], [23.2, 60.0], [23.2, 25.4], [1.2, 13.6]], 150.0
 
     s["lights"] = [
         # The main one: the station's own lamps, under its own water. Low and hard, so the roof cuts it off along the fronts and whoever stands in it is thrown up the brick four times his size.
@@ -161,9 +164,10 @@ def rokin_noord(s):
         light("point", [-3.0, 5.0, 3.4], FIRE, 700, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
         light("spot", [mx, -0.3, mz + 0.4], STATION, 52000, 5.0, 26.0, look_at=[W, 4.8, mz - 6.0], spot_angle=58, blend=0.6, radius=0.03, unseen=True, spare=ROOF, water={"scale": 27.0, "depth": 0.36, "seed": 3.0}),   # the station again, out of its other side: the metro's hall, the bookshop
         light("spot", [LOOSE[0], 0.24, LOOSE[1]], WARM, 30000, 4.0, 22.0, look_at=[-9.4, 6.4, 38.0], spot_angle=46, blend=0.5, radius=0.03, unseen=True, spare=["blok", "trede"]),      # the queen's floodlight: horse and rider up the blank wall behind her
-        light("spot", [17.5, 0.62, 63.3], HALOGEN, 3400, 4.0, 20.0, look_at=[13.4, 0.1, 73.0], spot_angle=84, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
+        light("spot", [17.5, 0.62, 63.3], HALOGEN, 900, 4.0, 20.0, look_at=[13.4, 0.1, 73.0], spot_angle=84, blend=0.6, radius=0.04, unseen=True),                          # the wreck's lamps, on the queue for a tram that never came
         light("spot", [21.2, 0.66, 45.2], [1.0, 0.95, 0.86], 3000, 4.0, 18.0, look_at=[25.0, 1.5, 36.6], spot_angle=60, blend=0.5, radius=0.04, unseen=True),               # the police car's, along the names
-        light("spot", [18.1, 4.7, 1.7], COLD, 9000, 4.0, 24.0, look_at=[11.4, 0.0, 12.6], spot_angle=84, blend=0.5, radius=0.07, unseen=True),                              # the army's, from behind its own line
+        light("point", [12.3, 1.06, 4.75], LAMP, 70, 3.0, 9.0, radius=0.03, unseen=True),                                                                      # the lantern somebody left on the concrete, by the gap
+        light("spot", [18.1, 4.7, 1.7], COLD, 2300, 4.0, 24.0, look_at=[12.6, 0.0, 8.4], spot_angle=70, blend=0.5, radius=0.06, unseen=True),                              # the army's, from behind its own line
         light("area", [24.4, 0.55, 39.3], [1.0, 0.42, 0.16], 60, 2.2, 8.0, look_at=[25.2, 1.2, 39.3], size=6.0, unseen=True),                     # the candles, on the names
         light("area", [24.8, 2.5, POLICE], [0.6, 0.78, 1.0], 160, 1.8, 10.0, look_at=[17.0, 0.4, POLICE], size=2.8),                             # the police post
         light("area", [24.8, 2.6, METRO], [0.8, 0.95, 1.0], 160, 2.0, 11.0, look_at=[16.0, 0.4, METRO], size=3.0),                               # the metro's hall
@@ -189,9 +193,10 @@ def rokin_noord(s):
         zoned("m", [9.0, 4.7, 37.6], [8.5, -0.5, 26.6], 52, [4.8, 29.2], [13.2, 33.2], 2),              # the mouth: down the escalators, and who's there
         zoned("p", [15.9, 1.45, 58.8], [21.4, 1.9, 42.0], 46, [16.5, 41.0], [W, 53.0]),               # behind the police car: its blue light, its lamps along the wall
         zoned("e", [15.2, 1.4, 50.4], [22.4, 1.8, 36.5], 46, [14.8, 27.0], [W, 41.5]),               # the wall of names, the post
-        zoned("f", [17.8, 1.5, 36.4], [18.4, 2.4, 14.0], 46, [5.8, 11.5], [W, 29.2]),               # past the mouth, the metro's hall
+        zoned("f", [17.8, 1.5, 36.4], [18.4, 2.4, 14.0], 46, [5.8, 18.6], [W, 29.2]),               # past the mouth, the metro's hall
         zoned("g", [6.0, 1.35, 36.0], [4.75, 2.3, 18.1], 46, [0.0, 8.0], [5.8, 29.3], clear=[[-2.5, -3.0, 6.5], [-4.6, 4.7, 4.0]]),                # THE picture: the mouth, brim-full, and what its light does to the row
-        zoned("h", [15.6, 1.5, 21.6], [11.8, 2.2, 2.0], 46, [0.0, 0.0], [W, 11.5]),                   # out: the army's line, the gap in it
+        zoned("n", [13.3, 1.4, 28.9], [16.7, 2.5, 10.0], 46, [5.8, 9.2], [W, 19.2]),                 # the metro's hall, his shadow by its door, the army's line beyond
+        zoned("h", [13.7, 1.35, 18.4], [12.9, 2.0, 1.0], 46, [0.0, 0.0], [W, 9.6]),                   # out: the army's line, the gap in it
     ]
     interactable(s, "wilhelmina", pos=[5.6, 1.0, 44.2], radius=1.8, text="Queen Wilhelmina on her horse. She came back over the sea once and walked in across a line of flour. Someone has tied a child's balloon to her stirrup.")
     interactable(s, "checkpoint", pos=[11.0, 1.0, 5.6], radius=2.4, text="The army's line across the end of Rokin. Concrete, wire, lamps, and no army. One of the blocks has been pushed aside. It weighs two tonnes. It was pushed from the Dam's side.")
