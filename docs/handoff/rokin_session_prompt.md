@@ -40,9 +40,9 @@ And two street halves and a hotel lobby were built at once, so no single picture
 been taken out of both layouts already. That took the gladiator's picture from 64% to 47% grey and gave it back some mood, but it is still flat, empty at the
 lens and well short of the Anker: `docs/handoff/pictures/rokin_k_without_the_overhead_light.jpg`. Everything else is still to do.
 
-## The first picture made by these rules (2026-12-28, waiting for the user's yes)
-The metro's mouth, `rokin_noord` view `g`: `docs/handoff/pictures/rokin_mouth_beside_anker.jpg` (the Anker on top). **Nothing else of the Rokin is
-built until the user approves it.** What it settled, for the views after it:
+## The first picture made by these rules (2026-12-28; the user, 2026-12-29: "looks good. let's keep it for now and keep moving")
+The metro's mouth, `rokin_noord` view `g`: `docs/handoff/pictures/rokin_mouth_beside_anker.jpg` (the Anker on top). The
+user calls the flooded station "very cool". **For later, their words:** the people in it "could look a bit more realistic". What it settled, for the views after it:
 - **The set piece:** the station's glass flood wall is shut, and the water it was meant to keep out came up behind it, a metre over the street, lit from
   below. The people who were still down there are up against the glass (`"gate"` on the `metromond` prop; its `"crowd"` are the game's own cast).
 - **The light:** one hard lamp under that water (`lights[0]`). The roof's posts and one woman with her arms up are thrown up the row across
@@ -50,7 +50,7 @@ built until the user approves it.** What it settled, for the views after it:
   each lamp alone (`lookdev.sh ... --only 0`) showed it at once. Do that first when a street looks grey.
 - **Where the Anker is still ahead, by the numbers:** 43% middling grey against its 31% (it reads darker than it measures), a little less detail near the lens.
 - **How it was drawn:** `lookdev.sh rokin_noord g 1920x1080 32` (10.5 min). It's a look-development picture: not packed for the game, and he hasn't stood in it yet.
-- **The other nine views of `rokin_noord` stand in the new light but haven't been looked at.** They need the same treatment, one at a time.
+- **The other nine views of `rokin_noord` stand in the new light but haven't been looked at.** They get the same treatment now: composed by eye, drawn small in one batch, judged on one sheet, then finished.
 
 ## The rules now
 1. **One picture first**, finished, beside the Anker (`tools/dev/beside.py` makes the pair). The user approves it before any other view.
