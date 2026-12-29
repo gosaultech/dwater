@@ -152,6 +152,22 @@ TEST(RoomSpec, ALampPointingAwayLightsNobodyBehindIt) {   // (on Thorbeckeplein 
     spot.kind = "point";
     EXPECT_GT(light_at(spot, {8, 1, 5}), 0.0f);                                  // a bare bulb shines every way
 }
+TEST(RoomSpec, EveryViewHasItsOwnLampOnHim) {   // (on the Rokin the station's lamps, all behind him, took the place of the one over the lens)
+    std::vector<Light> lamps(9);
+    for (size_t i = 0; i < lamps.size(); ++i) lamps[i].kind = "point", lamps[i].true_pos = {float(i), 2, 0}, lamps[i].watts = 100.0f * float(i + 1);
+    lamps[5].watts = 1, lamps[5].shot = "d";
+    lamps[8].shot = "h";                                                         // the brightest, but another view's
+    size_t out[MAX_LAMPS];
+    const V3 him{4, 1, 3};
+    ASSERT_EQ(lamps_on(lamps, him, "d", 6, out), 6u);
+    for (size_t i = 0; i < 4; ++i) EXPECT_EQ(out[i], i);                         // (their shadows are measured: they keep their places)
+    EXPECT_EQ(out[4], 5u);
+    EXPECT_EQ(out[5], 6u);                                                       // 700 W at 3.7 m beats 800 W at 4.4
+    ASSERT_EQ(lamps_on(lamps, him, "a", 6, out), 6u);
+    for (size_t i = 0; i < 6; ++i) EXPECT_TRUE(out[i] != 5u && out[i] != 8u) << i;
+    lamps.resize(3);
+    EXPECT_EQ(lamps_on(lamps, him, "a", 6, out), 3u);
+}
 TEST(RoomSpec, ADryRoomHasNoWaterToMirror) {
     const RoomSpec r = RoomSpec::load(repo_root() + "/game/data/rooms/nieuwe_kerk.json");
     EXPECT_LT(r.film, -0.5f);

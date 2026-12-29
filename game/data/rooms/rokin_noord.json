@@ -3499,6 +3499,7 @@
     "blok",
     "trede"
    ],
+   "people_power": 2200.0,
    "by": "house"
   },
   {
@@ -3690,6 +3691,7 @@
     72.0
    ],
    "people_power": 460.0,
+   "for_shot": "a",
    "by": "house"
   },
   {
@@ -3713,6 +3715,7 @@
     58.0
    ],
    "people_power": 460.0,
+   "for_shot": "b",
    "by": "house"
   },
   {
@@ -3736,6 +3739,31 @@
     46.0
    ],
    "people_power": 440.0,
+   "for_shot": "c",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    9.0,
+    4.6,
+    54.0
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    5.6,
+    1.0,
+    47.0
+   ],
+   "people_power": 260.0,
+   "for_shot": "q",
    "by": "house"
   },
   {
@@ -3759,6 +3787,7 @@
     46.0
    ],
    "people_power": 420.0,
+   "for_shot": "p",
    "by": "house"
   },
   {
@@ -3781,7 +3810,32 @@
     1.0,
     34.0
    ],
-   "people_power": 420.0,
+   "people_power": 460.0,
+   "for_shot": "d",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    9.0,
+    4.6,
+    36.6
+   ],
+   "color": [
+    0.8,
+    0.87,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    8.8,
+    1.0,
+    31.0
+   ],
+   "people_power": 140.0,
+   "for_shot": "m",
    "by": "house"
   },
   {
@@ -3805,6 +3859,7 @@
     34.0
    ],
    "people_power": 420.0,
+   "for_shot": "e",
    "by": "house"
   },
   {
@@ -3828,6 +3883,7 @@
     24.0
    ],
    "people_power": 420.0,
+   "for_shot": "f",
    "by": "house"
   },
   {
@@ -3850,7 +3906,8 @@
     1.0,
     23.0
    ],
-   "people_power": 320.0,
+   "people_power": 360.0,
+   "for_shot": "g",
    "by": "house"
   },
   {
@@ -3874,6 +3931,7 @@
     14.0
    ],
    "people_power": 440.0,
+   "for_shot": "n",
    "by": "house"
   },
   {
@@ -3897,6 +3955,7 @@
     5.0
    ],
    "people_power": 440.0,
+   "for_shot": "h",
    "by": "house"
   }
  ],

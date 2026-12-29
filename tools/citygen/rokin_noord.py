@@ -168,7 +168,7 @@ def rokin_noord(s):
         light("spot", [6.4, 0.95, 28.7], STATION, 800, 0.0, 8.0, look_at=[4.75, 0.3, 31.4], spot_angle=30, blend=0.7, radius=0.05, unseen=True),                 # through the child's umbrella
         # The one against it: the house on fire at the end of the row.
         light("point", [-3.0, 5.0, 3.4], FIRE, 700, 6.0, 44.0, radius=0.8, flicker=True, unseen=True),
-        light("spot", [LOOSE[0], 0.24, LOOSE[1]], WARM, 30000, 4.0, 22.0, look_at=[-9.4, 6.4, 38.0], spot_angle=46, blend=0.5, radius=0.03, unseen=True, spare=["blok", "trede"]),      # the queen's floodlight: horse and rider up the blank wall behind her
+        light("spot", [LOOSE[0], 0.24, LOOSE[1]], WARM, 30000, 4.0, 22.0, look_at=[-9.4, 6.4, 38.0], spot_angle=46, blend=0.5, radius=0.03, unseen=True, spare=["blok", "trede"], people_power=2200.0),      # the queen's floodlight: horse and rider up the blank wall behind her
         light("spot", [17.0, 0.62, 63.1], HALOGEN, 5200, 4.0, 30.0, look_at=[12.4, 0.5, 90.0], spot_angle=19, blend=0.7, radius=0.04, unseen=True, also=["rokin_zuid"]),            # (one of them straight down the road, to whoever comes in)
         light("point", [12.3, 1.06, 4.75], LAMP, 70, 3.0, 9.0, radius=0.03, unseen=True),                                                                      # the lantern somebody left on the concrete, by the gap
         light("spot", [18.1, 4.7, 1.7], COLD, 2300, 4.0, 24.0, look_at=[12.6, 0.0, 8.4], spot_angle=70, blend=0.5, radius=0.06, unseen=True),                              # the army's, from behind its own line
@@ -177,10 +177,10 @@ def rokin_noord(s):
         light("area", [24.8, 2.6, METRO], [0.8, 0.95, 1.0], 160, 2.0, 11.0, look_at=[16.0, 0.4, METRO], size=3.0),                               # the metro's hall
         light("area", [mx, 3.0, mz + PIT[1] / 2 + 0.25], [0.85, 0.94, 1.0], 26, 1.2, 6.0, look_at=[mx, 0.6, mz + PIT[1] / 2 + 0.05], size=2.6, unseen=True),   # what its name throws down on their hands
     ]
-    # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((12.6, 82.0, 12.6, 72.0, 460.0), (15.5, 69.0, 11.0, 58.0, 460.0), (12.0, 57.0, 8.5, 46.0, 440.0), (17.5, 55.0, 21.0, 46.0, 420.0), (11.4, 44.0, 8.0, 34.0, 420.0), (17.0, 45.0, 21.0, 34.0, 420.0),
-                                (17.8, 35.0, 16.0, 24.0, 420.0), (5.4, 34.0, 2.8, 23.0, 320.0), (15.0, 25.0, 16.0, 14.0, 440.0), (13.0, 15.4, 13.0, 5.0, 440.0)):      # a b c p d e f g n h
-        s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
+    # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
+    for shot, x, z, tx, tz, power in (("a", 12.6, 82.0, 12.6, 72.0, 460.0), ("b", 15.5, 69.0, 11.0, 58.0, 460.0), ("c", 12.0, 57.0, 8.5, 46.0, 440.0), ("q", 9.0, 54.0, 5.6, 47.0, 260.0), ("p", 17.5, 55.0, 21.0, 46.0, 420.0), ("d", 11.4, 44.0, 8.0, 34.0, 460.0), ("m", 9.0, 36.6, 8.8, 31.0, 140.0),
+                                      ("e", 17.0, 45.0, 21.0, 34.0, 420.0), ("f", 17.8, 35.0, 16.0, 24.0, 420.0), ("g", 5.4, 34.0, 2.8, 23.0, 360.0), ("n", 15.0, 25.0, 16.0, 14.0, 440.0), ("h", 13.0, 15.4, 13.0, 5.0, 440.0)):
+        s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}

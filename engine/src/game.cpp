@@ -10,6 +10,7 @@
 #include <rlgl.h>
 #include <algorithm>
 #include <cmath>
+#include <numeric>
 #include <sstream>
 #include <vector>
 #include <cstdio>
@@ -378,18 +379,13 @@ void Game::upload_lights() {
     int n = 0;
     const bool real = use_real_light();
     // Eight lamps fit the shader. A room lit for real keeps two places for the flash and the torch; its first
-    // four lamps have their shadows measured (reaching(), CHAR_FS) and stay put, and the places left go to
-    // whichever of the others light him most from where they are.
-    size_t order[32];
-    const size_t lamps = std::min(spec_.lights.size(), std::size(order)), most = real ? 6 : 8;
+    // four lamps have their shadows measured (reaching(), CHAR_FS) and stay put (lamps_on).
+    size_t order[MAX_LAMPS];
+    size_t lamps = std::min<size_t>(spec_.lights.size(), 8);
+    std::iota(order, order + lamps, size_t{0});
+    if (real) lamps = lamps_on(spec_.lights, {player_.x, 1.0f, player_.z}, shot_, 6, order);
     for (size_t i = 0; i < std::size(light_slot_); ++i) light_slot_[i] = -1;
-    for (size_t i = 0; i < lamps; ++i) order[i] = i;
-    if (real && lamps > most) {
-        float on_him[std::size(order)];
-        for (size_t i = 0; i < lamps; ++i) on_him[i] = light_at(spec_.lights[i], {player_.x, 1.0f, player_.z});
-        std::partial_sort(order + 4, order + most, order + lamps, [&](size_t a, size_t b) { return on_him[a] > on_him[b]; });
-    }
-    for (size_t k = 0; k < std::min(lamps, most); ++k, ++n) {
+    for (size_t k = 0; k < lamps; ++k, ++n) {
         const size_t i = order[k];
         light_slot_[i] = n;
         const Light& L = spec_.lights[i];

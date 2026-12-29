@@ -21,7 +21,8 @@ struct Shot { std::string id; V3 pos, look_at; float fov = 55; Rect2 zone{}; int
 struct Spawn { V3 pos; float yaw = 0; };
 struct Light { std::string kind; V3 pos, look_at, dir_from; V3 color{1, 1, 1}; float energy = 1, range = 6, spot_angle = 60; bool flicker = false;
     float shadow = 1;
-    V3 true_pos; float watts = 0; };   // how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1). true_pos, watts: the painter's own lamp, for "lighting": "physical"
+    V3 true_pos; float watts = 0;
+    std::string shot; };   // shadow: how hard a character's shadow from it falls on the painting (a floodlight outside: well over 1). true_pos, watts: the painter's own lamp, for "lighting": "physical". shot: hung for this view alone, over its lens ("for_shot")
 // Something alive over the painting (dw/fxlive.hpp): "fire", "blaze" (a painted fire's
 // light alone), "smoke", "sparks", "strobe" (a beacon),
 // "flicker" (a failing light). size: a fire's or smoke's width (m); radius: how far its light reaches;
@@ -97,6 +98,12 @@ constexpr float WALL_T = 0.3f;   // wall thickness: walls grow outward from a ro
 // How much of a painter's lamp reaches a spot, with nothing in between: its watts, falling off with the square of the
 // distance, and only the way it points (a spot's cone, a panel's face). For choosing which lamps light him.
 float light_at(const Light& L, V3 at);
+
+// Which of a room's lamps light him in this shot, `most` at the most, into `out` (their places in `lamps`); returns how many.
+// The first four always (their shadows are measured); then the one hung for this shot; then whichever light him most.
+// ELI5: the crew's own lamp for this camera is never the one left in the van.
+constexpr size_t MAX_LAMPS = 48;
+size_t lamps_on(const std::vector<Light>& lamps, V3 him, const std::string& shot, size_t most, size_t* out);
 
 std::string repo_root();
 

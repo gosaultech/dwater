@@ -154,10 +154,10 @@ def rokin_zuid(s):
         light("area", [25.4, 1.9, 46.0], LAMP, 110, 1.0, 8.0, look_at=[19.0, 0.5, 46.0], size=2.6),                                             # the caf\u00e9
         light("area", [-1.2, 1.2, 25.6], LAMP, 60, 0.9, 8.0, look_at=[4.0, 0.4, 25.6], size=5.0),                                                 # the boat that floats, every table lit
     ]
-    # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((12.0, 82.0, 13.0, 72.0, 460.0), (4.0, 74.0, 14.0, 66.0, 420.0), (8.0, 73.0, 5.0, 62.0, 400.0), (11.0, 64.0, 15.0, 54.0, 440.0), (9.6, 52.0, 17.0, 42.0, 420.0), (6.6, 51.0, 4.0, 40.0, 400.0),
-                                (13.0, 40.0, 19.0, 28.0, 420.0), (7.4, 37.0, 4.0, 25.0, 400.0), (15.6, 30.0, 15.0, 17.0, 440.0), (14.0, 20.0, 13.0, 7.0, 440.0)):      # a b c d e g f i n h
-        s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
+    # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
+    for shot, x, z, tx, tz, power in (("a", 12.0, 82.0, 13.0, 72.0, 460.0), ("b", 4.0, 74.0, 14.0, 66.0, 460.0), ("c", 8.0, 73.0, 5.0, 62.0, 420.0), ("d", 11.0, 64.0, 15.0, 54.0, 440.0), ("k", 10.6, 57.6, 13.6, 50.6, 260.0), ("e", 10.4, 52.0, 17.0, 42.0, 420.0),
+                                      ("g", 7.0, 55.0, 4.4, 45.0, 440.0), ("j", 4.0, 46.4, 2.6, 40.0, 200.0), ("f", 12.0, 40.0, 18.0, 28.0, 440.0), ("i", 7.4, 37.0, 4.0, 25.0, 420.0), ("n", 15.6, 29.0, 15.4, 17.0, 440.0), ("h", 14.0, 20.0, 13.0, 7.0, 440.0)):
+        s["lights"].append(dict(light("area", [x, 4.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}      # (the north half's sky)

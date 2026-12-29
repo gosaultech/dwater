@@ -59,6 +59,22 @@ float light_at(const Light& L, V3 at) {
     return k * t * t * (3 - 2 * t);
 }
 
+size_t lamps_on(const std::vector<Light>& lamps, V3 him, const std::string& shot, size_t most, size_t* out) {
+    size_t order[MAX_LAMPS], n = 0;
+    float on_him[MAX_LAMPS];
+    for (size_t i = 0; i < std::min(lamps.size(), MAX_LAMPS); ++i) {
+        if (!lamps[i].shot.empty() && lamps[i].shot != shot) continue;   // (another view's)
+        on_him[i] = !lamps[i].shot.empty() ? 1e9f : light_at(lamps[i], him);
+        order[n++] = i;
+    }
+    if (n > most) {
+        std::partial_sort(order + std::min<size_t>(4, most), order + most, order + n, [&](size_t a, size_t b) { return on_him[a] > on_him[b]; });
+        n = most;
+    }
+    std::copy_n(order, n, out);
+    return n;
+}
+
 RoomSpec RoomSpec::load(const std::string& path) {
     RoomSpec r;
     std::ifstream f(path);
@@ -92,6 +108,7 @@ RoomSpec RoomSpec::load(const std::string& path) {
         L.kind = l["kind"];
         if (l.contains("pos")) L.pos = v3(l["pos"]);
         L.true_pos = L.pos;
+        L.shot = l.value("for_shot", "");
         L.watts = l.value("people_power", l.value("blender_power", 0.0f));   // (people_power: a lit window, which the painter shows glowing but doesn't light with)
         if (l.contains("stand_in")) L.pos = v3(l["stand_in"]);   // (the painter's lamp is far outside: ours stands nearer, in line with it)
         if (l.contains("look_at")) L.look_at = v3(l["look_at"]);

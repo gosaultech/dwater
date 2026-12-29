@@ -639,7 +639,10 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
 - **Lamps** (`"outdoor": {"lamps": [[x, z], ...]}`): CC0 street lamps with their lanterns alight
   and their light; the game reads the same list, so he is lit by the lamps you see. Six lamps light him at a
   time: the room's first four, whose shadows are measured, and the two that reach him best (`light_at`: how strong,
-  how far, and which way it points; the torch at your back is no help, however bright). A bloom in the
+  how far, and which way it points; the torch at your back is no help, however bright). A lamp may be hung for one
+  view alone (`"for_shot": "d"`, with `"people_power"` and no `blender_power`): it lights him in that view, always
+  has a place there, and the painting never sees it (`lamps_on`). ELI5: each camera brings its own soft lamp for
+  the actor, and it's never the one left in the van. A bloom in the
   compositor makes lamps and signs glow as they do in a photograph at night (never in the depth
   map).
 - **The city kit** (`tools/blender/city.py`), for the squares: neon lettering bent from glass tube

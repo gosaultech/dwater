@@ -321,7 +321,7 @@ private:
     // The room and everyone in it are drawn at RW x RH and shrunk to the window: twice the design size, so
     // edges come out smooth (DW_SCALE=1 for a slow machine).
     int RW = W * 2, RH = H * 2;
-    int light_slot_[32]{};                       // which of the shader's lights each of the room's lamps is this frame (-1: none)
+    int light_slot_[MAX_LAMPS]{};                   // which of the shader's lights each of the room's lamps is this frame (-1: none)
     RenderTexture2D rt_{};
     RenderTexture2D scene_{};   // a copy of the frame as it stands before the rain: what each drop is lit by
     Character hero_;

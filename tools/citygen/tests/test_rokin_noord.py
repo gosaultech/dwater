@@ -105,6 +105,12 @@ class RokinNoordTests(unittest.TestCase):
         ours, theirs = W.made["manor"]["water_box"][1][1] + edge, south["manor"]["water_box"][0][1] + street.D - edge
         self.assertAlmostEqual(ours, theirs, 3)               # (two sheets one on the other: light goes through both, twice, and the road is black)
 
+    def test_every_view_has_its_own_lamp_on_him(self):
+        shots, lamps = {c["id"] for c in W.made["shots"]}, [l for l in W.made["lights"] if "for_shot" in l]
+        self.assertEqual({l["for_shot"] for l in lamps}, shots)
+        self.assertTrue(all(l["blender_power"] == 0.0 and l["people_power"] > 0 for l in lamps))      # (never in the picture)
+        self.assertFalse([l for l in W.made["lights"][:4] if "for_shot" in l])                        # (those have their shadows measured)
+
     def test_the_story_is_all_still_there(self):
         self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
         self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])

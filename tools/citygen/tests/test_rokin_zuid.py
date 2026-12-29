@@ -66,6 +66,12 @@ class RokinZuidTests(unittest.TestCase):
     def test_run_twice_it_is_the_same(self):
         self.assertEqual(json.dumps(canal_house.make(copy.deepcopy(W.made))), json.dumps(W.made))
 
+    def test_every_view_has_its_own_lamp_on_him(self):
+        shots, lamps = {c["id"] for c in W.made["shots"]}, [l for l in W.made["lights"] if "for_shot" in l]
+        self.assertEqual({l["for_shot"] for l in lamps}, shots)
+        self.assertTrue(all(l["blender_power"] == 0.0 and l["people_power"] > 0 for l in lamps))      # (never in the picture)
+        self.assertFalse([l for l in W.made["lights"][:4] if "for_shot" in l])                        # (those have their shadows measured)
+
     def test_the_story_is_all_still_there(self):
         self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
         self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])
