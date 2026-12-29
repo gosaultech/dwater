@@ -777,6 +777,16 @@ as people and objects rather than smooth clay:
   sheet goes pale, who stands before it doesn't. One small texture read a pixel. For a room whose plates exist already:
   `render_rooms.py -- --rooms <id> --mist-only` (a minute and a half a view), then pack as usual. The render's grain is smoothed out of it
   (`mist.smooth`), but never across the outline of something nearer, or a statue's dark would glow.
+- **A fire is burnt, filmed and played back** (a room's `"film"` fx; `dw/film.hpp`, `src/game_film.cpp`). Painted flames look painted. So a boat
+  is set alight in a small fluid simulation (`tools/art/brand.py`: hot air lifted, fuel burning for about a second, soot left over, in metres and
+  seconds), and `tools/art/vuur.py` films that volume from each of the street's own cameras: the flames, the smoke they light from below, and
+  both again in the canal's moving ripples. The game plays the film on a sheet that stands along the boat, and its mirror image on the water, so
+  a railing, the hull or he himself stands in front of it as he should. It never goes round and round: now and then it skips to another
+  place in the reel behind a short fade. Its light on the houses breathes with the very flames on the screen, and its embers are live.
+  A pixel of the film holds how much flame, how much firelight and how much smoke, not a colour: the shader mixes those (`VUUR_FS`).
+  ELI5: a zoetrope of real fire behind a hole in the backdrop. Low latency: one texture read four times a pixel; sheets go up a band a frame.
+  To make one: `brand.py --out <sim>`, put the prop in the room (`"burning"`, a name) with its `"film"` fx, render the plates, then
+  `vuur.py --sim <sim> --room <id> --prop <NAME>`; `--still 20` lays one moment over a plate to judge it first.
 - **Blood lies in the picture, not on it** (`Effects::draw_stains`, `MAT_STAIN`). A pool used to be a red shape laid on the painting, flat and
   hard-edged. It is a glaze now: the shader answers twice for each pixel, the blood's own light and how much of the floor still shows through it,
   colour by colour, and the card multiplies the two (dual-source blending, one draw as before). So a street lamp's reflection goes on through
@@ -882,6 +892,47 @@ Re-bake: `python3 tools/anim/bake_mocap.py --src <folder holding 100STYLE/>` (th
 Zenodo record 8127870). A filmstrip of a stride: `--view "survivor/pose=walk/speed=1.9/t=0.3,90,4,3.2,0,0.95,30" out.png`
 (`t`: seconds further on).
 
+## What his face does
+
+He used to stare. Now every small move of a face (brows, lids, nostrils, lips, jaw, neck: 23 of them) is a shape his head can take, and
+`dw/face.hpp` decides how far each goes from what is happening to him:
+
+- **Feelings, not expressions.** Pain, fear, focus, strain, reading, wariness, weariness, and three that come and go as he explores: wonder,
+  doubt, a closer look. Each comes on and wears off at its own pace, several at once; the strongest has first say. Aiming narrows the eye that
+  isn't on the sights. A shot makes him wince whatever he means to do.
+- **Under them, life.** He blinks (seldom with the gun up, often when it's bad), breathes harder with effort, and nothing in his face ever keeps
+  quite still.
+- **He looks at things.** Whoever he aims at, whatever is coming, a thing worth picking up; otherwise his eyes wander. The eyes hop there
+  first and his head comes after, as a person's does.
+
+ELI5: a puppeteer with two dozen strings and a list of what each feeling pulls. Several pull at once; fear pulls first.
+
+The shapes are MakeHuman's expression units, carried over to his finished head (`tools/characters/faces.py survivor`, eight seconds; run it again
+after `sculpt.py`). They are played bigger than life (`character_face.cpp`), as an actor does on a stage: he is mostly seen from across a room.
+The lids don't slide, they swing round the eyeball. The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
+A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`).
+
+## How he handles
+
+His weight (`dw/handling.hpp`, tested in `tests/test_handling.cpp`). The rule: he answers on the very next frame, always; the weight is in how he
+gets there, never in waiting for him to start.
+
+| | Before | Now |
+|---|---|---|
+| Standing to a run | 0.16 s | about 0.5 s, leaning into it |
+| Stopping from a run | 0.12 s | about 0.3 s and half a metre, back on his heels |
+| Turning at a run | on the spot | bends round, slower the faster he goes, his chest ahead of his hips |
+| Turning about at a run | a spin | plants a foot, sinks, comes round and drives off: half a second |
+| With the gun up | rooted | walks any way, his eyes and the gun on what he aims at; slowest backwards |
+| Reloading | rooted | walks on, slower |
+
+A walk still stops under him and turns on the spot, so doorways and tight rooms are as easy as they were. ELI5: a loaded shopping trolley against an
+empty one. Both move the moment you push; only one of them you have to steer early.
+
+With the gun up his hips turn into the way he goes, as far as hips turn, and past that he walks backwards on the captured walk's own steps.
+Film him by a script (seconds, the stick, what is held or pressed):
+`--room rokin_zuid --shot d --clip x,z,yaw,0,0,200,2 out --script "0.8:-1,0,run;0.8:1,0,run;0.3:0,0;0.6:-1,0,aim"`.
+
 ## How it sounds
 
 What each sound is and why is in `docs/sound_design.md`. This is the machinery.
@@ -950,12 +1001,18 @@ macOS and Windows, with the keyboard and mouse working alongside. Pick the layou
 menu (Options/Start or Esc); it's saved in `damned_waters.db` with the other options. Buttons
 are named by position (PlayStation / Xbox):
 
+**Type D (RE Requiem) is the default** since 2026-12-29, after Leon's layout there: aim L2, fire R2, run L3 (held), crouch R3 (here: sneak, on and
+off), reload Square, interact Cross, quick turn Circle (also stick back + Circle), status Triangle, out of the way L1 (where Leon parries), kick R1
+(where he swings), weapons on the d-pad (left, right, up for the next), flashlight d-pad down. Options saved before that day give way to it once;
+whatever is chosen after stays. The other three:
+
 | Action | Type A (RE Remake) | Type B (Souls) | Type C (Shooter) | Keyboard / mouse |
 |---|---|---|---|---|
 | Move (a light touch: sneak, half: walk, all the way: run) | Left stick | Left stick | Left stick | WASD walks, Ctrl sneaks, Shift runs |
 | Run, with a Run option that walks by default | L3 (held, or clicked), or hold R2 | L3, or hold R1 | L3, or hold R2 | Shift |
 | Aim (locks on) | L2 | L1 | L2 | Right mouse / K |
-| Aim over the body (head, arms, legs) | Right stick | Right stick | Right stick | Mouse, or W/S |
+| Walk with the gun up (it stays on what he aims at) | Left stick | Left stick | Left stick | WASD |
+| Aim over the body (head, arms, legs); turn, with nothing locked on | Right stick | Right stick | Right stick | Mouse |
 | Switch target | Flick the right stick | Flick | Flick | Mouse wheel |
 | Fire | R2 | R1 | R2 | Left mouse / J |
 | Dodge | R1 | Circle/B | Circle/B | Space / C |
@@ -979,11 +1036,11 @@ only a bit below it), so a thumb resting on the edge never makes him stutter bet
 d-pad has no pressure on any pad and holds the weapon shortcuts, so it doesn't move him. The keys
 have no pressure either, so Ctrl and Shift say it for them.
 
-**Run** (pause menu): how running is asked for. *Push the stick all the way* (the default); *Hold
-L3 in*; *Click L3*, running until the stick comes back to the centre (or a second click); or *Hold
+**Run** (pause menu): how running is asked for. *Hold L3 in* (the default, as in RE Requiem); *Push the
+stick all the way*; *Click L3*, running until the stick comes back to the centre (or a second click); or *Hold
 the fire trigger*, R2 (R1 in Type B). Every comfortable button already has a job, and that trigger
-fires only while aiming, which stops him, so running and firing never want it at once. In all
-but the first, full tilt walks, and a light touch still sneaks. The keys always walk, with Shift
+fires only while aiming, when he never runs, so running and firing never want it at once. In all
+but the stick's own, full tilt walks, and a light touch still sneaks. The keys always walk, with Shift
 to run.
 
 **Quick turn on stick back + Circle/B** (pause menu, on): RE3's turn. Back means behind him: down
@@ -1094,6 +1151,9 @@ other). Run it under `xvfb-run` like `--capture`. Classic tank controls are in t
 | `src/game.cpp` | Room, cameras, input, AI, and render order. |
 | `include/dw/framing.hpp` | The following view: the window over a shot's background that follows him, its frustum, the establishing view and the push-ins. Pure, unit-tested. |
 | `include/dw/fxlive.hpp` | The live layer's timing: a fire's breath, a beacon, a failing tube, a wire's sparks. Pure, unit-tested. |
+| `include/dw/film.hpp`, `src/film.cpp`, `src/game_film.cpp` | A filmed fire: which frames to show, its light, its embers; and putting it back where it burns. |
+| `include/dw/face.hpp`, `src/face.cpp`, `src/character_face.cpp`, `src/game_face.cpp` | His face: what he feels and where he looks (pure); on the mesh; what the game tells it. |
+| `include/dw/handling.hpp` | His weight: how he gathers speed, stops, turns, plants a foot, and what his body shows of it. Pure, unit-tested. |
 | `src/game_fx.cpp` | The live layer drawn over the painting (flames, smoke, sparks, halos) and its light on the plate. |
 | `src/game_view.cpp` | The game's side of the following view: him, his target, a threat and a pickup as the shot sees them; each shot's starting zoom. |
 | `src/main.cpp` | Entry point, capture mode, and telemetry. |
