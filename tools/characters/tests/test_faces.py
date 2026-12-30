@@ -1,13 +1,12 @@
 # damned_waters/tools/characters/tests/test_faces.py
-"""Purpose: his expressions (tools/characters/faces.py): a point goes with the skin it lies on and not with the skin behind it, a
-mesh made finer keeps its shape and has no gaps, lids swing shut over the ball and never through it, and the shipped file holds
+"""Purpose: his expressions (tools/characters/faces.py): a point goes with the skin it lies on and not with the skin behind it, nor
+with the other lip; seams don't open and moves spread evenly; lids swing shut over the ball and never through it, and the shipped file holds
 every move the engine knows."""
 from __future__ import annotations
 
 import re
 import struct
 import sys
-import types
 import unittest
 from pathlib import Path
 
@@ -29,33 +28,6 @@ class Carrying(unittest.TestCase):
         tri, w = faces.carry(P, np.array([[0, 0, -1.0], [0, 0, 1.0]]), V, N, tris, near=2)
         self.assertEqual(tri.tolist(), [0, 1])                                # each the one that looks its way, though the other is nearer
         np.testing.assert_allclose((V[tris[tri]] * w[..., None]).sum(1)[:, :2], P[:, :2], atol=1e-9)
-
-
-class Finer(unittest.TestCase):
-    def part(self):
-        g = np.linspace(0, 0.03, 5)
-        P = np.array([[x, y, 0.0] for y in g for x in g])
-        q = [(r * 5 + c, r * 5 + c + 1, r * 5 + c + 6, r * 5 + c + 5) for r in range(4) for c in range(4)]
-        T = np.array([t for a, b, c, d in q for t in ((a, b, c), (a, c, d))], np.uint16)
-        n = len(P)
-        return types.SimpleNamespace(pos=P, nrm=np.tile([0, 0, -1.0], (n, 1)), col=np.full((n, 4), 200, np.uint8), mat=np.full(n, 100, np.uint8), region=np.zeros(n, np.uint8),
-                                     joints=np.tile(np.array([4, 5, 0, 0], np.uint8), (n, 1)), weights=np.tile([0.75, 0.25, 0, 0], (n, 1)), aux=None, uv=P[:, :2].copy(), tris=T)
-
-    def test_it_keeps_its_shape_and_has_no_gaps(self):
-        p = self.part()
-        while faces.finer(p, [(np.array([0.015, 0.015, 0]), 0.012)], 0.003):
-            pass
-        a, b, c = (p.pos[p.tris[:, k].astype(int)] for k in range(3))
-        self.assertAlmostEqual(float(np.linalg.norm(np.cross(b - a, c - a), axis=1).sum() / 2), 0.03 ** 2, places=9)
-        self.assertGreater(len(p.pos), 60)
-        E = np.sort(np.concatenate([p.tris[:, [0, 1]], p.tris[:, [1, 2]], p.tris[:, [2, 0]]]).astype(int), axis=1)
-        u, n = np.unique(E, axis=0, return_counts=True)
-        rim = lambda q: (np.abs(q[:, :2]) < 1e-9) | (np.abs(q[:, :2] - 0.03) < 1e-9)  # noqa: E731
-        alone = u[n == 1]
-        self.assertTrue((rim(p.pos[alone[:, 0]]) & rim(p.pos[alone[:, 1]])).any(1).all())         # an edge with one side is the sheet's own
-        self.assertEqual(int(n.max()), 2)
-        np.testing.assert_allclose(p.uv, p.pos[:, :2], atol=1e-9)
-        np.testing.assert_allclose(p.weights.sum(1), 1, atol=1e-6)
 
 
 class Lids(unittest.TestCase):
@@ -89,11 +61,19 @@ class Mouth(unittest.TestCase):
         (d,) = faces.welded(P, np.array([[1, 0, 0], [0, 1, 0], [2, 2, 2]], float))
         np.testing.assert_allclose(d, [[0.5, 0.5, 0], [0.5, 0.5, 0], [2, 2, 2]])
 
-    def test_only_the_lining_of_the_mouth_goes_in(self):
-        q = np.array([[0.0, -0.074, -0.02]] * 2 + [[0.0, 0.0, -0.02]])
-        N = np.array([[0, 0, -1.0], [0, 0, 1.0], [0, 0, 1.0]])
-        d = faces.lining(q, N)
-        np.testing.assert_allclose(d, [[0, 0, 0], [0, 0, 0.0025], [0, 0, 0]], atol=1e-9)
+    def test_a_point_goes_with_its_own_lip(self):
+        V = np.array([[-1, 0.02, 0], [1, 0.02, 0], [0, 1, 0], [-1, -0.02, 0], [1, -0.02, 0], [0, -1, 0]], float) / 100       # an upper and a lower lip, shut
+        tris = np.array([[0, 1, 2], [3, 4, 5]])
+        N = np.tile([0, 0, -1.0], (6, 1))
+        P = np.array([[0, 0.0001, 0], [0, 0.0001, 0]])                              # the same spot, once of each lip
+        tri, _ = faces.carry(P, np.tile([0, 0, -1.0], (2, 1)), V, N, tris, near=2, lip=np.array([0.0, 1.0]), lips=np.array([0.0, 1.0]))
+        self.assertEqual(tri.tolist(), [0, 1])
+
+    def test_a_move_is_evened_out_among_neighbours_only(self):
+        P = np.array([[0, 0, 0], [1, 0, 0], [0, 1, 0], [5, 0, 0], [6, 0, 0], [5, 1, 0]], float) / 100
+        near = faces.beside(P, np.array([[0, 1, 2], [3, 4, 5]]))
+        got = near @ np.array([[3.0], [0], [0], [7], [7], [7]])
+        np.testing.assert_allclose(got.ravel(), [0, 1.5, 1.5, 7, 7, 7])
 
 
 class Shipped(unittest.TestCase):
@@ -104,8 +84,7 @@ class Shipped(unittest.TestCase):
         self.assertEqual(set(faces.UNITS), engine - lids)                       # (the lids swing: they come after)
         b = (REPO / "engine/assets/characters/survivor.face").read_bytes()
         self.assertEqual(b[:4], b"DWF1")
-        self.assertEqual(struct.unpack_from("<I", b, 4)[0], len(faces.UNITS) + 1)       # (and "own", how his face differs from the plain one)
-        self.assertIn(b"\x03own", b)
+        self.assertEqual(struct.unpack_from("<I", b, 4)[0], len(faces.UNITS))
         for n in faces.UNITS:
             self.assertIn(n.encode(), b)
 

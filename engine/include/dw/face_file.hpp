@@ -14,7 +14,7 @@ namespace dw {
 struct FaceFile {
     struct Shift { uint16_t at; float d[3], n[3]; };             // a point: how far it goes (m), how its normal turns, at full
     struct On { std::string part; std::vector<Shift> points; };
-    std::vector<On> moves[face::MOVES], own;                     // (own: how his face differs from what was baked, for good)
+    std::vector<On> moves[face::MOVES];
     struct Swing { uint16_t at; float upper, lower; };            // a lid's point: how far it turns about the eyeball (rad) with each lid
     struct Lid { std::string part; int eye; std::vector<Swing> points; };
     std::vector<Lid> lids;

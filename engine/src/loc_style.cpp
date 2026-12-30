@@ -10,9 +10,11 @@ namespace dw::locs {
 namespace {
 constexpr float PART_X = -0.012f, PART_FRONT = -0.09f, PART_BACK = 0.022f;   // the parting: a little to his left, brow to crown
 constexpr float FACE = 112.0f * DEG2RAD;     // how far round from the back hair may hang: past this is his face
-constexpr float RISE = 0.0088f;              // one layer of locs over the next (m)
-constexpr int LAYERS = 7;
-constexpr float TIPS_BACK = -0.072f, TIPS_FRONT = -0.03f;   // how low they reach: his collar behind, just under the jaw in front
+constexpr float RISE = 0.0056f;              // one layer of locs over the next (m): they lie close, or his hair stands out like a bell
+constexpr int LAYERS = 6;
+constexpr float TIPS_BACK = -0.098f, TIPS_FRONT = -0.066f;  // how low they reach: his collar behind, just past the jaw in front
+constexpr int LOOSE = 2;                     // this many a side fell forward and hang at the edges of his face
+constexpr float GATHER = 0.20f;              // how much closer in they hang at the neck than at the ears
 
 struct Rand {
     unsigned h = 0x2545F491u;
@@ -115,10 +117,11 @@ Style comb(const std::vector<Root>& roots, const Capsule& skull, const std::vect
     std::vector<std::vector<Vector3>> path(N);
     s.seg.assign(N, 0); s.radius.assign(N, 0); s.stiff.assign(N, 0); s.pinned.assign(N, 1); s.layer.assign(N, 0);
     Curtain curtain;
-    const float base = skull.r + 0.0095f, brim = skull.a.y - 0.012f;   // the curtain's inner side; the height at which hair leaves the head
+    int fell[2] = {0, 0};
+    const float base = skull.r + 0.0050f, brim = skull.a.y - 0.012f;   // the curtain's inner side; the height at which hair leaves the head
     for (const size_t i : order) {
         const Vector3 root = roots[i].pos, out = out_of(skull, root);
-        const float r = 0.0056f + 0.0016f * rnd();
+        const float r = 0.0044f + 0.0014f * rnd();
         s.radius[i] = r;
         std::vector<Vector3> fine{Vector3Subtract(root, Vector3Scale(out, 0.003f))};
         // Where it would leave the head if it simply followed the flow.
@@ -127,12 +130,18 @@ Style comb(const std::vector<Root>& roots, const Capsule& skull, const std::vect
             p = Vector3Add(p, Vector3Scale(flow(skull, p), 0.006f));
             p = Vector3Add(nearest(skull, p), Vector3Scale(out_of(skull, p), skull.r));
         }
+        // A few have fallen forward and hang beside his face, at its edges: never over his eyes.
+        const int side = root.x > PART_X;
+        const float off = std::fabs(root.x - PART_X);
+        const bool forward = root.z < -0.060f && off > 0.018f && off < 0.052f && fell[side] < LOOSE && rnd() < 0.5f;
+        if (forward) ++fell[side];
         const float natural = std::clamp(azimuth(skull, p) + rnd.spread(0.05f), -FACE, FACE);
         float at = natural;
-        int layer = curtain.find(natural, r, base, at);
+        int layer = forward ? 0 : curtain.find(natural, r, base, at);
         if (layer < 0) layer = LAYERS - 1;
-        const float R = base + RISE * float(layer);
-        curtain.taken[layer].push_back({at, r * 0.94f / R});
+        if (forward) at = (side ? 1.0f : -1.0f) * (2.25f + 0.12f * float(fell[side]));
+        const float R = forward ? skull.r + 0.018f : base + RISE * float(layer);
+        if (!forward) curtain.taken[layer].push_back({at, r * 0.94f / R});
         const float cz = 0.5f * (skull.a.z + skull.b.z), stretch = 0.5f * std::fabs(skull.b.z - skull.a.z);
         const Vector3 leave{std::sin(at) * R, std::min(brim, root.y - 0.004f), cz + std::cos(at) * (R + stretch)};
         // Along the scalp from the root to there, rising over whatever is rooted below it.
@@ -142,7 +151,7 @@ Style comb(const std::vector<Root>& roots, const Capsule& skull, const std::vect
         const float ang = std::acos(std::clamp(Vector3DotProduct(out, to), -1.0f, 1.0f)), sn = std::max(std::sin(ang), 1e-3f);
         const float far = Vector3Distance(leave, nearest(skull, leave));
         const int steps = std::max(4, int(ang * 0.09f / 0.004f));
-        const float lift = (0.15f + 0.85f * rnd()) * r, bow = rnd.spread(0.011f) * std::min(1.0f, ang), knee = rnd.spread(0.5f);
+        const float lift = (0.5f + 1.5f * rnd()) * r, bow = rnd.spread(0.011f) * std::min(1.0f, ang), knee = rnd.spread(0.5f);
         const Vector3 across = Vector3Normalize(Vector3Add(Vector3CrossProduct(out, to), {1e-5f, 0, 0}));
         for (int k = 1; k <= steps; ++k) {
             const float t = float(k) / float(steps);
@@ -155,21 +164,23 @@ Style comb(const std::vector<Root>& roots, const Capsule& skull, const std::vect
         // And down, each its own way: kicked out by the ones beneath it or tucked in behind them, bending once
         // or twice before it ends. No two are quite the same length.
         const float front = smooth((std::fabs(at) - 1.2f) / 0.6f);
-        const float tip = std::min(Lerp(TIPS_BACK, TIPS_FRONT, front) + rnd.spread(0.027f) - 0.004f * float(layer), root.y - 0.055f);
+        const float tip = std::min(Lerp(TIPS_BACK, TIPS_FRONT, front) + rnd.spread(0.046f) - 0.003f * float(layer), root.y - 0.055f);
         const Vector3 away{std::sin(at), 0, std::cos(at)}, aside{std::cos(at), 0, -std::sin(at)};
-        const float kick = 0.05f + 0.2f * rnd() * rnd() + 0.028f * float(layer) + 0.06f * front, lean = rnd.spread(0.24f), curl = rnd.spread(0.5f), turn = 18.0f + 16.0f * rnd(), phase = 6.28f * rnd();
+        const float lean = rnd.spread(0.13f), curl = rnd.spread(0.42f), loose = 0.012f * rnd() * rnd(), turn = 18.0f + 16.0f * rnd(), phase = 6.28f * rnd();
         Vector3 q = fine.back();
         Vector3 way = Vector3Normalize(Vector3Subtract(fine.back(), fine[fine.size() - 2]));
         const float from = q.y, drop = std::max(0.02f, from - tip);
         for (int k = 0; k < 160 && q.y > tip; ++k) {
             const float down = std::clamp((from - q.y) / drop, 0.0f, 1.0f);
             Vector3 want{0, -1, 0};
-            want = Vector3Add(want, Vector3Scale(away, kick * std::sin(PI * std::min(1.0f, down * 1.15f)) * 1.6f - 0.16f * down));
+            // Its own weight: straight down, and in toward his neck.
+            const float out_now = std::sin(at) * q.x + std::cos(at) * (q.z - cz) - stretch * std::fabs(std::cos(at)), home = R * (1.0f - (forward ? 0.0f : GATHER) * smooth(down * 1.1f)) + loose;
+            want = Vector3Add(want, Vector3Scale(away, std::clamp((home - out_now) / 0.02f, -0.42f, 0.22f)));
             want = Vector3Add(want, Vector3Scale(aside, lean + curl * down * std::sin(turn * (from - q.y) + phase)));
             way = Vector3Normalize(Vector3Lerp(way, Vector3Normalize(want), 0.22f));   // (it bends, it doesn't snap)
             if (way.y > -0.25f) way = Vector3Normalize({way.x, -0.25f, way.z});
             q = Vector3Add(q, Vector3Scale(way, 0.003f));
-            q = outside(q, skull, r + 0.5f * RISE * float(layer));
+            q = outside(q, skull, r + 0.4f * RISE * float(layer));
             for (const Capsule& c : body) q = outside(q, c, r + RISE * 0.5f * float(layer));
             fine.push_back(q);
         }
@@ -178,7 +189,7 @@ Style comb(const std::vector<Root>& roots, const Capsule& skull, const std::vect
         s.seg[i] = len / float(s.n - 1);
         path[i] = even(fine, s.n, s.seg[i]);
         s.pinned[i] = std::clamp(int(on_head * 0.9f / s.seg[i]) + 1, 1, s.n - 2);
-        s.stiff[i] = 0.12f;      // (short enough to have some spring of its own)
+        s.stiff[i] = forward ? 0.24f : 0.12f;      // (short enough to have some spring of its own)
         s.layer[i] = layer;
     }
     for (const auto& p : path) s.rest.insert(s.rest.end(), p.begin(), p.end());
@@ -216,7 +227,7 @@ float bare(const Style& s, const std::vector<Root>& roots, const Capsule& skull)
                 for (float t : {0.0f, 0.25f, 0.5f, 0.75f}) {
                     const Vector3 v = Vector3Subtract(Vector3Lerp(s.rest[i * size_t(s.n) + size_t(k)], s.rest[i * size_t(s.n) + size_t(k) + 1], t), p);
                     const float along = Vector3DotProduct(v, d);
-                    const float full = (float(k) + t) * s.seg[i] < 0.02f ? 1.3f : 1.1f;   // (drawn a third fuller where it leaves the scalp)
+                    const float full = (float(k) + t) * s.seg[i] < 0.02f ? 1.6f : 1.1f;   // (drawn that much fuller where it leaves the scalp: cast_survivor.cpp)
                     if (along > -0.006f && Vector3Length(Vector3Subtract(v, Vector3Scale(d, along))) < s.radius[i] * full) { under = true; break; }
                 }
         seen += !under;

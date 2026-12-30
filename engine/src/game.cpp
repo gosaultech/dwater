@@ -1693,6 +1693,7 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
         if (key == "live") live = true;
         if (key == "face")                                // a feeling, held at its full: /face=focus (dw/face.hpp)
             for (int f = 0; f < face::MOODS; ++f) if (val == face::MOOD_NAME[f]) { c.face.hold(true); c.face.feel(face::Mood(f), 1.0f); }
+        if (key == "calm") c.face.hold(true);             // his quiet face, no feeling and no habit
         if (key == "move")                                // single strings of his face, on top: /move=smile:1+mouth_open:0.5
             for (size_t a = 0; a < val.size();) {
                 const size_t e = std::min(val.find('+', a), val.size()), k = val.find(':', a);
@@ -1711,6 +1712,7 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
         if (key == "t") extra_t = std::stof(val);         // s more of it (a filmstrip: a frame of the stride each)
         i = j;
     }
+    if (pose == Pose::Run) cue.effort = 1;
     const float speed = speed_opt >= 0 ? speed_opt : pose == Pose::Walk || pose == Pose::Shamble ? 0.8f : 0.0f;
     if (c.reloading.on && c.weapon() == 1 && c.reloading.kind == reload::Kind::Magazine) c.reloading.kind = reload::Kind::Shell;
     if (live && c.reloading.on) {   // played as the game plays it: from the aim, the reload running in real time up to t

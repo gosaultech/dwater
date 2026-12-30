@@ -31,7 +31,7 @@ Character build_survivor() {
                     {J_SHO_L, J_SHO_R, {0, 0.035f, 0.02f}, {0, 0.035f, 0.02f}, 0.075f},
                     {J_CHEST, J_CHEST, {0, 0.06f, 0.07f}, {0, 0.06f, 0.07f}, 0.14f},
                     {J_CHEST, J_CHEST, {-0.07f, 0.03f, -0.1f}, {0.07f, 0.03f, -0.1f}, 0.11f},   // the front of the hoodie
-                    {J_HEAD, J_HEAD, {0, 0.0f, -0.035f}, {0, 0.1f, -0.035f}, 0.08f}};          // the face
+                    {J_HEAD, J_HEAD, {0, 0.0f, -0.035f}, {0, 0.1f, -0.035f}, 0.071f}};          // the face
     // The pack on his back: hair falls over it, not through it.
     c.colliders_.push_back({J_CHEST, J_CHEST, {-0.075f, 0.075f, 0.165f}, {0.075f, 0.075f, 0.165f}, 0.088f});
     c.colliders_.push_back({J_CHEST, J_CHEST, {-0.075f, -0.05f, 0.17f}, {0.075f, -0.05f, 0.17f}, 0.09f});
@@ -55,7 +55,7 @@ Character build_survivor() {
     hair.aux_along = true;
     hair.lump = 0.06f;     // hand-rolled: not quite pipe
     hair.wave = 0.0011f;
-    hair.root = 1.32f;      // full where it leaves the scalp: new growth spreading to the edges of its section
+    hair.root = 1.62f;      // full where it leaves the scalp: new growth spreading to the edges of its section
     hair.fluff = 1.24f;     // the margin the shader leaves to single hairs standing off the rope
     hair.taper = 0.1f;      // nearly as thick at the end as at the root: healthy
     hair.col = {43, 38, 36, 255};

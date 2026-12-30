@@ -320,6 +320,7 @@ private:
     void load_maps(const std::string& path);
     std::array<Texture2D, 3> rope_{};           // the loc tile (tools/art/locs.py), while he has locs
     std::array<Texture2D, 3> maps_{};           // a sculpted body's baked maps: colour, facing, surface (shared)
+    std::array<Texture2D, 3> head_maps_{};      // and his head's own (<body>_head_*.png), if it has them: parts of material 101
     bool load_body(const std::string& path);   // skinned body + rest joints from a .dwc file
     const Anchor* anchor(const std::string& name) const;
     void add_strands(Strands s);
@@ -335,7 +336,7 @@ private:
     void face_uniforms(const Shader& sh, size_t part) const;
     struct FaceShift { int move, v; Vector3 d, n; };
     struct FacePart {
-        size_t mesh = 0; bool eye = false, tints = false, teeth = false, up = false; float edge = 0; Vector3 centre{}; int first = 1 << 30, last = -1;
+        size_t mesh = 0; bool eye = false, tints = false, teeth = false, up = false, lash = false; float edge = 0; Vector3 centre{}; int first = 1 << 30, last = -1;
         std::vector<FaceShift> shifts; std::vector<float> rest, rest_n, turned;
         struct Swing { int v, eye; float upper, lower; };
         std::vector<Swing> lids;                                     // the points of the lids: they swing about the ball, never through it

@@ -1,18 +1,18 @@
 # damned_waters/tools/characters/faces.py
-"""Purpose: gives a finished, baked head its expressions. MakeHuman's expression units (CC0: small moves of the face named after
-the muscles that make them, much as FACS does) are worked out on the plain body the character was made from, then carried over
-to the baked mesh: each of its points moves as the skin nearest it does, looking the same way (or the lower lip would follow the
-upper). Out: engine/assets/characters/<name>.face, read by engine/src/face_file.cpp.
+"""Purpose: gives a finished head its expressions. MakeHuman's expression units (CC0: small moves of the face named after the muscles that
+make them, much as FACS does) are worked out on MakeHuman's plain face, then carried over to his (tools/characters/head.py): the two are
+laid over each other by some forty matching spots (corners of the eyes, wings of the nose, the lips, ...), and each point of his moves as
+the spot of the plain face it lies on does. Out: engine/assets/characters/<name>.face, read by engine/src/face_file.cpp.
 
-  python3 tools/characters/faces.py survivor
+  python3 tools/characters/faces.py survivor          (after head.py --write)
 
 The file: "DWF1", u32 units; for each: u8 name length, name, u32 parts; for each part: u8 name length, name, u32 points, then a
 point at a time: u16 which, 3 x i16 how it moves (1/20 mm), 3 x i8 how its normal turns (1/127). Then the lids, which don't slide but
 swing round the eyeball like a visor: u32 entries (a part, an eye); for each: u8 name length, name, u8 eye (0 his left), u32 points,
 then u16 which, 2 x i16: how far it turns when the upper lid shuts, and when the lower one rises to meet it (1/10000 of a radian).
 
-ELI5: the plain body practises pulling faces in front of the mirror; every point of the finished head is told which bit of skin
-to copy.
+ELI5: an actor practises pulling faces in front of the mirror. His face is pencilled on tracing paper laid over the hero's, and every
+point of the hero's is told which bit of the pencilled one to copy.
 """
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import RBFInterpolator
+from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 
 HERE = Path(__file__).resolve().parent
@@ -30,6 +32,7 @@ import dwc  # noqa: E402
 import mhdata  # noqa: E402
 
 OUT = HERE.parents[1] / "engine" / "assets" / "characters"
+CACHE = HERE.parents[1] / "pipeline_out" / "assets" / "survivor_head.npz"          # (head.py: which lip each point goes with)
 STEP, TURN = 50e-6 * 1.0, 1 / 127           # what one count is: metres / 1000 .. (0.05 mm), and a unit normal's share
 
 # The engine's name for each move, and the units that make it (with how much of each).
@@ -44,17 +47,21 @@ UNITS = {
     "pucker": {"mouth-pursing": 1.0}, "neck_tense": {"neck-platysma": 1.0},
 }
 HALF = ("smile", "frown", "snarl")          # (one unit moves both corners of the mouth: each side of him gets his own half of it)
-# How his own face differs from the plain body's, for good: MakeHuman's modelling shapes. His mouth stood out like a muzzle over a short chin.
-OWN = {"survivor": {"mouth/mouth-trans-backward": 0.75, "mouth/mouth-scale-horiz-incr": 0.35, "mouth/mouth-philtrum-volume-decr": 0.5, "mouth/mouth-cupidsbow-incr": 0.5,
-                    "mouth/mouth-upperlip-volume-incr": 0.35, "mouth/mouth-angles-down": 0.25, "chin/chin-prominent-incr": 0.55, "chin/chin-width-incr": 0.35, "chin/chin-bones-incr": 0.35,
-                    "nose/nose-scale-horiz-decr": 0.45, "nose/nose-flaring-decr": 0.4, "nose/nose-point-width-decr": 0.4,
-                    "cheek/l-cheek-bones-incr": 0.4, "cheek/r-cheek-bones-incr": 0.4, "cheek/l-cheek-inner-decr": 0.25, "cheek/r-cheek-inner-decr": 0.25}}
+# Matching spots on the plain face and on his: mm from the middle of the eyes, across (either side) and up, on the front of each.
+SPOTS = [((0, 45), (0, 45)), ((0, 25), (0, 24)), ((0, 8), (0, 8)), ((0, -8), (0, -6)), ((0, -40), (0, -34)), ((0, -52), (0, -43.5)), ((0, -61.5), (0, -57.5)),
+         ((0, -90), (0, -78.5)), ((0, -97), (0, -87)), ((0, -112), (0, -106)),
+         ((15.5, -4), (14.5, -2)), ((20, -3.5), (20.5, -1.5)), ((44, -4), (44.5, -2)), ((48, -4), (47.5, -3)), ((32, 1.8), (32.5, 3.2)), ((32, -7), (32.5, -5.2)),
+         ((32, 6.5), (32, 6)), ((32, -14), (32.5, -12)), ((13, 16), (13, 17)), ((32, 20), (34, 22.5)), ((54, 13), (56, 15.5)), ((30, 42), (31, 43)),
+         ((20, -41), (17, -35.5)), ((12, -47), (10, -41)), ((9, -20), (8, -18)), ((26, -74), (27, -65)), ((14, -62.5), (14, -57.8)), ((14, -86), (14, -76)),
+         ((33, -74), (33, -66)), ((26, -55), (25, -48)), ((44, -30), (44, -27)), ((42, -62), (39, -58)), ((30, -96), (28, -90)), ((18, -114), (17, -107))]
 WHO = {"survivor": (dict(gender=1.0, age_years=26, muscle=0.62, weight=0.45, height=0.5, proportions=0.7, african=1.0, caucasian=0.0), "african")}      # (as cast.py makes him)
-PARTS = {"survivor": ("body", "lashes_l1", "lashes_l2", "lashes_r1", "lashes_r2", "teeth_up", "teeth_lo", "tongue")}
+SPREAD = {"smile_l": 60, "smile_r": 60, "frown_l": 40, "frown_r": 40, "lips_press": 30, "pucker": 24, "grimace": 24, "snarl_l": 20, "snarl_r": 20}     # (how far a move is evened out over the skin)
+PARTS = {"survivor": ("head", "lashes_l1", "lashes_l2", "lashes_r1", "lashes_r2", "teeth_lo", "tongue")}
 
 
-def carry(P: np.ndarray, N: np.ndarray, V: np.ndarray, VN: np.ndarray, tris: np.ndarray, near: int = 24) -> tuple[np.ndarray, np.ndarray]:
-    """For points P facing N: the triangle of the skin (V, VN) each lies on, and where in it (barycentric)."""
+def carry(P: np.ndarray, N: np.ndarray, V: np.ndarray, VN: np.ndarray, tris: np.ndarray, near: int = 24, lip=None, lips=None) -> tuple[np.ndarray, np.ndarray]:
+    """For points P facing N: the triangle of the skin (V, VN) each lies on, and where in it (barycentric). lip: which lip each point goes
+    with (0 upper, 1 lower, nan neither), lips: the same for each triangle; the wrong lip is no match, however near."""
     C = V[tris].mean(1)
     _, cand = cKDTree(C).query(P, k=near)
     best, tri, bary = np.full(len(P), np.inf), np.zeros(len(P), int), np.zeros((len(P), 3))
@@ -66,6 +73,8 @@ def carry(P: np.ndarray, N: np.ndarray, V: np.ndarray, VN: np.ndarray, tris: np.
         n = (VN[t] * w[..., None]).sum(1)
         n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
         cost = np.linalg.norm(P - q, axis=1) + 0.006 * np.clip(1 - (n * N).sum(1), 0, 2)      # (facing away counts as twelve millimetres off)
+        if lip is not None:
+            cost = cost + 0.03 * np.nan_to_num(np.abs(lip - lips[cand[:, k]]))
         win = cost < best
         best[win], tri[win], bary[win] = cost[win], cand[win, k], w[win]
     return tri, bary
@@ -119,11 +128,17 @@ def half(name: str, x: np.ndarray, d: np.ndarray) -> np.ndarray:
     return d * (t * t * (3 - 2 * t))[:, None]
 
 
-def lining(q: np.ndarray, N: np.ndarray) -> np.ndarray:
-    """The inside of his lips and cheeks lies so close under the skin that it comes through when they move: it goes in by 2.5 mm.
-    q: from the middle of his eyes (m), N: which way each point faces (the lining faces into his mouth: +z)."""
-    round_mouth = np.clip((0.038 - np.abs(q[:, 0])) / 0.006, 0, 1) * np.clip((0.027 - np.abs(q[:, 1] + 0.074)) / 0.006, 0, 1) * (q[:, 2] < 0.004)
-    return N * (0.0025 * round_mouth * np.clip((N[:, 2] - 0.1) / 0.4, 0, 1))[:, None]
+def beside(P: np.ndarray, T: np.ndarray):
+    """For each point the average of the ones it shares an edge with, as a matrix; points on one spot count as one."""
+    _, same = np.unique(np.round(P * 2e4).astype(np.int64), axis=0, return_inverse=True)
+    same = same.ravel()
+    E = same[np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])]
+    E = np.unique(np.sort(E[E[:, 0] != E[:, 1]], 1), axis=0)
+    n = same.max() + 1
+    A = coo_matrix((np.ones(2 * len(E)), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr()
+    take = coo_matrix((np.ones(len(P)), (np.arange(len(P)), same)), (len(P), n)).tocsr()
+    mean = diags(1 / np.maximum(np.asarray(take.sum(0)).ravel(), 1)) @ take.T
+    return take @ diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A @ mean
 
 
 def welded(P: np.ndarray, *moves: np.ndarray) -> tuple[np.ndarray, ...]:
@@ -138,11 +153,11 @@ def welded(P: np.ndarray, *moves: np.ndarray) -> tuple[np.ndarray, ...]:
     return tuple(out)
 
 
-def expressions(data: Path, macro: dict, folk: str, own: dict) -> tuple[bm.Body, dict[str, tuple[np.ndarray, np.ndarray]]]:
+def expressions(data: Path, macro: dict, folk: str) -> tuple[bm.Body, dict[str, tuple[np.ndarray, np.ndarray]]]:
     """The plain body, and for each move how its skin shifts and its normals turn."""
     plain = bm.build(data, mhdata.Macro(**macro))
     out = {}
-    for name, mix in {**UNITS, "own": {f"/{k}": w for k, w in own.items()}}.items():
+    for name, mix in UNITS.items():
         b = bm.build(data, mhdata.Macro(**macro), {f"{u[1:]}.target" if u[0] == "/" else f"expression/units/{folk}/{u}.target": w for u, w in mix.items()})
         lift = b.V[plain.body_ids, 1].min() - plain.V[plain.body_ids, 1].min()
         out[name] = tuple(half(name, plain.V[:, 0], d) for d in (b.V - plain.V - [0, lift, 0], b.N - plain.N))
@@ -167,128 +182,85 @@ def pack(units: dict[str, dict[str, tuple[np.ndarray, np.ndarray, np.ndarray]]],
     return b"".join(out)
 
 
-def finer(part, spots: list[tuple[np.ndarray, float]], longest: float) -> bool:
-    """Splits the part's triangles round some spots (a place, how far round it) until no edge there is longer than `longest`: a lid
-    has to be able to bend. The surface stays where it was; halves of an edge on the maps' seam split alike, so it can't open."""
-    P, T = np.asarray(part.pos, float), np.asarray(part.tris, np.int64)
-    near = np.zeros(len(P), bool)
-    for at, r in spots:
-        near |= np.linalg.norm(P - at, axis=1) < r
-    E = np.sort(np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]), axis=1)
-    E = np.unique(E, axis=0)
-    cut = E[near[E].all(1) & (np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) > longest)]
-    if not len(cut):
-        return False
-    a, b = cut[:, 0], cut[:, 1]
-    mid = {(int(i), int(j)): len(P) + k for k, (i, j) in enumerate(cut)}
-    half = lambda v: (np.asarray(v, float)[a] + np.asarray(v, float)[b]) / 2  # noqa: E731
-    n = half(part.nrm)
-    n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
-    ids, w = blend(part.joints, part.weights, a, b)
-    grow = {"pos": half(part.pos), "nrm": n, "col": np.round(half(part.col)), "mat": np.asarray(part.mat)[a], "region": np.asarray(part.region)[a], "joints": ids, "weights": w,
-            "aux": half(part.aux) if part.aux is not None else None, "uv": half(part.uv) if part.uv is not None else None}
-    for k, v in grow.items():
-        old = getattr(part, k)
-        if old is not None and v is not None:
-            setattr(part, k, np.concatenate([np.asarray(old), v.astype(np.asarray(old).dtype)]))
-    out = []
-    for t in T.tolist():
-        m = [mid.get((min(t[i], t[(i + 1) % 3]), max(t[i], t[(i + 1) % 3]))) for i in range(3)]
-        k = sum(q is not None for q in m)
-        if k == 0:
-            out.append(t)
-        elif k == 3:
-            out += [[t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], m]
-        else:
-            while m[0] is None or (k == 2 and m[1] is None):          # turned so that the first edge (and the second) is the split one
-                t, m = t[1:] + t[:1], m[1:] + m[:1]
-            out += [[t[0], m[0], t[2]], [m[0], t[1], t[2]]] if k == 1 else [[m[0], t[1], m[1]], [t[0], m[0], m[1]], [t[0], m[1], t[2]]]
-    part.tris = np.array(out, dtype=np.asarray(part.tris).dtype)
-    return True
-
-
-def blend(joints, weights, a, b) -> tuple[np.ndarray, np.ndarray]:
-    """The four strongest joints of the middle between points a and b, and their weights."""
-    J, W = np.asarray(joints), np.asarray(weights, float)
-    ids, w = np.zeros((len(a), 4), J.dtype), np.zeros((len(a), 4))
-    for k in range(len(a)):
-        both: dict[int, float] = {}
-        for i in (a[k], b[k]):
-            for j, v in zip(J[i], W[i]):
-                both[int(j)] = both.get(int(j), 0.0) + v / 2
-        top = sorted(both.items(), key=lambda q: -q[1])[:4]
-        for s, (j, v) in enumerate(top):
-            ids[k, s], w[k, s] = j, v
-    return ids, w / np.maximum(w.sum(1, keepdims=True), 1e-9)
+def over(P: np.ndarray, plain: np.ndarray) -> np.ndarray:
+    """Points of his face (from the middle of his eyes, the rig's way round: m) moved to where they are on the plain one."""
+    def lift(q, xy):                                                       # onto the front of a face, straight ahead
+        near = q[(np.abs(q[:, :2] - xy) < 0.004).all(1)]
+        d = np.hypot(*(near[:, :2] - xy).T)
+        z = near[:, 2]
+        front = z < z.min() + 0.006
+        w = 1 / (d[front] + 0.0008) ** 2
+        return np.array([*xy, (z[front] * w).sum() / w.sum()])
+    his, its = [], []
+    for a, b in SPOTS:
+        for s in (-1, 1) if a[0] else (1,):
+            its.append(lift(plain, np.array([a[0] * s, a[1]]) / 1000))
+            his.append(lift(P, np.array([b[0] * s, b[1]]) / 1000))
+    for x, y, z in ((75, -10, 60), (-75, -10, 60), (0, 100, 80), (0, 0, 160), (55, -80, 50), (-55, -80, 50), (0, -125, 60)):       # (his ears, crown and nape stay)
+        his.append(np.array([x, y, z]) / 1000)
+        its.append(his[-1])
+    his, its = np.array(his), np.array(its)
+    return P + RBFInterpolator(his, its - his, kernel="thin_plate_spline", smoothing=1e-7)(P)
 
 
 def make(name: str) -> tuple[dict, list]:
     macro, folk = WHO[name]
-    plain, moves = expressions(mhdata.fetch(), macro, folk, OWN[name])
+    plain, moves = expressions(mhdata.fetch(), macro, folk)
     ch = dwc.read(OUT / f"{name}.dwc")
     by = {p.name: p for p in ch.parts}
-    eyes = [by[f"eye_{s}"].pos.mean(0) for s in "lr"]
-    # He stands in boots: his head is higher than the plain body's. Hold the two together by the eyes.
-    own = [plain.V[np.unique(plain.groups[f"helper-{s}-eye"])].mean(0) for s in "lr"]
-    plain.V = plain.V + (np.mean(eyes, 0) - np.mean(own, 0))
-    skin = by["body"]
-    mouth = np.array([0.0, eyes[0][1] - 0.069, skin.pos[:, 2].min() + 0.012])
-    split = 0
-    while split < 4 and finer(skin, [(e + [0, 0, -0.008], 0.026) for e in eyes], 0.0021) | finer(skin, [(mouth, 0.034)], 0.0034):
-        split += 1
-    if split:
-        dwc.write(OUT / f"{name}.dwc", ch)
-        print(f"[face] {name}: a finer mesh round the eyes and the mouth, now {len(skin.pos)} points")
+    eyes = [by[f"eye_{s}"].pos.mean(0).astype(float) for s in "lr"]
+    mid = np.mean(eyes, 0)
+    V = plain.V - np.mean([plain.V[np.unique(plain.groups[f"helper-{s}-eye"])].mean(0) for s in "lr"], 0)
     q = plain.body_quads
-    face = plain.V[q].mean(1)[:, 1] > ch.joints[3][1] - 0.12                   # the neck and up
+    face = V[q].mean(1)[:, 1] > -0.16                                       # the neck and up
     tris = np.concatenate([q[face][:, [0, 1, 2]], q[face][:, [0, 2, 3]]])
+    drop = -moves["mouth_open"][0][:, 1]                                    # (the lower lip is what goes down as the jaw opens)
+    lips = np.clip(drop[tris].mean(1) / drop.max() * 2.2 - 0.6, 0, 1)
+    which = np.load(CACHE)["lip"]
     units = {u: {} for u in moves}
     for part in ch.parts:
         if part.name not in PARTS[name]:
             continue
         P, N = np.asarray(part.pos, float), np.asarray(part.nrm, float)
-        up = np.nonzero(P[:, 1] > ch.joints[3][1] - 0.08)[0]
-        lash = part.name.startswith("lashes")
-        if lash:                                                                # each hair goes with the edge of the lid it grows from, whichever way it points
-            edge = plain.body_ids[np.linalg.norm(plain.V[plain.body_ids] - eyes["lr".index(part.name[7])], axis=1) < 0.021]
-            root = np.repeat(edge[cKDTree(plain.V[edge]).query(P[up].mean(0))[1]], len(up))
-        else:
-            tri, w = carry(P[up], N[up], plain.V, plain.N, tris)
+        n = len(P)
+        if part.name == "head":
+            Q = over(P - mid, V)
+            tri, w = carry(Q, N, V, plain.N, tris, 32, which, lips)
+            near = beside(P + np.where(which > 0.5, 1.0, 0.0)[:, None], np.asarray(part.tris))
+        elif part.name.startswith("lashes"):                                # each strip goes with the edge of the lid it grows from
+            rim = np.asarray(by["head"].pos, float)
+            root = np.repeat(cKDTree(rim).query(P)[1][:, None], 1, 1)[:, 0]
         for u, (dV, dN) in moves.items():
-            d, n = (dV[root], np.zeros((len(up), 3))) if lash else ((a[tris[tri]] * w[..., None]).sum(1) for a in (dV, dN))
-            if part.name in ("teeth_lo", "tongue"):                             # (they are carried by the jaw's own opening, whole)
-                chin = plain.V[plain.body_ids]
-                k = np.argmin(np.linalg.norm(chin - [0, ch.joints[5][1] - 0.075, chin[:, 2].min()], axis=1))
-                d, n = np.repeat(dV[plain.body_ids[k]][None], len(up), 0) * (u == "mouth_open"), np.zeros_like(n)
-            if part.name in ("teeth_up", "teeth_lo", "tongue") and u == "own":     # (and they go back as far as his lips do)
-                lips = plain.body_ids[np.linalg.norm(plain.V[plain.body_ids] - mouth, axis=1) < 0.012]
-                d, n = np.repeat([[0.0, -0.0022 * (part.name == "teeth_up"), float(dV[lips, 2].mean())]], len(up), 0), np.zeros_like(n)      # (and the upper ones come a little into view)
-            elif part.name == "teeth_up":
-                d = np.zeros_like(d)
-            if u == "own" and part.name == "body":                             # (skin outside and in goes along alike, or the corners of the mouth would tear)
-                near = cKDTree(P[up]).query(P[up], k=40)
-                g = np.exp(-(near[0] / 0.0045) ** 2)[..., None]
-                away = np.min([np.linalg.norm(P[up] - e, axis=1) for e in eyes], 0)
-                hold = np.clip((away - 0.016) / 0.012, 0, 1)[:, None] ** 2     # (his lids stay on his eyes)
-                d, n = ((v[near[1]] * g).sum(1) / g.sum(1) * hold for v in (d, n))
-                d = d + lining(P[up] - np.mean(eyes, 0), N[up])
-            if not lash:
-                d, n = welded(P[up], d, n)
+            if part.name == "head":
+                d, k = ((a[tris[tri]] * w[..., None]).sum(1) for a in (dV, dN))
+                fade = np.clip((P[:, 1] - mid[1] + 0.150) / 0.035, 0, 1)[:, None]        # (nothing under his collar moves)
+                d, k = welded(P + np.where(which > 0.5, 1.0, 0.0)[:, None], d * fade, k * fade)
+                for _ in range(SPREAD.get(u, 8)):                                                 # (even where the plain face's own points are far apart)
+                    d, k = (0.4 * v + 0.6 * (near @ v) for v in (d, k))
+                units[u]["_"] = d
+            elif part.name.startswith("lashes"):
+                d, k = np.repeat(units[u]["_"][root].mean(0)[None], n, 0), np.zeros((n, 3))
+            else:                                                          # his lower teeth and tongue are carried by the jaw's own opening, whole
+                chin = np.argmin(np.linalg.norm(np.asarray(by["head"].pos, float) - mid - [0, -0.098, -0.022], axis=1))
+                d, k = np.repeat(units[u]["_"][chin][None], n, 0) * (u == "mouth_open"), np.zeros((n, 3))
             on = np.linalg.norm(d, axis=1) > 0.00006
             if on.any():
-                units[u][part.name] = (up[on], d[on], n[on])
+                units[u][part.name] = (np.nonzero(on)[0], d[on], k[on])
+    for u in units.values():
+        u.pop("_", None)
+    skin = np.asarray(by["head"].pos, float)
     swing = []
     for e, at in enumerate(eyes):
         ball = float(np.linalg.norm(by[f"eye_{'lr'[e]}"].pos - at, axis=1).max())
-        up, low, edges = lids(np.asarray(skin.pos, float), at, ball)
-        up, low = (v[:, 0] for v in welded(np.asarray(skin.pos, float), up[:, None], low[:, None]))
+        up, low, edges = lids(skin, at, ball)
+        up, low = (v[:, 0] for v in welded(skin, up[:, None], low[:, None]))
         on = np.nonzero((up > 1e-3) | (low > 1e-3))[0]
-        swing.append(("body", e, on, up[on], low[on]))
-        for k, which in ((1, "low"), (2, "up")):                              # the lashes go with their lid's edge, whole
+        swing.append(("head", e, on, up[on], low[on]))
+        for k, side in ((1, "low"), (2, "up")):                              # the lashes go with their lid's edge, whole
             q = np.asarray(by[f"lashes_{'lr'[e]}{k}"].pos, float)
             s = np.arctan2(q[:, 0] - at[0], at[2] - q[:, 2])
             gap = np.interp(s, edges[0], edges[1] - edges[2]) / np.maximum(np.cos(s), 0.42)
-            swing.append((f"lashes_{'lr'[e]}{k}", e, np.arange(len(q)), gap * (which == "up"), gap * (which == "low")))
+            swing.append((f"lashes_{'lr'[e]}{k}", e, np.arange(len(q)), gap * (side == "up"), gap * (side == "low")))
     return units, swing
 
 

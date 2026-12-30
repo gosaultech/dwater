@@ -911,14 +911,19 @@ He used to stare. Now every small move of a face (brows, lids, nostrils, each co
 
 ELI5: a puppeteer with two dozen strings and a list of what each feeling pulls. Several pull at once; fear pulls first.
 
-The shapes are MakeHuman's expression units, carried over to his finished head (`tools/characters/faces.py survivor`, eight seconds; run it again
-after `sculpt.py`). They are played bigger than life (`character_face.cpp`), as an actor does on a stage: he is mostly seen from across a room.
-The lids don't slide, they swing round the eyeball.
-His own features (a mouth set back and wider, a firmer chin, a slimmer nose) are MakeHuman's modelling shapes, in the same file under `own` and put on
-once as he loads. His brows, his short beard and the colour of his lips are laid on his baked maps by `tools/characters/hairs.py survivor --src <maps as
-sculpt.py left them>`, in shapes measured in millimetres from his eyes (a hair is thinner than a pixel of the map: the bake had left specks). His lashes, his
-teeth and the shade in the whites of his eyes are the shader's. The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
-A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`; `/move=smile_r:1+mouth_open:0.3` pulls single strings).
+**His head** is a sculptor's: Nick Scott's "African Male Bust" (CC BY 4.0, `docs/model_credits.md`), with its real skin at 4K. `tools/characters/head.py`
+fits it to his body and presses it into him (leaner, a clear jaw, a slimmer nose), opens its mouth along the fold between the lips and gives it an inside,
+draws in its neck to his collar, and grows his short beard hair by hair. It has maps of its own (`survivor_head_*.png`, 0.2 mm to a pixel).
+`tools/characters/portrait.py` takes his picture in a studio light: judge a change there first, beside a reference.
+
+The shapes are MakeHuman's expression units, carried over by `tools/characters/faces.py survivor` (ten seconds; run it after `head.py --write`): the plain face
+is laid over his by some fifty matching spots, and each point of his moves as the spot of the plain one it lies on, each lip with its own lip. They are played
+bigger than life where a face can take it (`character_face.cpp`). The lids don't slide, they swing round the eyeball. The lines a brow folds into, the shade in
+the whites of his eyes and his teeth are in the shader. Running, he looks where he runs: only his eyes stray. Cost: a few hundredths of a millisecond a frame.
+A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`; `/move=smile_r:1+mouth_open:0.3` pulls single strings, `/calm` is his face at rest).
+
+**His locs** (`dw/loc_style.hpp`) lie close: each leaves its root with a little lift, follows his skull and falls with its own weight, in toward his neck, the
+ends uneven, two a side loose beside his face. A test holds them to it (no wider than half as much again as his skull). ELI5: rope over a ball, not a lampshade.
 
 ## How he handles
 

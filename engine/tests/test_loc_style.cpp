@@ -3,6 +3,7 @@
 // nothing across his face or inside his head or shoulders, full locs that end between his jaw and his collar.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "dw/character_file.hpp"
@@ -51,13 +52,40 @@ TEST(LocStyle, ItHangsClearOfHisFaceAndOutsideHisHead) {
     }
 }
 
+TEST(LocStyle, TheyFallCloseToHisHeadAndGatherAtTheNeck) {
+    // No bell: at his ears his hair is less than half as wide again as his skull, and at his neck narrower than at his ears.
+    const locs::Style s = locs::comb(roots(), SKULL, BODY);
+    auto wide = [&](float lo, float hi) {
+        std::vector<float> x;
+        for (const Vector3& p : s.rest) if (p.y > lo && p.y < hi) x.push_back(std::fabs(p.x));
+        std::sort(x.begin(), x.end());
+        return x.empty() ? 0.0f : x[x.size() * 97 / 100];
+    };
+    const float ears = wide(0.01f, 0.05f), neck = wide(-0.09f, -0.05f);
+    EXPECT_LT(ears, SKULL.r * 1.45f);
+    EXPECT_GT(ears, SKULL.r * 1.10f);
+    EXPECT_LT(neck, ears * 0.97f);
+}
+
+TEST(LocStyle, AFewHangLooseBesideHisFace) {
+    const locs::Style s = locs::comb(roots(), SKULL, BODY);
+    int left = 0, right = 0;
+    for (size_t i = 0; i < s.count(); ++i) {
+        const Vector3 p = s.rest[(i + 1) * size_t(s.n) - 1];
+        if (p.z < -0.045f) (p.x > 0 ? right : left) += 1;
+    }
+    EXPECT_GE(left, 1);
+    EXPECT_GE(right, 1);
+    EXPECT_LE(left + right, 12);
+}
+
 TEST(LocStyle, TheyAreFullAndEndBetweenJawAndCollar) {
     const auto r = roots();
     const locs::Style s = locs::comb(r, SKULL, BODY);
     int right = 0;
     for (size_t i = 0; i < s.count(); ++i) {
-        EXPECT_GE(s.radius[i], 0.0055f);
-        EXPECT_LE(s.radius[i], 0.0075f);
+        EXPECT_GE(s.radius[i], 0.0044f);
+        EXPECT_LE(s.radius[i], 0.0060f);
         const float tip = s.rest[(i + 1) * size_t(s.n) - 1].y;
         right += tip < 0.0f && tip > -0.16f;
         for (int k = 1; k < s.n; ++k)   // even steps: the physics holds each segment to one length

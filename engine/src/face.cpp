@@ -21,7 +21,7 @@ constexpr float GOES[MOODS] = {0.5f, 0.55f, 0.9f, 0.40f, 0.60f, 0.45f, 1.30f, 1.
 }  // namespace
 
 const Weights& at_rest() {
-    static const Weights w = of({{BROW_DOWN_L, .05f}, {BROW_DOWN_R, .10f}, {SQUINT_L, .12f}, {SQUINT_R, .16f}, {LIPS_PRESS, .12f}, {FROWN_L, .16f}, {FROWN_R, .10f}, {NOSTRILS, .08f}});
+    static const Weights w = of({{BROW_DOWN_L, .06f}, {BROW_DOWN_R, .10f}, {SQUINT_L, .04f}, {SQUINT_R, .07f}, {LIPS_PRESS, .03f}, {SMILE_R, .06f}, {SMILE_L, .02f}, {NOSTRILS, .08f}});
     return w;
 }
 
@@ -30,13 +30,13 @@ const Weights& look_of(Mood m) {
     static const std::array<Weights, MOODS> T = {
         of({{LID_SHUT_L, .45f}, {LID_SHUT_R, .55f}, {LIPS_PART, .8f}, {MOUTH_OPEN, .16f}, {FROWN_L, .3f}, {FROWN_R, .4f}}),                                                                   // dead
         of({{BROW_DOWN_L, .85f}, {BROW_DOWN_R, .95f}, {LID_SHUT_L, .95f}, {LID_SHUT_R, 1.f}, {NOSE_WRINKLE, .7f}, {MOUTH_OPEN, .16f}, {LIPS_PART, .6f}, {SNARL_L, .35f}, {SNARL_R, .55f}, {GRIMACE, 1.f}, {ASIDE, .2f}, {NECK_TENSE, .8f}}),
-        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, 1.1f}, {LID_WIDE_R, 1.1f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .34f}, {LIPS_PART, .7f}, {GRIMACE, .8f}, {FROWN_L, .5f}, {FROWN_R, .35f}, {NECK_TENSE, .9f}}),
+        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, .75f}, {LID_WIDE_R, .75f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .22f}, {LIPS_PART, .7f}, {GRIMACE, .7f}, {FROWN_L, .35f}, {FROWN_R, .25f}, {NECK_TENSE, .9f}}),
         of({{BROW_DOWN_L, .70f}, {BROW_DOWN_R, .55f}, {SQUINT_L, .85f}, {SQUINT_R, .35f}, {NOSE_WRINKLE, .12f}, {NOSTRILS, .4f}, {LIPS_PRESS, .95f}, {GRIMACE, .35f}, {FROWN_L, .50f}, {FROWN_R, .30f}, {NECK_TENSE, .3f}}),   // (the left eye narrows: the right one is on the sights)
         of({{BROW_DOWN_L, .5f}, {BROW_DOWN_R, .55f}, {SQUINT_L, .3f}, {SQUINT_R, .3f}, {NOSTRILS, .7f}, {MOUTH_OPEN, .16f}, {LIPS_PART, .7f}, {GRIMACE, .65f}, {SNARL_L, .25f}, {SNARL_R, .4f}, {NECK_TENSE, .45f}}),
         of({{BROW_DOWN_L, .3f}, {BROW_DOWN_R, .25f}, {BROW_IN_UP_L, .2f}, {BROW_IN_UP_R, .2f}, {SQUINT_L, .35f}, {SQUINT_R, .35f}, {PUCKER, .35f}, {LIPS_PART, .3f}}),
         of({{BROW_DOWN_L, .3f}, {BROW_DOWN_R, .25f}, {BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .5f}, {LID_WIDE_L, .65f}, {LID_WIDE_R, .65f}, {NOSTRILS, .45f}, {LIPS_PART, .55f}, {MOUTH_OPEN, .07f}, {GRIMACE, .4f}, {FROWN_L, .3f}, {FROWN_R, .2f}, {NECK_TENSE, .35f}}),
         of({{BROW_IN_UP_L, .65f}, {BROW_IN_UP_R, .55f}, {BROW_DOWN_L, .15f}, {BROW_DOWN_R, .2f}, {LID_SHUT_L, .16f}, {LID_SHUT_R, .2f}, {MOUTH_OPEN, .12f}, {LIPS_PART, .6f}, {GRIMACE, .2f}, {FROWN_L, .55f}, {FROWN_R, .7f}, {NOSTRILS, .4f}}),
-        of({{BROW_IN_UP_L, .45f}, {BROW_IN_UP_R, .35f}, {BROW_UP_L, .6f}, {BROW_UP_R, .4f}, {LID_WIDE_L, .4f}, {LID_WIDE_R, .4f}, {LIPS_PART, .7f}, {MOUTH_OPEN, .11f}, {SMILE_L, .10f}, {SMILE_R, .22f}}),
+        of({{BROW_IN_UP_L, .45f}, {BROW_IN_UP_R, .35f}, {BROW_UP_L, .6f}, {BROW_UP_R, .4f}, {LID_WIDE_L, .28f}, {LID_WIDE_R, .28f}, {LIPS_PART, .6f}, {MOUTH_OPEN, .07f}, {SMILE_L, .10f}, {SMILE_R, .22f}}),
         of({{BROW_DOWN_L, .35f}, {BROW_UP_R, .8f}, {SQUINT_L, .45f}, {LIPS_PRESS, .55f}, {SMILE_R, .62f}, {FROWN_L, .45f}, {ASIDE, .7f}}),
         of({{BROW_DOWN_L, .4f}, {BROW_DOWN_R, .35f}, {BROW_IN_UP_L, .15f}, {SQUINT_L, .4f}, {SQUINT_R, .4f}, {PUCKER, .12f}, {LIPS_PRESS, .5f}, {FROWN_R, .3f}, {ASIDE, .3f}, {NOSTRILS, .15f}}),
     };
@@ -141,7 +141,7 @@ void Face::update(float dt, const Cue& c) {
     const bool ahead = c.effort > 0.6f;
     if (next_glance_ <= 0) {
         next_glance_ = ahead ? between(0.8f, 1.8f) : c.keen ? between(0.35f, 1.1f) : between(0.7f, 2.6f);
-        const float wide = c.keen ? 0.035f : ahead ? 0.14f : 0.62f * (1 - 0.5f * mood_[WORN]);
+        const float wide = c.keen ? 0.035f : ahead ? 0.10f : 0.62f * (1 - 0.5f * mood_[WORN]);
         const Look was = glance_;
         glance_ = {between(-wide, wide), between(-wide * 0.42f, wide * 0.30f)};
         if (c.sees && !c.keen && rnd() < 0.3f) glance_ = {between(-0.6f, 0.6f), between(-0.2f, 0.1f)};
@@ -149,9 +149,11 @@ void Face::update(float dt, const Cue& c) {
     }
     Look to = c.sees ? Look{c.at.yaw + glance_.yaw * (c.keen ? 1.0f : 0.25f), c.at.pitch + glance_.pitch * (c.keen ? 1.0f : 0.25f)} : glance_;
     if (c.aiming) to = c.keen ? to : Look{0, 0};
+    if (ahead) to = {std::clamp(to.yaw, -0.35f, 0.35f), std::clamp(to.pitch, -0.2f, 0.2f)};
     to = {std::clamp(to.yaw, -1.15f, 1.15f), std::clamp(to.pitch, -0.6f, 0.45f)};
     if (c.dead) to = {0, -0.1f};
-    const float share = c.aiming || c.reloading ? 0.0f : 0.68f, turn = c.keen ? 0.16f : 0.30f;                                      // (aiming, the pose has put his head behind the sights)
+    // (Running he looks where he runs: his eyes may stray, his head stays square on his shoulders.)
+    const float run = std::clamp((c.effort - 0.3f) / 0.4f, 0.0f, 1.0f), share = c.aiming || c.reloading ? 0.0f : 0.68f * (1 - 0.92f * run), turn = c.keen ? 0.16f : 0.30f;                                      // (aiming, the pose has put his head behind the sights)
     head_.yaw = ease(head_.yaw, to.yaw * share, dt, turn);
     head_.pitch = ease(head_.pitch, to.pitch * share, dt, turn);
     const Look e{std::clamp(to.yaw - head_.yaw, -0.62f, 0.62f), std::clamp(to.pitch - head_.pitch, -0.42f, 0.36f)};

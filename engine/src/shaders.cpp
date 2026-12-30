@@ -90,7 +90,8 @@ uniform sampler2D u_dSkin, u_dLeather, u_dDenim, u_dCotton, u_dWalnut, u_dMetal;
 uniform float u_dTile[6];
 // His face (character_face.cpp): 1 while drawing the part that has one, whose vertex colour then says how its normals turned; where
 // his eyes are at rest (half the way between them, their height, their depth); how hard his brow is knit and raised, his eyes narrowed (left, right).
-uniform int u_face; uniform vec4 u_eyes; uniform vec4 u_crease;
+uniform int u_face;   // 0 no face, 1 its skin, 2 an eyeball, 3 teeth, 4 lashes
+uniform vec4 u_eyes; uniform vec4 u_crease;
 layout(location = 0, index = 0) out vec4 finalColor;
 layout(location = 0, index = 1) out vec4 lets;   // a stain's second answer: how much of the painting under it still shows, colour by colour (Effects::draw_stains)
 
@@ -191,12 +192,6 @@ vec2 stamp(sampler2D t, vec3 q, float tile, inout vec2 hs) {
     return vec2(m.b * 2.0, m.a);
 }
 
-// Between his lashes: each tapers from the lid (a 0) to its own length, a few to a clump, leaning outward.
-bool no_lash(vec3 p, float a) {
-    float lane = p.x * 1250.0 + sign(p.x) * a * 1.4, u = a / 0.85, far = 0.5 + 0.5 * hash(vec3(floor(lane), 3.0, 7.0));
-    return u > far || abs(fract(lane) - 0.5) * 2.0 > 1.15 * (1.0 - u / far) + 0.12;
-}
-
 void main() {
     if (((u_hidden >> vRegion) & 1) != 0) discard;   // per triangle, so the cut edge is torn, not clean
     // Hair ribbons (wet long hair) thin out toward their edges and ends into single hairs: streaks
@@ -208,7 +203,7 @@ void main() {
         return;
     }
     if (u_depthOnly == 1) {   // a shadow map: only depth matters (thinned hair casts thinned shadows)
-        if (vMat == 8 && vAux > 0.0 && (u_face == 2 ? no_lash(vSurf, vAux) : hash(floor(vec3(vSurf.x * 1400.0, vSurf.y * 380.0, vSurf.z * 1400.0))) < vAux)) discard;
+        if (vMat == 8 && vAux > 0.0 && hash(floor(vec3(vSurf.x * 1400.0, vSurf.y * 380.0, vSurf.z * 1400.0))) < vAux) discard;
         // Locs let half the light through: every other texel of the map, which the 3 x 3 lookup
         // blurs into a soft half shadow on his brow and shoulders.
         // Locs let light through: a stable dapple of gaps along each rope (in its own space, so it
@@ -253,10 +248,17 @@ void main() {
         mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
         if (u_face == 3) {   // teeth: ivory, a little darker toward the gum they stand in
             float root = smoothstep(0.0085, 0.0125, (vRest.y - u_crease.x) * u_crease.y);
-            albedo = mix(vec3(0.60, 0.53, 0.42), vec3(0.20, 0.075, 0.062), root);
+            albedo = mix(vec3(0.70, 0.63, 0.52), vec3(0.20, 0.075, 0.062), root);
             flesh = root * 0.6; rough = 0.28; mirror = 0.0;
         }
-        vec3 n = u_face == 3 ? normalize(vRestN) : texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
+        if (u_face == 2) {   // his eyes: no eye's white is white. The lids and the corners shade it, wherever he looks; and they are wet
+            vec3 e = vRest - vec3(sign(vRest.x) * u_eyes.x, u_eyes.yz);
+            float up = atan(e.y, length(e.xz)), side = abs(atan(e.x, -e.z)), white = smoothstep(0.06, 0.22, dot(albedo, vec3(0.33)));
+            occ = mix(0.35, 1.0, smoothstep(0.30, -0.06, up)) * mix(0.60, 1.0, smoothstep(-0.50, -0.22, up)) * mix(1.0, 0.55, smoothstep(0.35, 0.85, side) * white);
+            albedo *= mix(vec3(1.0), vec3(1.0, 0.90, 0.88) * mix(vec3(1.0), vec3(1.0, 0.84, 0.80), smoothstep(0.35, 0.85, side)), white);
+            rough = 0.10; flesh = 0.15; mirror = 0.0;
+        }
+        vec3 n = u_face == 2 || u_face == 3 ? normalize(vRestN) : texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
         // From afar the map's finest detail averages out: the average of normals that disagree is shorter
         // than one of them, and by how much says how rough they look together (Toksvig). No sparkle.
         float len = clamp(length(n), 0.3, 1.0);
@@ -278,7 +280,7 @@ void main() {
             crease = line;
         }
         N = normalize(vTurn * n);
-        if (!gl_FrontFacing) { N = -N; if (u_face != 1) albedo *= 0.35; }     // (a coat's lining is dark; the fold at the corner of a mouth isn't)
+        if (!gl_FrontFacing) { N = -N; if (u_face != 1 && u_face != 4) albedo *= 0.35; }     // (a coat's lining is dark; the fold at the corner of a mouth isn't)
     }
     if (u_face == 1) { N = bumpN(N, -crease, 0.0011); occ *= 1.0 - 0.38 * min(crease, 1.0); }
     // Seen from the inside, a body is meat: a torn scalp, a split, the far side of a cut.
@@ -378,16 +380,11 @@ void main() {
         h = fbm(p * 26.0); bk = 0.0005;
         spec = mix(0.05, 0.16, worn) * mix(0.5, 1.6, d.y); gloss = mix(10.0, 30.0, worn) * mix(0.7, 1.4, d.y); wrap = 0.25; rim = 0.22;
     } else if (mat == 8) {     // hair: tight curls, matte, a soft rim; thins out toward its edge (vAux)
-        if (vAux > 0.0 && (u_face == 2 ? no_lash(p, vAux) : hash(floor(vec3(p.x * 1400.0, p.y * 380.0, p.z * 1400.0))) < vAux)) discard;   // strand-shaped stipple
+        if (vAux > 0.0 && hash(floor(vec3(p.x * 1400.0, p.y * 380.0, p.z * 1400.0))) < vAux) discard;   // strand-shaped stipple
         float curl = noise(p * 700.0) * 0.6 + noise(p * 260.0) * 0.4;
         albedo *= mix(0.7, 1.15, curl) * mix(1.0, 0.3, u_drowned); h = curl; bk = 0.00035; spec = 0.02; gloss = 10.0; wrap = 0.35; rim = 0.1;   // (soaked: dark)
     } else if (mat == 9 || mat == 10) {   // wet eyes: the upper lid shades the top of the eyeball; fine red vessels in the white
-        if (u_face == 2) {   // his: no eye's white is white. The lids and the corners shade it, wherever he looks
-            vec3 e = vRest - vec3(sign(vRest.x) * u_eyes.x, u_eyes.yz);
-            float up = atan(e.y, length(e.xz)), side = abs(atan(e.x, -e.z)), white = smoothstep(0.18, 0.45, dot(albedo, vec3(0.33)));
-            albedo *= mix(vec3(1.0), vec3(0.74, 0.65, 0.59), white) * mix(0.30, 1.0, smoothstep(0.34, -0.10, up)) * mix(0.62, 1.0, smoothstep(-0.52, -0.26, up));
-            albedo *= mix(vec3(1.0), vec3(0.50, 0.38, 0.35), smoothstep(0.42, 0.95, side) * white);
-        } else albedo *= mix(0.45, 1.0, smoothstep(0.62, 0.05, normalize(vRestN).y));
+        albedo *= mix(0.45, 1.0, smoothstep(0.62, 0.05, normalize(vRestN).y));
         if (mat == 9) albedo = mix(albedo, albedo * vec3(1.0, 0.72, 0.68), smoothstep(0.86, 0.97, ridge(p * 900.0 + fbm(p * 300.0) * 2.0)) * 0.6);
         spec = 0.9; gloss = 260.0; wrap = 0.25; rim = 0.1;
     }

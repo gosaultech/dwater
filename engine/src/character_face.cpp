@@ -25,7 +25,8 @@ float bigger(int move) {
         case face::BROW_UP_L: case face::BROW_UP_R: return 1.35f;
         case face::LID_WIDE_L: case face::LID_WIDE_R: case face::SQUINT_L: case face::SQUINT_R: return 1.25f;
         case face::NOSE_WRINKLE: case face::NOSTRILS: case face::GRIMACE: case face::ASIDE: return 1.25f;
-        case face::SMILE_L: case face::SMILE_R: case face::FROWN_L: case face::FROWN_R: return 1.2f;
+        case face::SMILE_L: case face::SMILE_R: return 0.5f;                    // (and a corner of his mouth lifts, it doesn't climb)
+        case face::LIPS_PRESS: return 0.6f;                                    // (his are full: pressed as thin as the plain face's they pinch)
         default: return 1.0f;
     }
 }
@@ -51,21 +52,6 @@ void Character::load_face(const std::string& path) {
             if (l.part == skinned_[i].name)
                 for (const auto& s : l.points)
                     if (int(s.at) < m.vertexCount) p.lids.push_back({int(s.at), l.eye, s.upper, s.lower});
-        bool own = false;
-        for (const auto& on : f.own)                                           // his own face, once and for all
-            if (on.part == skinned_[i].name)
-                for (const auto& s : on.points)
-                    if (int(s.at) < m.vertexCount) {
-                        float *x = m.vertices + s.at * 3, *q = m.normals + s.at * 3;
-                        const Vector3 u = Vector3Normalize({q[0] + s.n[0], q[1] + s.n[1], q[2] + s.n[2]});
-                        for (int k = 0; k < 3; ++k) x[k] += s.d[k];
-                        q[0] = u.x, q[1] = u.y, q[2] = u.z;
-                        own = true;
-                    }
-        if (own) {
-            UpdateMeshBuffer(m, 0, m.vertices, m.vertexCount * 12, 0);
-            UpdateMeshBuffer(m, 2, m.normals, m.vertexCount * 12, 0);
-        }
         p.teeth = skinned_[i].name == "teeth_up" || skinned_[i].name == "teeth_lo";
         if (p.shifts.empty() && p.lids.empty() && !p.eye && !p.teeth) continue;
         const size_t n = size_t(m.vertexCount) * 3;
@@ -76,7 +62,8 @@ void Character::load_face(const std::string& path) {
             p.edge = p.rest[1];
             for (int v = 0; v < m.vertexCount; ++v) p.edge = p.up ? std::min(p.edge, p.rest[size_t(v) * 3 + 1]) : std::max(p.edge, p.rest[size_t(v) * 3 + 1]);
         }
-        p.tints = !p.eye && !p.teeth && m.texcoords[0] >= 100;                             // (a baked part: its colour is free)
+        p.lash = skinned_[i].name.rfind("lashes", 0) == 0;
+        p.tints = !p.eye && !p.teeth && !p.lash && m.texcoords[0] >= 100;                             // (a baked part: its colour is free)
         if (p.eye) {
             for (int v = 0; v < m.vertexCount; ++v) p.centre = Vector3Add(p.centre, {m.vertices[v * 3], m.vertices[v * 3 + 1], m.vertices[v * 3 + 2]});
             p.centre = Vector3Scale(p.centre, 1.0f / float(m.vertexCount));
@@ -166,7 +153,7 @@ void Character::face_uniforms(const Shader& sh, size_t part) const {
     }
     int on = 0;
     if (has_face_)
-        for (const auto& p : face_parts_) if (p.mesh == part) on = p.tints ? 1 : p.teeth ? 3 : 2;      // (2: what goes with it, his lashes)
+        for (const auto& p : face_parts_) if (p.mesh == part) on = p.tints ? 1 : p.eye ? 2 : p.teeth ? 3 : p.lash ? 4 : 0;
     SetShaderValue(sh, l[0], &on, SHADER_UNIFORM_INT);
     if (on == 0) return;
     if (on == 3) {                                                             // where the edges of these teeth are now, and which way their gums lie

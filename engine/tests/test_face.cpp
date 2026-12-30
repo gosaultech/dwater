@@ -91,6 +91,20 @@ TEST(Face, HisMouthIsNeverStillForLong) {
     EXPECT_GT(reads, 200);                          // he follows the words with his lips
 }
 
+TEST(Face, RunningHeLooksWhereHeRuns) {
+    Face f;
+    Cue c;
+    c.sees = true;
+    c.at = {0.9f, -0.3f};                           // something worth a look, well to his left
+    run(f, c, 3);
+    EXPECT_GT(f.head().yaw, 0.35f);                 // standing about, his head turns to it
+    c.effort = 1;
+    run(f, c, 1);
+    float most = 0;
+    for (int i = 0; i < 20 * 60; ++i) { f.update(DT, c); most = std::max(most, std::fabs(f.head().yaw)); }
+    EXPECT_LT(most, 0.06f);                         // running, it's square on his shoulders; only his eyes go
+}
+
 TEST(Face, FearComesFirstAndWearsOffSlowly) {
     Face f;
     Cue c;

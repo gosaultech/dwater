@@ -194,13 +194,13 @@ class ShippedSurvivorTests(unittest.TestCase):
 
     def test_no_skin_shows_through_his_hair(self):
         # Over the crown, well inside the hairline, the baked colour is hair everywhere: also between the points.
-        body = next(p for p in self.ch.parts if p.name == "body")
+        body = next(p for p in self.ch.parts if p.name == "head")
         head = self.ch.joints[rig.ENGINE_JOINTS.index("head")]
         try:
             from PIL import Image
         except ImportError:
             self.skipTest("Pillow not installed")
-        col = np.asarray(Image.open(SURVIVOR.with_name("survivor_color.png")).convert("RGB")).astype(int).sum(-1)
+        col = np.asarray(Image.open(SURVIVOR.with_name("survivor_head_color.png")).convert("RGB")).astype(int).sum(-1)
         side = col.shape[0]
         at = body.pos[body.tris].mean(1) - head
         crown = (at[:, 1] > 0.1) & (at[:, 2] > -0.05)

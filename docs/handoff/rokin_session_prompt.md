@@ -83,6 +83,10 @@ Leon's dynamic expressions in RE9 ... I really want the controls to feel like I'
 - **Then (2026-12-30)**: "honestly the new face looks horrible. he looks like a cave man especially his mouth. his eyes change and his mouth does not. it is
   unsettling", and "why is he running bow legged? his knees bend to the sides". Done since: his features reshaped, lips, teeth, a short beard, a mouth that takes part in
   every feeling (`faces.py`, `hairs.py`, `face.cpp`); his legs rebuilt over the captured steps (`bake_mocap.py` `hinged()`). Look at him from the front and the side, whole.
+- **And again (2026-12-30)**, with a photo of a man with long locs and a short full beard: "are you serious with his face? his mouth doesn't look good ... the main character needs to
+  be attractive and proportionate"; "his head is also weirdly tilted to the side/right when running"; his locs "look too wide ... they need to fall more naturally on his head. the very
+  first iteration of the character landed this look well". So: a new head from a sculptor's bust (`tools/characters/head.py`), locs that lie close (`loc_style.cpp`), a head that stays
+  square when he runs. **Don't patch a poor face: start from a good one**, judge it in `portrait.py` beside the reference, and show it before it goes on the playtest branch.
 - **One heavy thing at a time**, again: four renders died on 2026-12-29 because something ran beside them. A street at full size takes over 13 GB of the 16; the queue now waits until 14 are free.
 
 ## The rules now

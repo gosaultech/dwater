@@ -158,6 +158,7 @@ std::array<Texture2D, 3> Character::shared_maps(const std::string& base, bool ti
 // A sculpted body's baked maps are next to its file; a plain body has none.
 void Character::load_maps(const std::string& path) {
     maps_ = shared_maps(path.substr(0, path.size() - 4), false);
+    head_maps_ = shared_maps(path.substr(0, path.size() - 4) + "_head", false);
 }
 
 bool Character::load_body(const std::string& path) {
@@ -1473,8 +1474,9 @@ void Character::draw(const Material& m, bool shadow_caster) const {
         const int on = 1, off = 0;
         SetShaderValue(m.shader, skin_loc, &on, SHADER_UNIFORM_INT);
         SetShaderValue(m.shader, hidden_loc, &hidden, SHADER_UNIFORM_INT);
-        for (int k = 0; k < 3; ++k) m.maps[3 + k].texture = maps_[k];   // (a sculpted body's: colour, facing, surface)
         for (size_t i = 0; i < skinned_.size(); ++i) {
+            const auto& maps = skinned_[i].mesh.texcoords[0] == 101.0f ? head_maps_ : maps_;   // (colour, facing, surface)
+            for (size_t k = 0; k < 3; ++k) m.maps[3 + k].texture = maps[k];
             face_uniforms(m.shader, i);
             DrawMesh(skinned_[i].mesh, m, MatrixIdentity());
         }
