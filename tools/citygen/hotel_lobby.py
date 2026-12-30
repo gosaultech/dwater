@@ -46,6 +46,7 @@ def hotel_lobby(s):
         loose("kristallen", [FALLEN[0], 0.0, FALLEN[1]], [3.0, 1.6, 3.0], 70, lit=0.72, tilt=[34, 10], seed=5, power=3.0), solid(*FALLEN, 2.2, 2.2), loose("losse_lamp", LAMP, [0.1, 0.1, 0.1], 0, to=[FALLEN[0], 0.55, FALLEN[1]]),
         loose("stucwerk", [FALLEN[0] + 0.5, 0.0, FALLEN[1] + 0.35], [2.5, 0.2, 2.2], 30, seed=14),
         # ── the hall's own bones ──
+        loose("portaal", [0.1, 0.0, DOOR], [1.335, 2.27, 0.24], 90),                                   # (the game hangs its door in it)
         *column(BAY[0], BAY[1]), *column(2 * BAY[0], BAY[1]), *column(BAY[0], 4 * BAY[1]),
         *[halved(x, 0.06, 0) for x in (BAY[0], 2 * BAY[0])], *[halved(W - 0.06, k * BAY[1], -90) for k in (1, 4)],
         # ── the desk ──
@@ -78,7 +79,7 @@ def hotel_lobby(s):
         light("point", [5.3, 1.6, 13.1], WARM, 50, 0.6, 5.0, radius=0.12, unseen=True),                                                       # the globe on the newel
         light("spot", [0.35, 2.3, 12.9], FIRE, 1500, 0.8, 12.0, look_at=[9.0, 1.4, 10.8], spot_angle=58, radius=0.1, flicker=True, unseen=True),   # the tour boat burning on the Rokin, in on the beds
         light("spot", [-7.0, 3.5, 0.4], STREET, 42000, 0.0, 12.0, look_at=[5.2, 0.5, 2.0], spot_angle=26, radius=0.1, unseen=True),        # the tower's second head: along the lift's wall
-        light("spot", [-7.0, 3.5, 10.4], STREET, 75000, 0.0, 12.0, look_at=[7.6, 0.9, 12.6], spot_angle=28, radius=0.1, unseen=True),     # and its third: the foot of the stairs
+        light("spot", [-7.0, 3.5, 10.4], STREET, 75000, 0.0, 12.0, look_at=[7.6, 0.9, 12.6], spot_angle=28, radius=0.1, unseen=True, people_power=14000),     # and its third: the foot of the stairs
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
     s["render"] = {"exposure": 1.15, "air": 0.0028, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}

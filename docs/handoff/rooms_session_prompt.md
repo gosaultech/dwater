@@ -48,7 +48,7 @@ The rooms off a finished street come first: walking from a finished street into 
 
 | # | Place | Views | It has | For the room card (its own texts; the ideas marked ? are proposals, not yet put to the user) |
 | --- | --- | --- | --- | --- |
-| 1 | `hotel_lobby`, off the south Rokin | 2 now, 3 laid out | a second draft | below |
+| 1 | `hotel_lobby`, off the south Rokin | 4 | rebuilt and in the game (2026-12-30); view `a` approved, the finished room waiting for the user's word | below |
 | 2 | `politiepost`, off the north Rokin | 2 | nothing new | The armoury cage open, the rifles gone. The cells locked, "something in there is breathing water". ? The cell corridor lit by one torch left burning on the floor, its light through the bars. |
 | 3 | `metro_rokin`, off the north Rokin | 1 | the drowned station outside it (view `g`, which the user calls "very cool") | "The escalators run down into black water. It's up to the third step, and still coming up." ? The lamps still burning under that water. |
 | 4 | `nieuwe_kerk`, off the Dam | 8 | nothing new | **The user asked about this one by name.** Four hundred slept here; the register's last page is one word, over and over: WATER. The organ's bellows left running, breathing. It could be the best room in the game: a real Gothic church, its height, its brass screen, light through one tall window. |
@@ -62,21 +62,16 @@ The rooms off a finished street come first: walking from a finished street into 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
 
 ## The hotel lobby (`tools/citygen/hotel_lobby.py`)
-The idea is strong, keep it: the chandelier has come down and burns on in the water, so all the light in a grand hotel comes from the floor. A wall of keys with fourteen gone; a cage lift stopped between
-floors, something in it knocking back; the stairs shut with a wall of beds. Those came right in the second draft, and view `c` (the lift) was the best.
-Drawn again on 2026-12-30: `docs/handoff/pictures/hotel_lobby_second_draft.jpg` (views `a` and `c`). Held beside the parlour, honestly, this is what gives it away:
-- **The chandelier doesn't light the room.** It glows on the floor, and the walls get their light from seven wall lamps that all still work. Turn those off, or leave one alight and one dying. The idea is
-  shadows of chairs thrown up red silk walls and across the ceiling: today there is not one.
-- **The bottom half is black and empty.** Black marble with nothing on it, no lights doubled in the water but a few sparks. This is a room for the mirror: the crystals should burn twice.
-- **View `c` is a flat wall seen square on,** with nothing close to the lens: a clean pot plant, a vase, bare red wall. It wants to be seen past something, at a slant, and the lift to be the only light.
-- The gate says so too: contrast 0.11 (0.12 at least; the parlour has 0.18).
-
-Noted before (2026-12-28), and still so:
-- a farmhouse beam ceiling in a grand hotel: it wants plaster, a cornice and coffers (and the torn rose the chandelier hung from);
-- the sofa too clean and pink;
-- view `a` crossed by the luggage trolley's hoops, with a bare floor in front;
-- too little of the street coming in at the front: the army's cold light is the second colour, and the finished south Rokin is right outside.
-- Its main light is the chandelier, a lamp in the room and not a spot from outside. Keep that: it is the idea. Make it hard (small bulbs, long shadows up the walls) and let nothing else compete.
+Rebuilt on 2026-12-30, four views, passing every gate and playtest. The user approved view `a` before the others were made. The idea held: the chandelier has come down and burns on in the water, so the light in
+a grand hotel comes from the floor. `a` past the desk to the lift, `b` the way in, `c` the lift over the sofa, `d` the stairs shut with beds (added: `b` only saw the beds edge-on).
+Still so, honestly:
+- cold light only just passes (4%, 3% asked, the approved rooms 14%): red silk drinks blue light, so `b` and `d` read almost wholly warm;
+- behind the desk in `b` is nearly black, and the beds up there are seen from the side;
+- it was made without looking at photographs of real lobbies: Wikimedia and Openverse refused every search that day.
+What it taught:
+- **Settle every view in `lookdev.sh`, look at it full size, and stand him in it, before any final.** Two finals were drawn twice for a stair post with corners and a doorway with no frame round it.
+- The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
+- A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
 
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait

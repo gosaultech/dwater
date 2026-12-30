@@ -320,6 +320,37 @@ def kofferkar(root, p, w, h, d):
     square.koffer(e, r, 0.42, 0.05, 86, lying=False, small=True)
 
 
+def gedraaid(profile, n=6):
+    """A turner's curve through the profile's points (Catmull-Rom), so a post seen close has no corners. Two points of the same
+    radius stay a straight piece."""
+    P, out = [profile[0], *profile, profile[-1]], []
+    for (r0, y0), (r1, y1), (r2, y2), (r3, y3) in zip(P, P[1:], P[2:], P[3:]):
+        for i in range(n):
+            t = i / n
+            q = lambda a, b, c, e: 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t ** 3)
+            out.append((r1 if r1 == r2 else max(0.0, q(r0, r1, r2, r3)), y1 + (y2 - y1) * t))
+    return out + [profile[-1]]
+
+
+def portaal(root, p, w, h, d):
+    """The surround of the way in: two walnut pilasters on marble feet, a lintel and a cornice with a brass line in it. `w` x `h` is
+    the opening they leave (the game hangs its door there), `d` how deep they stand."""
+    wood, brass = builders.material(NOTEN), builders.material(GOUD)
+    stone = builders.material({"manor": "marble", "color": [0.42, 0.4, 0.36], "vein": [0.2, 0.19, 0.18], "rough": 0.14, "local": True})
+    P = 0.2
+    for s in (-1, 1):
+        x = s * (w / 2 + P / 2 + 0.01)
+        kit.soft(root, "voet", (x, 0.11, 0), (P + 0.05, 0.22, d + 0.05), stone, 0.012, 3)
+        kit.soft(root, "stijl", (x, (h + 0.22) / 2, 0), (P, h - 0.22, d), wood, 0.008, 3)
+        for k in (-0.05, 0.0, 0.05):
+            kit.soft(root, "lijst", (x + k, h * 0.52, d / 2 + 0.006), (0.018, h * 0.72, 0.014), wood, 0.005, 2)
+    W = w + 2 * P
+    kit.soft(root, "latei", (0, h + 0.15, 0), (W + 0.02, 0.3, d), wood, 0.008, 3)
+    kit.soft(root, "biesje", (0, h + 0.05, d / 2 + 0.004), (W - 0.04, 0.02, 0.012), brass, 0.003, 2)
+    for y, out, t in ((0.33, 0.04, 0.05), (0.38, 0.08, 0.05), (0.425, 0.12, 0.035)):
+        kit.soft(root, "kroonlijst", (0, h + y, out / 2), (W + out * 2, t, d + out), wood, 0.012, 3)
+
+
 def statietrap(root, p, w, h, d):
     """The great stair: marble treads, a red runner held by brass rods, a turned newel and an oak rail. It rises toward +x along
     a wall at -z to a landing, `w` long and `h` high, `d` wide."""
@@ -337,7 +368,8 @@ def statietrap(root, p, w, h, d):
         kit.soft(root, "loper", (x - 0.004, y - rise / 2, 0), (0.012, rise, d * 0.58), red, 0.004, 2)
         manor.tube([(x + 0.012, y - rise + 0.02, -d * 0.31), (x + 0.012, y - rise + 0.02, d * 0.31)], 0.007, brass, 8, "roede").parent = root
         for k in (0.25, 0.75):                               # the balusters
-            kit.lathe(root, "spijl", [(0.022, 0.0), (0.022, 0.05), (0.012, 0.07), (0.018, 0.18), (0.027, 0.3), (0.018, 0.44), (0.011, 0.56), (0.016, 0.62), (0.011, 0.68), (0.02, 0.78), (0.02, 0.84)], brass, (x + run * k, y, d / 2 - 0.09), 14)
+            tall = (rise + 0.9 + (h - rise) * (run * (i + k) - run * 0.25) / (w - run * 0.65) - y) / 0.84      # (up into the rail, which climbs evenly over the steps)
+            kit.lathe(root, "spijl", [(q, v * tall) for q, v in gedraaid([(0.022, 0.0), (0.022, 0.05), (0.012, 0.07), (0.018, 0.18), (0.027, 0.3), (0.018, 0.44), (0.011, 0.56), (0.016, 0.62), (0.011, 0.68), (0.02, 0.78), (0.02, 0.84)], 4)], brass, (x + run * k, y, d / 2 - 0.09), 14)
     side = [(-w / 2 - 0.02, 0.0)] + [q for i in range(n) for q in ((-w / 2 + run * i - 0.02, rise * i), (-w / 2 + run * i - 0.02, rise * (i + 1) - 0.05))] + [(w / 2 + p.get("landing", 0.0), h - 0.05), (w / 2 + p.get("landing", 0.0), 0.0)]
     kit.mesh("wang", [(x, y, d / 2 + 0.012) for x, y in side], [tuple(range(len(side)))[::-1]], wood, root)       # its side, panelled in walnut
     for i in range(1, n - 1, 3):
@@ -351,7 +383,7 @@ def statietrap(root, p, w, h, d):
         kit.soft(root, "loper", (w / 2 + L / 2, h + 0.005, 0), (L, 0.012, d * 0.58), red, 0.004, 2)
     b = 0.9
     manor.tube([(-w / 2 - 0.12, rise + b - 0.02, d / 2 - 0.09), (-w / 2 + run * 0.25, rise + b, d / 2 - 0.09), (w / 2 - run * 0.4, h + b, d / 2 - 0.09), (w / 2 + 0.2, h + b + 0.02, d / 2 - 0.09)], 0.034, wood, 14, "leuning").parent = root
-    kit.lathe(root, "hoofdbaluster", [(0.11, 0.0), (0.11, 0.18), (0.08, 0.21), (0.07, 0.3), (0.1, 0.5), (0.075, 0.78), (0.055, 0.9), (0.09, 0.96), (0.09, 1.04), (0.03, 1.08), (0.075, 1.14), (0.1, 1.22), (0.075, 1.3), (0.02, 1.34), (0.0, 1.36)], wood, (-w / 2 - 0.1, 0, d / 2 - 0.09), 28)
+    kit.lathe(root, "hoofdbaluster", gedraaid([(0.11, 0.0), (0.11, 0.18), (0.08, 0.21), (0.07, 0.3), (0.1, 0.5), (0.075, 0.78), (0.055, 0.9), (0.09, 0.96), (0.09, 1.04), (0.03, 1.08), (0.075, 1.14), (0.1, 1.22), (0.075, 1.3), (0.02, 1.34), (0.0, 1.36)]), wood, (-w / 2 - 0.1, 0, d / 2 - 0.09), 28)
     kit.lathe(root, "bol", [(0.12 * math.sin(math.pi * i / 20), 1.5 - 0.15 * math.cos(math.pi * i / 20)) for i in range(21)], builders.emissive("trapbol", WARM, 7.0), (-w / 2 - 0.1, 0, d / 2 - 0.09), 24)
 
 
@@ -387,4 +419,4 @@ def bedden(root, p, w, h, d):
             manor.tube([B(s * 0.75, -0.6, 0.02), B(s * 0.75, 0.42, 0.02)], 0.03, wood, 12, "stijl").parent = root
 
 
-kit.PROPS.update({"kristallen": kristallen, "losse_lamp": losse_lamp, "receptie": receptie, "sleutelkast": sleutelkast, "kooilift": kooilift, "kofferkar": kofferkar, "statietrap": statietrap, "bedden": bedden})
+kit.PROPS.update({"kristallen": kristallen, "losse_lamp": losse_lamp, "receptie": receptie, "sleutelkast": sleutelkast, "kooilift": kooilift, "kofferkar": kofferkar, "statietrap": statietrap, "portaal": portaal, "bedden": bedden})
