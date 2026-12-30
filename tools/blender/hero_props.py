@@ -32,7 +32,7 @@ MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.7
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
 # carved stone: how dark its hollows and how light its faces are in the scan's own picture
 MARBLE = {"caryatid": (0.03, 0.15), "gladiator": (0.08, 0.5), "marble_lion": (0.02, 0.26), "thoth_pillar": (0.2, 0.7), "marble_prince": (0.18, 0.44)}
-INDOORS = {"writing_desk", "typewriter", "bankers_lamp"}      # (no rain on these: only the flood's mark, if they stood in it)
+INDOORS = {"writing_desk", "typewriter", "bankers_lamp", "koffer_leer", "fauteuil", "clubstoel", "chesterfield", "zuil_goud"}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
 
 
@@ -47,6 +47,19 @@ def beads(n, base=None, strength=0.16):
     h = n.add(n.mul(drops, n.add(0.35, n.mul(flat, 0.65))), n.mul(runs, 0.6))
     wet = n.add(0.35, n.add(n.mul(flat, 0.4), n.mul(n.ss(n.noise(2.2, 4.0), 0.4, 0.65), 0.35)))
     return n.bump(h, strength, 0.0012, base), wet
+
+
+def reclothe(m, name):
+    """The silk on a scanned chair dyed to the house's own colour, its gilt left alone."""
+    b = next((q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED"), None)
+    if name != "fauteuil" or b is None or not b.inputs["Base Color"].is_linked:
+        return
+    n = Net(m.node_tree)
+    col = b.inputs["Base Color"].links[0].from_socket
+    s = n.node("ShaderNodeSeparateColor")
+    n.nt.links.new(col, s.inputs["Color"])
+    silk = n.ss(n.sub(s.outputs["Blue"], s.outputs["Red"]), 0.01, 0.06)
+    n.put(n.mix(col, n.mix(n.grey(col), (0.62, 0.075, 0.06), 1.0, "MULTIPLY"), silk), b.inputs["Base Color"])
 
 
 def stood(m):
@@ -299,6 +312,7 @@ def library(name):
             if name == "ambulance" and s.material.name.lower().startswith("glass") and "girofar" not in s.material.name.lower() and "top" not in s.material.name.lower():
                 s.material = glass
             elif name in INDOORS:
+                reclothe(s.material, name)
                 stood(s.material)
             else:
                 finish(s.material, name)

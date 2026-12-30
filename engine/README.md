@@ -573,6 +573,13 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   (`make`, into the asset cache). Tested (`tools/citygen/tests/test_catastrophe.py`,
   `tools/assets/tests/test_decals.py`). Like a crime-scene photographer's list: what's where, and
   why, street by street, before the cameras roll.
+- **The grand hotel's bones** (`tools/blender/grand.py`; its furniture in `hotel.py`, its layout in
+  `tools/citygen/hotel_lobby.py`). A plaster ceiling in gilded coffers (`"manor": {"ceiling": {"kind":
+  "coffers", "grid": [3, 5], "torn": [1, 2]}}`: which coffer the chandelier tore out of), columns where its
+  beams cross (`zuil`, or `"half"` sunk in a wall), and what fell with the rose (`stucwerk`). One torn-out
+  bulb (`losse_lamp`) is the hard light: near the floor, so a chair's shadow stands three times its height on
+  the wall. Like a torch under your chin at a campfire: the same face, lit from the wrong side.
+  Tested (`tools/citygen/tests/test_hotel_lobby.py`).
 - **The vehicles** (`tools/blender/vehicles.py`; look-development in `tools/blender/vehicle_studio.py`).
   Cars, vans, the bus, the army truck and the trams are modelled the way a car designer's clay is:
   cross-sections along the body (sill, shoulder, window line, roof), lofted and smoothed with the

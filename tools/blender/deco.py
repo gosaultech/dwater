@@ -505,9 +505,11 @@ def wandlamp(root, p, w, h, d):
             rib = 1.0 + 0.035 * math.cos(a * 14)
             V.append((math.cos(a) * R * rib, 0.24 * t ** 1.2, 0.02 + math.sin(a) * R * rib * 0.82))
     F = [(j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i) for j in range(k) for i in range(n)]
-    kit.mesh("schelp", V, F, m["milk"], root, smooth=True)
+    kit.mesh("schelp", V, F, m["milk"] if p.get("power", 14.0) else builders.material({"color": [0.3, 0.28, 0.23], "rough": 0.22, "noise": 0.5, "bevel": 0.0}), root, smooth=True)
     for q in range(3):
         kit.soft(root, "trede", (0, -0.03 - 0.05 * q, 0.035), (0.16 - 0.04 * q, 0.045, 0.07 - 0.012 * q), m["gilt"], 0.008, 2)
+    if not p.get("power", 14.0):                             # (a dead one)
+        return
     ld = bpy.data.lights.new("schelplicht", "POINT")
     ld.energy, ld.color, ld.shadow_soft_size = p.get("power", 14.0), GLOW, 0.05
     ob = bpy.data.objects.new("schelplicht", ld)

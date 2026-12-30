@@ -73,7 +73,7 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "koningin_hoofd": ([{"type": "hero", "name": "koningin", "pos": [0, -1.6, 0], "yaw": 40}], (0, 1.75, 0), 3.4, 60, 1.6),
     "vermistwand": ([{"type": "vermistwand", "pos": [0, 0, 0], "size": [6.0, 2.3, 0.12], "count": 110}, {"type": "noveenkaarsen", "pos": [0, 0, 0.7], "size": [5.0, 0.2, 0.7], "count": 26, "seed": 4}], (0, 1.1, 0), 6.0, 76, 1.6),
     "paraplus": ([{"type": "paraplus", "pos": [0, 0, 0], "size": [6.0, 0, 4.0], "count": 9, "red": 1, "seed": 3}, {"type": "schoenen", "pos": [0, 0, 1.4], "size": [4.0, 0, 1.6], "count": 9, "seed": 2}], (0, 0.2, 0), 6.4, 70, 1.7),
-    "kristallen": ([{"type": "kristallen", "pos": [0, 0, 0], "size": [2.2, 1.4, 2.2], "seed": 5}], (0, 0.5, 0), 5.2, 70, 1.5),
+    "kristallen": ([{"type": "kristallen", "pos": [0, 0, 0], "size": [2.6, 1.5, 2.6], "tilt": [34, 10], "seed": 5}], (0, 0.5, 0), 5.2, 70, 1.5),
     "receptie": ([{"type": "receptie", "pos": [0, 0, 0.8], "size": [4.0, 1.12, 0.75]}, {"type": "sleutelkast", "pos": [0, 1.05, -1.2], "size": [3.2, 1.7, 0.2]}], (0, 1.3, 0), 6.0, 74, 1.7),
     "sleutels": ([{"type": "sleutelkast", "pos": [0, 0.6, 0], "size": [3.2, 1.7, 0.2]}], (0.2, 1.4, 0), 2.2, 78, 1.6),
     "kooilift": ([{"type": "kooilift", "pos": [0, 0, 0], "size": [1.6, 2.5, 1.5]}, {"type": "kofferkar", "pos": [1.9, 0, 0.8], "yaw": -20, "size": [1.25, 1.75, 0.65]}], (0.4, 1.4, 0), 6.0, 74, 1.6),
@@ -119,6 +119,8 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
                   {"type": "hero", "name": "life_vest", "pos": [0.8, 0.64, 0.75], "yaw": 60, "size": [0.5, 0.6, 0.3]}], (0, 2.7, 0), 11.0, 66, 1.6),
     "bistro": ([{"type": "bistro", "pos": [0, 0, 0], "size": [0.7, 0.75, 0.7], "lit": True, "over": [1]}, {"type": "bistro", "pos": [1.6, 0, -0.8], "size": [0.7, 0.75, 0.7], "chairs": 2}], (0.4, 0.55, 0), 4.2, 60, 1.35),
     "parasol": ([{"type": "hero", "name": "parasol", "pos": [0, 0, 0], "yaw": 0}], (0, 1.2, 0), 8.0, 50, 1.7),
+    "stucwerk": ([{"type": "stucwerk", "pos": [0, 0, 0.6], "size": [2.6, 0.2, 2.2]}, {"type": "zuil", "pos": [-1.7, 0, -1.6], "size": [0.44, 4.26, 0.44]}, {"type": "hero", "name": "fauteuil", "pos": [1.4, 0, -0.8]}], (0, 1.9, 0), 7.4, 74, 1.6),
+    "hotelstoelen": ([{"type": "hero", "name": "fauteuil", "pos": [-1.5, 0, 0]}, {"type": "hero", "name": "clubstoel", "pos": [-0.3, 0, 0]}, {"type": "hero", "name": "koffer_leer", "pos": [0.9, 0, 0.5]}, {"type": "hero", "name": "chesterfield", "pos": [1.6, 0, -1.4]}, {"type": "hero", "name": "zuil_goud", "pos": [-2.6, 0, -1.2]}], (0, 0.9, 0), 7.0, 74, 1.6),
     "barge": ([{"type": "hero", "name": "barge", "pos": [0, -1.0, 0], "yaw": 0}], (0, 1.4, 0), 27.0, 38, 4.0),
 }
 

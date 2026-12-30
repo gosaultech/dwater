@@ -2,7 +2,7 @@
 # Purpose: the lobby of the Grand Hotel de Keizerskroon: a crystal chandelier come down off its chain and lying in the water with
 # half its lamps still burning, the desk with its wall of keys, a cage lift stuck between floors, a page's brass trolley, and the stairs
 # where fourteen guests took the beds apart to shut the way up.
-#   {"type": "kristallen", "size": [2.2, 1.4, 2.2], "lit": 0.55, "roll": 24, "seed"}      it lies on the floor, tipped ("roll")
+#   {"type": "kristallen", "size": [2.2, 1.4, 2.2], "lit": 0.55, "tilt": [34, 10], "seed"}      it lies on the floor, tipped over
 #   {"type": "receptie", "size": [4.4, 1.12, 0.75]}      {"type": "sleutelkast", "size": [3.2, 1.7, 0.2], "gone": 14}
 #   {"type": "kooilift", "size": [1.6, 2.5, 1.5], "up": 1.25}     stands behind an opening in a wall, its gate in it ("up": how high its floor hangs)
 #   {"type": "kofferkar", "size": [1.25, 1.75, 0.65]}   {"type": "statietrap", "size": [5.2, 2.4, 1.9], "steps": 14}   (rising toward +x)
@@ -13,7 +13,7 @@ import math
 import random
 
 import bpy
-from mathutils import Matrix, Vector, noise
+from mathutils import Euler, Matrix, Vector, noise
 
 import builders
 import combino
@@ -35,20 +35,32 @@ def kristallen(root, p, w, h, d):
     brass = builders.material(GOUD)
     cut = builders.material({"color": [0.9, 0.93, 0.95], "rough": 0.0, "noise": 0.0, "bevel": 0.0})
     b = next(q for q in cut.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
-    for name, v in (("Transmission Weight", 0.72), ("IOR", 1.9), ("Roughness", 0.02), ("Coat Weight", 1.0), ("Emission Strength", 0.05)):      # (cut lead glass, a good many facets a stone: it can't be only clear, or in the dark it's black)
+    for name, v in (("Transmission Weight", 0.94), ("IOR", 1.7), ("Roughness", 0.0), ("Coat Weight", 0.0), ("Emission Strength", 0.03)):      # (cut lead glass; a breath of its own light, or in the dark it's black)
         for l in list(b.inputs[name].links):
             cut.node_tree.links.remove(l)
         b.inputs[name].default_value = v
     b.inputs["Emission Color"].default_value = (1.0, 0.74, 0.46, 1.0)
     hot, dead = builders.emissive("kaarslamp", WARM, 26.0), builders.material({"color": [0.4, 0.38, 0.33], "rough": 0.15, "bevel": 0.0})
     body = builders.empty_at("kroon", (0, 0, 0), 0)          # it hangs by itself in here, then the whole of it is laid over
-    body.parent, body.location = root, builders.g2b((0, w * p.get("sunk", 0.21), 0))
-    body.rotation_euler = (math.radians(p.get("roll", 34)), math.radians(p.get("pitch", 9)), 0)
+    body.parent, body.location = root, builders.g2b((0, w * p.get("sunk", 0.17), 0))
+    lean = [math.radians(v) for v in p.get("tilt", (34, 10))]     # (not "roll": that would tip the floor its loose crystals lie on as well)
+    body.rotation_euler = (Euler((lean[1], -lean[0], 0)).to_matrix() @ Euler((lean[0], lean[1], 0)).to_matrix()).to_euler()
     R = w / 2
-    kit.lathe(body, "stam", [(0.0, -0.3), (0.05, -0.27), (0.075, -0.2), (0.04, -0.13), (0.03, 0.0), (0.09, 0.06), (0.1, 0.12), (0.045, 0.19), (0.028, 0.4), (0.07, 0.5), (0.055, 0.58), (0.02, 0.66), (0.05, 0.8), (0.03, 0.9), (0.012, 1.0)], brass, (0, 0, 0), 32)
+    lay = body.rotation_euler.to_matrix()
+    up, back = lay.inverted() @ Vector((0, 0, 1)), w * p.get("sunk", 0.17)
+
+    def rest(q, over=0.02):
+        """A point of it, not lower than the floor it fell on: the arms under it are bent flat."""
+        b = Vector(builders.g2b(q))
+        low = over - (lay @ b).z - back
+        if low > 0:
+            b += up * low
+        return (b.x, b.z, -b.y)
+    kit.lathe(body, "stam", [(0.0, -0.3), (0.05, -0.27), (0.075, -0.2), (0.04, -0.13), (0.03, 0.0), (0.09, 0.06), (0.1, 0.12), (0.045, 0.19), (0.028, 0.4), (0.07, 0.5), (0.055, 0.58), (0.02, 0.66), (0.05, 0.8), (0.03, 0.9), (0.03, 0.98), (0.11, 1.03), (0.12, 1.06), (0.05, 1.1), (0.012, 1.16)], brass, (0, 0, 0), 32)
     drops_V, drops_F = [], []
 
-    def drop(c, s, long_=1.0):
+    def drop(c, s, long_=1.0, loose=False):
+        c = c if loose else rest(c, s * 0.5)
         k, n = len(drops_V), 6
         a0 = r.uniform(0, 6)
         for y, q in ((0.55, 0.0), (0.2, 1.0), (-0.1, 0.92), (-1.0 * long_, 0.0)):
@@ -61,13 +73,18 @@ def kristallen(root, p, w, h, d):
             drops_F.extend([(k, k + 1 + j, k + 1 + i), (k + 1 + i, k + 1 + j, k + 7 + j, k + 7 + i), (k + 7 + i, k + 7 + j, k + 13)])
 
     lamps, tips = [], []
-    for tier, (count, reach, y, sag) in enumerate(((12, R, 0.0, 0.26), (8, R * 0.66, 0.36, 0.2), (6, R * 0.36, 0.66, 0.13))):
+    for tier, (count, reach, y, sag) in enumerate(((14, R, 0.0, 0.3), (10, R * 0.68, 0.4, 0.22), (6, R * 0.38, 0.74, 0.14))):
         ring = []
         for i in range(count):
             a = 2 * math.pi * (i + 0.5 * tier) / count
             c, s = math.cos(a), math.sin(a)
-            pts = [((0.04 + (reach - 0.04) * t) * c, y + 0.04 - sag * math.sin(t * math.pi * 1.25) + 0.1 * t, (0.04 + (reach - 0.04) * t) * s) for t in (k / 16 for k in range(17))]
-            manor.tube(pts, [0.013 - 0.004 * k / 16 for k in range(17)], brass, 8, "arm").parent = body
+            pts = [((0.04 + (reach - 0.04) * t) * c, y + 0.04 - sag * math.sin(t * math.pi * 1.25) + 0.1 * t, (0.04 + (reach - 0.04) * t) * s) for t in (k / 64 for k in range(65))]
+            for size, u, turn in ((0.085, 0.36, 1), (0.055, 0.72, -1)):        # a scroll under it, one over it
+                q = rest(pts[round(u * 64)])
+                manor.scroll(lambda x, y, z=0.0, c=c, s=s, q=q: rest((q[0] + x * c - z * s, q[1] + y, q[2] + x * s + z * c)), 0.0, -turn * size * 0.7, size * R / 1.35, 1.4, turn, 0.008, brass).parent = body
+            pts = [rest(q) for q in pts]
+            manor.tube(pts, [(0.024 - 0.009 * k / 64) * (1.0 + 0.2 * math.sin(k * 1.35)) for k in range(65)], brass, 12, "arm").parent = body
+            kit.lathe(body, "kraag", [(0.0, -0.03), (0.03, -0.025), (0.036, 0.0), (0.03, 0.025), (0.0, 0.03)], brass, pts[32], 14)
             e = pts[-1]
             ring.append(e)
             kit.lathe(body, "schotel", [(0.0, -0.02), (0.02, -0.012), (0.07, 0.008), (0.074, 0.016), (0.022, 0.014), (0.017, 0.03), (0.017, 0.095), (0.0, 0.095)], brass, e, 18)
@@ -75,23 +92,26 @@ def kristallen(root, p, w, h, d):
             kit.lathe(body, "lampje", [(0.0, 0.095), (0.012, 0.097), (0.021, 0.125), (0.017, 0.155), (0.005, 0.185), (0.0, 0.192)], hot if on else dead, e, 12)
             if on:
                 lamps.append((e[0], e[1] + 0.14, e[2]))
-            for k in range(6):                               # a fringe under each cup
-                q = 2 * math.pi * k / 6
+            for k in range(9):                               # a fringe under each cup
+                q = 2 * math.pi * k / 9
                 drop((e[0] + 0.068 * math.cos(q), e[1] - 0.045, e[2] + 0.068 * math.sin(q)), 0.043, 1.25)
         for i in range(count):                               # strings of beads from arm to arm, hanging
             a, b2 = Vector(ring[i]), Vector(ring[(i + 1) % count])
-            for k in range(1, 13):
-                t = k / 13
-                q = a.lerp(b2, t)
-                drop((q.x, q.y - 0.17 * 4 * t * (1 - t) - 0.02, q.z), 0.033 if k % 2 else 0.023, 0.7)
+            for deep, n in ((0.12, 13), (0.24, 17)):
+                for k in range(1, n):
+                    t = k / n
+                    q = a.lerp(b2, t)
+                    drop((q.x, q.y - deep * 4 * t * (1 - t) - 0.02, q.z), 0.036 if k % 2 else 0.024, 0.7)
+                drop((q.x * 0.5 + a.x * 0.5, a.y - deep - 0.09, q.z * 0.5 + a.z * 0.5), 0.062, 1.5)
         tips.append(ring)
-    for i in range(12):                                      # and up from the wide ring to the crown
-        a, b2 = Vector(tips[0][i]), Vector((0.05 * math.cos(i), 0.86, 0.05 * math.sin(i)))
-        for k in range(1, 18):
-            t = k / 18
+    for i in range(28):                                      # and up from the wide ring to the crown, a tent of them
+        g = 2 * math.pi * i / 28
+        a, b2 = Vector((R * 0.62 * math.cos(g), 0.42, R * 0.62 * math.sin(g))), Vector((0.07 * math.cos(g), 1.05, 0.07 * math.sin(g)))
+        for k in range(1, 22):
+            t = k / 22
             q = a.lerp(b2, t)
             drop((q.x, q.y - 0.12 * 4 * t * (1 - t), q.z), 0.024, 0.6)
-    for ring_r, y, n in ((0.27, -0.2, 22), (0.21, -0.32, 18), (0.14, -0.42, 13), (0.06, -0.52, 7)):
+    for ring_r, y, n in ((0.4, -0.14, 34), (0.34, -0.23, 30), (0.27, -0.32, 24), (0.2, -0.41, 19), (0.13, -0.5, 13), (0.06, -0.58, 7)):
         for i in range(n):
             drop((ring_r * math.cos(2 * math.pi * i / n), y, ring_r * math.sin(2 * math.pi * i / n)), 0.055, 1.3)
     kit.mesh("kristal", drops_V, drops_F, cut, body)
@@ -100,7 +120,7 @@ def kristallen(root, p, w, h, d):
         drops = builders.empty_at("los", (0, 0, 0), 0)
         drops.parent, drops.location = root, builders.g2b((q * math.cos(a), 0.018, q * math.sin(a)))
         k0 = len(drops_V)
-        drop((0, 0, 0), r.uniform(0.024, 0.055), 1.1)
+        drop((0, 0, 0), r.uniform(0.024, 0.055), 1.1, True)
         V, F = drops_V[k0:], [tuple(j - k0 for j in f) for f in drops_F[-18:]]
         ob = kit.mesh("los_kristal", V, F, cut, drops)
         ob.rotation_euler = (math.radians(90), 0, r.uniform(0, 6))
@@ -113,6 +133,19 @@ def kristallen(root, p, w, h, d):
     for i, (a, b2) in enumerate(zip(P, P[1:])):
         c = (Vector(a) + Vector(b2)) / 2
         manor.tube([a, tuple(c + Vector((0, 0.012 * (i % 2), 0))), b2], 0.011, chain, 8, "ketting").parent = root
+
+
+def losse_lamp(root, p, w, h, d):
+    """One candle of it torn out, still burning at the end of its wire, propped on what fell ("to": where the wire goes)."""
+    brass = builders.material(GOUD)
+    e = builders.empty_at("kaars", (0, 0, 0), 0)
+    e.parent, e.location, e.rotation_euler = root, builders.g2b((0, 0.27, 0)), (math.radians(-24), math.radians(16), 0)
+    kit.lathe(e, "houder", [(0.0, -0.14), (0.017, -0.14), (0.017, -0.03), (0.07, -0.01), (0.074, 0.0), (0.02, 0.0), (0.017, 0.03), (0.0, 0.03)], brass, (0, 0, 0), 18)
+    kit.lathe(e, "lampje", [(0.0, 0.03), (0.012, 0.032), (0.021, 0.06), (0.017, 0.09), (0.005, 0.12), (0.0, 0.127)], builders.emissive("kaarslamp", WARM, 26.0), (0, 0, 0), 12).visible_shadow = False
+    x, _, z = p["pos"]
+    tx, ty, tz = p["to"]
+    a, b = Vector((0.0, 0.13, 0.05)), Vector((tx - x, ty, tz - z))
+    manor.tube([tuple(a.lerp(b, t) - Vector((0, 0.3 * math.sin(math.pi * t) * (1 - 0.5 * t), 0)) + Vector((0.05 * math.sin(9 * t), 0.02, 0.05 * math.sin(7 * t)))) for t in (i / 18 for i in range(19))], 0.006, builders.material({"color": [0.05, 0.035, 0.022], "rough": 0.6, "bevel": 0.0}), 7, "snoer").parent = root
 
 
 # ── The desk ─────────────────────────────────────────────────────────────────────
@@ -132,6 +165,11 @@ def receptie(root, p, w, h, d):
         kit.soft(root, "pilaster", (u, h / 2, d / 2 - 0.055), (0.13, h - 0.24, 0.05), wood, 0.008, 2)
         for q in (-0.035, 0.0, 0.035):
             manor.tube([(u + q, 0.24, d / 2 - 0.027), (u + q, h - 0.2, d / 2 - 0.027)], 0.0075, wood, 8, "canneluur").parent = root
+    for s in (-1, 1):                                        # its ends, panelled like its front
+        E = lambda u, v, q, s=s: (s * (w / 2 - 0.03 + q), v, u)
+        manor.rings(E, -d / 2 + 0.12, d / 2 - 0.13, 0.2, h - 0.2, [(0.0, 0.0), (0.0, 0.018), (0.014, 0.03), (0.03, 0.022), (0.045, 0.004), (0.09, 0.0), (0.13, 0.016)], wood, "paneel", root)
+        manor.run(E, -d / 2 + 0.05, d / 2 - 0.02, 0.0, [(-0.1, 0.0), (0.035, 0.0), (0.035, 0.12), (0.02, 0.15), (-0.1, 0.16)], wood, "plint", root)
+        manor.run(E, -d / 2 + 0.05, d / 2 - 0.02, h - 0.12, [(-0.1, 0.0), (0.0, 0.0), (0.03, 0.045), (0.035, 0.075), (-0.1, 0.09)], wood, "lijst", root)
     manor.run(F, -w / 2, w / 2, 0.0, [(-0.1, 0.0), (0.05, 0.0), (0.05, 0.12), (0.04, 0.135), (0.02, 0.15), (-0.1, 0.16)], wood, "plint", root)
     manor.run(F, -w / 2, w / 2, h - 0.12, [(-0.1, 0.0), (0.012, 0.0), (0.02, 0.02), (0.045, 0.045), (0.05, 0.075), (-0.1, 0.09)], wood, "lijst", root)
     kit.soft(root, "blad", (0, h - 0.018, 0.0), (w + 0.08, 0.036, d + 0.08), top, 0.012, 4)
@@ -153,7 +191,7 @@ def receptie(root, p, w, h, d):
             kit.mesh("regel", [(a, h + 0.0415, z + 0.05), (a + r.uniform(0.12, 0.21), h + 0.0415, z + 0.05), (a + 0.12, h + 0.0415, z + 0.054), (a, h + 0.0415, z + 0.054)], [(0, 1, 2, 3)], ink, root)
     e = builders.empty_at("lamp", (0, 0, 0), 0)
     e.parent, e.location = root, builders.g2b((w * 0.34, h, -0.02))
-    library_props.notary_lamp(e, {"seed": 3}, 0.36, 0.42, 0.2)
+    library_props.notary_lamp(e, {"seed": 3, "strength": 1.1}, 0.36, 0.42, 0.2)
 
 
 def sleutelkast(root, p, w, h, d):
@@ -349,4 +387,4 @@ def bedden(root, p, w, h, d):
             manor.tube([B(s * 0.75, -0.6, 0.02), B(s * 0.75, 0.42, 0.02)], 0.03, wood, 12, "stijl").parent = root
 
 
-kit.PROPS.update({"kristallen": kristallen, "receptie": receptie, "sleutelkast": sleutelkast, "kooilift": kooilift, "kofferkar": kofferkar, "statietrap": statietrap, "bedden": bedden})
+kit.PROPS.update({"kristallen": kristallen, "losse_lamp": losse_lamp, "receptie": receptie, "sleutelkast": sleutelkast, "kooilift": kooilift, "kofferkar": kofferkar, "statietrap": statietrap, "bedden": bedden})

@@ -592,7 +592,8 @@ def pui(root, f, W, s0, r, stone, glass):
                 V += [(px + wd * dy, py + wd * dx, F - 0.02), (px - wd * dy, py - wd * dx, F - 0.02), (px + dx * ln + r.uniform(-wd, wd), py + dy * ln + r.uniform(-wd, wd), F - 0.02)]
             kit.mesh("scherven", V, [(3 * q, 3 * q + 1, 3 * q + 2) for q in range(26)], glass, root)
         else:
-            kit.mesh("etalageruit", pane([(a, riser + 0.04, F - 0.02), (b, riser + 0.04, F - 0.02), (b, light - 0.03, F - 0.02), (a, light - 0.03, F - 0.02)], r), [(0, 1, 2, 3)], glass, root)
+            ruit = kit.mesh("etalageruit", pane([(a, riser + 0.04, F - 0.02), (b, riser + 0.04, F - 0.02), (b, light - 0.03, F - 0.02), (a, light - 0.03, F - 0.02)], r), [(0, 1, 2, 3)], glass, root)
+            ruit.visible_shadow = not sh.get("enter")   # (a room he goes into: the street's lamps shine in through it)
         leaded(root, a, b, light + 0.03, top_v - 0.03, F - 0.02, lead, glass, r)
     # the frieze, its name and its lamps, the cornice over it
     fh = min(0.62, s0 - top_v - 0.42)

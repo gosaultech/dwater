@@ -72,6 +72,12 @@ THINGS = {
     "paraplu": dict(key="paraplu", length=1.12, keep=2000, pca=False, px=1024),
     "herenschoen": dict(key="herenschoen", length=0.3, keep=5000, pca=False, px=1024),
     "marble_prince": dict(key="marble_prince", length=None, tall=0.25, keep=60000, pca=False, px=2048),
+    # ── the lobby of the Grand Hotel de Keizerskroon ──
+    "koffer_leer": dict(key="koffer_leer", length=0.68, keep=90000, pca=False, px=2048),
+    "fauteuil": dict(key="fauteuil", length=None, tall=0.98, keep=120000, pca=False, px=2048),
+    "clubstoel": dict(key="clubstoel", length=None, tall=1.08, keep=40000, pca=False, px=2048),
+    "chesterfield": dict(key="chesterfield", length=1.9, keep=146000, pca=False, px=2048),
+    "zuil_goud": dict(key="zuil_goud", length=None, tall=4.2, keep=300000, pca=False, px=2048),
 }
 
 

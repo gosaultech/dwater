@@ -1,8 +1,9 @@
-# damned_waters/tools/citygen/tests/test_bioscoop.py
+# damned_waters/tools/citygen/tests/test_hotel_lobby.py
 # Purpose: the lobby of the Grand Hotel de Keizerskroon (tools/citygen/hotel_lobby.py): the way from the door to the desk, the lift, the
 # luggage and the foot of the stairs is open, nobody gets behind the desk, into the lift or up the stairs, a camera has him all the way.
 import copy
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -21,7 +22,7 @@ class HotelLobbyTests(unittest.TestCase):
         self.assertEqual(W.out_of_reach(), [])
 
     def test_nobody_gets_behind_the_desk_or_up_the_stairs_or_out_through_the_lift(self):
-        for x, z in ((11.3, 8.2), (9.0, 14.0), (8.0, -0.4)):
+        for x, z in ((11.3, 8.2), (9.0, 14.0), (6.0, -0.4)):
             self.assertFalse(W.near(x, z, 0.4), (x, z))
         self.assertNotIn("door", [o["kind"] for o in W.made["walls"]["north"]["openings"]])
 
@@ -29,6 +30,31 @@ class HotelLobbyTests(unittest.TestCase):
         (keys,) = [p for p in W.made["props"] if p["type"] == "sleutelkast"]
         self.assertEqual(keys["gone"], 14)
         self.assertIn("Fourteen", next(i["text"] for i in W.made["interactables"] if i["id"] == "keys"))
+
+    def test_the_chandelier_lies_under_the_hole_it_left(self):
+        c, m = W.made["manor"]["ceiling"], W.made["bounds"]["max"]
+        rose = [(k + 0.5) * m[i] / c["grid"][i] for i, k in enumerate(c["torn"])]
+        (fallen,) = [p for p in W.made["props"] if p["type"] == "kristallen"]
+        self.assertLess(math.hypot(fallen["pos"][0] - rose[0], fallen["pos"][2] - rose[1]), 0.5)
+
+    def test_every_free_column_stands_where_two_beams_cross_and_stops_him(self):
+        c, m = W.made["manor"]["ceiling"], W.made["bounds"]["max"]
+        free = [p for p in W.made["props"] if p["type"] == "zuil" and not p.get("half")]
+        self.assertGreaterEqual(len(free), 2)
+        for p in free:
+            for i, v in enumerate((p["pos"][0], p["pos"][2])):
+                self.assertAlmostEqual(v / (m[i] / c["grid"][i]) % 1.0, 0.0, places=6)
+            self.assertFalse(W.near(p["pos"][0], p["pos"][2], 0.4))
+
+    def test_the_lift_can_be_seen_past_the_columns(self):
+        """From view a: nothing that stands up to the ceiling is in line with it."""
+        (x, _, z), lift = W.made["shots"][0]["pos"], hotel_lobby.LIFT
+        for p in W.made["props"]:
+            if p["type"] == "zuil" and not p.get("half"):
+                px, _, pz = p["pos"]
+                if pz < z:
+                    across = x + (lift - x) * (z - pz) / z          # where the line to the lift is, at the column's depth
+                    self.assertGreater(abs(px - across), 0.9)
 
     def test_a_camera_has_him_at_every_step(self):
         self.assertEqual(W.unseen(), [])
