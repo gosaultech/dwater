@@ -40,6 +40,7 @@ std::string Character::fit_carry(const CarryFit& goal) {
     bob_ = bob;
     T[J_SPINE].y = T[J_CHEST].y = 0;
     T[J_CHEST].y = goal.turned;
+    press_ = goal.gun == 1 ? 0.0f : 0.045f;
     dt_ = 10;                                                         // (an elbow finds its place at once)
     const Grip& right = goal.gun == 1 ? grips::SHOTGUN_RIGHT : grips::PISTOL_RIGHT;
     const Grip& left = goal.gun == 1 ? grips::SHOTGUN_LEFT : grips::PISTOL_LEFT;
@@ -49,7 +50,7 @@ std::string Character::fit_carry(const CarryFit& goal) {
                               goal.gun == 1 ? cast::r870_at(200, -30, 0) : cast::m92fs_at(208, 0), goal.gun == 1 ? cast::r870_at(420, -30, 0) : cast::m92fs_at(208, -20)};
     constexpr int K = 6;                                              // the grip's place (3), the barrel's yaw and pitch, the gun's roll about it
     const float span[K] = {goal.give.x, goal.give.y, goal.give.z, goal.swing, goal.swing, goal.roll};
-    struct Told { Vector2 wrist[2]{}; float into = 0, reach = 0, bend[2]{}; Vector3 ang[6]{}; Vector3 at{}, bore{}; } told;
+    struct Told { float wide[2]{}; Vector2 wrist[2]{}; float into = 0, reach = 0, bend[2]{}; Vector3 ang[6]{}; Vector3 at{}, bore{}; } told;
     auto eval = [&](const float* q) {
         for (int j = 0; j < J_COUNT; ++j) ang_[j] = T[j];
         ang_[J_SHO_R] = {0.4f, 0.2f, -0.05f}, ang_[J_ELB_R] = {1.5f, 0, 0}, ang_[J_WRI_R] = {};
@@ -74,8 +75,12 @@ std::string Character::fit_carry(const CarryFit& goal) {
             told.bend[s] = elbow_bend(sh, el, w);
             const float open = over(goal.bent - told.bend[s], 0) + over(told.bend[s], 2.1f);
             cost += 14.0f * (sw * sw + tw * tw) + 0.6f * (told.wrist[s].x * told.wrist[s].x) + (goal.gun == 1 && s ? 0.15f : 0.8f) * elbow_not_down(sh, el, w) + 14.0f * open * open;      // (a long gun across him: the right elbow out)
-            for (float k : {0.65f, 0.85f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(sh, el, k), 0.055f + 0.025f * k));
-            for (float k : {0.3f, 0.6f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(el, w, k), 0.05f));
+            const Vector3 seen = Vector3Transform(el, MatrixInvert(W_[J_CHEST]));      // his elbow, from his chest
+            const float wide = goal.gun == 1 ? 0.0f : over((s ? seen.x : -seen.x) - (std::fabs(off_[J_SHO_R].x) + 0.02f), 0);      // (a pistol's: no wider than his shoulders)
+            cost += 9000.0f * wide * wide + 60.0f * wide;
+            told.wide[s] = (s ? seen.x : -seen.x);
+            for (float k : {0.65f, 0.85f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(sh, el, k), 0.055f + 0.025f * k) - press_);
+            for (float k : {0.3f, 0.6f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(el, w, k), 0.05f) - press_);
         }
         for (const Vector3& p : along) told.into = std::max(told.into, torso_in(Vector3Transform(p, G), goal.gun == 1 ? 0.045f : 0.025f));
         const float in = over(told.into, 0);
@@ -114,11 +119,11 @@ std::string Character::fit_carry(const CarryFit& goal) {
     char b[1100];
     std::snprintf(b, sizeof b,
                   "cost %.2f: grip at {%.3f, %.3f, %.3f}, barrel {%.2f, %.2f, %.2f}, %.0f mm into him, hands %.1f mm off\n"
-                  "  wrists L / R: swing %.0f / %.0f, twist %.0f / %.0f deg; elbows %.0f / %.0f deg\n"
+                  "  wrists L / R: swing %.0f / %.0f, twist %.0f / %.0f deg; elbows %.0f / %.0f deg, %.2f / %.2f m out\n"
                   "            T[J_SHO_R] = {%.3ff, %.3ff, %.3ff}, T[J_ELB_R] = {%.3ff, 0, 0}, T[J_WRI_R] = {%.3ff, %.3ff, %.3ff};\n"
                   "            T[J_SHO_L] = {%.3ff, %.3ff, %.3ff}, T[J_ELB_L] = {%.3ff, 0, 0}, T[J_WRI_L] = {%.3ff, %.3ff, %.3ff};",
                   least, told.at.x, told.at.y, told.at.z, told.bore.x, told.bore.y, told.bore.z, over(told.into, 0) * 1000, told.reach * 1000,
-                  told.wrist[0].x * deg, told.wrist[1].x * deg, told.wrist[0].y * deg, told.wrist[1].y * deg, told.bend[0] * deg, told.bend[1] * deg,
+                  told.wrist[0].x * deg, told.wrist[1].x * deg, told.wrist[0].y * deg, told.wrist[1].y * deg, told.bend[0] * deg, told.bend[1] * deg, told.wide[0], told.wide[1],
                   told.ang[0].x, told.ang[0].y, told.ang[0].z, told.ang[1].x, told.ang[2].x, told.ang[2].y, told.ang[2].z,
                   told.ang[3].x, told.ang[3].y, told.ang[3].z, told.ang[4].x, told.ang[5].x, told.ang[5].y, told.ang[5].z);
     return b;

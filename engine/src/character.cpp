@@ -123,7 +123,7 @@ void Character::curl(Vector3* T, bool right, int finger, float k0, float k1, flo
     // Brought in toward the middle finger at the knuckle (`together` of the way): the rest pose's
     // hand is splayed, and a flat hand with its fingers apart looks like a starfish, not a hand.
     Matrix in = MatrixIdentity();
-    if (together != 0 && finger != F_THUMB && finger != F_MIDDLE) {
+    if (together != 0 && finger != F_MIDDLE) {        // (and a thumb down alongside them)
         const int j0 = finger_joint(right, finger, 0), m0 = finger_joint(right, F_MIDDLE, 0);
         const Vector3 d = Vector3Normalize(Vector3Subtract(rest_[j0 + 1], rest_[j0]));
         const Vector3 dm = Vector3Normalize(Vector3Subtract(rest_[m0 + 1], rest_[m0]));
@@ -547,7 +547,7 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free, fl
             float d = -1;
             for (float k : {0.6f, 1.0f}) d = std::max(d, torso_in(Vector3Lerp(s0, e, k), 0.05f));   // the upper arm, the elbow
             for (float k : {0.3f, 0.6f}) d = std::max(d, torso_in(Vector3Lerp(e, goal, k), 0.042f));   // the forearm
-            return d;
+            return d - press_;
         };
         auto strain = [&](float a) {   // how far past comfortable the wrist would be (radians)
             Matrix X = MatrixMultiply(MatrixTranslate(ow.x, ow.y, ow.z), MatrixMultiply(W_[elb], about(a)));
@@ -888,7 +888,17 @@ void Character::live(Pose pose, float speed, float dt, Vector3* T) {
         const mocap::Arms a = mocap::arms(pace_, loco_, still_w_, idle_);
         const float in = (stride::breath(air) - 0.4f) * (0.35f + 0.65f * spent_);
         T[J_SHO_L] = Vector3Add(a.sho[0], {0, 0, 0.02f * in}), T[J_SHO_R] = Vector3Add(a.sho[1], {0, 0, -0.02f * in});
-        T[J_ELB_L] = {a.elb[0], 0, 0}, T[J_ELB_R] = {a.elb[1], 0, 0}, T[J_WRI_L] = T[J_WRI_R] = {0.05f, 0, 0};
+        T[J_ELB_L] = {a.elb[0], 0, 0}, T[J_ELB_R] = {a.elb[1], 0, 0};
+        // What hangs on the end comes a moment later: the hand trails the forearm. Setting off, stopping, turning, both arms are left behind
+        // and come after him (the same drag a gun has). The backs of his hands face out and a little ahead, as hands hang.
+        const mocap::Arms was = mocap::arms(pace_, loco_ - 0.07f, still_w_, idle_ - 0.01f);
+        for (int s = 0; s < 2; ++s) {
+            const float side = s ? 1.0f : -1.0f, trails = (was.sho[s].x + was.elb[s]) - (a.sho[s].x + a.elb[s]);
+            Vector3& sho = T[s ? J_SHO_R : J_SHO_L];
+            sho = Vector3Add(sho, {-7.0f * drag_.at.z, 0, 5.0f * drag_.at.x});
+            T[s ? J_ELB_R : J_ELB_L].x = std::max(0.05f, T[s ? J_ELB_R : J_ELB_L].x - 5.0f * drag_.at.z);
+            T[s ? J_WRI_R : J_WRI_L] = {std::clamp(0.55f * trails, -0.30f, 0.30f), side * 0.22f, 0};
+        }
     }
     // How he's being thrown about: from where he was and where he is. (Moved from one place to another at once, he wasn't thrown.)
     if (dt > 1e-4f) {
@@ -941,13 +951,14 @@ void Character::ride() {
     const Matrix L = MatrixMultiply(MatrixMultiply(MatrixTranslate(-grip.x, -grip.y, -grip.z), turn), MatrixTranslate(to.x, to.y, to.z));
     Matrix now = MatrixMultiply(MatrixMultiply(MatrixMultiply(G, MatrixInvert(C)), L), C);
     if (weapon_ == 0 && raise_gun_ > 1e-3f) {       // up in front of his chest, level, wherever his chest leans: over the leg, not at it
-        const Vector3 mid = cast::m92fs_at(20, -75), from = Vector3Transform(mid, now), up = Vector3Transform(Vector3Add({0.005f, -0.035f, -0.350f}, lift_gun_), C);
+        const Vector3 mid = cast::m92fs_at(20, -75), from = Vector3Transform(mid, now), up = Vector3Transform(Vector3Add({0.000f, -0.050f, -0.415f}, lift_gun_), C);
         Matrix a = now, level = MatrixMultiply(MatrixMultiply(MatrixRotateX(PI / 2), MatrixRotateX(0.05f)), MatrixRotateY(yaw_));
         a.m12 = a.m13 = a.m14 = 0;
         const Matrix r = blend_frames(a, level, {}, raise_gun_);
         const Vector3 at = Vector3Subtract(Vector3Lerp(from, up, raise_gun_), Vector3Transform(mid, r));
         now = r, now.m12 = at.x, now.m13 = at.y, now.m14 = at.z;
     }
+    press_ = weapon_ == 0 ? 0.045f : 0.0f;       // (his sleeves press into his coat: it's soft, and his elbows belong at his ribs)
     ik_wrist_[1] = arm_to(true, MatrixMultiply(MatrixInvert(weapon_ == 1 ? shotgun_hold() : pistol_hold()), now), 1, false);
     ik_[1] = true;
 }
@@ -1524,15 +1535,15 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
     // ready in both hands, the trigger finger along the frame (animate()), ready to come up.
     const bool carried = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Hurt || pose == Pose::Dodge || pose == Pose::Kick;
     if (!drowned && weapon_ == 0 && carried) {
-        // The pistol in both hands, always, drawn in to him: his elbows bent nearly square by his sides, the muzzle at the floor ahead
+        // The pistol in both hands, always, drawn in to him: his elbows bent nearly square and in at his ribs, the muzzle at the floor ahead
         // (--fitcarry). Running and sneaking it's up at the bottom of his ribs; standing and walking a hand lower.
         const bool high = pose == Pose::Run || pose == Pose::Dodge || pose == Pose::Kick || (pose == Pose::Walk && speed < 1.2f);
         if (high) {
-            T[J_SHO_R] = {-0.144f, 1.047f, 0.325f}, T[J_ELB_R] = {1.551f, 0, 0}, T[J_WRI_R] = {-0.083f, -0.911f, 1.015f};
-            T[J_SHO_L] = {-0.204f, -1.184f, -0.401f}, T[J_ELB_L] = {1.565f, 0, 0}, T[J_WRI_L] = {-0.344f, 0.713f, -0.916f};
+            T[J_SHO_R] = {0.094f, 0.868f, 0.121f}, T[J_ELB_R] = {1.496f, 0, 0}, T[J_WRI_R] = {-0.267f, -0.612f, 0.892f};
+            T[J_SHO_L] = {-0.007f, -0.696f, -0.009f}, T[J_ELB_L] = {1.642f, 0, 0}, T[J_WRI_L] = {-0.646f, -0.049f, -0.438f};
         } else {
-            T[J_SHO_R] = {-0.148f, 1.200f, 0.373f}, T[J_ELB_R] = {1.348f, 0, 0}, T[J_WRI_R] = {0.060f, -1.094f, 1.073f};
-            T[J_SHO_L] = {-0.109f, -1.075f, -0.266f}, T[J_ELB_L] = {1.365f, 0, 0}, T[J_WRI_L] = {-0.329f, 0.556f, -0.608f};
+            T[J_SHO_R] = {0.074f, 0.821f, 0.093f}, T[J_ELB_R] = {1.283f, 0, 0}, T[J_WRI_R] = {-0.322f, -0.392f, 0.682f};
+            T[J_SHO_L] = {0.012f, -0.836f, -0.039f}, T[J_ELB_L] = {1.310f, 0, 0}, T[J_WRI_L] = {-0.193f, 0.314f, -0.674f};
         }
     }
     if (!drowned && weapon_ == 1 && carried) {
@@ -1550,10 +1561,13 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
     }
     if (!drowned && weapon_ < 0) {
         // Nothing in them: his arms hang and swing (dw/stride.hpp, in live()), the hands loose; the faster he goes, the more they close.
-        const float shut = pose == Pose::Run ? 1.0f : pose == Pose::Walk ? 0.35f : 0.0f;
+        const float shut = pose == Pose::Run || pose == Pose::Kick ? 1.0f : pose == Pose::Walk ? 0.18f : pose == Pose::Dodge || pose == Pose::Hurt ? 0.25f : 0.0f;
         for (bool right : {false, true}) {
-            for (int f = F_INDEX; f <= F_LITTLE; ++f) curl(T, right, f, 0.28f + 0.85f * shut + 0.06f * float(f - F_INDEX), 0.40f + 0.95f * shut, 0.22f + 0.45f * shut);
-            curl(T, right, F_THUMB, 0.75f * shut, 0.15f + 0.75f * shut, 0.1f + 0.7f * shut, 0.35f * shut);
+            for (int f = F_INDEX; f <= F_LITTLE; ++f) {
+                const float little = float(f - F_INDEX) / 3;      // (at rest each finger curls a little more than the one before it)
+                curl(T, right, f, 0.06f + 0.12f * little + 0.95f * shut, 0.30f + 0.18f * little + 1.0f * shut, 0.18f + 0.10f * little + 0.45f * shut, 0.45f);
+            }
+            curl(T, right, F_THUMB, 0.10f + 0.65f * shut, 0.12f + 0.75f * shut, 0.12f + 0.65f * shut, 0.62f - 0.25f * shut);
         }
     }
     // Both hands on the gun: the left one round the 870's fore-end, or over the right on the

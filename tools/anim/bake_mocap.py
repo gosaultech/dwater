@@ -63,17 +63,17 @@ GAITS = {
     "aside_l": {"style": "Swat", "take": "SW", "speed": 0.8, "average": 8, "trunk": -8, "gaze": -6, "mirror": False, "way": 90},
     "back": {"style": "Swat", "take": "BW", "speed": 0.75, "average": 8, "trunk": -8, "gaze": -6, "way": 180},
     # Badly hurt.
-    "limp": {"style": "LimpRight", "take": "FW", "speed": 0.7, "average": 10, "trunk": -15, "gaze": -10, "mirror": False},
+    "limp": {"style": "LimpRight", "take": "FW", "speed": 0.7, "average": 10, "trunk": -15, "gaze": -10, "mirror": False, "square": True},
 }
 # His arms with nothing in them, a loop for each pace, in step with the legs' (the same start: the left foot down).
 ARMS = {
-    "sneak": {"style": "Neutral", "take": "FW", "speed": 0.8, "average": 10, "bent": 0.55, "ahead": 0.10},
-    "walk": {"style": "Neutral", "take": "FW", "speed": 0.8, "average": 10, "more": 2.0, "bent": 0.12},
-    "run": {"style": "Rushed", "take": "FR", "speed": 2.6, "average": 8, "more": 1.35, "bent": 0.50, "ahead": 0.14},
-    "idle": {"style": "Neutral", "take": "ID", "seconds": 6.0},
+    "sneak": {"style": "Neutral", "take": "FW", "speed": 0.8, "average": 10, "bent": 0.55, "ahead": 0.10, "out": 0.10},
+    "walk": {"style": "SwingShoulders", "take": "FW", "speed": 0.9, "average": 8, "more": 1.0, "bent": -0.30, "ahead": -0.03, "out": 0.06},
+    "run": {"style": "Rushed", "take": "FR", "speed": 2.6, "average": 8, "more": 1.35, "bent": 0.50, "ahead": 0.14, "out": 0.05},
+    "idle": {"style": "Neutral", "take": "ID", "seconds": 6.0, "bent": 0.20, "ahead": -0.04, "out": 0.10},
 }
-# more: how much further they swing (arms swing wider the faster one walks, and the actor strolled); bent, ahead: added to the elbows, to
-# the shoulders (rad).
+# more: how much further they swing (arms swing wider the faster one walks, and the actor strolled); bent, ahead, out: added to the elbows, and
+# to the shoulders, forward and away from him (rad): he wears a thick coat, and the actor a thin suit.
 # way: where he goes, seen from the way he faces (degrees; + to his left).
 # trunk: degrees he leans forward on average (pelvis, spine and chest together); gaze: where his face
 # points on average (degrees below level). The actors leaned into hurrying and crouching, and the
@@ -228,6 +228,17 @@ def symmetric(rows: np.ndarray) -> np.ndarray:
     return (rows + mirror) / 2
 
 
+def square(rows: np.ndarray) -> np.ndarray:
+    """His chest and his face where he goes, on average (an actor may favour a side; keeping his motion about that)."""
+    r = rows.copy()
+    col = {n: 3 + 3 * k for k, (n, _) in enumerate(JOINTS)}
+    trunk = [col[n] for n in ("J_PELVIS", "J_SPINE", "J_CHEST")]
+    for axis in (1, 2):
+        r[:, col["J_CHEST"] + axis] -= sum(r[:, c + axis] for c in trunk).mean()
+        r[:, col["J_NECK"] + axis] -= sum(r[:, c + axis] for c in (*trunk, col["J_NECK"], col["J_HEAD"])).mean()
+    return r
+
+
 def posture(rows: np.ndarray, trunk_deg: float, gaze_deg: float) -> np.ndarray:
     """Set the loop's average lean and gaze (see GAITS), keeping its motion: the pelvis, spine and
     chest share the change in lean (the hips take back the pelvis's share, so the legs swing where
@@ -347,6 +358,7 @@ def bake_arms(src: Path, g: dict) -> np.ndarray:
     """(SAMPLES, 8): the loop of his arms, from the same strides as the legs' (closed, and as even as they are)."""
     m, local, G, P, order, _ = strides(src, g)
     x = arm_angles(m, G, P)
+    held = np.concatenate([[g.get("ahead", 0.0), 0, s * g.get("out", 0.0), g.get("bent", 0.0)] for s in (-1, 1)])
 
     def one(i0, i1):
         """A stride of it, its angles running on (unwrapped), about as near nothing as they come."""
@@ -356,14 +368,14 @@ def bake_arms(src: Path, g: dict) -> np.ndarray:
     if g["take"] == "ID":
         loop = one(*order[0])
         k = np.linspace(0, 1, SAMPLES, endpoint=False)[:, None]
-        return loop + (loop[0] - loop[-1]) * k
+        return loop + (loop[0] - loop[-1]) * k + held
     loop = np.mean([one(*span) for span in order], axis=0)
     loop = loop + (loop[0] - (2 * loop[-1] - loop[-2])) * np.linspace(0, 1, SAMPLES, endpoint=False)[:, None]
     half = np.roll(loop, -SAMPLES // 2, axis=0)
     other = np.concatenate([half[:, 4:] * [1, -1, -1, 1], half[:, :4] * [1, -1, -1, 1]], 1)
     loop = (loop + other) / 2
     loop = loop.mean(0) + (loop - loop.mean(0)) * g.get("more", 1.0)
-    return loop + np.tile([g.get("ahead", 0.0), 0, 0, g.get("bent", 0.0)], 2)
+    return loop + held
 
 
 def reset_legs(path: Path = OUT) -> list[str]:
@@ -453,6 +465,8 @@ def write_inc(baked: dict, path: Path = OUT) -> None:
         if b.get("symmetric"):
             rows = symmetric(rows)
         rows = posture(rows, b["gait"]["trunk"], b["gait"]["gaze"])
+        if b["gait"].get("square"):
+            rows = square(rows)
         if name in TRACK:
             rows = hinged(rows, TRACK[name])
         for name_, rows_ in ((name, rows), *([("aside", mirrored(rows))] if name == "aside_l" else [])):
@@ -474,6 +488,7 @@ def add(baked: dict, arms: dict, path: Path = OUT) -> None:
         clip, m = b["clip"], b["source"]
         rows = angles(clip)
         rows = posture(symmetric(rows) if b.get("symmetric") else rows, b["gait"]["trunk"], b["gait"]["gaze"])
+        rows = square(rows) if b["gait"].get("square") else rows
         rows = hinged(rows, TRACK[name]) if name in TRACK else rows
         for n, r in ((name, rows), *([("aside", mirrored(rows))] if name == "aside_l" else [])):
             text = re.sub(rf"const float CLIP_{n.upper()}\[\] = {{\n.*?}};\nconst Clip {n.upper()}{{[^\n]*\n\n?", "", text, flags=re.S)

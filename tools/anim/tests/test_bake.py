@@ -136,5 +136,23 @@ class BakeTests(unittest.TestCase):
         np.testing.assert_allclose(np.diff(out, axis=0), np.diff(rows, axis=0), atol=1e-12)   # the motion itself untouched
 
 
+class ArmsAndFaces(unittest.TestCase):
+    def _col(self):
+        return {n: 3 + 3 * k for k, (n, _) in enumerate(bake_mocap.JOINTS)}
+
+    def test_squared_he_faces_where_he_goes_and_moves_as_before(self):
+        rng = np.random.default_rng(1)
+        rows = rng.normal(0, 0.05, (64, 3 + 3 * len(bake_mocap.JOINTS))) + 0.2
+        r, col = bake_mocap.square(rows), self._col()
+        face = sum(r[:, col[n] + 1] for n in ("J_PELVIS", "J_SPINE", "J_CHEST", "J_NECK", "J_HEAD"))
+        self.assertAlmostEqual(face.mean(), 0, places=9)
+        self.assertAlmostEqual(sum(r[:, col[n] + 2] for n in ("J_PELVIS", "J_SPINE", "J_CHEST")).mean(), 0, places=9)
+        np.testing.assert_allclose(np.diff(r[:, col["J_NECK"]:col["J_NECK"] + 3], axis=0), np.diff(rows[:, col["J_NECK"]:col["J_NECK"] + 3], axis=0), atol=1e-12)
+
+    def test_a_loop_mirrored_twice_is_itself(self):
+        rows = np.random.default_rng(2).normal(0, 0.3, (64, 3 + 3 * len(bake_mocap.JOINTS)))
+        np.testing.assert_allclose(bake_mocap.mirrored(bake_mocap.mirrored(rows)), rows, atol=1e-12)
+
+
 if __name__ == "__main__":
     unittest.main()

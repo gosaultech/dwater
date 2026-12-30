@@ -421,6 +421,7 @@ private:
     void play(const moves::Body& m, Vector3* T, float& bob);
     mocap::Pace pace_{};                                            // the loops his stride is of
     Vector3 lift_gun_{};                                            // a move's own way with a gun in both hands: where to (dw/moves.hpp),
+    float press_ = 0;                                               // m his sleeves may press into his coat before an elbow gives way
     float raise_gun_ = 0, flare_ = 0;                               // how far raised over his legs, his elbows how far out
     float stepped_ = 0;                                             // how much of a walk is in his legs under the raised gun, and which way it goes
     Vector2 way_now_{0, 1};
