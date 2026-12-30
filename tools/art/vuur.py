@@ -169,8 +169,8 @@ def march(tank: Tank, V: dict, o: np.ndarray, d: np.ndarray, step: float, jitter
 def thin_out(shape) -> np.ndarray:
     """1 in the tank, fading to nothing at its walls and its lid: the smoke thins away, it isn't cut off by glass."""
     u = [(np.arange(n) + 0.5) / n for n in shape]
-    x, y = (smoothstep(0.0, 0.16, np.minimum(v, 1 - v)) for v in u[:2])
-    z = 1 - smoothstep(0.62, 0.99, u[2])
+    x, y = (smoothstep(0.03, 0.30, np.minimum(v, 1 - v)) for v in u[:2])
+    z = 1 - smoothstep(0.55, 0.97, u[2])
     return (x[:, None, None] * y[None, :, None] * z[None, None, :]).astype(np.float32)
 
 
@@ -195,13 +195,21 @@ def billow(soot: np.ndarray, cell: float, turn: float, hard: tuple[np.ndarray, n
     puffs climbing with it (`turn`, 0..1, takes both sets once round), more the higher it is and the thinner it was."""
     nz = soot.shape[2]
     top = gaussian_filter1d(np.percentile(soot, 98, axis=(0, 1)), 6) + 1e-3
-    thick = np.clip(soot / top, 0, 1)
+    fade = thin_out(soot.shape)
+    thick = np.clip(soot / top, 0, 1) * fade            # (toward the glass it is thinner, so the puffs eat it away: a ragged end, not a wall)
     z = np.arange(nz)
     n = sum(q[:, :, ((z - turn * q.shape[2]).astype(int)) % q.shape[2]] * w for q, w in zip(hard, (0.62, 0.38)))
     bite = eat * (0.45 + 0.55 * smoothstep(1.0, 7.0, z * cell)) * (1 - n)
     left = np.clip((thick - bite) / (1 - bite * 0.8), 0, 1)
     clean = 0.22 + 0.78 * smoothstep(1.5, 6.5, z * cell)            # (among the flames the soot itself still burns: little of it is left to see)
-    return (smoothstep(0.0, 0.42, left) * (0.35 + 0.65 * left) * top * 1.5 * clean).astype(np.float32)
+    return (smoothstep(0.0, 0.42, left) * (0.35 + 0.65 * left) * top * 1.5 * clean * np.minimum(1, 3 * fade)).astype(np.float32)
+
+
+def overboard(tank: Tank, hull) -> np.ndarray:
+    """The cells beside the hull and lower than its rail: what the simulation spilt there has nothing under it to burn on."""
+    x, y, z = (tank.low[i] + (np.arange(int(tank.shape[i])) + 0.5) * tank.size[i] / tank.shape[i] for i in range(3))
+    inside = ((x > hull[0]) & (x < hull[3]))[:, None] & ((y > hull[1]) & (y < hull[4]))[None]
+    return ~inside[..., None] & (z < hull[5])[None, None]
 
 
 def volume(sim: Path, k: int, frames: int, seam: int) -> dict:
@@ -216,7 +224,7 @@ def volume(sim: Path, k: int, frames: int, seam: int) -> dict:
         fl0, sm0 = load(seam - left)
         w = left / (seam + 1)
         glow, soot = glow * w + sheets(fl0) * (1 - w), sm * w + sm0 * (1 - w)
-    return {"glow": glow, "soot": soot * thin_out(soot.shape)}
+    return {"glow": glow, "soot": soot}
 
 
 def frame(job) -> list[np.ndarray]:
@@ -225,8 +233,12 @@ def frame(job) -> list[np.ndarray]:
     tank = Tank(box, prop["pos"], prop.get("yaw", 0.0), look["foot"])
     cell = float(tank.size[0] / tank.shape[0])
     V = volume(Path(sim), k, frames, seam)
+    out = overboard(tank, look["hull"])
+    V["glow"][out], V["soot"][out] = 0.0, 0.0
     if look["eat"] > 0:
         V["soot"] = billow(V["soot"], cell, k / frames, tuple(np.load(Path(look["puffs"]) / f"puffs{i}.npy") for i in (0, 1)), look["eat"])
+    else:
+        V["soot"] = V["soot"] * thin_out(V["soot"].shape)
     V["soot"] = V["soot"] * look["soot"]
     V["glow"] = V["glow"] * look["flame"]
     V["lit"] = lamp(V["glow"], V["soot"], cell) * underlit(V["soot"], cell) * look["lit"]

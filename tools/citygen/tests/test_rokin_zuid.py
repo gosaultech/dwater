@@ -82,6 +82,21 @@ class RokinZuidTests(unittest.TestCase):
         self.assertTrue(all(l["blender_power"] == 0.0 and l["people_power"] > 0 for l in lamps))      # (never in the picture)
         self.assertFalse([l for l in W.made["lights"][:4] if "for_shot" in l])                        # (those have their shadows measured)
 
+    def test_the_boat_burns_on_film_in_every_view_that_sees_her(self):
+        (boat,) = [p for p in W.made["props"] if p["type"] == "glass_boat" and p.get("burning")]
+        (fire,) = [f for f in W.made["fx"] if f["kind"] == "film"]
+        self.assertEqual([fire["pos"][0], fire["pos"][2], fire["yaw"]], [boat["pos"][0], boat["pos"][2], boat["yaw"]])
+        plates = HERE.parents[3] / "game" / "assets" / "rooms" / "rokin_zuid"
+        seen = []
+        for reel in sorted(plates.glob("*_vuur.json")):               # (tools/art/vuur.py)
+            r, shot = json.loads(reel.read_text()), reel.name.split("_")[0]
+            seen.append(shot)
+            self.assertEqual(len(r["bright"]), r["frames"], shot)
+            for part, sheet in (("flame", "vlam"), ("smoke", "rook")):
+                self.assertGreaterEqual(r[part]["cols"] * r[part]["rows"], r["frames"], shot)
+                self.assertTrue((plates / f"{shot}_{sheet}.jpg").exists(), shot)
+        self.assertEqual(seen, ["a", "c", "g", "i", "j"])
+
     def test_the_story_is_all_still_there(self):
         self.assertLessEqual({i["id"] for i in W.spec["interactables"]}, {i["id"] for i in W.made["interactables"]})
         self.assertEqual([e["id"] for e in W.spec["enemies"]], [e["id"] for e in W.made["enemies"]])

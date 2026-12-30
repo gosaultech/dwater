@@ -23,7 +23,7 @@ import decals  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
 BY_HAND = set(by_hand.ROOMS)    # rooms laid out by hand after this pass: it would no longer leave them as they are
-FX = {"fire", "blaze", "smoke", "sparks", "strobe", "flicker", "screen"}      # what engine/src/game_fx.cpp plays
+FX = {"fire", "film", "blaze", "smoke", "sparks", "strobe", "flicker", "screen"}      # what engine/src/game_fx.cpp plays
 
 
 def room(rid):

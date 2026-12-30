@@ -99,6 +99,7 @@ class Filming(unittest.TestCase):
     def test_puffs_eat_the_edge_and_join_up_with_themselves(self):
         hard = tuple(vuur.puffs((12, 12, n), 0.5, i) for i, n in enumerate((24, 12)))
         soot = np.ones((12, 12, 40), np.float32)
+        self.assertEqual(max(vuur.billow(soot, 0.5, 0.0, hard, 0.8)[q].max() for q in (0, -1, np.s_[:, 0], np.s_[:, :, -1])), 0)   # it never ends at the glass
         a, b, half = (vuur.billow(soot, 0.5, turn, hard, 0.8) for turn in (0.0, 1.0, 0.5))
         np.testing.assert_allclose(a, b)                     # once round: back where it began
         self.assertGreater(np.abs(a - half).max(), 0.1)
@@ -113,6 +114,12 @@ class Filming(unittest.TestCase):
         self.assertGreater(lit[10], 0.6)
         self.assertLess(lit[19], 0.1)
         self.assertAlmostEqual(lit[35], 1.0)                 # (well above it: only the light's own way there counts)
+
+    def test_nothing_burns_on_the_water_beside_her(self):
+        tank = vuur.Tank({"low": [-10, -5, 0], "size": [20, 10, 4], "shape": [20, 10, 8]}, [0, 0, 0], 0.0, 0.0)
+        out = vuur.overboard(tank, [-8, -2, -2, 8, 2, 0.6])
+        self.assertTrue(out[0, 5, 0] and out[10, 0, 0])
+        self.assertFalse(out[10, 5, 0] or out[0, 5, 3] or out[10, 0, 3])       # in her, or over the rail: that burns
 
     def test_the_hull_stands_before_the_fire_in_the_water(self):
         hull = np.array([[-8, -2, -2], [8, 2, 0.6]], float)
