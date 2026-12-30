@@ -936,7 +936,7 @@ void Character::stow() {
 void Character::ride() {
     if (weapon_ < 0 || grip_view >= 0) return;
     const Matrix G = gun_frame(), C = W_[J_CHEST];
-    const Vector3 grip = Vector3Transform(Vector3Transform(weapon_ == 1 ? cast::r870_at(-60, -45) : cast::m92fs_at(20, -75), G), MatrixInvert(C)), to = Vector3Add(grip, Vector3Add(gun_shift_, lift_gun_));
+    const Vector3 grip = Vector3Transform(Vector3Transform(weapon_ == 1 ? cast::r870_at(-60, -45) : cast::m92fs_at(20, -75), G), MatrixInvert(C)), to = Vector3Add(grip, Vector3Add(gun_shift_, Vector3Add(lift_gun_, {0, 0, weapon_ == 1 ? -0.030f * (1 - up_w_) : 0.0f})));      // (a long gun clear of his coat)
     const Matrix turn = MatrixMultiply(MatrixMultiply(MatrixRotateZ(gun_turn_.z), MatrixRotateX(gun_turn_.x)), MatrixRotateY(gun_turn_.y));
     const Matrix L = MatrixMultiply(MatrixMultiply(MatrixTranslate(-grip.x, -grip.y, -grip.z), turn), MatrixTranslate(to.x, to.y, to.z));
     Matrix now = MatrixMultiply(MatrixMultiply(MatrixMultiply(G, MatrixInvert(C)), L), C);
