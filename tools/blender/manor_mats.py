@@ -318,7 +318,7 @@ def wood(n, out, k):
     if f > 0 and not k.get("dry"):
         low = n.flooded(f + 0.03, 0.1, 0.05)                      # the wax gone white, the veneer grey and swollen
         bloom = n.mul(low, n.ss(n.noise(5.0, 7.0), 0.4, 0.68))
-        col = n.mix(col, (0.24, 0.22, 0.19), n.mul(bloom, 0.65))
+        col = n.mix(col, (0.24, 0.22, 0.19), n.mul(bloom, k.get("bloom", 0.65)))
         rough = n.add(rough, n.mul(bloom, 0.35))
         col = n.mix(col, (0.62, 0.6, 0.56), n.mul(low, 0.7), "MULTIPLY")
     return n.shader(out, col, rough, n.normal(wn, k.get("bump", 0.5)), **{"Coat Weight": 0.25 * gl, "Coat Roughness": 0.18})

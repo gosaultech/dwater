@@ -115,9 +115,11 @@ def plate(folder: Path, shot: str) -> Path | None:
 
 
 def depths(folder: Path, shot: str, reach: float) -> np.ndarray | None:
-    p = folder / f"{shot}_depth.png"
+    p, raw = folder / f"{shot}_depth.png", folder / f"{shot}_depth16.png"
     if not p.exists():
-        return None
+        if not raw.exists():
+            return None
+        return np.asarray(Image.open(raw).resize((320, 180), Image.NEAREST), np.float32) / 65535 * reach      # (a draft: not packed yet)
     d = np.asarray(Image.open(p).convert("RGB").resize((320, 180), Image.NEAREST), np.float32)
     return (d[..., 0] * 256 + d[..., 1]) / 65535 * reach
 

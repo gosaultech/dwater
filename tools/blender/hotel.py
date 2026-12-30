@@ -24,7 +24,7 @@ import street
 
 at = lambda u, v, w: (u, v, w)
 GOUD = {"color": [0.55, 0.36, 0.12], "color2": [0.3, 0.19, 0.07], "rough": 0.24, "metal": 1.0, "noise": 0.5, "grime": 0.5, "silt": 0.5, "bevel": 0.0}
-NOTEN = {"manor": "wood", "ph": "dark_wood", "tint": [0.62, 0.42, 0.28], "gloss": 0.7, "scale": 0.9, "bevel": 0.003}
+NOTEN = {"manor": "wood", "ph": "dark_wood", "tint": [0.62, 0.42, 0.28], "gloss": 0.7, "bloom": 0.2, "scale": 0.9, "bevel": 0.003}
 WARM = (1.0, 0.66, 0.34)
 
 
@@ -352,7 +352,7 @@ def statietrap(root, p, w, h, d):
     b = 0.9
     manor.tube([(-w / 2 - 0.12, rise + b - 0.02, d / 2 - 0.09), (-w / 2 + run * 0.25, rise + b, d / 2 - 0.09), (w / 2 - run * 0.4, h + b, d / 2 - 0.09), (w / 2 + 0.2, h + b + 0.02, d / 2 - 0.09)], 0.034, wood, 14, "leuning").parent = root
     kit.lathe(root, "hoofdbaluster", [(0.11, 0.0), (0.11, 0.18), (0.08, 0.21), (0.07, 0.3), (0.1, 0.5), (0.075, 0.78), (0.055, 0.9), (0.09, 0.96), (0.09, 1.04), (0.03, 1.08), (0.075, 1.14), (0.1, 1.22), (0.075, 1.3), (0.02, 1.34), (0.0, 1.36)], wood, (-w / 2 - 0.1, 0, d / 2 - 0.09), 28)
-    kit.lathe(root, "bol", [(0.0, 1.36), (0.02, 1.36), (0.1, 1.45), (0.12, 1.55), (0.09, 1.65), (0.0, 1.7)], builders.emissive("trapbol", WARM, 7.0), (-w / 2 - 0.1, 0, d / 2 - 0.09), 24)
+    kit.lathe(root, "bol", [(0.12 * math.sin(math.pi * i / 20), 1.5 - 0.15 * math.cos(math.pi * i / 20)) for i in range(21)], builders.emissive("trapbol", WARM, 7.0), (-w / 2 - 0.1, 0, d / 2 - 0.09), 24)
 
 
 def bedden(root, p, w, h, d):

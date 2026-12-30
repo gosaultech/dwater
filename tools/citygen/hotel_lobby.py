@@ -56,7 +56,7 @@ def hotel_lobby(s):
         {"type": "statietrap", "pos": [7.9, 0.0, 13.95], "yaw": 0, "size": [5.0, 2.4, 1.9], "steps": 14, "landing": 1.6, "flip": True}, loose("bedden", [9.6, 1.98, 13.9], [1.85, 1.9, 0.8], -90, seed=3), loose("bedden", [10.5, 2.4, 14.0], [1.7, 1.7, 0.8], -84, seed=8),
         # ── the chairs, where the water spun them round the light: what throws the shadows ──
         hero("fauteuil", 6.24, 4.0, 172), hero("fauteuil", 7.9, 6.3, -60), hero("fauteuil", 3.9, 6.9, 110, 0.36, roll=88), solid(6.24, 4.0, 0.7, 0.7), solid(7.9, 6.3, 0.7, 0.7), solid(3.9, 6.9, 0.9, 0.7),
-        hero("clubstoel", 3.2, 4.7, 60), solid(3.2, 4.7, 0.9, 0.9), hero("chesterfield", 9.3, 2.0, -40), solid(9.3, 2.0, 1.9, 1.0, 1.0, -40),
+        hero("clubstoel", 3.2, 4.7, 60), solid(3.2, 4.7, 0.9, 0.9), hero("clubstoel", 5.55, 10.55, 48), solid(5.55, 10.55, 0.9, 0.9), hero("chesterfield", 9.3, 2.0, -40), solid(9.3, 2.0, 1.9, 1.0, 1.0, -40),
         ph("vintage_grandfather_clock_01", [11.72, 0.0, 3.9], -90, 1.05, [0.5, 2.3, 0.4]),
         {"type": "hero", "name": "grand_piano", "pos": [2.0, 0.0, 1.8], "yaw": 146, "size": [1.6, 1.0, 1.7]}, solid(1.9, 1.5, 2.6, 2.0),
         # ── who was meant to be leaving: three cases by the desk, packed and labelled ──
@@ -73,9 +73,12 @@ def hotel_lobby(s):
         light("spot", [LAMP[0], 0.4, LAMP[2]], WARM, 1200, 3.6, 13.0, look_at=[6.8, 3.0, 0.0], spot_angle=168, blend=0.3, radius=0.045, shadow=2.6, unseen=True),     # the chandelier, from the floor: hard, up the walls
         light("spot", [-7.0, 3.5, 3.4], STREET, 42000, 8.0, 14.0, look_at=[6.6, 0.2, 9.0], spot_angle=40, radius=0.1, stand_in=[-1.2, 2.8, 6.2], shadow=5.0, unseen=True),                 # the army's lamp on the Rokin, in through the front
         light("spot", [LIFT, 3.2, -0.6], WARM, 900, 0.8, 7.0, look_at=[LIFT, 0.0, 2.6], spot_angle=62, radius=0.08, unseen=True),           # the lift's own lamp, out through its gate and down on the floor
-        light("point", [10.0, 1.42, DESK + 1.75], [1.0, 0.72, 0.4], 14, 0.7, 3.5, radius=0.04, unseen=True),                                   # the lamp somebody left on, on the desk
+        light("point", [10.0, 1.42, DESK + 1.75], [1.0, 0.72, 0.4], 26, 0.7, 3.5, radius=0.04, unseen=True),                                   # the lamp somebody left on, on the desk
         light("spot", [7.0, 1.0, 8.8], WARM, 130, 0.8, 9.0, look_at=[8.4, 0.9, 11.0], spot_angle=130, blend=0.6, radius=0.05, unseen=True),                            # and its other half, on the desk and the stairs
-        light("point", [5.3, 1.6, 13.1], WARM, 170, 0.6, 5.0, radius=0.12, unseen=True),                                                       # the globe on the newel
+        light("point", [5.3, 1.6, 13.1], WARM, 50, 0.6, 5.0, radius=0.12, unseen=True),                                                       # the globe on the newel
+        light("spot", [0.35, 2.3, 12.9], FIRE, 900, 0.8, 12.0, look_at=[9.8, 2.0, 12.6], spot_angle=58, radius=0.1, flicker=True, unseen=True),   # the tour boat burning on the Rokin, in on the beds
+        light("spot", [-7.0, 3.5, 0.4], STREET, 30000, 0.0, 12.0, look_at=[5.2, 0.5, 2.0], spot_angle=26, radius=0.1, unseen=True),        # the tower's second head: along the lift's wall
+        light("spot", [-7.0, 3.5, 10.4], STREET, 30000, 0.0, 12.0, look_at=[7.6, 0.6, 12.6], spot_angle=24, radius=0.1, unseen=True),     # and its third: the foot of the stairs
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
     s["render"] = {"exposure": 1.15, "air": 0.0028, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
@@ -83,8 +86,9 @@ def hotel_lobby(s):
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         shot("a", [9.1, 1.3, 12.2], [6.75, 1.95, 2.4], 54, [2.4, 0.0], [W, 9.6]),              # past the desk, over the fallen light, to the lift
-        shot("b", [10.6, 1.6, 1.0], [4.6, 1.2, 10.0], 54, [0.0, 0.0], [W, D], 0),              # the way in, the stairs and what's on them
-        shot("c", [8.6, 1.5, 3.9], [5.6, 1.45, 0.0], 50, [4.4, 0.0], [7.6, 2.4], 2),              # at the lift, past a column
+        shot("b", [11.0, 1.65, 2.2], [5.4, 1.4, 9.25], 58, [0.0, 3.0], [W, D], 0),              # the way in, the stairs and what's on them
+        shot("c", [10.7, 1.7, 3.5], [5.9, 1.3, 0.5], 46, [0.0, 0.0], [8.4, 3.0], 2),              # at the lift, over the sofa, the street beyond
+        shot("d", [3.6, 1.3, 10.3], [8.6, 2.0, 13.9], 50, [4.4, 11.6], [W, D], 2),              # from the foot of the stairs, up at what shuts them
     ]
     interactable(s, "first_aid_reception", pos=[9.95, 1.13, 7.9], radius=1.1)
     interactable(s, "keys", pos=[9.3, 1.0, 6.4], radius=1.2, text="A wall of keys. Fourteen hooks are empty. The register is open at tonight's page; the last guest signed in at 22:51.")
