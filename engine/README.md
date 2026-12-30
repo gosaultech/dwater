@@ -237,24 +237,21 @@ The way a shooting instructor would check it, and fitted rather than posed by ey
   goes back and forth with it when he racks the pump.
 
 **Ready for action, until he aims** (the pose tables in `Character::targets`,
-`include/dw/ready.hpp`). Holding a gun without aiming it (standing, walking, running, knocked back)
-he carries it at the ready: low in front of him in both hands, gripped exactly as he shoots with
-it, the muzzle at the floor a stride or two ahead, so bringing it up is one short move. Like a
+`include/dw/ready.hpp`). Holding a gun without aiming it (standing, walking, running, dodging, kicking,
+knocked back) he carries it at the ready in **both hands, always**, gripped exactly as he shoots with it,
+so nothing knocks it loose and bringing it up is one short move. Like a
 goalkeeper waiting with his knees bent and his hands up: everything is already where it needs to
 be.
 
-- **The M92FS at the low ready.** The arms lowered from the aim at the shoulders, bent about as
-  much (45 degrees) with the elbows down by his sides, the wrists no more bent than aiming; the
-  gun on his middle line between his belly and the bottom of his chest, a forearm out from his
-  coat; the muzzle 42 degrees down, at the floor 1.9 m ahead. Running, the same ready fitted on
-  his running body as it leans into the stride: 4 cm nearer him, the muzzle 45 degrees down at
-  1.6 m. (A compressed ready, the gun pulled in to the chest, would bend this rig's one-piece
-  palm past 55 degrees at the wrist.)
-- **The 870 at the low ready.** Both hands on it as to shoot, turned the way he aims, the left
-  shoulder forward (his left arm, straight, reaches the fore-end that way); the butt dropped from
-  the shoulder pocket to just under it, on his chest by the armpit, the muzzle 35 degrees down.
-  Raising it is the butt back up into the pocket and the muzzle up. (Kept in the pocket, the hand
-  on the stock's wrist would have to turn round it, further than a wrist goes.)
+- **The M92FS.** Drawn in to him, his elbows bent nearly square by his sides, the muzzle about 35
+  degrees down at the floor ahead. Running, sneaking, dodging and kicking it's at the bottom of his
+  ribs; standing and walking a hand lower.
+- **The 870 at port arms.** Across his chest, the muzzle up and to his left, the butt by his right
+  hip, his chest and face where he's going. (It used to be held as he aims it, his whole back turned
+  55 degrees away from the way he walked.)
+- **How the carries were found:** `--fitcarry` (`src/character_carry.cpp`). Told roughly where the grip
+  should be and which way the barrel points, it wriggles gun and elbows until his wrists, elbows and coat
+  are all content, and prints the angles. `DW_CARRY="gun x y z yaw pitch cant turned bent speed;..."`.
 - **Trigger discipline.** Off the trigger, the forefinger lies straight along the side of the
   frame (the 870's receiver), its pad above the trigger guard, never inside it; the rest of the
   hand doesn't move on the gun (`PISTOL_RIGHT_INDEXED`, `SHOTGUN_RIGHT_INDEXED`: the shooting grips
@@ -263,16 +260,15 @@ be.
   to the trigger (0.12 s); lowering, it comes off first (0.08 s), and it stays off through a
   reload, a dodge or a kick. Like holding a pen just above the paper until you know what you're
   going to write. (A shot fired before the finger gets there snaps it on: he pulled the trigger.)
-- Carrying it, he keeps both hands on it however badly hurt he is: he no longer holds his ribs
-  with a free hand (he has none); the limp and the hunch show it.
+- **Nothing in his hands.** The button of the gun he's holding puts it away (d-pad left or right, 1 or 2):
+  the pistol behind his hip under the coat, the shotgun over his shoulder onto his pack. Aiming, reloading
+  or picking a gun takes it out again. His hand really goes there (`Character::stow`), so changing guns is
+  a movement too, and a gun can't fire until it's out.
+- However badly hurt he is, he keeps both hands on a gun; the limp and the hunch show it.
 
-Going to the ready, and up from it to the aim, his shoulders and wrists turn the short way, as his
-fingers do (`slerp_angles`, written back the way the pose table writes them, `angles_near`): eased
-angle by angle, an arm written down one way in one pose and the other way in the next would swing
-the long way round, through his chest, on the way up. The ready is fitted like the aim:
-`fit_pistol` takes a goal (`PistolFit`: a box for the grip in front of him, where the bore's line
-meets the floor, both wrists as a physio measures them, nothing through his body), and the 870's
-low ready is fitted with the same care for the wrists and the left hand held on the wood.
+Between one pose and the next every joint turns the short way round (`dw/flow.hpp`, "How he moves" below),
+so an arm never swings through his chest on its way up. `--clearance` plays the carries and says what
+touches what.
 
 **The grips** (`--fitgrips`, `src/grip_fit.cpp`, written to `src/grips_fitted.inc`). Think of
 fitting a glove in the dark. Each gun becomes a distance field (for any point near it: how far
@@ -881,8 +877,8 @@ Y then X then Z, so a captured turn seen from behind is the same turn with its X
 `dw/mocap.hpp` plays them: each loop starts with the left foot down, the stride's phase moves on as
 far as his feet carry him (so they plant instead of sliding), the loops either side of his speed are
 mixed at the same phase, and faster than a loop's own speed its stride lengthens and its step
-quickens a little each. Slowing to a stop he settles into the idle loop. His arms stay on the gun
-(the fitted carry), and his torso swings a little less for holding it. ELI5: a flip-book of a real
+quickens a little each. Setting off, the loop begins where his feet are together; stopping, he finishes
+the step he's in and settles into the idle loop. What his chest, shoulders and arms do is the next section. ELI5: a flip-book of a real
 person walking for each pace; walk faster and you flip faster, and between two paces both books are
 traced over each other.
 
@@ -893,6 +889,32 @@ reaching arms, lolling heads and twitches stay the game's own.
 Re-bake: `python3 tools/anim/bake_mocap.py --src <folder holding 100STYLE/>` (the 1.5 GB dataset from
 Zenodo record 8127870). A filmstrip of a stride: `--view "survivor/pose=walk/speed=1.9/t=0.3,90,4,3.2,0,0.95,30" out.png`
 (`t`: seconds further on).
+
+## How he moves (all of him)
+
+The user's words for it: "the upper body looks extremely stiff when he's running", "fix it for all poses, armed and unarmed", "Leon always
+runs with both hands on his gun", and "I have general concerns about the fluidity". Five things answer them:
+
+- **His upper half** (`dw/stride.hpp`, laid on by `Character::live`). His shoulders turn against his hips, ride up and down with each step and
+  each breath, and his head undoes it, so his eyes stay ahead. A gun in both hands has weight: it swings across him, drops just after he
+  lands, and drags behind when he sets off, brakes or turns, and his elbows follow it. Empty hands swing, each with the other side's leg.
+  After a run he's out of breath, and it shows. Aiming, all of it is held small. ELI5: a full mug of tea: your hands never let go, but your
+  elbows and shoulders are busy the whole time.
+- **One movement into the next** (`dw/flow.hpp`). He follows a smooth movement exactly; when what's asked for jumps, the speed he had is
+  kept and runs out like a damped spring. (He used to be eased toward each pose, which starts with a jerk and then drags.) ELI5: changing
+  trains by jumping across while both are moving.
+- **His feet** (`Character::feet`). A foot that's down stays where it is while he goes over it; left too far behind, or turned too far
+  under him, it takes a step. The legs are then solved to reach them, as his arms are to a gun.
+- **Kick, dodge, blow** (`dw/moves.hpp`). Movements in time, not poses: a kick loads, lifts the knee, drives from the hip, snaps back and
+  comes down in front; a dodge pushes off the far foot, reaches with the near one and lands low on it, any way he goes.
+- **The screen sets the pace** (`main.cpp`). The game used to wait for the screen and for a 60-a-second timer of its own, which dropped or
+  doubled a frame now and then, and held a 144 Hz screen to 60. Now only the screen counts, the clock is as even as it is
+  (`flow::steady`), and his locs and gear behave the same at any rate.
+
+Measure it: `--motion out.csv` plays a routine and `python3 tools/dev/motion_report.py out.csv` says how far his feet slid and how hard any
+joint was jerked. Before and after, feet sliding on the ground: a walk 47 cm, now under 1; a run 144 cm, now about 3 (in under two
+seconds each). Look at it: `--view "survivor/gun=1/pose=dodge/way=1:0/at=0.2,20,4,3.4,0,0.95,32" out.png` (`gun` -1, 0 or 1; `at`: seconds into a
+kick, a dodge or a blow; `way`: right, ahead; `swap=0:0.4`: that far through taking up the pistol).
 
 ## What his face does
 
@@ -1038,7 +1060,7 @@ whatever is chosen after stays. The other three:
 | Reload | Square/X | Triangle/Y | R1 | R |
 | Status screen | Triangle/Y | Share/View | Share/View | Tab |
 | Flashlight | L1 | L2 | D-pad down | L |
-| M92FS / Remington 870 / next | D-pad left / right / up | D-pad left / right / up | D-pad left / right, Triangle/Y | 1 / 2 / F |
+| M92FS / Remington 870 / next (the one he holds: put it away) | D-pad left / right / up | D-pad left / right / up | D-pad left / right, Triangle/Y | 1 / 2 / F |
 | Pause and options | Options/Menu | Options/Menu | Options/Menu | Esc |
 | In the case: select / back | Cross/A / Circle/B | Cross/A / Circle/B | Cross/A / Circle/B | Enter / Esc |
 | In the case: combine / examine | Square/X / Triangle/Y | Square/X / Triangle/Y | Square/X / Triangle/Y | C / X |
@@ -1170,6 +1192,8 @@ other). Run it under `xvfb-run` like `--capture`. Classic tank controls are in t
 | `include/dw/fxlive.hpp` | The live layer's timing: a fire's breath, a beacon, a failing tube, a wire's sparks. Pure, unit-tested. |
 | `include/dw/film.hpp`, `src/film.cpp`, `src/game_film.cpp` | A filmed fire: which frames to show, its light, its embers; and putting it back where it burns. |
 | `include/dw/face.hpp`, `src/face.cpp`, `src/character_face.cpp`, `src/game_face.cpp` | His face: what he feels and where he looks (pure); on the mesh; what the game tells it. |
+| `include/dw/stride.hpp`, `include/dw/flow.hpp`, `include/dw/moves.hpp` | His upper half in his stride; one movement running on into the next; the kick, the dodge and the blow. Pure, unit-tested. |
+| `src/character_carry.cpp`, `src/motion_check.cpp` | Tools: how a gun is best carried in both hands (`--fitcarry`); how fluid he is, in numbers (`--motion`). |
 | `include/dw/handling.hpp` | His weight: how he gathers speed, stops, turns, plants a foot, and what his body shows of it. Pure, unit-tested. |
 | `src/game_fx.cpp` | The live layer drawn over the painting (flames, smoke, sparks, halos) and its light on the plate. |
 | `src/game_view.cpp` | The game's side of the following view: him, his target, a threat and a pickup as the shot sees them; each shot's starting zoom. |

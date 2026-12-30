@@ -24,6 +24,6 @@ Techniques* 5(1), 2022.
 | a Drowned lurching | BentForward | forward walk | 6 cycles near 0.85 m/s averaged, hunched |
 
 Only the legs, hips, spine, neck and head are taken from it (for the Drowned, the legs, hips and
-spine); his arms keep the game's own gun-carrying poses, and the Drowned keep their reaching arms,
+spine); his arms are the game's own (`engine/include/dw/stride.hpp`), and the Drowned keep their reaching arms,
 lolling heads and twitches. `tools/anim/bake_mocap.py` does the baking (the dataset itself is not in the repo: download
 `100STYLE.zip` from the record above and pass its folder with `--src`).
