@@ -920,8 +920,8 @@ runs with both hands on his gun", and "I have general concerns about the fluidit
 
 Film it: `tools/dev/film_him.sh build/linux/damned_waters out.mp4` (the whole routine from ahead and from the side, over a grid, 5 minutes).
 Measure it: `--motion out.csv` plays a routine and `python3 tools/dev/motion_report.py out.csv` says how far his feet slid and how hard any
-joint was jerked. Before and after, feet sliding on the ground: a walk 47 cm, now under 1; a run 144 cm, now about 3 (in under two
-seconds each). Look at it: `--view "survivor/gun=1/pose=dodge/way=1:0/at=0.2,20,4,3.4,0,0.95,32" out.png` (`gun` -1, 0 or 1; `at`: seconds into a
+joint was jerked. Feet sliding on the ground, in under two seconds each: a walk 47 cm before,
+under 1 now; a run about 3 now (before, its feet weren't held at all; there is no figure by the same measure). Look at it: `--view "survivor/gun=1/pose=dodge/way=1:0/at=0.2,20,4,3.4,0,0.95,32" out.png` (`gun` -1, 0 or 1; `at`: seconds into a
 kick, a dodge or a blow; `way`: right, ahead; `swap=0:0.4`: that far through taking up the pistol).
 
 ## What his face does
