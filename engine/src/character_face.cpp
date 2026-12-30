@@ -141,9 +141,9 @@ void Character::face_uniforms(const Shader& sh, size_t part) const {
     }
     int on = 0;
     if (has_face_)
-        for (const auto& p : face_parts_) if (p.mesh == part && p.tints) on = 1;
+        for (const auto& p : face_parts_) if (p.mesh == part) on = p.tints ? 1 : 2;      // (2: what goes with it, his lashes)
     SetShaderValue(sh, l[0], &on, SHADER_UNIFORM_INT);
-    if (!on) return;
+    if (on != 1) return;
     const face::Weights& w = face.weights();
     const float eyes[4] = {(std::fabs(eye_at_[0].x) + std::fabs(eye_at_[1].x)) / 2, (eye_at_[0].y + eye_at_[1].y) / 2, (eye_at_[0].z + eye_at_[1].z) / 2, 0};
     const float knit = std::max(0.0f, (w[face::BROW_DOWN_L] + w[face::BROW_DOWN_R]) / 2 + 0.5f * w[face::NOSE_WRINKLE] - 0.12f),

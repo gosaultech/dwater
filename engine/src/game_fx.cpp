@@ -31,7 +31,7 @@ void Game::init_fx() {
     l_glow_[1] = GetShaderLocation(glow_sh_, "u_power");
     vuur_sh_ = LoadShaderFromMemory(shaders::VUUR_VS, shaders::VUUR_FS);
     int n = 0;
-    for (const char* name : {"u_plateVP", "u_rect", "u_cells", "u_now", "u_next", "u_mix", "u_power"}) l_vuur_[n++] = GetShaderLocation(vuur_sh_, name);
+    for (const char* name : {"u_plateVP", "u_rectF", "u_cellsF", "u_rectS", "u_cellsS", "u_smoke", "u_now", "u_next", "u_mix", "u_power"}) l_vuur_[n++] = GetShaderLocation(vuur_sh_, name);
     l_pFxPos_ = GetShaderLocation(plate_, "u_fxPos");
     l_pFxCol_ = GetShaderLocation(plate_, "u_fxCol");
 }

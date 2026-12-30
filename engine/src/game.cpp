@@ -1493,6 +1493,8 @@ void Game::pose_still(float x, float z, float yaw_deg, const std::string& shot) 
     player_ = {x, z, yaw_deg * DEG2RAD};
     cut_to(shot.empty() ? select_shot(spec_.zones(), "", x, z) : shot);
     for (int f = 0; f < 90; ++f) { time_ += DT; animate(DT); }
+    plates_.wait_film(spec_.id, shot_);
+    film_on_ = 1;
     upload_lights();
     establish_ = view_establish_ = false;   // (a still: the settled view)
     update_view(0);

@@ -32,17 +32,21 @@ void Game::draw_film(const Fx& f) const {
     if (const PlateStore::Film* m = plates_.film(spec_.id, shot_); m && film_on_ > 0) {
         const Matrix vp = MatrixMultiply(MatrixLookAt(cp, cam_.target, cam_.up), MatrixPerspective(cam_.fovy * DEG2RAD, 16.0 / 9.0, 0.05, 200.0));
         const film::Shown s = film::shown(m->reel, time_, f.seed);
-        const float cells[2] = {float(m->reel.cols), float(m->reel.rows)};
+        const film::Sheet &fl = m->reel.flame, &sm = m->reel.smoke;
+        const float cells_f[2] = {float(fl.cols), float(fl.rows)}, cells_s[2] = {float(sm.cols), float(sm.rows)};
         const float now[3] = {float(s.now.a), float(s.now.b), s.now.k}, next[3] = {float(s.next.a), float(s.next.b), s.next.k};
         BeginBlendMode(BLEND_ALPHA_PREMULTIPLY);
         BeginShaderMode(vuur_sh_);
         SetShaderValueMatrix(vuur_sh_, l_vuur_[0], vp);
-        SetShaderValue(vuur_sh_, l_vuur_[1], m->reel.rect, SHADER_UNIFORM_VEC4);
-        SetShaderValue(vuur_sh_, l_vuur_[2], cells, SHADER_UNIFORM_VEC2);
-        SetShaderValue(vuur_sh_, l_vuur_[3], now, SHADER_UNIFORM_VEC3);
-        SetShaderValue(vuur_sh_, l_vuur_[4], next, SHADER_UNIFORM_VEC3);
-        SetShaderValue(vuur_sh_, l_vuur_[5], &s.mix, SHADER_UNIFORM_FLOAT);
-        SetShaderValue(vuur_sh_, l_vuur_[6], &film_on_, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(vuur_sh_, l_vuur_[1], fl.rect, SHADER_UNIFORM_VEC4);
+        SetShaderValue(vuur_sh_, l_vuur_[2], cells_f, SHADER_UNIFORM_VEC2);
+        SetShaderValue(vuur_sh_, l_vuur_[3], sm.rect, SHADER_UNIFORM_VEC4);
+        SetShaderValue(vuur_sh_, l_vuur_[4], cells_s, SHADER_UNIFORM_VEC2);
+        SetShaderValueTexture(vuur_sh_, l_vuur_[5], m->smoke);
+        SetShaderValue(vuur_sh_, l_vuur_[6], now, SHADER_UNIFORM_VEC3);
+        SetShaderValue(vuur_sh_, l_vuur_[7], next, SHADER_UNIFORM_VEC3);
+        SetShaderValue(vuur_sh_, l_vuur_[8], &s.mix, SHADER_UNIFORM_FLOAT);
+        SetShaderValue(vuur_sh_, l_vuur_[9], &film_on_, SHADER_UNIFORM_FLOAT);
         auto quad = [](Vector3 p, Vector3 u, Vector3 v) {
             rlBegin(RL_QUADS);
             rlColor4ub(255, 255, 255, 255);
@@ -55,7 +59,7 @@ void Game::draw_film(const Fx& f) const {
         constexpr float LONG = 34.0f, HIGH = 32.0f;                   // (seen aslant, its smoke crosses the sheet far past its ends)
         const float y0 = std::max(f.water, at.y - 2.0f);
         const Vector3 end = Vector3Subtract({at.x, y0, at.z}, Vector3Scale(along, LONG));
-        rlSetTexture(m->sheet.id);
+        rlSetTexture(m->flame.id);
         quad(end, Vector3Scale(along, 2 * LONG), {0, HIGH, 0});
         if (f.water > -50) quad({end.x, f.water + 0.04f, end.z}, Vector3Scale(along, 2 * LONG), Vector3Scale(side, 60.0f));
         rlDrawRenderBatchActive();
@@ -63,7 +67,8 @@ void Game::draw_film(const Fx& f) const {
         EndShaderMode();
         EndBlendMode();
     }
-    // The embers: each a short streak along its flight, never thinner than the picture can show (fainter instead).
+    // The embers: each a short soft streak along its flight, brightest at its head and down its middle, never thinner than the
+    // picture can show (fainter instead).
     BeginBlendMode(BLEND_ADDITIVE);
     rlSetTexture(rlGetTextureIdDefault());
     rlBegin(RL_QUADS);
@@ -75,17 +80,24 @@ void Game::draw_film(const Fx& f) const {
         const Vector3 p = out(e.p), q = out(Vector3Subtract(e.p, Vector3Scale(e.v, 1.0f / 40)));      // (a fortieth of a second's flight: a film shutter's)
         const float off = Vector3DotProduct(Vector3Subtract(p, cp), fw);
         if (off < 0.5f) continue;
-        const float real = 0.009f + 0.012f * film::hash(float(i) * 0.77f), wide = std::max(real, 0.62f * px * off), thin = std::min(1.0f, real / wide * 1.6f);
+        const float big = film::hash(float(i) * 0.77f), real = 0.010f + 0.026f * big * big * big, wide = std::max(real, 1.15f * px * off);
+        const float thin = std::min(1.0f, real / wide * 2.6f);
         Vector3 sideways = Vector3CrossProduct(Vector3Subtract(q, p), Vector3Subtract(cp, p));
         const float l = Vector3Length(sideways);
         if (l < 1e-6f) continue;
         sideways = Vector3Scale(sideways, wide / l);
         const float h = e.heat;
         const auto alpha = static_cast<unsigned char>(255 * std::min(1.0f, thin * (0.35f + h)));
-        rlColor4ub(255, static_cast<unsigned char>(60 + 150 * h), static_cast<unsigned char>(12 + 90 * h * h), alpha);
-        for (const Vector3& v : {Vector3Subtract(p, sideways), Vector3Add(p, sideways), Vector3Add(q, sideways), Vector3Subtract(q, sideways)}) {
+        auto corner = [&](Vector3 v, unsigned char lit) {
+            rlColor4ub(255, static_cast<unsigned char>(48 + 122 * h), static_cast<unsigned char>(10 + 50 * h * h), lit);
             rlTexCoord2f(0.5f, 0.5f);
             rlVertex3f(v.x, v.y, v.z);
+        };
+        const Vector3 nose = Vector3Add(p, Vector3Scale(Vector3Normalize(Vector3Subtract(p, q)), wide));
+        for (const float w : {-1.0f, 1.0f}) {                     // its two halves, each from the bright middle out to nothing
+            const Vector3 o = Vector3Scale(sideways, w);
+            corner(p, alpha), corner(nose, 0), corner(Vector3Add(p, o), 0), corner(Vector3Add(p, o), 0);
+            corner(p, alpha), corner(Vector3Add(p, o), 0), corner(Vector3Add(q, o), 0), corner(q, static_cast<unsigned char>(alpha / 4));
         }
     }
     rlEnd();

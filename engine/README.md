@@ -779,12 +779,14 @@ as people and objects rather than smooth clay:
   (`mist.smooth`), but never across the outline of something nearer, or a statue's dark would glow.
 - **A fire is burnt, filmed and played back** (a room's `"film"` fx; `dw/film.hpp`, `src/game_film.cpp`). Painted flames look painted. So a boat
   is set alight in a small fluid simulation (`tools/art/brand.py`: hot air lifted, fuel burning for about a second, soot left over, in metres and
-  seconds), and `tools/art/vuur.py` films that volume from each of the street's own cameras: the flames, the smoke they light from below, and
-  both again in the canal's moving ripples. The game plays the film on a sheet that stands along the boat, and its mirror image on the water, so
+  seconds), and `tools/art/vuur.py` films that volume from each of the street's own cameras: the flames, the smoke they light from below (the
+  tank smears its billows, so round puffs that climb with it eat them back into its edge), and both again in the canal's moving ripples, with
+  the hull's dark mirror image before them. The game plays the film on a sheet that stands along the boat, and its mirror image on the water, so
   a railing, the hull or he himself stands in front of it as he should. It never goes round and round: now and then it skips to another
   place in the reel behind a short fade. Its light on the houses breathes with the very flames on the screen, and its embers are live.
-  A pixel of the film holds how much flame, how much firelight and how much smoke, not a colour: the shader mixes those (`VUUR_FS`).
-  ELI5: a zoetrope of real fire behind a hole in the backdrop. Low latency: one texture read four times a pixel; sheets go up a band a frame.
+  Each view has two reels, a sharp one of the flames (`<shot>_vlam.jpg`) and a coarse one of the smoke (`<shot>_rook.jpg`: its firelight over how
+  much it hides). A pixel is a number, not a colour: the shader mixes that (`VUUR_FS`).
+  ELI5: a zoetrope of real fire behind a hole in the backdrop. Low latency: two or four small reads a pixel; about 25 MB on the card a view; the sheets go up a megabyte a frame.
   To make one: `brand.py --out <sim>`, put the prop in the room (`"burning"`, a name) with its `"film"` fx, render the plates, then
   `vuur.py --sim <sim> --room <id> --prop <NAME>`; `--still 20` lays one moment over a plate to judge it first.
 - **Blood lies in the picture, not on it** (`Effects::draw_stains`, `MAT_STAIN`). A pool used to be a red shape laid on the painting, flat and
@@ -909,7 +911,9 @@ ELI5: a puppeteer with two dozen strings and a list of what each feeling pulls. 
 
 The shapes are MakeHuman's expression units, carried over to his finished head (`tools/characters/faces.py survivor`, eight seconds; run it again
 after `sculpt.py`). They are played bigger than life (`character_face.cpp`), as an actor does on a stage: he is mostly seen from across a room.
-The lids don't slide, they swing round the eyeball. The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
+The lids don't slide, they swing round the eyeball.
+His brows and beard are combed into his baked maps hair by hair (`tools/characters/hairs.py survivor`, after `sculpt.py`: a hair is thinner than
+a pixel of the map, and the bake left dots); his lashes are the shader's (`no_lash`). The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
 A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`).
 
 ## How he handles

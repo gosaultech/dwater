@@ -48,6 +48,30 @@ void PlateStore::start(const std::string& dir) {
     worker_ = std::thread([this] { work(); });
 }
 
+namespace {
+// A shot's painting: a JPEG since the big plates (tools/pipeline/depth_pack.py), a PNG before.
+Image painting(const std::string& base) {
+    const std::string jpg = base + "_color.jpg";
+    return LoadImage(FileExists(jpg.c_str()) ? jpg.c_str() : (base + "_color.png").c_str());
+}
+// The smoke's sheet: its firelight in the upper half, how much it hides in the lower; together, two numbers a pixel.
+Image halves(Image im) {
+    ImageFormat(&im, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
+    if (!im.data) return im;
+    const int w = im.width, h = im.height / 2;
+    const size_t n = size_t(w) * size_t(h);
+    auto* two = static_cast<unsigned char*>(RL_MALLOC(n * 2));
+    const auto* one = static_cast<const unsigned char*>(im.data);
+    for (size_t i = 0; i < n; ++i) two[2 * i] = one[i], two[2 * i + 1] = one[n + i];
+    UnloadImage(im);
+    return {two, w, h, 1, PIXELFORMAT_UNCOMPRESSED_GRAY_ALPHA};
+}
+template <class F> void drop(const F& f) {
+    if (f.flame.id) UnloadTexture(f.flame);
+    if (f.smoke.id) UnloadTexture(f.smoke);
+}
+}  // namespace
+
 void PlateStore::stop() {
     {
         std::lock_guard<std::mutex> lk(m_);
@@ -60,23 +84,15 @@ void PlateStore::stop() {
     done_.clear();
     for (auto& [room, shots] : loaded_)
         for (auto& [id, p] : shots) { UnloadTexture(p.first); UnloadTexture(p.second); }
-    for (auto& r : rising_) { UnloadImage(r.im); if (r.film.sheet.id) UnloadTexture(r.film.sheet); }
+    for (auto& r : rising_) { UnloadImage(r.flame); UnloadImage(r.smoke); drop(r.film); }
     rising_.clear();
-    for (auto& [k, f] : films_) UnloadTexture(f.sheet);
+    for (auto& [k, f] : films_) drop(f);
     films_.clear();
     film_queued_.clear();
     loaded_.clear();
     small_.clear();
     queued_.clear();
 }
-
-namespace {
-// A shot's painting: a JPEG since the big plates (tools/pipeline/depth_pack.py), a PNG before.
-Image painting(const std::string& base) {
-    const std::string jpg = base + "_color.jpg";
-    return LoadImage(FileExists(jpg.c_str()) ? jpg.c_str() : (base + "_color.png").c_str());
-}
-}  // namespace
 
 void PlateStore::work() {
     for (;;) {
@@ -93,10 +109,13 @@ void PlateStore::work() {
             Rising r;
             r.key = key(j.room, j.shot);
             if (char* text = LoadFileText((base + "_vuur.json").c_str())) { r.film.reel = film::parse(text); UnloadFileText(text); }
-            if (r.film.reel.ok()) r.im = LoadImage((base + "_vuur.jpg").c_str());
-            if (r.im.data) ImageFormat(&r.im, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8);
+            if (r.film.reel.ok()) {
+                r.flame = LoadImage((base + "_vlam.jpg").c_str());
+                ImageFormat(&r.flame, PIXELFORMAT_UNCOMPRESSED_GRAYSCALE);
+                r.smoke = halves(LoadImage((base + "_rook.jpg").c_str()));
+            }
             std::lock_guard<std::mutex> lk(m_);
-            if (quit_ || !r.im.data) { UnloadImage(r.im); if (quit_) return; continue; }
+            if (quit_ || !r.flame.data || !r.smoke.data) { UnloadImage(r.flame); UnloadImage(r.smoke); if (quit_) return; continue; }
             rising_.push_back(r);
             continue;
         }
@@ -177,22 +196,39 @@ const PlateStore::Film* PlateStore::film(const std::string& room, const std::str
     return it == films_.end() ? nullptr : &it->second;
 }
 
-// One band of one sheet a frame: about a megabyte and a half.
+void PlateStore::wait_film(const std::string& room, const std::string& shot) {
+    for (int ms = 0; ms < 8000 && !film(room, shot); ++ms) {
+        {
+            std::lock_guard<std::mutex> lk(m_);
+            if (!film_queued_.count(key(room, shot))) return;     // (it has none)
+        }
+        raise_films();
+        WaitTime(0.001);
+    }
+}
+
+// One band of one sheet a frame: about a megabyte.
 void PlateStore::raise_films() {
     std::lock_guard<std::mutex> lk(m_);
     if (rising_.empty()) return;
     Rising& r = rising_.front();
-    constexpr int BAND = 128;
-    if (!r.film.sheet.id) {
-        r.film.sheet = {rlLoadTexture(nullptr, r.im.width, r.im.height, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, 1), r.im.width, r.im.height, 1, PIXELFORMAT_UNCOMPRESSED_R8G8B8A8};
-        SetTextureFilter(r.film.sheet, TEXTURE_FILTER_BILINEAR);
-        SetTextureWrap(r.film.sheet, TEXTURE_WRAP_CLAMP);
+    const bool first = r.flame.data != nullptr;                    // (the flames, then the smoke)
+    Image& im = first ? r.flame : r.smoke;
+    Texture2D& tex = first ? r.film.flame : r.film.smoke;
+    const int line = im.width * (first ? 1 : 2);
+    if (!tex.id) {
+        tex = {rlLoadTexture(nullptr, im.width, im.height, im.format, 1), im.width, im.height, 1, im.format};
+        SetTextureFilter(tex, TEXTURE_FILTER_BILINEAR);
+        SetTextureWrap(tex, TEXTURE_WRAP_CLAMP);
     }
-    const int high = std::min(BAND, r.im.height - r.row);
-    rlUpdateTexture(r.film.sheet.id, 0, r.row, r.im.width, high, r.im.format, static_cast<const unsigned char*>(r.im.data) + size_t(r.row) * size_t(r.im.width) * 4);
+    const int high = std::min(1000000 / line + 1, im.height - r.row);
+    rlUpdateTexture(tex.id, 0, r.row, im.width, high, im.format, static_cast<const unsigned char*>(im.data) + size_t(r.row) * size_t(line));
     r.row += high;
-    if (r.row < r.im.height) return;
-    UnloadImage(r.im);
+    if (r.row < im.height) return;
+    UnloadImage(im);
+    im = {};
+    r.row = 0;
+    if (first) return;
     films_[r.key] = r.film;
     film_queued_.erase(r.key);
     rising_.pop_front();
@@ -242,7 +278,7 @@ void PlateStore::keep_only(const std::set<std::string>& keep) {
     }
     for (auto f = films_.begin(); f != films_.end();) {
         if (keep.count(f->first)) { ++f; continue; }
-        UnloadTexture(f->second.sheet);
+        drop(f->second);
         f = films_.erase(f);
     }
     for (auto r = loaded_.begin(); r != loaded_.end();) {

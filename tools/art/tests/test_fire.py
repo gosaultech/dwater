@@ -71,11 +71,10 @@ class Filming(unittest.TestCase):
 
     def test_it_only_films_what_the_view_can_see(self):
         tank = vuur.Tank(BOX, [-10.6, -1.0, 25.0], 78.0, 0.6)
-        rect, size = vuur.fit(tank, vuur.camera(SHOT), -0.35, 1.6, 1e9)
+        rect = vuur.fit(tank, vuur.camera(SHOT), -0.35, 1e9)
         self.assertTrue(0 <= rect[0] < rect[2] <= 1 and 0 <= rect[1] < rect[3] <= 1)
-        self.assertEqual([s % 8 for s in size], [0, 0])
         away = dict(SHOT, look_at=[10.6, 0, 60.0])
-        self.assertIsNone(vuur.fit(tank, vuur.camera(away), -0.35, 1.6, 1e9))
+        self.assertIsNone(vuur.fit(tank, vuur.camera(away), -0.35, 1e9))
 
     def test_a_film_keeps_to_what_shows_and_to_its_budget(self):
         a = np.zeros((40, 60, 3))
@@ -88,6 +87,40 @@ class Filming(unittest.TestCase):
         w, h = vuur.cut([0, 0, 1, 1], 1.6, 150000)
         self.assertLess(w * h, 165000)
         self.assertEqual(vuur.cut([0, 0, 0.1, 0.1], 1.6, 150000), (128, 72))
+
+    def test_a_sheet_holds_every_frame(self):
+        frames = [np.full((8, 16), (i / 9) ** 2) for i in range(10)]
+        got, cols, rows = vuur.sheet(frames)
+        self.assertGreaterEqual(cols * rows, 10)
+        self.assertEqual(got.shape, (rows * 8, cols * 16))
+        for i in range(10):                                  # each in its place, as its square root
+            self.assertAlmostEqual(got[i // cols * 8 + 4, i % cols * 16 + 8] / 255, i / 9, delta=0.003)
+
+    def test_puffs_eat_the_edge_and_join_up_with_themselves(self):
+        hard = tuple(vuur.puffs((12, 12, n), 0.5, i) for i, n in enumerate((24, 12)))
+        soot = np.ones((12, 12, 40), np.float32)
+        a, b, half = (vuur.billow(soot, 0.5, turn, hard, 0.8) for turn in (0.0, 1.0, 0.5))
+        np.testing.assert_allclose(a, b)                     # once round: back where it began
+        self.assertGreater(np.abs(a - half).max(), 0.1)
+        thin = vuur.billow(np.concatenate([soot[:6], soot[6:] * 0.15]), 0.5, 0.0, hard, 0.8)
+        self.assertGreater(a[6:, :, 25:].mean(), 0.05)
+        self.assertLess(thin[6:, :, 25:].mean(), 0.2 * a[6:, :, 25:].mean())       # where it was thin, little is left
+
+    def test_a_billow_glows_underneath(self):
+        soot = np.zeros((1, 1, 40))
+        soot[0, 0, 10:20] = 2.0
+        lit = vuur.underlit(soot, 0.2)[0, 0]
+        self.assertGreater(lit[10], 0.6)
+        self.assertLess(lit[19], 0.1)
+        self.assertAlmostEqual(lit[35], 1.0)                 # (well above it: only the light's own way there counts)
+
+    def test_the_hull_stands_before_the_fire_in_the_water(self):
+        hull = np.array([[-8, -2, -2], [8, 2, 0.6]], float)
+        o = np.array([[0.0, 6, 0], [0, 6, 0]])
+        d = np.array([[0, -1, 0.02], [0, -0.8, 0.6]])        # one skims the water into the side, one climbs over it
+        got = vuur.clears(o, d, hull)
+        self.assertAlmostEqual(got[0], 4.0)
+        self.assertEqual(got[1], np.inf)
 
     def test_flames_hide_nothing_and_smoke_does(self):
         tank = vuur.Tank(BOX, [0, 0, 0], 0.0, 0.0)

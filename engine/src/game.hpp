@@ -452,7 +452,7 @@ private:
     int l_rWin_ = -1, l_sWin_ = -1, l_sFwd_ = -1, l_sDepth_ = -1, l_sDmax_ = -1, l_fill_ = -1, l_lay_ = -1, l_wet_ = -1;
     // The live layer over the painting (dw/fxlive.hpp, game_fx.cpp): flames, smoke, sparks, beacons.
     Shader fire_sh_{}, smoke_sh_{}, glow_sh_{}, vuur_sh_{};
-    int l_vuur_[8]{};                             // u_plateVP, u_rect, u_cells, u_now, u_next, u_mix, u_power
+    int l_vuur_[10]{};                            // (its uniforms, in the order game_fx.cpp asks for them)
     float film_on_ = 0;                           // a filmed fire fading in once its sheet is there (0..1)
     std::string film_shot_;
     int l_fire_[3]{-1, -1, -1}, l_smoke_[3]{-1, -1, -1}, l_glow_[2]{-1, -1}, l_pFxPos_ = -1, l_pFxCol_ = -1;

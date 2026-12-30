@@ -191,6 +191,12 @@ vec2 stamp(sampler2D t, vec3 q, float tile, inout vec2 hs) {
     return vec2(m.b * 2.0, m.a);
 }
 
+// Between his lashes: each tapers from the lid (a 0) to its own length, a few to a clump, leaning outward.
+bool no_lash(vec3 p, float a) {
+    float lane = p.x * 1250.0 + sign(p.x) * a * 1.4, u = a / 0.85, far = 0.5 + 0.5 * hash(vec3(floor(lane), 3.0, 7.0));
+    return u > far || abs(fract(lane) - 0.5) * 2.0 > 1.15 * (1.0 - u / far) + 0.12;
+}
+
 void main() {
     if (((u_hidden >> vRegion) & 1) != 0) discard;   // per triangle, so the cut edge is torn, not clean
     // Hair ribbons (wet long hair) thin out toward their edges and ends into single hairs: streaks
@@ -202,7 +208,7 @@ void main() {
         return;
     }
     if (u_depthOnly == 1) {   // a shadow map: only depth matters (thinned hair casts thinned shadows)
-        if (vMat == 8 && vAux > 0.0 && hash(floor(vec3(vSurf.x * 1400.0, vSurf.y * 380.0, vSurf.z * 1400.0))) < vAux) discard;
+        if (vMat == 8 && vAux > 0.0 && (u_face == 2 ? no_lash(vSurf, vAux) : hash(floor(vec3(vSurf.x * 1400.0, vSurf.y * 380.0, vSurf.z * 1400.0))) < vAux)) discard;
         // Locs let half the light through: every other texel of the map, which the 3 x 3 lookup
         // blurs into a soft half shadow on his brow and shoulders.
         // Locs let light through: a stable dapple of gaps along each rope (in its own space, so it
@@ -366,7 +372,7 @@ void main() {
         h = fbm(p * 26.0); bk = 0.0005;
         spec = mix(0.05, 0.16, worn) * mix(0.5, 1.6, d.y); gloss = mix(10.0, 30.0, worn) * mix(0.7, 1.4, d.y); wrap = 0.25; rim = 0.22;
     } else if (mat == 8) {     // hair: tight curls, matte, a soft rim; thins out toward its edge (vAux)
-        if (vAux > 0.0 && hash(floor(vec3(p.x * 1400.0, p.y * 380.0, p.z * 1400.0))) < vAux) discard;   // strand-shaped stipple
+        if (vAux > 0.0 && (u_face == 2 ? no_lash(p, vAux) : hash(floor(vec3(p.x * 1400.0, p.y * 380.0, p.z * 1400.0))) < vAux)) discard;   // strand-shaped stipple
         float curl = noise(p * 700.0) * 0.6 + noise(p * 260.0) * 0.4;
         albedo *= mix(0.7, 1.15, curl) * mix(1.0, 0.3, u_drowned); h = curl; bk = 0.00035; spec = 0.02; gloss = 10.0; wrap = 0.35; rim = 0.1;   // (soaked: dark)
     } else if (mat == 9 || mat == 10) {   // wet eyes: the upper lid shades the top of the eyeball; fine red vessels in the white
@@ -963,28 +969,33 @@ const char* SMOKE_FS = "#version 330\n"
     finalColor = vec4(c, a);
 })";
 
-// A filmed fire (tools/art/vuur.py; dw/film.hpp): the sheet holds flame, firelight in the smoke and how much the smoke hides,
-// each as its square root; here they take their colours. The same mix as vuur.py's colour(): change both.
+// A filmed fire (tools/art/vuur.py; dw/film.hpp): one sheet holds the flames, one the firelight in the smoke and how much the
+// smoke hides, each as its square root; here they take their colours. The same mix as vuur.py's colour(): change both.
 const char* VUUR_VS = R"(#version 330
 in vec3 vertexPosition; uniform mat4 mvp; out vec3 vAt;
 void main() { vAt = vertexPosition; gl_Position = mvp * vec4(vertexPosition, 1.0); })";
 const char* VUUR_FS = R"(#version 330
 in vec3 vAt; out vec4 finalColor;
-uniform sampler2D texture0; uniform mat4 u_plateVP; uniform vec4 u_rect; uniform vec2 u_cells;
+uniform sampler2D texture0, u_smoke; uniform mat4 u_plateVP; uniform vec4 u_rectF, u_rectS; uniform vec2 u_cellsF, u_cellsS;
 uniform vec3 u_now, u_next; uniform float u_mix, u_power;      // two frames and how far between them, twice
-vec3 cell(float n, vec2 q) {
-    vec2 c = vec2(mod(n, u_cells.x), floor(n / u_cells.x)), size = 1.0 / u_cells, half_px = 0.5 / vec2(textureSize(texture0, 0));
-    vec3 m = texture(texture0, clamp((c + q) * size, c * size + half_px, (c + 1.0) * size - half_px)).rgb;
+vec2 cell(sampler2D s, vec2 cells, float n, vec2 q) {
+    vec2 c = vec2(mod(n, cells.x), floor(n / cells.x)), size = 1.0 / cells, half_px = 0.5 / vec2(textureSize(s, 0));
+    vec2 m = texture(s, clamp((c + q) * size, c * size + half_px, (c + 1.0) * size - half_px)).ra;
     return m * m;
+}
+vec2 seen(sampler2D s, vec4 rect, vec2 cells, vec2 uv) {
+    vec2 q = (uv - rect.xy) / (rect.zw - rect.xy);
+    if (any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0)))) return vec2(0.0);
+    vec2 m = mix(cell(s, cells, u_now.x, q), cell(s, cells, u_now.y, q), u_now.z);
+    if (u_mix > 0.0) m = mix(m, mix(cell(s, cells, u_next.x, q), cell(s, cells, u_next.y, q), u_next.z), u_mix);
+    return m * u_power;
 }
 void main() {
     vec4 p = u_plateVP * vec4(vAt, 1.0);
-    vec2 uv = vec2(0.5, 0.5) + vec2(0.5, -0.5) * p.xy / p.w, q = (uv - u_rect.xy) / (u_rect.zw - u_rect.xy);
-    if (p.w <= 0.0 || any(lessThan(q, vec2(0.0))) || any(greaterThan(q, vec2(1.0)))) discard;
-    vec3 m = mix(cell(u_now.x, q), cell(u_now.y, q), u_now.z);
-    if (u_mix > 0.0) m = mix(m, mix(cell(u_next.x, q), cell(u_next.y, q), u_next.z), u_mix);
-    m *= u_power;
-    float e = m.r, s = m.g, a = m.b;
+    if (p.w <= 0.0) discard;
+    vec2 uv = vec2(0.5, 0.5) + vec2(0.5, -0.5) * p.xy / p.w, k = seen(u_smoke, u_rectS, u_cellsS, uv);
+    float e = seen(texture0, u_rectF, u_cellsF, uv).x, s = k.x, a = k.y;
+    if (e + s + a < 0.002) discard;
     vec3 c = mix(vec3(0.0), vec3(0.36, 0.055, 0.008), smoothstep(0.0, 0.17, e));
     c = mix(c, vec3(0.86, 0.29, 0.035), smoothstep(0.12, 0.40, e));
     c = mix(c, vec3(1.0, 0.62, 0.19), smoothstep(0.36, 0.66, e));

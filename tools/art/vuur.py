@@ -1,12 +1,13 @@
 # damned_waters/tools/art/vuur.py
-"""Purpose: films a simulated fire (tools/blender/fire_sim.py) from a street's own cameras, for the game to play over the
+"""Purpose: films a simulated fire (tools/art/brand.py) from a street's own cameras, for the game to play over the
 painting: flames, the smoke they light from below, and both again in the canal's moving water.
 
   python3 tools/art/vuur.py --sim DIR --room rokin_zuid --prop CERES [--shots g,j] [--frames 64] [--still 10]
 
-For each view it writes game/assets/rooms/<room>/<shot>_vuur.jpg, a sheet of frames, and says in <shot>_vuur.json where in the view
-they belong. A pixel holds three numbers, not a colour (the shader mixes the colour, engine/src/shaders.cpp VUUR_FS): how much
-flame (R), how much firelight in the smoke (G), how much the smoke hides (B). `--still n` writes frame n in colour over the plate.
+For each view it writes two sheets of frames into game/assets/rooms/<room>/: <shot>_vlam.jpg, the flames, sharp; and <shot>_rook.jpg, the
+smoke, coarse (it is soft): its firelight in the upper half, how much it hides in the lower. <shot>_vuur.json says where in the view they
+belong. A pixel is a number, not a colour: the shader mixes that (engine/src/shaders.cpp VUUR_FS). `--still n` writes frame n in colour
+over the plate.
 
 ELI5: the fire was burnt once in a glass tank; here a film crew sits down in each of the street's seats and films the tank.
 """
@@ -20,9 +21,11 @@ from pathlib import Path
 
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates, zoom
+from scipy.ndimage import gaussian_filter1d, map_coordinates, zoom
+from scipy.spatial import cKDTree
 
 REPO = Path(__file__).resolve().parents[2]
+LOOKS = 4                       # a pixel of the water, looked at this often
 F0 = 0.02                       # what still water mirrors, looked straight down on
 
 
@@ -99,11 +102,26 @@ def lamp(light: np.ndarray, soot: np.ndarray, cell: float) -> np.ndarray:
     grid = [np.fft.fftfreq(2 * s, 1 / (2 * s)) * h for s in e.shape]
     r2 = sum(g ** 2 for g in np.meshgrid(*grid, indexing="ij")) + (0.8 * h) ** 2
     thick = float(np.average(k, weights=e + 1e-6)) + 0.03
-    far = np.exp(-0.35 * thick * np.sqrt(r2)) / (4 * math.pi * r2) * h ** 3
+    far = np.exp(-0.12 * thick * np.sqrt(r2)) / (4 * math.pi * r2) * h ** 3
     size = [2 * s for s in e.shape]
     ax = (0, 1, 2)
     out = np.fft.irfftn(np.fft.rfftn(e, size, ax) * np.fft.rfftn(far, size, ax), size, ax)[tuple(slice(0, s) for s in e.shape)]
     return np.maximum(zoom(out, n, order=1, grid_mode=True, mode="nearest")[tuple(slice(0, s) for s in light.shape)], 0).astype(np.float32)
+
+
+def underlit(soot: np.ndarray, cell: float, deep: float = 1.4, dark: float = 2.2) -> np.ndarray:
+    """How much of the light from below still gets to each spot through the billow under it: its belly glows, its top is black.
+    (Only the last `deep` metres count: it gives the smoke its shape; how far the light carries is `lamp`'s.)"""
+    n = max(1, int(round(deep / cell)))
+    c = np.cumsum(soot, 2) - 0.5 * soot
+    c[:, :, n:] -= c[:, :, :-n].copy()
+    return np.exp(-dark * cell * c)
+
+
+def clears(o: np.ndarray, d: np.ndarray, hull: np.ndarray) -> np.ndarray:
+    """How far rays (in the tank's frame) go before they run into the hull; inf if they never do."""
+    a, b = span(o, d, hull[0], hull[1])
+    return np.where(b > a, a, np.inf)
 
 
 def ripples(q: np.ndarray, t: float) -> np.ndarray:
@@ -118,9 +136,10 @@ def ripples(q: np.ndarray, t: float) -> np.ndarray:
     return w
 
 
-def march(tank: Tank, V: dict, o: np.ndarray, d: np.ndarray, step: float, jitter: np.ndarray) -> np.ndarray:
+def march(tank: Tank, V: dict, o: np.ndarray, d: np.ndarray, step: float, jitter: np.ndarray, until=np.inf) -> np.ndarray:
     """What rays (in the tank's frame) gather: flame, firelit smoke, and how much gets through."""
     a, b = span(o, d, tank.low, tank.low + tank.size)
+    b = np.minimum(b, until)
     out = np.zeros((len(o), 3))
     out[:, 2] = 1.0
     live = np.nonzero(b > a + 1e-3)[0]
@@ -155,6 +174,36 @@ def thin_out(shape) -> np.ndarray:
     return (x[:, None, None] * y[None, :, None] * z[None, None, :]).astype(np.float32)
 
 
+def puffs(shape, cell: float, seed: int = 4) -> np.ndarray:
+    """A solid full of round puffs in puffs (0 in the creases .. 1 in the hearts of them), that joins up with itself from top to
+    bottom: each spot by how near it is to the nearest of some scattered points, at four sizes."""
+    out, total = np.zeros(shape, np.float32), 0.0
+    rng = np.random.default_rng(seed)
+    size = np.array(shape) * cell
+    grid = np.stack(np.meshgrid(*((np.arange(n) + 0.5) * cell for n in shape), indexing="ij"), -1).reshape(-1, 3)
+    for wide, share in ((3.4, 0.5), (1.7, 0.27), (0.85, 0.15), (0.45, 0.08)):
+        at = rng.random((int(np.prod(size + [2 * wide, 2 * wide, 0]) / wide ** 3), 3)) * (size + [2 * wide, 2 * wide, 0]) - [wide, wide, 0]
+        at = np.concatenate([at, at + [0, 0, size[2]], at - [0, 0, size[2]]])
+        near = cKDTree(at).query(grid, workers=-1)[0].reshape(shape) / wide
+        out += share * np.clip(1 - near ** 2 / 0.75, 0, 1)
+        total += share
+    return out / total
+
+
+def billow(soot: np.ndarray, cell: float, turn: float, hard: tuple[np.ndarray, np.ndarray], eat: float) -> np.ndarray:
+    """The smoke with its edge back. The tank's cells smear a plume into fog; this eats into it from outside, puff by puff, the
+    puffs climbing with it (`turn`, 0..1, takes both sets once round), more the higher it is and the thinner it was."""
+    nz = soot.shape[2]
+    top = gaussian_filter1d(np.percentile(soot, 98, axis=(0, 1)), 6) + 1e-3
+    thick = np.clip(soot / top, 0, 1)
+    z = np.arange(nz)
+    n = sum(q[:, :, ((z - turn * q.shape[2]).astype(int)) % q.shape[2]] * w for q, w in zip(hard, (0.62, 0.38)))
+    bite = eat * (0.45 + 0.55 * smoothstep(1.0, 7.0, z * cell)) * (1 - n)
+    left = np.clip((thick - bite) / (1 - bite * 0.8), 0, 1)
+    clean = 0.22 + 0.78 * smoothstep(1.5, 6.5, z * cell)            # (among the flames the soot itself still burns: little of it is left to see)
+    return (smoothstep(0.0, 0.42, left) * (0.35 + 0.65 * left) * top * 1.5 * clean).astype(np.float32)
+
+
 def volume(sim: Path, k: int, frames: int, seam: int) -> dict:
     """Frame k of the loop. The last `seam` frames fade into those from before the first, so it joins up."""
     def load(j):
@@ -170,16 +219,22 @@ def volume(sim: Path, k: int, frames: int, seam: int) -> dict:
     return {"glow": glow, "soot": soot * thin_out(soot.shape)}
 
 
-def frame(job) -> np.ndarray:
-    sim, box, prop, shot, rect, size, k, frames, seam, water, look = job
+def frame(job) -> list[np.ndarray]:
+    """Frame k through each of `windows` (a part of the view, and how many pixels it gets): flame, firelight, hidden."""
+    sim, box, prop, shot, windows, k, frames, seam, water, look = job
     tank = Tank(box, prop["pos"], prop.get("yaw", 0.0), look["foot"])
     cell = float(tank.size[0] / tank.shape[0])
     V = volume(Path(sim), k, frames, seam)
+    if look["eat"] > 0:
+        V["soot"] = billow(V["soot"], cell, k / frames, tuple(np.load(Path(look["puffs"]) / f"puffs{i}.npy") for i in (0, 1)), look["eat"])
     V["soot"] = V["soot"] * look["soot"]
     V["glow"] = V["glow"] * look["flame"]
-    V["lit"] = lamp(V["glow"], V["soot"], cell) * look["lit"]
-    cam = camera(shot)
-    p, r, u, f, th = cam
+    V["lit"] = lamp(V["glow"], V["soot"], cell) * underlit(V["soot"], cell) * look["lit"]
+    return [film(tank, V, cell, prop, shot, rect, size, k / frames, water, look) for rect, size in windows]
+
+
+def film(tank: Tank, V: dict, cell: float, prop: dict, shot: dict, rect, size, turn: float, water: float, look: dict) -> np.ndarray:
+    p, r, u, f, th = camera(shot)
     W, H = size
     U = rect[0] + (np.arange(W) + 0.5) / W * (rect[2] - rect[0])
     Y = rect[1] + (np.arange(H) + 0.5) / H * (rect[3] - rect[1])
@@ -194,39 +249,45 @@ def frame(job) -> np.ndarray:
         to_sheet = ((np.array(prop["pos"]) - p) @ side) / (d @ side)
         to_water = np.where(d[:, 1] < 0, (water - p[1]) / d[:, 1], np.inf)
     wet = (to_water > 0) & ((to_water < to_sheet) | (to_sheet <= 0))
-    share = np.ones(len(d))
-    if wet.any():
-        hit = p + d[wet] * to_water[wet, None]
-        lean = ripples(hit[:, [0, 2]], k / frames)
-        n = np.stack([-lean[:, 0], np.ones(len(hit)), -lean[:, 1]], -1)
-        n /= np.linalg.norm(n, axis=1, keepdims=True)
-        cos = np.clip(-(d[wet] * n).sum(1), 0.02, 1.0)
-        m = d[wet] + 2 * cos[:, None] * n
-        m[:, 1] = np.abs(m[:, 1])
-        share[wet] = F0 + (1 - F0) * (1 - cos) ** 5
-        d[wet], o[wet] = m / np.linalg.norm(m, axis=1, keepdims=True), hit
     rng = np.random.default_rng(3)            # (the same grain every frame: it doesn't crawl)
-    got = march(tank, V, tank.inside(o), d @ tank.turn.T, look["step"] * cell, rng.random(len(d)))
-    e, s, T = got[:, 0] * share, got[:, 1] * share, got[:, 2]
-    hide = np.where(wet, (1 - T) * share * 0.6, 1 - T)
-    return np.stack([1 - np.exp(-e), 1 - np.exp(-s), hide], -1).reshape(H, W, 3)
+    out = np.zeros((len(d), 3))
+    dry = ~wet
+    got = march(tank, V, tank.inside(o[dry]), d[dry] @ tank.turn.T, look["step"] * cell, rng.random(int(dry.sum())))
+    out[dry] = np.stack([1 - np.exp(-got[:, 0]), 1 - np.exp(-got[:, 1]), 1 - got[:, 2]], -1)
+    if wet.any():
+        # A pixel of far water holds many small waves: a few looks at it, each at another spot and a finer lean of its own.
+        wide = (rect[2] - rect[0]) / W * 2 * th * 16 / 9
+        hull = np.array(look["hull"], float).reshape(2, 3)
+        for _ in range(LOOKS):
+            q = d[wet] + (r * (rng.random((int(wet.sum()), 1)) - 0.5) + u * (rng.random((int(wet.sum()), 1)) - 0.5)) * wide
+            q[:, 1] = np.minimum(q[:, 1], -1e-3)
+            hit = p + q * ((water - p[1]) / q[:, 1])[:, None]
+            lean = ripples(hit[:, [0, 2]], turn) + rng.normal(0, 0.018, (len(hit), 2))
+            n = np.stack([-lean[:, 0], np.ones(len(hit)), -lean[:, 1]], -1)
+            n /= np.linalg.norm(n, axis=1, keepdims=True)
+            q /= np.linalg.norm(q, axis=1, keepdims=True)
+            cos = np.clip(-(q * n).sum(1), 0.02, 1.0)
+            m = q + 2 * cos[:, None] * n
+            m[:, 1] = np.abs(m[:, 1])
+            m /= np.linalg.norm(m, axis=1, keepdims=True)
+            share = F0 + (1 - F0) * (1 - cos) ** 5
+            oo, dd = tank.inside(hit), m @ tank.turn.T
+            got = march(tank, V, oo, dd, look["step"] * cell * 1.5, rng.random(len(hit)), clears(oo, dd, hull))
+            dim = share ** 0.8                # (dimmer than the fire itself, and so redder)
+            out[wet] += np.stack([(1 - np.exp(-got[:, 0])) * dim, (1 - np.exp(-got[:, 1])) * dim, (1 - got[:, 2]) * share * 0.6], -1) / LOOKS
+    return out.reshape(H, W, 3)
 
 
-def fit(tank: Tank, cam, water: float, pitch: int, top: float) -> tuple[list[float], tuple[int, int]] | None:
-    """The part of the view the fire and its mirror image can reach, and how many pixels to give it."""
+def fit(tank: Tank, cam, water: float, top: float) -> list[float] | None:
+    """The part of the view the fire and its mirror image can reach."""
     c = tank.corners(top)
     c[:, 1] = np.maximum(c[:, 1], water)
-    q = np.concatenate([c, c * [1, -1, 1] + [0, 2 * water, 0]])
-    uv = project(q, cam)
-    if (uv[:, 2] < 0.5).any():
-        uv = uv[uv[:, 2] >= 0.5]
+    uv = project(np.concatenate([c, c * [1, -1, 1] + [0, 2 * water, 0]]), cam)
+    uv = uv[uv[:, 2] >= 0.5]
     if not len(uv):
         return None
     lo, hi = np.clip(uv[:, :2].min(0), 0, 1), np.clip(uv[:, :2].max(0), 0, 1)
-    if (hi - lo < 0.01).any():
-        return None
-    size = tuple(int(math.ceil((hi[i] - lo[i]) * (2048, 1152)[i] / pitch / 8)) * 8 for i in (0, 1))
-    return [*lo, *hi], size
+    return None if (hi - lo < 0.01).any() else [*lo, *hi]
 
 
 def trim(films: list[np.ndarray], rect: list[float], least: float = 0.012) -> list[float] | None:
@@ -262,6 +323,47 @@ def colour(film: np.ndarray, under: np.ndarray) -> np.ndarray:
     return np.clip(c + smoke * (1 - 0.8 * smoothstep(0.1, 0.6, e)) + under * clear, 0, 1)
 
 
+def sheet(frames: list[np.ndarray]) -> tuple[np.ndarray, int, int]:
+    """Frames side by side on one picture as square as it gets, each as its square root (a byte's steps go to the dark end)."""
+    h, w = frames[0].shape
+    cols = max(1, min(len(frames), int(math.ceil(math.sqrt(len(frames) * h / w)))))
+    rows = -(-len(frames) // cols)
+    out = np.zeros((rows * h, cols * w), np.uint8)
+    for k, m in enumerate(frames):
+        y, x = k // cols * h, k % cols * w
+        out[y:y + h, x:x + w] = np.clip(np.sqrt(m) * 255 + 0.5, 0, 255)
+    return out, cols, rows
+
+
+def still(shot: dict, got: list[np.ndarray], windows: list, spec: dict, prop: dict, water: float, A, dst: Path) -> None:
+    """One moment in colour over the painting, with what stands nearer than the fire in front of it, as the game shows it."""
+    own = REPO / "game" / "assets" / "rooms" / A.room
+    plate = Image.open(Path(A.plates) / f"{shot['id']}_color.png" if A.plates else own / f"{shot['id']}_color.jpg").convert("RGB")
+    W, H = plate.size
+    film_ = np.zeros((H, W, 3))
+    for (rect, _), m, keep in zip(windows, got, ((0,), (1, 2))):
+        x0, y0, x1, y1 = (int(round(v * q)) for v, q in zip(rect, (W, H, W, H)))
+        for i in keep:
+            film_[y0:y1, x0:x1, i] = np.clip(np.asarray(Image.fromarray(m[..., i].astype(np.float32)).resize((x1 - x0, y1 - y0), Image.BILINEAR)), 0, 1)
+    if A.plates:
+        z = np.asarray(Image.open(Path(A.plates) / f"{shot['id']}_depth16.png").resize(plate.size, Image.NEAREST), np.float64) / 65535
+    else:
+        z = np.asarray(Image.open(own / f"{shot['id']}_depth.png").convert("RGB").resize(plate.size, Image.NEAREST), np.float64)
+        z = (z[..., 0] * 256 + z[..., 1]) / 65535
+    p, r, u, f, th = camera(shot)
+    U, Y = np.meshgrid((np.arange(W) + 0.5) / W, (np.arange(H) + 0.5) / H)
+    d = f + r * ((U * 2 - 1) * th * 16 / 9)[..., None] + u * ((1 - Y * 2) * th)[..., None]
+    a = math.radians(prop.get("yaw", 0.0))
+    side = [math.sin(a), 0, math.cos(a)]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        upright = ((np.array(prop["pos"]) - p) @ side) / (d @ side)
+        pool = np.where(d[..., 1] < 0, (water + 0.04 - p[1]) / d[..., 1], np.inf)
+    seen = np.where(upright > 0, np.minimum(upright, pool), pool) <= z * spec["render"]["reach"] * 1.002
+    under = np.asarray(plate, float) / 255
+    Image.fromarray((np.where(seen[..., None], colour(film_, under), under) * 255 + 0.5).astype(np.uint8)).save(dst / f"{shot['id']}_still.png")
+    print("[vuur]", shot["id"], "still", [w[1] for w in windows])
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--sim", required=True)
@@ -270,13 +372,15 @@ def main(argv=None) -> None:
     ap.add_argument("--shots", default="")
     ap.add_argument("--frames", type=int, default=64)
     ap.add_argument("--seam", type=int, default=14)
-    ap.add_argument("--pitch", type=float, default=1.6, help="the plate's pixels to one of the film's")
-    ap.add_argument("--most", type=int, default=150000, help="pixels a frame, at the most: 64 of them make the sheet the card holds")
+    ap.add_argument("--pitch", type=float, nargs=2, default=(1.2, 4.0), help="the plate's pixels to one of the film's: the flames', the smoke's")
+    ap.add_argument("--most", type=int, nargs=2, default=(170000, 60000), help="pixels a frame, at the most: of the flames, of the smoke")
     ap.add_argument("--top", type=float, default=1e9, help="m: leave out what is higher in the tank")
     ap.add_argument("--foot", type=float, default=0.62)
-    ap.add_argument("--flame", type=float, default=1.0)
-    ap.add_argument("--soot", type=float, default=0.8)
-    ap.add_argument("--lit", type=float, default=2.0)
+    ap.add_argument("--flame", type=float, default=1.4)
+    ap.add_argument("--soot", type=float, default=1.3)
+    ap.add_argument("--lit", type=float, default=18.0)
+    ap.add_argument("--eat", type=float, default=0.8, help="how far the puffs eat into the smoke (0: as it was simulated)")
+    ap.add_argument("--hull", default="-7.9,-1.9,-2,7.6,1.9,0.62", help="what of it stands before the flames in the water: a box in the tank's own metres")
     ap.add_argument("--step", type=float, default=0.8)
     ap.add_argument("--still", type=int, default=-1)
     ap.add_argument("--out", default="")
@@ -287,62 +391,45 @@ def main(argv=None) -> None:
     prop = next(p for p in spec["props"] if p.get("name") == A.prop)
     water = spec["outdoor"]["canals"][0]["water"]
     box = json.loads((Path(A.sim) / "box.json").read_text())
-    look = {"foot": A.foot, "flame": A.flame, "soot": A.soot, "lit": A.lit, "step": A.step}
+    look = {"foot": A.foot, "flame": A.flame, "soot": A.soot, "lit": A.lit, "step": A.step, "eat": A.eat, "puffs": A.sim, "hull": [float(v) for v in A.hull.split(",")]}
     tank = Tank(box, prop["pos"], prop.get("yaw", 0.0), A.foot)
+    if A.eat > 0:                             # (two sets, climbing at two speeds, each once round itself in a loop: 4.5 and 2.6 m/s)
+        cell, loop = float(tank.size[0] / tank.shape[0]), A.frames / box["fps"]
+        for i, fast in enumerate((4.5, 2.6)):
+            name = Path(A.sim) / f"puffs{i}.npy"
+            shape = (int(tank.shape[0]), int(tank.shape[1]), int(round(fast * loop / cell)))
+            if not name.exists() or np.load(name, mmap_mode="r").shape != shape:
+                np.save(name, puffs(shape, cell, 4 + i))
     dst = Path(A.out) if A.out else REPO / "game" / "assets" / "rooms" / A.room
     dst.mkdir(parents=True, exist_ok=True)
     for shot in spec["shots"]:
         if A.shots and shot["id"] not in A.shots.split(","):
             continue
-        got = fit(tank, camera(shot), water, A.pitch, A.top)
-        if got is None:
+        rect = fit(tank, camera(shot), water, A.top)
+        if rect is None:
             continue
-        rect, size = got
-        ks = [A.still] if A.still >= 0 else range(A.frames)
-        jobs = [(A.sim, box, prop, shot, rect, size, k, A.frames, A.seam, water, look) for k in ks]
-        if A.still >= 0:
-            film = frame(jobs[0])
-            own = REPO / "game" / "assets" / "rooms" / A.room
-            plate = Image.open(Path(A.plates) / f"{shot['id']}_color.png" if A.plates else own / f"{shot['id']}_color.jpg").convert("RGB")
-            x0, y0, x1, y1 = (int(round(v * q)) for v, q in zip(rect, plate.size * 2))
-            under = np.asarray(plate.crop((x0, y0, x1, y1)), float) / 255
-            # what stands nearer than the sheet hides it, as it will in the game
-            if A.plates:
-                z = np.asarray(Image.open(Path(A.plates) / f"{shot['id']}_depth16.png").resize(plate.size, Image.NEAREST), np.float64)[y0:y1, x0:x1] / 65535
-            else:
-                z = np.asarray(Image.open(own / f"{shot['id']}_depth.png").convert("RGB").resize(plate.size, Image.NEAREST), np.float64)[y0:y1, x0:x1]
-                z = (z[..., 0] * 256 + z[..., 1]) / 65535
-            z = z * spec["render"]["reach"]
-            p, r, u, f, th = camera(shot)
-            U, Y = np.meshgrid((np.arange(x0, x1) + 0.5) / plate.size[0], (np.arange(y0, y1) + 0.5) / plate.size[1])
-            d = f + r * ((U * 2 - 1) * th * 16 / 9)[..., None] + u * ((1 - Y * 2) * th)[..., None]
-            a = math.radians(prop.get("yaw", 0.0))
-            with np.errstate(divide="ignore", invalid="ignore"):
-                sheet = ((np.array(prop["pos"]) - p) @ [math.sin(a), 0, math.cos(a)]) / (d @ [math.sin(a), 0, math.cos(a)])
-                pool = np.where(d[..., 1] < 0, (water + 0.04 - p[1]) / d[..., 1], np.inf)
-            seen = np.where(sheet > 0, np.minimum(sheet, pool), pool) <= z * 1.002
-            big = np.stack([np.asarray(Image.fromarray(film[..., i].astype(np.float32)).resize((x1 - x0, y1 - y0), Image.BICUBIC)) for i in range(3)], -1)
-            plate.paste(Image.fromarray((np.where(seen[..., None], colour(np.clip(big, 0, 1), under), under) * 255 + 0.5).astype(np.uint8)), (x0, y0))
-            plate.save(dst / f"{shot['id']}_still.png")
-            print("[vuur]", shot["id"], "still", size, [round(v, 3) for v in rect])
-            continue
+        job = lambda k, windows: (A.sim, box, prop, shot, windows, k, A.frames, A.seam, water, look)  # noqa: E731
         with ProcessPoolExecutor(A.jobs) as pool:
-            rough = (max(8, size[0] // 5), max(8, size[1] // 5))                      # a quick look at some of it first: what does it fill?
-            rect = trim(list(pool.map(frame, [(*j[:5], rough, *j[6:]) for j in jobs[::7]])), rect)
-            if rect is None:
+            # A quick look at some of it first: what do the flames fill, and what the smoke?
+            rough = [m[0] for m in pool.map(frame, [job(k, [(rect, cut(rect, 8.0, 40000))]) for k in ([A.still] if A.still >= 0 else range(0, A.frames, 5))])]
+            parts = trim([m[..., :1] for m in rough], rect), trim([m[..., 1:] for m in rough], rect)
+            if parts[0] is None or parts[1] is None:
                 continue
-            size = cut(rect, A.pitch, A.most)
-            films = list(pool.map(frame, [(*j[:4], rect, size, *j[6:]) for j in jobs]))
-        cols = max(1, min(A.frames, int(math.ceil(math.sqrt(A.frames * size[1] / size[0])))))
-        rows = -(-A.frames // cols)
-        sheet = np.zeros((rows * size[1], cols * size[0], 3), np.uint8)
-        for k, m in enumerate(films):
-            y, x = k // cols * size[1], k % cols * size[0]
-            sheet[y:y + size[1], x:x + size[0]] = np.clip(np.sqrt(m) * 255 + 0.5, 0, 255)
-        Image.fromarray(sheet).save(dst / f"{shot['id']}_vuur.jpg", quality=88, subsampling=0)
-        (dst / f"{shot['id']}_vuur.json").write_text(json.dumps({"rect": [round(float(v), 5) for v in rect], "cols": cols, "rows": rows, "frames": A.frames, "fps": box["fps"],
-                                                                 "bright": [round(float(m[..., 0].mean()), 5) for m in films]}))
-        print("[vuur]", shot["id"], size, "x", A.frames, sheet.shape, (dst / f"{shot['id']}_vuur.jpg").stat().st_size // 1024, "KB")
+            windows = [(part, cut(part, A.pitch[i], A.most[i])) for i, part in enumerate(parts)]
+            if A.still >= 0:
+                still(shot, frame(job(A.still, windows)), windows, spec, prop, water, A, dst)
+                continue
+            films = list(pool.map(frame, [job(k, windows) for k in range(A.frames)]))
+        fire, fc, fr = sheet([m[0][..., 0] for m in films])
+        lit, sc, sr = sheet([m[1][..., 1] for m in films])
+        hidden, _, _ = sheet([m[1][..., 2] for m in films])
+        Image.fromarray(fire).save(dst / f"{shot['id']}_vlam.jpg", quality=88)
+        Image.fromarray(np.concatenate([lit, hidden])).save(dst / f"{shot['id']}_rook.jpg", quality=90)
+        place = lambda part, cols, rows: {"rect": [round(float(v), 5) for v in part], "cols": cols, "rows": rows}  # noqa: E731
+        (dst / f"{shot['id']}_vuur.json").write_text(json.dumps({"frames": A.frames, "fps": box["fps"], "flame": place(parts[0], fc, fr), "smoke": place(parts[1], sc, sr),
+                                                                 "bright": [round(float(m[0][..., 0].mean()), 5) for m in films]}))
+        kb = [(dst / f"{shot['id']}_{n}.jpg").stat().st_size // 1024 for n in ("vlam", "rook")]
+        print("[vuur]", shot["id"], windows[0][1], fire.shape, windows[1][1], lit.shape, kb, "KB", flush=True)
 
 
 if __name__ == "__main__":

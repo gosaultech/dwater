@@ -11,7 +11,7 @@ using namespace dw::film;
 
 namespace {
 Reel reel() {
-    Reel r = parse(R"({"rect": [0.1, 0.0, 0.6, 0.9], "cols": 8, "rows": 8, "frames": 64, "fps": 24})");
+    Reel r = parse(R"({"flame": {"rect": [0.1, 0.4, 0.6, 0.9], "cols": 8, "rows": 8}, "smoke": {"rect": [0, 0, 0.7, 0.9], "cols": 10, "rows": 7}, "frames": 64, "fps": 24})");
     for (int i = 0; i < 64; ++i) r.bright.push_back(0.1f + 0.02f * std::sin(float(i) / 64 * 6.2832f));
     return r;
 }
@@ -19,10 +19,12 @@ Reel reel() {
 
 TEST(Film, ReadsItsSheetAndRefusesAnythingElse) {
     EXPECT_TRUE(reel().ok());
-    EXPECT_FLOAT_EQ(reel().rect[2], 0.6f);
+    EXPECT_FLOAT_EQ(reel().flame.rect[2], 0.6f);
+    EXPECT_EQ(reel().smoke.cols, 10);
     EXPECT_FALSE(parse("").ok());
     EXPECT_FALSE(parse("[1, 2]").ok());
-    EXPECT_FALSE(parse(R"({"rect": [0, 0, 1, 1], "cols": 2, "rows": 2, "frames": 64})").ok());   // more frames than it has room for
+    EXPECT_FALSE(parse(R"({"flame": {"rect": [0, 0, 1, 1], "cols": 8, "rows": 8}, "frames": 64})").ok());   // no smoke
+    EXPECT_FALSE(parse(R"({"flame": {"rect": [0, 0, 1, 1], "cols": 2, "rows": 2}, "smoke": {"rect": [0, 0, 1, 1], "cols": 8, "rows": 8}, "frames": 64})").ok());   // more frames than it has room for
 }
 
 TEST(Film, RunsSmoothlyAndSkipsOnlyBehindAFade) {

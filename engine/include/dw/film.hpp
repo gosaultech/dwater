@@ -1,6 +1,7 @@
 // damned_waters/engine/include/dw/film.hpp
 // Purpose: a filmed fire over the painting. tools/art/vuur.py filmed a simulated blaze from this very camera, a few seconds
-// of it, joined end to end: a sheet of frames (<shot>_vuur.jpg) and where in the view they belong (<shot>_vuur.json). Here:
+// of it, joined end to end: two sheets of frames (<shot>_vlam.jpg its flames, <shot>_rook.jpg its smoke) and where in the view
+// they belong (<shot>_vuur.json). Here:
 // which frames to show now, so that it runs smooth at any frame rate and never repeats itself, how bright it is meanwhile
 // (its light on the street breathes with the very flames on the screen), and the embers it throws up, each worked out from
 // the time alone (nothing kept between frames). Pure, unit-tested (tests/test_film.cpp); drawn in src/game_film.cpp.
@@ -18,12 +19,19 @@
 
 namespace dw::film {
 
-struct Reel {
-    int cols = 0, rows = 0, frames = 0;
-    float fps = 24;
+struct Sheet {
+    int cols = 0, rows = 0;
     float rect[4]{};             // left, top, right, bottom: where on the painting (0..1)
+};
+struct Reel {
+    Sheet flame, smoke;
+    int frames = 0;
+    float fps = 24;
     std::vector<float> bright;   // each frame's flame, over all of it
-    bool ok() const { return cols > 0 && rows > 0 && frames > 1 && cols * rows >= frames; }
+    bool ok() const {
+        auto holds = [&](const Sheet& s) { return s.cols > 0 && s.rows > 0 && s.cols * s.rows >= frames && s.rect[2] > s.rect[0] && s.rect[3] > s.rect[1]; };
+        return frames > 1 && holds(flame) && holds(smoke);
+    }
 };
 Reel parse(const std::string& json);   // (what vuur.py wrote; !ok() if it isn't that)
 
