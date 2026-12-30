@@ -18,7 +18,7 @@ TRIS = np.array([[0, 1, 2], [0, 2, 3]])
 
 
 def sheet():
-    return hairs.unwrap(POS, UV, TRIS, SIZE, np.ones(4, bool))
+    return hairs.unwrap(POS, UV, TRIS, SIZE, np.ones(4, bool), np.tile([0.0, 0, -2], (4, 1)))
 
 
 def spots(x, y, z=-34.0):
@@ -27,10 +27,10 @@ def spots(x, y, z=-34.0):
 
 class Grooming(unittest.TestCase):
     def test_a_pixel_knows_where_on_the_skin_it_is(self):
-        P, J, hit = sheet()
+        P, N, hit = sheet()
         self.assertTrue(hit.all())
         np.testing.assert_allclose(P[SIZE // 2, SIZE // 4], [0.05 * (24.5 / 96), 0.05 * (1 - 48.5 / 96), 0], atol=1e-6)
-        np.testing.assert_allclose(J[10, 10] @ [0.01, 0, 0], [SIZE / 5, 0], atol=1e-3)       # a centimetre along x: a fifth of the map
+        np.testing.assert_allclose(N[10, 10], [0, 0, -1], atol=1e-6)                         # and which way it faces, as a direction
 
     def test_a_hair_crosses_from_one_patch_of_the_map_to_the_next(self):
         a = np.stack(np.meshgrid(np.arange(20) * 0.0005, np.arange(9) * 0.0005, [0.0], indexing="ij"), -1).reshape(-1, 3)

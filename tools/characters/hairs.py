@@ -27,9 +27,9 @@ OUT = HERE.parents[1] / "engine" / "assets" / "characters"
 HAIR = np.array([27.0, 20.0, 16.0])
 
 
-def unwrap(pos: np.ndarray, uv: np.ndarray, tris: np.ndarray, size: int, keep: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Where on the body each pixel of the map lies (nan: nowhere kept), and there how a metre along x, y and z runs on the map (2, 3)."""
-    P, J = np.full((size, size, 3), np.nan, np.float32), np.zeros((size, size, 2, 3), np.float32)
+def unwrap(pos: np.ndarray, uv: np.ndarray, tris: np.ndarray, size: int, keep: np.ndarray, nrm: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Where on the body each pixel of the map lies (nan: nowhere kept), and which way the skin faces there."""
+    P, N = np.full((size, size, 3), np.nan, np.float32), np.zeros((size, size, 3), np.float32)
     hit = np.zeros((size, size), bool)
     for t in tris[keep[tris].all(1)]:
         a, q = uv[t] * size - 0.5, pos[t]
@@ -44,9 +44,10 @@ def unwrap(pos: np.ndarray, uv: np.ndarray, tris: np.ndarray, size: int, keep: n
         x, y, w = x.ravel()[ok], y.ravel()[ok], w[:, ok]
         E = np.stack([q[1] - q[0], q[2] - q[0]], 1)
         P[y, x] = q[0] + (E @ w).T
-        J[y, x] = e @ np.linalg.pinv(E)
+        n = nrm[t[0]] + (np.stack([nrm[t[1]] - nrm[t[0]], nrm[t[2]] - nrm[t[0]]], 1) @ w).T
+        N[y, x] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
         hit[y, x] = True
-    return P, J, hit
+    return P, N, hit
 
 
 def smooth(a, b, x):
@@ -186,7 +187,7 @@ def beard(q: np.ndarray) -> np.ndarray:
 def survivor(maps: dict, body, eyes: list) -> tuple[np.ndarray, np.ndarray]:
     mid = (eyes[0] + eyes[1]) / 2
     keep = (body.pos[:, 1] > mid[1] - 0.15) & (body.pos[:, 1] < mid[1] + 0.09) & (body.pos[:, 2] < mid[2] + 0.075)
-    P, _, hit = unwrap(body.pos, body.uv, body.tris, maps["color"].shape[0], keep)
+    P, N, hit = unwrap(body.pos, body.uv, body.tris, maps["color"].shape[0], keep, body.nrm)
     q = np.where(hit[..., None], (P - mid) * 1000, 999.0)
     ax, y = np.abs(q[..., 0]), q[..., 1]
     col = maps["color"][..., :3].astype(float)
@@ -215,7 +216,7 @@ def survivor(maps: dict, body, eyes: list) -> tuple[np.ndarray, np.ndarray]:
     mm = lambda p: (p - mid) * 1000  # noqa: E731
     rise = lambda p: np.interp(np.abs(mm(p)[:, 0]), [12, 20, 34, 58], [1.1, 0.55, 0.12, -0.42])  # noqa: E731
     fuzz = np.where(hit, brow(q), 0) * (0.9 + 0.1 * wobble(q, 2.0))
-    grow(col, P, hit, fuzz, lambda p: np.stack([out(p) * 0.9, rise(p), 0 * p[:, 0]], -1), 3.0, 0.0066, 0.00021, 11, 0.36)
+    grow(col, P, hit, fuzz, lambda p: np.stack([out(p) * 0.9, rise(p), 0 * p[:, 0]], -1), 5.0, 0.0066, 0.00024, 11, 0.42)
     whiskers = np.where(hit & ~inside, beard(q), 0)
     part = lambda p: np.exp(-((mm(p)[:, 1] + 61) / 6) ** 2) * (np.abs(mm(p)[:, 0]) < 27)      # noqa: E731   (his moustache parts in the middle)
     grow(col, P, hit, whiskers, lambda p: np.stack([out(p) * (0.05 + 0.75 * part(p)), -0.9 + 0 * p[:, 0], 0.25 * (np.abs(mm(p)[:, 0]) > 30)], -1), 3.4,
@@ -234,6 +235,7 @@ def survivor(maps: dict, body, eyes: list) -> tuple[np.ndarray, np.ndarray]:
             soft[..., 0][inside] = 70
             soft[..., 1] = np.where(bad & (wet < 0.05), np.maximum(soft[..., 1], np.median(a[skin][:, 1])), soft[..., 1])
         else:                                                              # pores, where the bumps of hairs were; and softer ones everywhere (single pixels sparkle)
+            soft = blurred((N + 1) * 127.5, patches, 1.0)                  # (not what the hairs' own bumps come to on average: that is noise)
             grain = np.random.default_rng(8).normal(0, 1, (*hit.shape, 2))
             for i in (0, 1):
                 soft[..., i] += (24 * lower + 12 * old_brow) * gaussian_filter(grain[..., i], 0.9) * (1 - np.clip(up + low, 0, 1))
