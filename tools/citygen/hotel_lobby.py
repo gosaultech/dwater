@@ -76,9 +76,9 @@ def hotel_lobby(s):
         light("point", [10.0, 1.42, DESK + 1.75], [1.0, 0.72, 0.4], 26, 0.7, 3.5, radius=0.04, unseen=True),                                   # the lamp somebody left on, on the desk
         light("spot", [7.0, 1.0, 8.8], WARM, 130, 0.8, 9.0, look_at=[8.4, 0.9, 11.0], spot_angle=130, blend=0.6, radius=0.05, unseen=True),                            # and its other half, on the desk and the stairs
         light("point", [5.3, 1.6, 13.1], WARM, 50, 0.6, 5.0, radius=0.12, unseen=True),                                                       # the globe on the newel
-        light("spot", [0.35, 2.3, 12.9], FIRE, 900, 0.8, 12.0, look_at=[9.8, 2.0, 12.6], spot_angle=58, radius=0.1, flicker=True, unseen=True),   # the tour boat burning on the Rokin, in on the beds
-        light("spot", [-7.0, 3.5, 0.4], STREET, 30000, 0.0, 12.0, look_at=[5.2, 0.5, 2.0], spot_angle=26, radius=0.1, unseen=True),        # the tower's second head: along the lift's wall
-        light("spot", [-7.0, 3.5, 10.4], STREET, 30000, 0.0, 12.0, look_at=[7.6, 0.6, 12.6], spot_angle=24, radius=0.1, unseen=True),     # and its third: the foot of the stairs
+        light("spot", [0.35, 2.3, 12.9], FIRE, 1500, 0.8, 12.0, look_at=[9.0, 1.4, 10.8], spot_angle=58, radius=0.1, flicker=True, unseen=True),   # the tour boat burning on the Rokin, in on the beds
+        light("spot", [-7.0, 3.5, 0.4], STREET, 42000, 0.0, 12.0, look_at=[5.2, 0.5, 2.0], spot_angle=26, radius=0.1, unseen=True),        # the tower's second head: along the lift's wall
+        light("spot", [-7.0, 3.5, 10.4], STREET, 75000, 0.0, 12.0, look_at=[7.6, 0.9, 12.6], spot_angle=28, radius=0.1, unseen=True),     # and its third: the foot of the stairs
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
     s["render"] = {"exposure": 1.15, "air": 0.0028, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
