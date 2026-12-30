@@ -244,11 +244,11 @@ void main() {
         vec4 c = texture(u_tColor, vUv), f = texture(u_tSurface, vUv);
         if (c.a < 0.35) discard;
         albedo = lin(c.rgb) * (u_face == 1 ? vec3(1.0) : vColor.rgb);
-        occ = u_face == 3 ? mix(0.85, 0.10, smoothstep(-0.006, 0.026, vRest.z - u_eyes.z)) : f.r; rough = clamp(f.g, 0.06, 1.0);     // (teeth: baked behind shut lips, black; here lit from the front, dark to the back)
+        occ = u_face == 3 ? mix(1.0, 0.10, smoothstep(-0.006, 0.026, vRest.z - u_eyes.z)) : f.r; rough = clamp(f.g, 0.06, 1.0);     // (teeth: baked behind shut lips, black; here lit from the front, dark to the back)
         mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
         if (u_face == 3) {   // teeth: ivory, a little darker toward the gum they stand in
             float root = smoothstep(0.0085, 0.0125, (vRest.y - u_crease.x) * u_crease.y);
-            albedo = mix(vec3(0.70, 0.63, 0.52), vec3(0.20, 0.075, 0.062), root);
+            albedo = mix(vec3(0.84, 0.77, 0.66), vec3(0.20, 0.075, 0.062), root);
             flesh = root * 0.6; rough = 0.28; mirror = 0.0;
         }
         if (u_face == 2) {   // his eyes: no eye's white is white. The lids and the corners shade it, wherever he looks; and they are wet

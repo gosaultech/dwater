@@ -199,6 +199,14 @@ def maps(P, N, UV, T, middle) -> dict:
     return {"color": col, "facing": face, "rough": rough, "at": at, "hit": hit, "q": q, "bag": bag, "deep": deep}
 
 
+def bitten(y: np.ndarray, upper: bool) -> np.ndarray:
+    """Teeth with straight edges: the plain body's end in points. The last few millimetres of each are pressed nearly level."""
+    edge = y.min() if upper else y.max()
+    d = np.abs(y - edge)
+    d = np.interp(d, [0.0, 0.0036, 0.0080, 1.0], [0.0, 0.0005, 0.0080, 1.0])
+    return edge + d if upper else edge - d
+
+
 # ── onto his body ────────────────────────────────────────────────────────────────────────────────────────────────────────────
 CUT = -0.118                                        # m from his eyes: the old body's skin goes from here up; the new neck reaches down past it into his collar
 
@@ -259,7 +267,10 @@ def onto(ch, P, N, UV, T, M, eyes, body0) -> None:
             new.append(part(n, turn(shape_eye(m, eyes)), turn(m.nrm), m.uv, m.tris))
     for n, (dy, dz) in {"teeth_up": (0.0052, -0.0035), "teeth_lo": (0.0012, -0.0012), "tongue": (0.000, -0.004)}.items():
         t = by[n]
-        t.pos = (t.pos + np.array([0, dy, dz], np.float32)).astype(np.float32)
+        p = np.asarray(t.pos, float) + [0, dy, dz]
+        if n != "tongue":
+            p[:, 1] = bitten(p[:, 1], n == "teeth_up")
+        t.pos = p.astype(np.float32)
         new.append(t)
     ch.parts = keep(*(p.name for p in new)) + new
 
@@ -371,7 +382,7 @@ def inside(P: np.ndarray, upper: list[int], lower: list[int], n0: int) -> tuple[
     up = np.r_[np.ones(len(upper)), -np.ones(len(ring) - len(upper))]
     up[0] = up[len(upper) - 1] = up[-1] = 0
     rows = [R]
-    for back, high, wide in ((0.004, 0.0045, 1.0), (0.014, 0.0135, 1.10), (0.034, 0.0150, 0.95), (0.052, 0.0060, 0.40)):
+    for back, high, wide in ((0.004, 0.0045, 0.955), (0.014, 0.0135, 0.93), (0.034, 0.0150, 0.86), (0.052, 0.0060, 0.40)):
         q = R.copy()
         q[:, 0] = R[:, 0] * wide
         q[:, 1] = mid[1] + (R[:, 1] - mid[1]) + up * high * np.sqrt(np.clip(1 - (R[:, 0] / (np.abs(R[:, 0]).max() * 1.02)) ** 2, 0, 1))

@@ -95,6 +95,15 @@ class Mouth(unittest.TestCase):
         Q, *_ = head.finer(d, d, d[:, :2], np.array([[0, 1, 2]]))
         self.assertGreater(np.linalg.norm(Q[3:], axis=1).min(), 0.88)           # (a flat split would give 0.71)
 
+    def test_teeth_end_level_and_keep_their_length(self):
+        y = np.linspace(0, 0.018, 50)
+        for up in (True, False):
+            a = y if up else -y
+            b = head.bitten(a, up)
+            self.assertLess(np.ptp(b[y < 0.0036]), 0.0006)
+            np.testing.assert_allclose(b[y > 0.0081], a[y > 0.0081], atol=1e-9)
+            self.assertTrue((np.diff(np.abs(b)) > 0).all())
+
     def test_each_thing_grows_in_its_own_place(self):
         x, y = np.meshgrid(np.linspace(-60, 60, 121), np.linspace(-125, 35, 161))
         q = spots(x, y, 25.0)
