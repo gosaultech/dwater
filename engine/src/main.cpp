@@ -61,7 +61,7 @@
 #include "game.hpp"
 
 int main(int argc, char** argv) {
-    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander;
+    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion;
     long max_frames = -1;
     int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
@@ -74,6 +74,7 @@ int main(int argc, char** argv) {
         else if (a == "--doortest") doors = argv[++i];
         else if (a == "--peopletest") people = argv[++i];
         else if (a == "--sheet") sheet = argv[++i];
+        else if (a == "--motion") motion = argv[++i];   // a tool: how fluid he is (tools/dev/motion_report.py reads it)
         else if (a == "--only") only = argv[++i];
         else if (a == "--view" && i + 2 < argc) { view = argv[++i]; view_png = argv[++i]; }
         else if (a == "--room") { room = argv[++i]; chose_room = true; }
@@ -85,12 +86,13 @@ int main(int argc, char** argv) {
         else if (a == "--size") std::sscanf(argv[++i], "%dx%d", &win_w, &win_h);   // (the window: --size 1920x1080)
         else if (a == "--frames") max_frames = std::stol(argv[++i]);
     }
-    bool flashlight = false, fit870 = false, fitgrips = false, fitpistol = false, clear = false, fitreload = false;
+    bool flashlight = false, fit870 = false, fitgrips = false, fitpistol = false, fitcarry = false, clear = false, fitreload = false;
     for (int i = 1; i < argc; ++i) {
         flashlight = flashlight || std::string(argv[i]) == "--flashlight";
         fit870 = fit870 || std::string(argv[i]) == "--fit870";   // a tool: fit the shotgun hold, print it, exit
         fitgrips = fitgrips || std::string(argv[i]) == "--fitgrips";   // a tool: fit the hands to the guns, write them, exit
         fitpistol = fitpistol || std::string(argv[i]) == "--fitpistol";
+        fitcarry = fitcarry || std::string(argv[i]) == "--fitcarry";   // a tool: fit a carry (DW_CARRY="gun x y z yaw pitch cant turned bent speed"), print it, exit
         clear = clear || std::string(argv[i]) == "--clearance";   // a tool: play the reloads through, say what goes through what, exit
         fitreload = fitreload || std::string(argv[i]) == "--fitreload";   // a tool: fit where the pistol goes to reload, print it, exit
     }
@@ -134,6 +136,20 @@ int main(int argc, char** argv) {
     } else if (fitgrips) {
         dw::Character c = dw::Character::make(dw::Kind::Survivor);
         TraceLog(LOG_INFO, "FITGRIPS\n%s", c.fit_grips(dw::repo_root() + "/engine/src/grips_fitted.inc").c_str());
+        c.unload();
+    } else if (!motion.empty()) {
+        dw::Character c = dw::Character::make(dw::Kind::Survivor);
+        if (!c.write_motion(motion)) TraceLog(LOG_ERROR, "couldn't write %s", motion.c_str());
+        c.unload();
+    } else if (fitcarry) {
+        dw::Character c = dw::Character::make(dw::Kind::Survivor);
+        std::stringstream all(std::getenv("DW_CARRY") ? std::getenv("DW_CARRY") : "");      // (several: ; between them)
+        for (std::string one; std::getline(all, one, ';');) {
+            dw::Character::CarryFit f;
+            std::sscanf(one.c_str(), "%d %f %f %f %f %f %f %f %f %f", &f.gun, &f.at.x, &f.at.y, &f.at.z, &f.yaw, &f.pitch, &f.cant, &f.turned, &f.bent, &f.speed);
+            f.pose = f.speed > 2.6f ? dw::Pose::Run : f.speed > 0.1f ? dw::Pose::Walk : dw::Pose::Idle;
+            TraceLog(LOG_INFO, "FITCARRY %s\n%s", one.c_str(), c.fit_carry(f).c_str());
+        }
         c.unload();
     } else if (fitpistol) {
         dw::Character c = dw::Character::make(dw::Kind::Survivor);

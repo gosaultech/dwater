@@ -259,7 +259,15 @@ void Character::flinch(float k, float side) {   // added to the twitch offsets, 
     twitch_[J_SHO_R].x -= 0.3f * k;
 }
 
-void Character::set_weapon(int w) { weapon_ = w; }
+void Character::set_weapon(int w) { weapon_ = next_weapon_ = w, change_ = 1; }
+
+void Character::change_weapon(int w) {
+    if (w == next_weapon_) return;
+    const bool is_long = weapon_ == 1 || w == 1;
+    change_secs_ = weapon_ < 0 ? (is_long ? 0.62f : 0.42f) : w < 0 ? (is_long ? 0.70f : 0.55f) : 0.85f;      // (drawing is quickest; a long gun takes longer)
+    change_ = change_ < 1 ? std::min(change_, 1 - change_) : 0;        // (changing his mind halfway: from where his hand is)
+    next_weapon_ = w;
+}
 
 // Guns are built in their own space, then held in the right hand as --fitgrips placed them.
 Matrix Character::pistol_hold() { return grips::PISTOL_RIGHT.hold; }

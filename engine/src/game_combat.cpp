@@ -79,6 +79,7 @@ void Game::reset_fight() {
     guns_[0] = {Weapon::Pistol, weapon_spec(Weapon::Pistol).mag};
     guns_[1] = {Weapon::Shotgun, weapon_spec(Weapon::Shotgun).mag};   // 6 in the tube, 1 in the chamber
     gun_ = 0;
+    stowed_ = load_next_ = false;
     hero_.set_weapon(0);
     hero_.limp = 0;
     reset_world();
@@ -205,15 +206,14 @@ void Game::update_player(float dt) {
             if (k >= 1.0f) set_pmode(PMode::Normal);
             return;
         }
-        case PMode::Dodge: {   // fast off the mark, slowing as he lands
-            const float k = std::min(1.0f, pmode_t_ / DODGE_TIME), v = DODGE_SPEED * (1 - k) * (1 - k);
-            p.x += dodge_dir_.x * v * dt;
-            p.z += dodge_dir_.z * v * dt;
+        case PMode::Dodge: {   // a push, then slowing as he lands (dw/moves.hpp)
+            const float go = moves::dodge_travel(pmode_t_) - moves::dodge_travel(pmode_t_ - dt);
+            p.x += dodge_dir_.x * go;
+            p.z += dodge_dir_.z * go;
             collide(p.x, p.z, PLAYER_R);
             p.pose = Pose::Dodge;
             if (pmode_t_ >= DODGE_TIME) {
                 mover_.stop();
-                mover_.v = {dodge_dir_.x * v, dodge_dir_.z * v};   // he lands moving: no dead stop
                 if (aim_held()) enter_aim();
                 else set_pmode(PMode::Normal);
             }
@@ -221,6 +221,10 @@ void Game::update_player(float dt) {
         }
         case PMode::Kick: {
             p.pose = Pose::Kick;
+            const V2 f = forward_from_yaw(p.yaw);              // the step he comes down on
+            const float go = moves::kick_travel(pmode_t_) - moves::kick_travel(pmode_t_ - dt);
+            p.x += f.x * go, p.z += f.z * go;
+            collide(p.x, p.z, PLAYER_R);
             if (!kick_done_ && pmode_t_ >= KICK_AT) {
                 kick_done_ = true;
                 if (kick_target_ >= 0 && kick_target_ < int(enemies_.size())) {
@@ -341,10 +345,10 @@ bool Game::common_actions() {
         start_dodge(in_.move);
         return true;
     }
-    if (in_.hit(ACT_RELOAD)) reload();
-    if (in_.hit(ACT_WEAPON_NEXT)) switch_gun(1 - gun_);
-    else if (in_.hit(ACT_WEAPON_1)) switch_gun(0);
-    else if (in_.hit(ACT_WEAPON_2)) switch_gun(1);
+    if (in_.hit(ACT_RELOAD) || (load_next_ && !hero_.changing())) reload();
+    if (in_.hit(ACT_WEAPON_NEXT)) switch_gun(stowed_ ? gun_ : 1 - gun_);
+    for (const auto& [act, g] : {std::pair{ACT_WEAPON_1, 0}, std::pair{ACT_WEAPON_2, 1}})
+        if (in_.hit(act)) g == gun_ && !stowed_ ? put_away() : switch_gun(g);     // (the one he's holding: away with it)
     return false;
 }
 
@@ -360,7 +364,7 @@ void Game::start_dodge(Vector2 in) {
     if (Vector3LengthSqr(d) < 0.04f) d = Vector3Negate(f);   // no direction: hop back
     dodge_dir_ = Vector3Normalize(d);
     dodge_cd_ = DODGE_TIME + DODGE_COOLDOWN;
-    hero_.lean = Vector3DotProduct(dodge_dir_, right);       // the pose leans into it
+    hero_.way = {Vector3DotProduct(dodge_dir_, right), Vector3DotProduct(dodge_dir_, f)};
     set_pmode(PMode::Dodge);
     ++stats_.dodges;
     sfx_.play("dodge");
@@ -453,6 +457,7 @@ void Game::hurt_player(float dmg, float from_x, float from_z) {
 
 void Game::enter_aim() {
     set_pmode(PMode::Aim);
+    if (stowed_) switch_gun(gun_);
     std::array<AimCandidate, MAX_ENEMIES> c{};
     const int n = int(std::min(enemies_.size(), MAX_ENEMIES));
     for (int i = 0; i < n; ++i) {
@@ -754,6 +759,9 @@ void Game::cut_off(Enemy& e, int region, Vector3 dir) {
 }
 
 void Game::reload() {
+    if (stowed_) switch_gun(gun_);
+    load_next_ = hero_.changing();       // (once it's in his hands: common_actions)
+    if (load_next_) return;
     Firearm& g = guns_[gun_];
     const WeaponSpec& s = g.spec();
     const bool was_reloading = g.is_reloading();
@@ -859,13 +867,25 @@ void Game::work_actions(float dt) {
 }
 
 void Game::switch_gun(int g) {
-    if (g == gun_ || g < 0 || g > 1) return;
+    if ((g == gun_ && !stowed_) || g < 0 || g > 1) return;
     Firearm& now = guns_[gun_];
     if (now.is_reloading() && !now.spec().single_load) return;   // not halfway through a magazine change
     if (!inv_.has(weapon_spec(guns_[g].id).item)) return;
     now.stop_loading();
     gun_ = g;
-    hero_.set_weapon(g);
+    stowed_ = false;
+    hero_.change_weapon(g);
+    guns_[g].cooldown = std::max(guns_[g].cooldown, 0.85f * hero_.change_takes());      // (not before it's out)
+    sfx_.play("weapon_switch");
+}
+
+// Nothing in his hands. Raising a gun, loading it or picking one takes it out again.
+void Game::put_away() {
+    Firearm& now = guns_[gun_];
+    if (stowed_ || pmode_ == PMode::Aim || (now.is_reloading() && !now.spec().single_load)) return;
+    now.stop_loading();
+    stowed_ = true;
+    hero_.change_weapon(-1);
     sfx_.play("weapon_switch");
 }
 

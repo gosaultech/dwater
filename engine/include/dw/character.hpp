@@ -20,14 +20,17 @@
 #include <utility>
 #include <vector>
 #include "dw/face.hpp"
+#include "dw/flow.hpp"
 #include "dw/handling.hpp"
 #include "dw/anatomy.hpp"
 #include "dw/clearance.hpp"
 #include "dw/combat.hpp"
 #include "dw/mesh_builder.hpp"
+#include "dw/moves.hpp"
 #include "dw/reload.hpp"
 #include "dw/strand_tube.hpp"
 #include "dw/two_bone.hpp"
+#include "dw/stride.hpp"
 
 namespace dw {
 
@@ -108,8 +111,15 @@ public:
     bool severed(int region) const { return (hidden_ >> region) & 1u; }
     void recoil(float kick);                  // the gun bucks: arms, shoulders and head jolt
     void flinch(float k, float side);         // a round goes in: it jerks back (k: how hard; side -1..1: which shoulder took it)
-    void set_weapon(int w);                   // the survivor's gun in hand: 0 = M92FS, 1 = Remington 870
+    void set_weapon(int w);                   // the survivor's gun in hand: 0 = M92FS, 1 = Remington 870, -1 = none, his hands empty
+    // The same, done by him: the hand goes to where the one is kept (the pistol under his coat behind his hip, the shotgun over his
+    // shoulder on his pack), lets it go, takes up the other. The gun changes halfway.
+    void change_weapon(int w);
+    bool changing() const { return change_ < 1; }
+    float change_takes() const { return change_secs_; }   // s
+    float changed() const { return change_; }  // how far through it he is (0..1)
     int weapon() const { return weapon_; }
+    float spent() const { return spent_; }     // how out of breath he is (0..1): running builds it, rest takes it away
     Vector3 muzzle() const;                   // where the shot leaves the barrel (world)
     Vector3 barrel_dir() const;               // which way the barrel points (world)
     Vector3 ejection_port() const;            // where spent brass (or a spent shell) comes out (world)
@@ -178,6 +188,17 @@ public:
         Pose pose = Pose::Aim;
     };
     std::string fit_pistol(const PistolFit& goal);
+    // A tool (--fitcarry, character_carry.cpp): a gun carried in both hands. The middle of its grip `at` (chest frame: x to his right, y up,
+    // -z ahead; within `give`), the barrel turned `yaw` (+ to his left) and tipped `pitch` (- down) within `swing`, rolled `cant` about
+    // itself within `roll` (rad), his chest turned `turned`, his elbows bent `bent` or more. Returns the angles for the pose table.
+    struct CarryFit {
+        int gun = 0;
+        Vector3 at{0.02f, -0.2f, -0.3f}, give{0.03f, 0.04f, 0.04f};
+        float yaw = 0, pitch = -0.7f, cant = 0, swing = 0.25f, roll = 0.35f, turned = 0, bent = 1.2f, speed = 0;
+        Pose pose = Pose::Idle;
+    };
+    std::string fit_carry(const CarryFit& goal);
+    bool write_motion(const std::string& path);      // a tool (--motion, motion_check.cpp): a routine played through, his joints written down
     // A tool (--fitgrips, grip_fit.cpp): fit his hands to his guns the way people hold them, write
     // the result to `out_path` (src/grips_fitted.inc) and say how close it came.
     std::string fit_grips(const std::string& out_path);
@@ -190,7 +211,7 @@ public:
     float limp = 0;                           // 0..1: how badly the survivor limps (the only sign of his health)
     float pump = 0;                           // 0..1: the 870's fore-end racked back
     float slide = 0;                          // 0..1: the M92FS's slide back (1 and staying: locked open, empty)
-    float lean = 0;                           // dodge: -1 hops to his left, 1 to his right, 0 straight back
+    Vector2 way{0, -1};                       // a dodge: where to (x to his right, y ahead; unit length)
     // A reload under way, as the game has it each frame (the gun's timing, combat.hpp): which kind,
     // how far through it (0..1; a shell: through this shell), and for a shell whether the hand
     // starts on the fore-end (the first shell, or the one after a rack) or at the loading port.
@@ -304,7 +325,7 @@ private:
     // rig's angles), for the forearm's skin.
     // `free`: no fitted pose says where this elbow goes (a reload's moves), so it also turns to
     // spare the wrist (character.cpp says how).
-    Vector3 arm_to(bool right, const Matrix& want, float w, bool free = false);
+    Vector3 arm_to(bool right, const Matrix& want, float w, bool free, float* swivel = nullptr);
     // Where the left wrist goes for a reload's step (world): on the gun, in the pocket, or holding
     // the load on its way in. `G` is the gun (its built space -> world).
     Matrix reload_place(const reload::Step& s, const Matrix& G) const;
@@ -363,6 +384,35 @@ private:
             default: return {};
         }
     }
+    // The upper half of his stride (dw/stride.hpp): how far it lifts his shoulders, where it takes
+    // the gun he carries and how that drags behind; how much of it there is (alive_), how spent he is.
+    Vector3 seat_[2]{}, gun_shift_{}, gun_turn_{};
+    stride::Gait gait_now_;
+    stride::Drag drag_;
+    float alive_ = 0, up_w_ = 0, spent_ = 0, air_ = 0;
+    Vector3 was_at_{}, was_v_{};
+    float was_yaw_ = 0, was_turn_ = 0;
+    void live(Pose pose, float speed, float dt, Vector3* T);        // works those out, and adds the rest to the pose asked for
+    void ride();                                                    // and takes the gun along, his right hand on it (the left follows, in hands())
+    Vector3 seat(int j) const { return j == J_SHO_L ? Vector3Add(off_[j], seat_[0]) : j == J_SHO_R ? Vector3Add(off_[j], seat_[1]) : off_[j]; }
+    // One movement running on into the next (dw/flow.hpp): every joint, his hips, his feet.
+    flow::Turn turns_[J_COUNT];
+    flow::Place folds_[J_COUNT], hips_at_;
+    Pose pose_was_ = Pose::Idle;
+    float pose_t_ = 0, still_w_ = 1;                                // s in this pose; how much he stands (0..1)
+    // His feet. Down, a foot stays where it is while he goes over it; too far behind or turned too far under him, it steps.
+    struct Foot {
+        flow::Place at; flow::Turn turn;
+        bool down = false, touches = false;                         // held to the ground; come down to it
+        Vector3 held{}, was{};
+        float held_yaw = 0, step = 1;                               // step: s since it was let go
+    } foot_[2];
+    Matrix root_was_{};                                             // where his middle was a frame ago (world -> it)
+    Vector3 step_to_[2]{};                                          // a move's own steps (dw/moves.hpp): from the middle of him, m
+    float step_toe_[2]{};
+    void feet(Pose pose, float dt);
+    void leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across);
+    void play(const moves::Body& m, Vector3* T, float& bob);
     float stepped_ = 0, hips_ = 0;            // how much of a walk is in his legs under the raised gun, and how far his hips are turned into it
     Vector3 glance(int j) const {                                     // his look about, shared between neck and head; a head turned far tips a little
         if (!has_face_ || (j != J_NECK && j != J_HEAD)) return {};
@@ -412,7 +462,10 @@ private:
     std::vector<Drip> drips_;
     Mesh drip_mesh_{}, blood_drip_mesh_{};
     unsigned hidden_ = 0;                                           // bit per Region: cut off
-    int weapon_ = 0, wounds_ = 0;
+    int weapon_ = 0, next_weapon_ = 0, was_weapon_ = 0, wounds_ = 0;
+    float change_ = 1, change_secs_ = 0.5f;   // how far through putting one away and taking up the other (1: done)
+    float stow_swivel_ = 0;
+    void stow();                              // what his right hand does then
     const Grip* support_ = nullptr;                                 // the left hand's grip, while both hands hold the gun
     const Grip* want_support_ = nullptr;                            // ... as this pose has it (targets())
     float support_w_ = 0;                                           // 0..1: how far the left hand has gone onto it

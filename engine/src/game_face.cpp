@@ -17,7 +17,7 @@ face::Cue Game::face_cue() {
     c.fired = stats_.shots != face_shots_, c.struck = health_ < face_health_ - 0.01f;
     face_shots_ = stats_.shots, face_health_ = health_;
     c.hurt = std::clamp((60 - health_) / 50, 0.0f, 1.0f);
-    c.effort = pmode_ == PMode::Dodge || pmode_ == PMode::Kick ? 1.0f : player_.pose == Pose::Run ? 0.75f : 0.0f;
+    c.effort = pmode_ == PMode::Dodge || pmode_ == PMode::Kick ? 1.0f : std::max(player_.pose == Pose::Run ? 0.75f : 0.0f, 0.6f * hero_.spent());
     c.reading = !text_queue_.empty();
 
     // Which way a point is, from the way his chest faces, and how far up or down his eyes would have to go.

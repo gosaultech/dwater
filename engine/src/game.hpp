@@ -179,6 +179,7 @@ private:
     void fire();
     void reload();
     void switch_gun(int g);
+    void put_away();                      // his hands empty, until he takes a gun out again (switch_gun)
     void load_shell(bool first_into_empty);      // the 870: one shell went into the tube
     void work_actions(float dt);                 // the 870's pump and the M92FS's slide, and the brass they throw
     void reload_hands();                         // the hands through a reload (reload.hpp), and what they drop and click home
@@ -385,6 +386,7 @@ private:
     float slowmo_t_ = 0, time_scale_ = 1;        // the slow-motion beat after a perfect dodge (an option)
     Vector3 dodge_dir_{}, knock_{};              // the dodge's direction; being knocked back (m/s)
     int aim_target_ = -1, kick_target_ = -1, gun_ = 0;
+    bool stowed_ = false, load_next_ = false;   // the gun put away; loading asked for while it comes out
     float fire_wait_ = 0;   // s a pulled trigger waits for the gun to come on target (aim)
     bool kick_done_ = false, kick_counter_ = false;
     Firearm guns_[2];

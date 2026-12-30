@@ -48,6 +48,7 @@ public:
     explicit Face(unsigned seed = 7) : rng_(seed * 2654435761u + 1) {}
     void update(float dt, const Cue& c);
     const Weights& weights() const { return w_; }
+    float breath() const { return breath_; }     // where he is in a breath (loops): his chest goes with it (dw/stride.hpp)
     Look head() const { return head_; }          // how far his head has turned, on top of the pose
     Look eyes() const { return eyes_; }          // and his eyes in it
     float feels(Mood m) const { return mood_[size_t(m)]; }

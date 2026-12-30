@@ -720,6 +720,8 @@ void Game::draw_menu() const {
     }
     y += int((n + 1) / 2) * (hs + 6) + fs / 2;
     line("Aim: the right stick moves the aim over the body (head, arms, legs); flick it to switch target.", Color{120, 114, 104, 220});
+    y += hs + 6;
+    line("The button of the gun in his hands puts it away; aiming takes it out again.", Color{120, 114, 104, 220});
 }
 
 // The capture setups (--capture): the first four are posed (no AI); the rest play the fight out,
@@ -908,7 +910,7 @@ std::string Game::stage(int i) {
             // The status screen and the room's things, driven through the screen's own rules as a
             // player's thumbs would (status.hpp), then left open on the frame.
             auto press = [&](status::Pad p) {
-                const status::Command c = status_.update(p, inv_, gun_, int(notes_.size()), int(storeys_.size()));
+                const status::Command c = status_.update(p, inv_, stowed_ ? -1 : gun_, int(notes_.size()), int(storeys_.size()));
                 if (c.kind != status::Command::None) apply(c);
             };
             auto nav = [](int dx, int dy) { status::Pad p; p.dx = dx; p.dy = dy; return p; };
@@ -1641,9 +1643,9 @@ void Game::model_sheet(const std::string& dir, const std::string& only) {
 }
 
 bool Game::studio_view(const std::string& spec, const std::string& png) {
-    char who[48] = {};
+    char who[160] = {};
     float orbit = 0, elev = 0, dist = 1, tx = 0, ty = 1, fovy = 30;
-    if (std::sscanf(spec.c_str(), "%47[^,],%f,%f,%f,%f,%f,%f", who, &orbit, &elev, &dist, &tx, &ty, &fovy) != 7) return false;
+    if (std::sscanf(spec.c_str(), "%159[^,],%f,%f,%f,%f,%f,%f", who, &orbit, &elev, &dist, &tx, &ty, &fovy) != 7) return false;
     // who = survivor | drowned[N] (N: the citizen), optionally @head / @chest / @pelvis / @hand / @lhand to orbit that
     // joint instead (the target is then offset from it by target_x, target_y; @head orbits from the face),
     // then any of /pose=aim /gun=1 /limp=1 /cut=3+8 (regions cut off first; anatomy.hpp) /pitch=20
@@ -1660,6 +1662,8 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
     Character c = Character::make(survivor ? Kind::Survivor : Kind::Drowned, variant);
     c.place({0, 0, 0}, 0);
     Pose pose = Pose::Idle;
+    int swap_to = -2;
+    float swap_at = 0.5f, at_t = -1;
     float speed_opt = -1, extra_t = 0;
     std::vector<int> cuts;
     float pitch = 0;
@@ -1675,6 +1679,9 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
             {"floored", Pose::Floored}, {"crawl", Pose::Crawl}};
         if (key == "pose" && poses.count(val)) pose = poses.at(val);
         if (key == "gun") c.set_weapon(std::atoi(val.c_str()));
+        if (key == "at") at_t = std::stof(val);              // that far (s) into a kick, a dodge or a blow, from standing
+        if (key == "way") std::sscanf(val.c_str(), "%f:%f", &c.way.x, &c.way.y);   // a dodge: to his right, ahead
+        if (key == "swap") std::sscanf(val.c_str(), "%d:%f", &swap_to, &swap_at);
         if (key == "limp") c.limp = float(std::atof(val.c_str()));
         if (key == "pitch") pitch = float(std::atof(val.c_str())) * DEG2RAD;
         if (key == "grip") {   // one hand on its gun, the arms at rest (Character::grip_view)
@@ -1738,13 +1745,28 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
         TraceLog(LOG_INFO, "VIEW barrel dir %.2f %.2f %.2f  muzzle %.2f %.2f %.2f", b.x, b.y, b.z, c.muzzle().x, c.muzzle().y, c.muzzle().z);
     }
     if (!live) for (int f = 0; f < 60 + int(extra_t * 60); ++f) c.animate(pose, speed, 1.0f / 60, pitch);
+    if (at_t >= 0) {
+        for (int f = 0; f < 90; ++f) c.animate(Pose::Idle, 0, 1.0f / 60, 0);
+        for (float t = 0; t <= at_t + 1e-4f; t += 1.0f / 60) {
+            const float go = pose == Pose::Kick ? moves::kick_travel(t) : pose == Pose::Dodge ? moves::dodge_travel(t) : 0.0f;
+            const Vector2 way = pose == Pose::Kick ? Vector2{0, 1} : c.way;
+            const bool on = t < (pose == Pose::Kick ? verbs::KICK_TIME : pose == Pose::Dodge ? verbs::DODGE_TIME : verbs::HURT_TIME);      // (and then he stands)
+            c.place({way.x * go, 0, -way.y * go}, 0);
+            c.animate(on ? pose : Pose::Idle, 0, 1.0f / 60, 0);
+        }
+    }
+    if (swap_to > -2) {   // /swap=gun:how far: putting what he holds away, taking up another
+        c.change_weapon(swap_to);
+        while (c.changed() < swap_at && c.changing()) c.animate(pose, speed, 1.0f / 120, pitch);
+    }
     else c.animate(pose, speed, 1.0f / 60, pitch);
-    if (c.has_face()) for (int f = 0; f < 90; ++f) { c.express(1.0f / 60, cue); c.animate(pose, speed, 1.0f / 60, pitch); }
+    if (c.has_face() && swap_to < -1 && at_t < 0) for (int f = 0; f < 90; ++f) { c.express(1.0f / 60, cue); c.animate(pose, speed, 1.0f / 60, pitch); }
     render_shadows({&c});
     bind_shadows();
     float a = orbit * DEG2RAD;
     const float e = elev * DEG2RAD;
     Vector3 at{tx, ty, 0};
+    if (at_t >= 0) at = Vector3Add(at, {c.joint(J_PELVIS).x, 0, c.joint(J_PELVIS).z});      // (going along with him)
     if (!at_joint.empty()) {
         const Vector3 j = at_joint == "head" ? c.head_point() : at_joint == "hand" ? c.joint(J_WRI_R)
                         : at_joint == "lhand" ? c.joint(J_WRI_L) : c.joint(at_joint == "chest" ? J_CHEST : J_PELVIS);

@@ -17,11 +17,15 @@
 #include "dw/mocap.hpp"
 #include "dw/ready.hpp"
 #include "dw/room_spec.hpp"
+#include "dw/stride.hpp"
 #include "cast_guns.hpp"
 #include "grips.hpp"
 
 namespace dw {
 namespace {
+constexpr float TOGETHER = 0.45f;       // (loops) his feet pass each other here, and half a loop on: where a walk begins and ends
+// A joint's turn from the rig's angles.
+Matrix turned(Vector3 a) { return MatrixMultiply(MatrixMultiply(MatrixRotateZ(a.z), MatrixRotateX(a.x)), MatrixRotateY(a.y)); }
 constexpr std::array<int, J_COUNT> make_parents() {
     std::array<int, J_COUNT> p{-1,      J_PELVIS, J_SPINE, J_CHEST, J_NECK,   J_HEAD,  J_CHEST, J_SHO_L, J_ELB_L,
                                J_CHEST, J_SHO_R,  J_ELB_R, J_PELVIS, J_HIP_L, J_KNE_L, J_PELVIS, J_HIP_R, J_KNE_R};
@@ -490,7 +494,7 @@ void Character::fk() {
     for (int j = 0; j < J_COUNT; ++j) {
         const Vector3 a = Vector3Add(Vector3Add(ang_[j], twitch_[j]), Vector3Add(glance(j), bearing(j)));
         Matrix R = MatrixMultiply(MatrixMultiply(MatrixRotateZ(a.z), MatrixRotateX(a.x)), MatrixRotateY(a.y));
-        Vector3 o = off_[j];
+        Vector3 o = seat(j);
         if (j == J_PELVIS) o = {off_[j].x + sway_.x, pelvis_h_ + bob_ - weight.sink, off_[j].z + sway_.y};
         Matrix L = MatrixMultiply(R, MatrixTranslate(o.x, o.y, o.z));
         W_[j] = MatrixMultiply(L, PARENT[j] < 0 ? root : W_[PARENT[j]]);
@@ -503,14 +507,15 @@ void Character::fk() {
 //     can to where the pose had it (so the elbow stays down and out, the way the pose was made);
 //  3. the wrist turns the hand onto the place, and the fingers ride along.
 // `w` blends it in from where the pose put the hand (the goal slides from there to the place).
-Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free) {
+Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free, float* swivel) {
     const int sho = right ? J_SHO_R : J_SHO_L, elb = right ? J_ELB_R : J_ELB_L, wri = right ? J_WRI_R : J_WRI_L;
     const Matrix now = W_[wri];
     const Vector3 goal = Vector3Lerp({now.m12, now.m13, now.m14}, {want.m12, want.m13, want.m14}, w);
     const Quaternion turn = QuaternionSlerp(QuaternionFromMatrix(now), QuaternionFromMatrix(want), w);
     // 1 and 2: the elbow and the upper arm.
     const Vector3 oe = off_[elb], ow = off_[wri];
-    const Matrix S = MatrixMultiply(MatrixTranslate(off_[sho].x, off_[sho].y, off_[sho].z), W_[PARENT[sho]]);   // the shoulder, unturned
+    const Vector3 os = seat(sho);
+    const Matrix S = MatrixMultiply(MatrixTranslate(os.x, os.y, os.z), W_[PARENT[sho]]);   // the shoulder, unturned
     const Matrix Si = MatrixInvert(S);
     const Vector3 hinge = Vector3Subtract(Vector3Transform({W_[sho].m0, W_[sho].m1, W_[sho].m2}, Si), Vector3Transform({0, 0, 0}, Si));
     const TwoBone arm = solve_two_bone(oe, ow, Vector3Transform(goal, Si), hinge);
@@ -520,7 +525,7 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free) {
     // the arm is out of his body and, when `free` (working a reload, where nothing fitted says
     // where the elbow goes), the wrist is least bent and twisted: an elbow finds its own way, the
     // way you lift it off your ribs or turn it out to bring a hand round. Eased, so it never snaps.
-    const int side = right ? 1 : 0;
+    float& swung = swivel ? *swivel : swivel_[right ? 1 : 0];      // (one of its own where an arm is placed twice in a frame)
     float want_swivel = 0;
     if (!torso_[0].empty()) {
         const Vector3 s0 = joint(sho), e0 = joint(elb);
@@ -561,12 +566,12 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free) {
         }
     }
     // (eased the short way round)
-    const float gap = std::remainder(want_swivel * w - swivel_[side], 2 * PI);
-    swivel_[side] = std::remainder(swivel_[side] + gap * smoothing(18.0f, dt_), 2 * PI);
-    if (std::fabs(swivel_[side]) > 1e-4f) {
+    const float gap = std::remainder(want_swivel * w - swung, 2 * PI);
+    swung = std::remainder(swung + std::clamp(gap * smoothing(18.0f, dt_), -10.0f * dt_, 10.0f * dt_), 2 * PI);
+    if (std::fabs(swung) > 1e-4f) {
         const Vector3 s0 = joint(sho);
         const Vector3 axis = Vector3Normalize(Vector3Subtract(goal, s0));
-        const Matrix about = MatrixMultiply(MatrixMultiply(MatrixTranslate(-s0.x, -s0.y, -s0.z), MatrixRotate(axis, swivel_[side])),
+        const Matrix about = MatrixMultiply(MatrixMultiply(MatrixTranslate(-s0.x, -s0.y, -s0.z), MatrixRotate(axis, swung)),
                                             MatrixTranslate(s0.x, s0.y, s0.z));
         W_[sho] = MatrixMultiply(W_[sho], about);
         W_[elb] = MatrixMultiply(W_[elb], about);
@@ -698,6 +703,7 @@ void Character::hands(float dt) {
             load_along_ = Lerp(st[seg].along, st[seg + 1].along, k);
         }
     }
+    if (kind == Kind::Survivor) ride(), stow();
     // 1. The pistol brought in close.
     if (close_w_ > 1e-3f && weapon_ == 0) {
         float cant = reload_shape.cant, lift = 0;
@@ -757,40 +763,211 @@ void Character::hands(float dt) {
     ik_[0] = true;
 }
 
+// A moment of a movement (dw/moves.hpp) laid out over his joints. His face stays on what's ahead of him whatever the rest does.
+void Character::play(const moves::Body& m, Vector3* T, float& bob) {
+    T[J_PELVIS] = m.pelvis, T[J_SPINE] = m.spine, T[J_CHEST] = m.chest;
+    const Vector3 all = Vector3Add(m.pelvis, Vector3Add(m.spine, m.chest));
+    T[J_NECK] = {-0.42f * all.x - 0.04f, -0.45f * all.y, -0.42f * all.z};
+    T[J_HEAD] = {-0.38f * all.x, -0.45f * all.y, -0.42f * all.z};
+    T[J_SHO_L] = m.sho_l, T[J_SHO_R] = m.sho_r, T[J_ELB_L] = {m.elb_l, 0, 0}, T[J_ELB_R] = {m.elb_r, 0, 0};
+    bob = m.hips.y;
+    sway_t_ = {m.hips.x, m.hips.z};
+}
+
+// A leg reaching for a place: the arm's own sum (solve_two_bone), seen in a mirror, for a knee folds the other way.
+void Character::leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across) {
+    const int hip = side ? J_HIP_R : J_HIP_L, knee = side ? J_KNE_R : J_KNE_L, ankle = side ? J_ANK_R : J_ANK_L;
+    const Vector3 thigh = off_[knee], shin = off_[ankle];
+    const Matrix P = MatrixMultiply(MatrixTranslate(off_[hip].x, off_[hip].y, off_[hip].z), W_[J_PELVIS]), Pi = MatrixInvert(P);
+    Vector3 g = Vector3Transform(goal, Pi);
+    const float most = 0.996f * (Vector3Length(thigh) + Vector3Length(shin)), far = Vector3Length(g);
+    // (nearly straight, it gives a little rather than snapping: a knee that locks jumps)
+    const float soft = 0.965f * most, room = most - soft;
+    if (far > soft) g = Vector3Scale(g, (most - room * std::exp(-(far - soft) / room)) / far);
+    const Vector3 hinge = Vector3Subtract(Vector3Transform(across, Pi), Vector3Transform({0, 0, 0}, Pi));
+    auto mirror = [](Vector3 v) { return Vector3{v.x, v.y, -v.z}; };
+    TwoBone b = solve_two_bone(mirror(thigh), mirror(shin), mirror(g), mirror(hinge));
+    for (float* m : {&b.turn.m2, &b.turn.m6, &b.turn.m8, &b.turn.m9}) *m = -*m;
+    W_[hip] = MatrixMultiply(b.turn, P);
+    W_[knee] = MatrixMultiply(MatrixMultiply(MatrixRotateX(-b.elbow), MatrixTranslate(thigh.x, thigh.y, thigh.z)), W_[hip]);
+    const Vector3 a = Vector3Transform(shin, W_[knee]);
+    W_[ankle] = QuaternionToMatrix(foot);
+    W_[ankle].m12 = a.x, W_[ankle].m13 = a.y, W_[ankle].m14 = a.z;
+}
+
+// His feet on the ground. The pose says where they'd be; one that's down stays down where it is, and is let go when it's lifted, or when
+// he has gone too far past it or round on it: then it steps after him. In the frame of his middle, so his going along isn't a jump.
+void Character::feet(Pose pose, float dt) {
+    const bool keyed = pose == Pose::Kick || pose == Pose::Dodge;
+    const bool stands = keyed || pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Aim || pose == Pose::Reload || pose == Pose::Hurt;
+    if (!stands || pitch_ != 0 || root_k_ < 1) {
+        for (Foot& f : foot_) f = Foot{};
+        return;
+    }
+    const Matrix R = MatrixMultiply(MatrixRotateY(yaw_), MatrixTranslate(pos_.x, pos_.y, pos_.z)), Ri = MatrixInvert(R);
+    const Quaternion about = QuaternionFromMatrix(MatrixRotateY(yaw_)), unabout = QuaternionInvert(about);
+    const bool goes = gait_now_.sneak + gait_now_.walk + gait_now_.run > 0.25f;
+    constexpr float STEP = 0.20f;                                     // s a step to catch up takes
+    // On the ground: this near it and this slow over it. (Running he lands on the ball of his foot, his ankle higher, and quicker.)
+    const float low = Lerp(0.030f, 0.058f, gait_now_.run), slow = Lerp(1.8f, 4.6f, std::sqrt(gait_now_.run)), reach = Lerp(0.16f, 0.27f, gait_now_.run);
+    for (int side = 0; side < 2; ++side) {
+        Foot& f = foot_[side];
+        Foot& other = foot_[1 - side];
+        const int ankle = side ? J_ANK_R : J_ANK_L, hip = side ? J_HIP_R : J_HIP_L;
+        Vector3 goal, across;
+        Quaternion turn;
+        if (keyed) {
+            goal = Vector3Transform(step_to_[side], R);
+            turn = QuaternionMultiply(about, QuaternionFromMatrix(MatrixRotateX(step_toe_[side])));
+            across = Vector3Normalize(Vector3Add(Vector3Scale({R.m0, R.m1, R.m2}, 0.6f), Vector3Scale({W_[J_PELVIS].m0, W_[J_PELVIS].m1, W_[J_PELVIS].m2}, 0.4f)));
+            f.down = false, f.step = STEP;
+        } else {
+            const Matrix& A = W_[ankle];
+            goal = {A.m12, std::max(A.m13, pos_.y + rest_[ankle].y), A.m14}, turn = QuaternionFromMatrix(A), across = {W_[hip].m0, W_[hip].m1, W_[hip].m2};
+            const Vector3 v = dt > 1e-5f ? Vector3Scale(Vector3Subtract(goal, f.was), 1 / dt) : Vector3{};
+            const Vector3 toe = Vector3Subtract(Vector3Transform({0, 0, -1}, A), goal);
+            const float over = goal.y - pos_.y - rest_[ankle].y, slip = std::hypot(v.x, v.z), yaw = std::atan2(-toe.x, -toe.z);
+            f.was = goal, f.step += dt;
+            const float away = std::hypot(f.held.x - goal.x, f.held.z - goal.z), round = std::fabs(std::remainder(f.held_yaw - yaw, 2 * PI));
+            if (f.down) {
+                const bool lifted = goes && over > low + 0.018f, left = away > (goes ? reach : 0.11f) || round > 0.45f;
+                const bool now = other.down || away > reach + 0.10f || round > 1.1f;         // (one at a time, unless it can't wait)
+                if (away > 0.7f) f = Foot{}, f.was = goal;                             // (he's somewhere else altogether)
+                else if (lifted || (left && now)) f.down = false, f.step = 0;
+            } else if (f.step >= (goes ? 0.08f : STEP) && (over < low || f.touches) && (!goes || ((slip < slow || f.touches) && v.y < 0.5f))) {
+                const Vector3 at = f.at.started ? Vector3Transform(Vector3Add(f.at.want, f.at.off), R) : goal;      // where it is, not where it would be
+                f.down = true, f.held = at, f.held_yaw = yaw;
+                if (dt > 1e-5f) {                                      // (the ground stops it, but for a little give)
+                    const Vector3 now = Vector3Transform(at, Ri), before = Vector3Transform(at, root_was_);
+                    f.at.land(before, Vector3Scale(Vector3Subtract(now, before), 1 / dt), 0.25f);
+                }
+            }
+            if (f.down) {
+                turn = QuaternionMultiply(QuaternionFromAxisAngle({0, 1, 0}, std::remainder(f.held_yaw - yaw, 2 * PI)), turn);
+                goal.x = f.held.x, goal.z = f.held.z;
+            } else if (!goes && f.step < STEP) {
+                goal.y += 0.055f * std::sin(PI * f.step / STEP);
+            }
+        }
+        Vector3 to = Vector3Transform(f.at.step(Vector3Transform(goal, Ri), dt, keyed ? 0.030f : f.down ? 0.020f : 0.055f, 0.022f), R);
+        const Quaternion q = QuaternionMultiply(about, f.turn.step(QuaternionMultiply(unabout, turn), dt, keyed ? 0.030f : 0.050f, 0.08f));
+        to.y = std::max(to.y, pos_.y + rest_[ankle].y - 0.002f);
+        f.touches = !f.down && to.y < pos_.y + rest_[ankle].y + 0.002f;
+        leg_to(side, to, q, across);
+    }
+    root_was_ = Ri;
+}
+
+// The upper half of him: dw/stride.hpp, handed how he's moving, and its answer laid out over the joints.
+void Character::live(Pose pose, float speed, float dt, Vector3* T) {
+    const bool moves = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run, up = pose == Pose::Aim || pose == Pose::Reload;
+    const float k = smoothing(9.0f, dt);
+    alive_ += ((moves || up ? 1.0f : 0.0f) - alive_) * k;
+    up_w_ += ((up ? 1.0f : 0.0f) - up_w_) * k;
+    const stride::Gait to = stride::Gait::at(up ? std::hypot(stepping.x, stepping.y) : moves ? speed : 0.0f, SNEAK_SPEED, WALK_SPEED, RUN_SPEED);
+    gait_now_ = {gait_now_.sneak + (to.sneak - gait_now_.sneak) * k, gait_now_.walk + (to.walk - gait_now_.walk) * k, gait_now_.run + (to.run - gait_now_.run) * k};
+    spent_ = std::clamp(spent_ + dt * (gait_now_.run > 0.5f ? 1.0f / 7 : -1.0f / 9), 0.0f, 1.0f);
+    air_ += dt * (0.24f + 0.42f * spent_);
+    air_ -= std::floor(air_);
+    const float air = has_face_ ? face.breath() : air_;
+    const stride::Upper a = stride::upper(loco_, gait_now_, air, spent_, up_w_);
+    auto add = [&](int j, Vector3 v) { T[j] = Vector3Add(T[j], Vector3Scale(v, alive_)); };
+    add(J_SPINE, a.spine), add(J_CHEST, a.chest), add(J_NECK, a.neck), add(J_HEAD, a.head);
+    seat_[0] = Vector3Scale(a.lift_l, alive_), seat_[1] = Vector3Scale(a.lift_r, alive_);
+    if (weapon_ < 0 && moves) {
+        const stride::Arm l = stride::free_arm(loco_, gait_now_, false, air, spent_), r = stride::free_arm(loco_, gait_now_, true, air, spent_);
+        T[J_SHO_L] = l.sho, T[J_ELB_L] = l.elb, T[J_WRI_L] = l.wri, T[J_SHO_R] = r.sho, T[J_ELB_R] = r.elb, T[J_WRI_R] = r.wri;
+    }
+    // How he's being thrown about: from where he was and where he is. (Moved from one place to another at once, he wasn't thrown.)
+    if (dt > 1e-4f) {
+        const Vector3 v = Vector3Scale(Vector3Subtract(pos_, was_at_), 1 / dt);
+        const float turn = std::remainder(yaw_ - was_yaw_, 2 * PI) / dt;
+        Vector3 push{};
+        if (Vector3Length(v) < 9 && std::fabs(turn) < 25) {
+            const Vector3 w = Vector3Scale(Vector3Subtract(v, was_v_), 1 / dt);
+            const float c = std::cos(yaw_), s = std::sin(yaw_);
+            push = {w.x * c - w.z * s - 0.22f * (turn - was_turn_) / dt, 0, w.x * s + w.z * c};
+            was_v_ = v, was_turn_ = turn;
+        } else {
+            was_v_ = {}, was_turn_ = 0;
+        }
+        was_at_ = pos_, was_yaw_ = yaw_;
+        drag_.step(dt, push);
+    }
+    const float held = alive_ * (1 - 0.6f * up_w_);
+    gun_shift_ = Vector3Add(Vector3Scale(a.gun_shift, alive_), Vector3Scale(drag_.at, held));
+    gun_turn_ = Vector3Add(Vector3Scale(a.gun_turn, alive_), {2.0f * drag_.at.z * held, -2.6f * drag_.at.x * held, 1.4f * drag_.at.x * held});
+}
+
+// One gun away, the other out: the hand to the one's place, across to the other's, and back to the pose.
+void Character::stow() {
+    if (change_ >= 1) return;
+    auto place = [&](int gun) {        // where the wrist goes, and how the hand lies there
+        return gun == 1 ? MatrixMultiply(MatrixMultiply(MatrixRotateX(3.55f), MatrixTranslate(0.150f, 0.250f, 0.085f)), W_[J_CHEST])
+                        : MatrixMultiply(MatrixMultiply(MatrixRotateX(-0.45f), MatrixTranslate(0.205f, 0.115f, 0.125f)), W_[J_PELVIS]);
+    };
+    auto ease = [](float x) { x = std::clamp(x, 0.0f, 1.0f); return x * x * (3 - 2 * x); };
+    const int old = change_ < 0.5f ? weapon_ : was_weapon_, now = next_weapon_;
+    const Matrix a = place(old < 0 ? now : old), b = place(now < 0 ? old : now);
+    const float over = ease((change_ - 0.36f) / 0.28f), w = std::min(ease(change_ / 0.42f), ease((1 - change_) / 0.42f));
+    // (from the one to the other round the outside of him, not through his shoulder)
+    const Vector3 round = Vector3Subtract(Vector3Transform(Vector3Add(Vector3Scale({0.16f, 0, -0.24f}, 4 * over * (1 - over) * std::min(1.0f, Vector3Distance(origin(a), origin(b)) / 0.3f)),
+                                                                         Vector3Scale({0.10f, 0.06f, -0.30f}, 3.2f * (1 - w) * (now == 1 || old == 1 ? 1.0f : 0.0f))), W_[J_CHEST]), joint(J_CHEST));
+    ik_wrist_[1] = arm_to(true, blend_frames(a, b, Vector3Add(Vector3Lerp(origin(a), origin(b), over), round), over), w, false, &stow_swivel_);
+    ik_[1] = true;
+}
+
+// The gun he carries goes along with his stride: moved and turned about its grip in his chest's frame, his right arm following.
+void Character::ride() {
+    if (weapon_ < 0 || grip_view >= 0 || alive_ < 1e-3f) return;
+    const Matrix G = gun_frame(), C = W_[J_CHEST];
+    const Vector3 grip = Vector3Transform(Vector3Transform(weapon_ == 1 ? cast::r870_at(-60, -45) : cast::m92fs_at(20, -75), G), MatrixInvert(C)), to = Vector3Add(grip, gun_shift_);
+    const Matrix turn = MatrixMultiply(MatrixMultiply(MatrixRotateZ(gun_turn_.z), MatrixRotateX(gun_turn_.x)), MatrixRotateY(gun_turn_.y));
+    const Matrix L = MatrixMultiply(MatrixMultiply(MatrixTranslate(-grip.x, -grip.y, -grip.z), turn), MatrixTranslate(to.x, to.y, to.z));
+    const Matrix now = MatrixMultiply(MatrixMultiply(MatrixMultiply(G, MatrixInvert(C)), L), C);
+    ik_wrist_[1] = arm_to(true, MatrixMultiply(MatrixInvert(weapon_ == 1 ? shotgun_hold() : pistol_hold()), now), 1, false);
+    ik_[1] = true;
+}
+
 void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     t_ += dt;
     dt_ = dt;
+    if (change_ < 1) {
+        const bool before = change_ < 0.5f;
+        change_ = std::min(1.0f, change_ + dt / change_secs_);
+        if (before && change_ >= 0.5f) was_weapon_ = weapon_, weapon_ = next_weapon_;
+    }
     Vector3 T[J_COUNT]{};
     float bob = 0;
+    pose_t_ = pose == pose_was_ ? pose_t_ + dt : dt;
+    pose_was_ = pose;
     targets(pose, speed, dt, aim_pitch, T, bob);
     const bool sharp = pose == Pose::Windup || pose == Pose::Strike || pose == Pose::Hurt || pose == Pose::Stagger ||
                        pose == Pose::CrawlStrike || pose == Pose::Kick || pose == Pose::Dodge;
     const float k = smoothing(sharp ? 16.0f : 9.0f, dt);
-    // The fingers turn the shortest way: their poses differ a lot. So do his shoulders and wrists
-    // going to the ready, and up from it to the aim: eased angle by angle, an arm written down one
-    // way in one pose and another way in the next would swing the long way round, through his body,
-    // on the way up. (The other moves, into and out of a reload, a dodge or a kick, were tuned eased
-    // angle by angle, and keep it.)
-    const bool ready = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run;
-    if (pose != Pose::Aim) from_ready_ = ready;
-    const bool carrying = kind == Kind::Survivor && (ready || (pose == Pose::Aim && from_ready_));
-    auto arm = [](int j) { return j == J_SHO_L || j == J_WRI_L || j == J_SHO_R || j == J_WRI_R; };
-    // The motion capture's joints follow it closely (eased as slowly as a change of pose, a walk's
-    // swing would be dulled to half of itself).
-    const float km = smoothing(30.0f, dt);
-    auto captured = [&](int j) { return mocap_feet_ && ((!legs_walk_ && j <= J_HEAD) || (j >= J_HIP_L && j <= J_ANK_R)); };
-    for (int j = 0; j < J_COUNT; ++j)
-        ang_[j] = j >= J_THUMB1_L ? slerp_angles(ang_[j], T[j], k)
-                  : carrying && arm(j) ? angles_near(slerp_angles(ang_[j], T[j], k), T[j])   // (written as the pose has it, once there)
-                                       : Vector3Lerp(ang_[j], T[j], captured(j) ? km : k);
-    if (steps_)   // a reload's steps time the fingers themselves: they follow closely
-        for (int j = J_THUMB1_L; j < J_THUMB1_R; ++j) ang_[j] = slerp_angles(ang_[j], T[j], smoothing(40.0f, dt));
-    bob_ = Lerp(bob_, bob, mocap_feet_ ? km : k);
-    sway_ = Vector2Lerp(sway_, sway_t_, mocap_feet_ ? km : k);
+    if (kind == Kind::Survivor) {
+        live(pose, speed, dt, T);
+        // He follows what's asked exactly, and what jumps runs on from how he was moving (dw/flow.hpp).
+        const float half = pose == Pose::Hurt ? 0.035f : pose == Pose::Dodge || pose == Pose::Kick ? 0.045f : pose == Pose::Aim ? 0.070f : 0.090f;
+        for (int j = 0; j < J_COUNT; ++j) {
+            const bool hinge = j == J_ELB_L || j == J_ELB_R || j == J_KNE_L || j == J_KNE_R;
+            if (hinge) { ang_[j] = folds_[j].step(T[j], dt, half, 0.06f); continue; }
+            const Quaternion q = turns_[j].step(QuaternionFromMatrix(turned(T[j])), dt, j >= J_THUMB1_L && (steps_ || change_ < 1) ? 0.025f : half);
+            const Matrix m = QuaternionToMatrix(q);
+            ang_[j] = angles_near({std::asin(std::clamp(-m.m9, -1.0f, 1.0f)), std::atan2(m.m8, m.m10), std::atan2(m.m1, m.m5)}, T[j]);
+        }
+        const Vector3 at = hips_at_.step({sway_t_.x, bob, sway_t_.y}, dt, half, 0.012f);
+        bob_ = at.y, sway_ = {at.x, at.z};
+    } else {
+        for (int j = 0; j < J_COUNT; ++j)
+            ang_[j] = j >= J_THUMB1_L ? slerp_angles(ang_[j], T[j], k) : Vector3Lerp(ang_[j], T[j], mocap_feet_ && (j <= J_HEAD || (j >= J_HIP_L && j <= J_ANK_R)) ? smoothing(30.0f, dt) : k);
+        bob_ = Lerp(bob_, bob, mocap_feet_ ? smoothing(30.0f, dt) : k);
+        sway_ = Vector2Lerp(sway_, sway_t_, mocap_feet_ ? smoothing(30.0f, dt) : k);
+    }
     // Trigger discipline (ready.hpp): the gun comes up as the arms ease to the aim, and only once
     // it's nearly there does the trigger finger leave the frame for the trigger; it comes off first
     // when he lowers it, and stays off through a reload, a dodge, a kick.
-    if (kind == Kind::Survivor && grip_view < 0) {
+    if (kind == Kind::Survivor && grip_view < 0 && weapon_ >= 0) {
         const bool aiming = pose == Pose::Aim;
         raise_ = ready::raise(raise_, aiming, k);
         trigger_ = ready::finger(trigger_, aiming, raise_, dt);
@@ -803,7 +980,7 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
         }
     }
     if (want_support_) support_ = want_support_;   // (letting go, the hand eases off the grip it had)
-    support_w_ = Lerp(support_w_, want_support_ ? 1.0f : 0.0f, k);
+    support_w_ = Lerp(support_w_, want_support_ ? 1.0f : 0.0f, change_ < 1 ? smoothing(22.0f, dt) : k);
     const bool out = reloading.on && reloading.kind == reload::Kind::Magazine && reloading.t >= reload::DRIVE_OUT;   // (targets(): pushed back out)
     close_w_ = Lerp(close_w_, pose == Pose::Reload && weapon_ == 0 && kind == Kind::Survivor && !out ? 1.0f : 0.0f, k);
 
@@ -846,6 +1023,7 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     lift_ = Lerp(from_lift_, tl, e);
 
     fk();
+    if (kind == Kind::Survivor) feet(pose, dt);
     hands(dt);
     for (int j = 0; j < J_COUNT; ++j)   // skinning: rest-pose vertex -> joint space -> where the joint is now
         bones_[j] = MatrixMultiply(MatrixTranslate(-rest_[j].x, -rest_[j].y, -rest_[j].z), W_[j]);
@@ -984,7 +1162,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         }
         curl(T, right, F_THUMB, 0, 0.15f, 0.1f);
     }
-    if (!drowned) {   // the right hand round whichever gun is in it (--fitgrips)
+    if (!drowned && weapon_ >= 0) {   // the right hand round whichever gun is in it (--fitgrips)
         const Grip& g = weapon_ == 1 ? grips::SHOTGUN_RIGHT : grips::PISTOL_RIGHT;
         for (int k = 0; k < 15; ++k) T[J_THUMB1_R + k] = g.fingers[k];
     }
@@ -1015,7 +1193,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
                              reloading.t >= reload::DRIVE_OUT;
     // Standing, sneaking, walking, running: his legs, hips and spine as a real person's at his speed
     // (motion capture, mocap.hpp); the stride's phase moves on as far as his feet carry him, so they
-    // plant. The arms stay on the gun (below); the torso swings a little less for holding it.
+    // plant. His arms are the game's own (below), and what the stride does to them is dw/stride.hpp's.
     mocap_feet_ = false;
     sway_t_ = {};
     if (!drowned && (pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run)) {
@@ -1025,12 +1203,17 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         loco_ -= std::floor(loco_);
         idle_ += dt / mocap::IDLE.time;
         idle_ -= std::floor(idle_);
+        // Setting off, the stride begins where the feet are together, the nearer time; stopping, he finishes the step he's in.
         const float still = 1.0f - std::clamp((speed - 0.05f) / 0.45f, 0.0f, 1.0f);
-        const mocap::Frame f = mocap::at(p, loco_, still, idle_);
+        if (still < 0.5f && still_w_ > 0.96f) loco_ = loco_ > 0.2f && loco_ <= 0.7f ? TOGETHER : TOGETHER + 0.5f;
+        if (still > 0.5f && still_w_ < 0.96f) {
+            const float to_go = std::fmod(TOGETHER + 1.0f - loco_, 0.5f);
+            if (to_go < 0.49f) loco_ += std::min(to_go, dt * 1.35f);
+        }
+        still_w_ += (still - still_w_) * smoothing(still > still_w_ ? 7.5f : 20.0f, dt);
+        const mocap::Frame f = mocap::at(p, loco_, still_w_, idle_);
         static constexpr int JM[mocap::NJ] = {J_PELVIS, J_SPINE, J_CHEST, J_NECK, J_HEAD, J_HIP_L, J_KNE_L, J_ANK_L, J_HIP_R, J_KNE_R, J_ANK_R};
         for (int k = 0; k < mocap::NJ; ++k) T[JM[k]] = f.ang[k];
-        T[J_SPINE].y *= 0.6f;
-        T[J_CHEST].y *= 0.6f;
         bob = f.off.y * scale - pelvis_h_;
         sway_t_ = {f.off.x * scale, f.off.z * scale};
         phase_ = loco_ * 2 * kPi;   // (the limp keys off his step)
@@ -1151,33 +1334,13 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
             bob = -0.02f;
             break;
         }
-        case Pose::Kick: {   // a front kick to floor it: weight back, the right leg driving out
-            T[J_HIP_R] = {1.35f, 0, 0.04f};
-            T[J_KNE_R] = {-0.12f, 0, 0};
-            T[J_HIP_L] = {-0.12f, 0, -0.03f};
-            T[J_KNE_L] = {-0.3f, 0, 0};
-            T[J_SPINE] = {0.22f, 0, 0};
-            T[J_CHEST] = {0.1f, 0, 0};
-            T[J_NECK] = {-0.15f, 0, 0};
-            T[J_SHO_L] = {0.5f, 0, 0.45f};
-            T[J_ELB_L] = {0.6f, 0, 0};
-            T[J_SHO_R] = {0.35f, 0, -0.3f};
-            T[J_ELB_R] = {0.9f, 0, 0};
-            bob = -0.04f;
-            break;
-        }
-        case Pose::Dodge: {   // a low hop out of the way: knees bent, leaning into it, arms tucked
-            T[J_HIP_L] = {0.55f, 0, -0.12f - 0.25f * lean};
-            T[J_HIP_R] = {0.5f, 0, 0.12f - 0.25f * lean};
-            T[J_KNE_L] = T[J_KNE_R] = {-0.95f, 0, 0};
-            T[J_SPINE] = {-0.38f, 0, -0.3f * lean};
-            T[J_CHEST] = {-0.12f, 0, -0.1f * lean};
-            T[J_NECK] = {0.15f, 0, 0};
-            T[J_SHO_L] = {0.7f, 0, 0.35f};
-            T[J_ELB_L] = {1.2f, 0, 0};
-            T[J_SHO_R] = {0.6f, 0, -0.25f};
-            T[J_ELB_R] = {1.1f, 0, 0};
-            bob = -0.16f;
+        case Pose::Kick:
+        case Pose::Dodge: {   // movements in time (dw/moves.hpp), his feet with them (feet())
+            const moves::Body m = pose == Pose::Kick ? moves::kick(pose_t_) : moves::dodge(pose_t_, way);
+            const Vector3 gone = pose == Pose::Kick ? Vector3{0, 0, -moves::kick_travel(pose_t_)} : Vector3Scale({way.x, 0, -way.y}, moves::dodge_travel(pose_t_));
+            play(m, T, bob);
+            step_to_[0] = Vector3Subtract(Vector3Add(rest_[J_ANK_L], m.foot_l), gone), step_to_[1] = Vector3Subtract(Vector3Add(rest_[J_ANK_R], m.foot_r), gone);
+            step_toe_[0] = m.toe_l, step_toe_[1] = m.toe_r;
             break;
         }
         case Pose::Reload: {   // head down over the gun; the hands do the work (hands(), reload.hpp)
@@ -1233,6 +1396,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         }
         case Pose::Hurt:
         case Pose::Stagger: {
+            if (!drowned) { play(moves::blow(pose_t_), T, bob); break; }
             T[J_SPINE] = {0.32f, 0, 0.1f};
             T[J_CHEST] = {0.15f, 0, 0};
             T[J_NECK] = {0.3f, 0, 0};
@@ -1328,49 +1492,34 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         }
         default: break;
     }
-    // Holding a gun without aiming it (standing, walking, running, knocked back): carried at the
+    // Holding a gun without aiming it (standing, walking, running, knocked back, ducking away, kicking): carried at the
     // ready in both hands, the trigger finger along the frame (animate()), ready to come up.
-    const bool carried = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Hurt;
+    const bool carried = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Hurt || pose == Pose::Dodge || pose == Pose::Kick;
     if (!drowned && weapon_ == 0 && carried) {
-        if (pose == Pose::Run) {
-            // Running, the low ready still, fitted on his running body as it leans into the run: the
-            // gun 4 cm nearer him, the muzzle 45 degrees down at the floor 1.6 m ahead (--fitpistol).
-            // (Not pulled in to the chest, a compressed ready: this rig's palm is one rigid piece,
-            // and that would bend his wrists past 55 degrees.)
-            T[J_SHO_R] = {0.319f, 0.903f, 0.476f};
-            T[J_ELB_R] = {1.043f, 0, 0};
-            T[J_WRI_R] = {-0.449f, -0.600f, 0.559f};
-            T[J_SHO_L] = {0.115f, -1.385f, -0.699f};
-            T[J_ELB_L] = {0.935f, 0, 0};
-            T[J_WRI_L] = {0.044f, 1.121f, -0.752f};
+        // The pistol in both hands, always, drawn in to him: his elbows bent nearly square by his sides, the muzzle at the floor ahead
+        // (--fitcarry). Running and sneaking it's up at the bottom of his ribs; standing and walking a hand lower.
+        const bool high = pose == Pose::Run || pose == Pose::Dodge || pose == Pose::Kick || (pose == Pose::Walk && speed < 1.2f);
+        if (high) {
+            T[J_SHO_R] = {-0.144f, 1.047f, 0.325f}, T[J_ELB_R] = {1.551f, 0, 0}, T[J_WRI_R] = {-0.083f, -0.911f, 1.015f};
+            T[J_SHO_L] = {-0.204f, -1.184f, -0.401f}, T[J_ELB_L] = {1.565f, 0, 0}, T[J_WRI_L] = {-0.344f, 0.713f, -0.916f};
         } else {
-            // The pistol at the low ready (--fitpistol): both hands on it as they are to shoot, the
-            // gun low in front of him on his middle line (between his belly and the bottom of his
-            // chest, a forearm out from his coat), the muzzle 42 degrees down at the floor 1.9 m
-            // ahead; the arms lowered from the aim at the shoulders, bent about as much, the elbows
-            // down by his sides, the wrists no more bent than aiming.
-            T[J_SHO_R] = {0.511f, 0.953f, 0.527f};
-            T[J_ELB_R] = {0.778f, 0, 0};
-            T[J_WRI_R] = {-0.557f, -0.600f, 0.430f};
-            T[J_SHO_L] = {0.253f, -1.371f, -0.732f};
-            T[J_ELB_L] = {0.772f, 0, 0};
-            T[J_WRI_L] = {-0.103f, 1.208f, -0.666f};
+            T[J_SHO_R] = {-0.148f, 1.200f, 0.373f}, T[J_ELB_R] = {1.348f, 0, 0}, T[J_WRI_R] = {0.060f, -1.094f, 1.073f};
+            T[J_SHO_L] = {-0.109f, -1.075f, -0.266f}, T[J_ELB_L] = {1.365f, 0, 0}, T[J_WRI_L] = {-0.329f, 0.556f, -0.608f};
         }
     }
     if (!drowned && weapon_ == 1 && carried) {
-        // The shotgun carried at the low ready (--fit870): both hands on it as they are to shoot,
-        // the butt dropped from the shoulder pocket to just under it, on his chest by the armpit,
-        // the muzzle 35 degrees down at the floor ahead; turned the way he aims, the left shoulder
-        // forward (the left arm reaches the fore-end that way). Raising it is the butt back up into
-        // the pocket and the muzzle up.
-        T[J_SHO_R] = {0.045f, 0.908f, 0.321f};
-        T[J_ELB_R] = {1.521f, 0, 0};
-        T[J_WRI_R] = {-0.829f, -1.105f, -0.025f};
-        T[J_SHO_L] = {0.280f, 1.701f, 0.890f};
-        T[J_ELB_L] = {0.000f, 0, 0};
-        T[J_WRI_L] = {-0.162f, 0.020f, -0.072f};
-        T[J_SPINE].y += -0.670f;   // turned, the gun side back
-        T[J_CHEST].y += -0.398f;
+        // The shotgun at port arms (--fitcarry): across his chest in both hands, the muzzle up and to his left, the butt by his right hip.
+        // His chest and his face are where he's going. Raising it, the butt comes up into the shoulder and the muzzle down onto the line.
+        T[J_SHO_R] = {-0.299f, 0.532f, 0.091f}, T[J_ELB_R] = {1.799f, 0, 0}, T[J_WRI_R] = {0.525f, -0.189f, -0.334f};
+        T[J_SHO_L] = {0.779f, -0.646f, -0.430f}, T[J_ELB_L] = {1.351f, 0, 0}, T[J_WRI_L] = {0.051f, 1.054f, -0.116f};
+    }
+    if (!drowned && weapon_ < 0) {
+        // Nothing in them: his arms hang and swing (dw/stride.hpp, in live()), the hands loose; the faster he goes, the more they close.
+        const float shut = pose == Pose::Run ? 1.0f : pose == Pose::Walk ? 0.35f : 0.0f;
+        for (bool right : {false, true}) {
+            for (int f = F_INDEX; f <= F_LITTLE; ++f) curl(T, right, f, 0.28f + 0.85f * shut + 0.06f * float(f - F_INDEX), 0.40f + 0.95f * shut, 0.22f + 0.45f * shut);
+            curl(T, right, F_THUMB, 0.75f * shut, 0.15f + 0.75f * shut, 0.1f + 0.7f * shut, 0.35f * shut);
+        }
     }
     // Both hands on the gun: the left one round the 870's fore-end, or over the right on the
     // pistol's grip (--fitgrips), hands() bending the arm to put it there; reloading, it goes
@@ -1379,6 +1528,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
     steps_ = false;
     if (!drowned && weapon_ == 1 && (pose == Pose::Aim || pose == Pose::Reload || carried)) want_support_ = &grips::SHOTGUN_LEFT;
     if (!drowned && weapon_ == 0 && (pose == Pose::Aim || pose == Pose::Reload || carried)) want_support_ = &grips::PISTOL_LEFT;
+    if (change_ < 0.7f) want_support_ = nullptr;      // (he lets go of it with the left as the right puts it away)
     if (!drowned && pose == Pose::Reload && reloading.on) steps_ = true;
     if (!drowned && limp > 0 && pose != Pose::Dead) {
         // Hurt: he favours the right leg (it barely bends and drags), dips as it takes his weight,
