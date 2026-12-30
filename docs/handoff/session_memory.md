@@ -1,7 +1,9 @@
 <!-- damned_waters/docs/handoff/session_memory.md -->
 <!-- Purpose: the memory between sessions: where the work stands, how it is made, what was learned, what is open. Update it at the end of each session. -->
 
-# Where Damned Waters stands (last updated 2026-12-29)
+# Where Damned Waters stands (last updated 2026-12-30)
+
+The current brief is `rooms_session_prompt.md`, the standard for every place `docs/room_standard.md`; this is the record behind them.
 
 **The current brief is `docs/handoff/rokin_session_prompt.md`. This file is the long record: look things up in it.**
 

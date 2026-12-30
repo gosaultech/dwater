@@ -4,6 +4,7 @@ draft (or takes an in-game still as it is) and sets it next to the Herengracht's
 ("eetcafe het anker"), at the same size; and says how the two differ in the ways that were missed on the Rokin.
 
   python3 tools/dev/beside.py draft_color.png out.jpg [--with b|a|c] [--still]        --still: it's out of the game, graded already
+  python3 tools/dev/beside.py draft_color.png out.jpg --with voorkamer/a              a room: beside the parlour (or bibliotheek/a, gang/a ...)
 
 ELI5: hold the new curtain against the old one, in the same light, before you hang it.
 """
@@ -46,12 +47,13 @@ def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="a new picture under the approved one")
     ap.add_argument("draft")
     ap.add_argument("out")
-    ap.add_argument("--with", dest="view", default="b", choices=["a", "b", "c"])
+    ap.add_argument("--with", dest="view", default="b", help="a view of the Herengracht (a, b, c), or any approved place's: room/view")
     ap.add_argument("--still", action="store_true")
     a = ap.parse_args(argv)
     new = Image.open(a.draft).convert("RGB")
     new = new if a.still else filmlook.grade(new)
-    old = filmlook.grade(Image.open(APPROVED / f"{a.view}_color.jpg").convert("RGB"))
+    folder, view = (APPROVED.parent / a.view.split("/")[0], a.view.split("/")[1]) if "/" in a.view else (APPROVED, a.view)
+    old = filmlook.grade(Image.open(folder / f"{view}_color.jpg").convert("RGB"))
     pair(new, old).save(a.out, quality=93)
     n, o = look(new), look(old)
     print(f"{'':22}{'approved':>10}{'this one':>10}")

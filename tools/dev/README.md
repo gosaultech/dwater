@@ -19,7 +19,8 @@ replaced.
   what changed in the room's file: a lamp, a lens, a prop, a front. Also `--only 0` (by that one lamp alone: what does it do?),
   `--what "0.4,0.5"` (what stands at that spot of the picture?), `--cam "x,y,z,lx,ly,lz,fov"` (any lens: a close look at a set piece),
   `--again metromond` (that prop's builder changed). `DW_FRESH=1` when the ground or a canal changed. ELI5: the set stays standing between takes.
-- `beside.py <picture> <out.jpg> [--still]`: a picture under the Herengracht's view b, and a few numbers on how the two differ.
+- `beside.py <picture> <out.jpg> [--still] [--with voorkamer/a]`: a picture under an approved one (the Herengracht's view b if you don't say), and a few numbers on how the two differ.
+- `standard.py <place> [--drafts]`: does it meet `docs/room_standard.md`? Every gate, what it got and what it wants. `--all --board out.jpg`: every place in the game, and a picture of each.
 - `cameras.py <room> <door> [--nudge a,b]`: does each camera have him at every spot of its zone, and how far off does it stand? A check, not a composer.
 - `still.sh <room> <shot> <x> <z> <yaw> <cast> <out.png>`: a frame out of the game, in the room's own metres.
 - `playtests.sh <built game> [room ...]`: every test the game plays by itself, side by side. Run before anything goes to the playtest branch.

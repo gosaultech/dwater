@@ -1,5 +1,5 @@
 <!-- damned_waters/docs/art_direction.md -->
-<!-- Purpose: what the game looks like and why, so every room is built to the same idea. The standard for a finished room is in handoff/polish_session_prompt.md; this is the picture it should make. -->
+<!-- Purpose: what the game looks like and why, so every room is built to the same idea. The standard a place is built to, step by step, is in room_standard.md; this is the picture it should make. -->
 
 # The Waterline
 

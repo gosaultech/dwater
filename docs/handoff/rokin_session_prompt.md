@@ -3,6 +3,8 @@
 
 # The Rokin, one picture at a time
 
+**Done, and no longer the current brief: that is `rooms_session_prompt.md`.** Kept for what the Rokin taught, and for the user's words on it and on him.
+
 Paste this as the first message of a new Claude Code session on `gosaultech/dwater`:
 
 ```text

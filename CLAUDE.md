@@ -3,9 +3,10 @@
 
 # Damned Waters: notes for Claude
 
-**Start with the current brief, `docs/handoff/rokin_session_prompt.md`.** It says what the user wants now, what went wrong last time
+**Start with the current brief, `docs/handoff/rooms_session_prompt.md`.** It says what the user wants now, what comes next
 and where everything stands. `docs/handoff/session_memory.md` is the long record: look things up in it, don't read it through.
-`docs/art_direction.md` is the look every room is held to.
+**`docs/room_standard.md` is binding for every room and street, new or rebuilt**: its rules, its gates (`tools/dev/standard.py`) and
+its steps, in order. `docs/art_direction.md` is the look it leads to.
 
 ## The project
 - A survival-horror game set in Amsterdam on the night the water came: RE-style fixed cameras
@@ -39,8 +40,9 @@ and where everything stands. `docs/handoff/session_memory.md` is the long record
   no real brands appear.
 - Working style:
   - Show checkpoints as rendered images, and keep replies to concise bullets.
-  - A new street starts with one finished picture, held beside the Herengracht's view b (`tools/dev/beside.py`) and approved by the user, before any
-    other view of it is built.
+  - A new street or room starts with one finished picture, held beside an approved one (`tools/dev/beside.py`: a street beside the Herengracht's view b, a
+    room beside the parlour's view a) and approved by the user, before any other view of it is built.
+  - Never show or ship a place that fails a gate without saying so, and never move a gate to let one through.
   - When a tool call is rejected, stop and wait.
 - The user pays for tokens. Renders cost CPU time, not tokens: queue them in the background, wait
   for one notification, and review once per batch. Don't poll, and don't re-render what didn't

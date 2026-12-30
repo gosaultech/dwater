@@ -71,6 +71,8 @@ Judge again with fresh eyes; these are first impressions of each room's shot `a`
 
 ## 3. The standard for a finished room
 
+(Grown since into `docs/room_standard.md`, which is the one in force.)
+
 A room is done when all of these hold, judged on in-engine stills with him standing in it:
 - You can tell in one second what the place is, where to go and what is dangerous.
 - There is a focal point, a foreground, and a light with a reason to be there.
