@@ -90,7 +90,9 @@ Leon's dynamic expressions in RE9 ... I really want the controls to feel like I'
 - **On how he moves (2026-12-30)**: "head is much better. the upper body looks extremely stiff when he's running"; "fixed for all poses, armed and unarmed"; "he also doesn't need to
   run with free hand pumping when he has a pistol. that is not tactical ... Leon always runs with both hands on his gun"; "work on animating that kick and dodge better. both look
   really stiff"; "I have general concerns about the fluidity of the character movement. they are not at the quality I am expecting from a professional polished game". Done since: see
-  "How he moves" in `engine/README.md`. **Both hands stay on a gun in every pose.** Every action is a movement in time with a beginning and an end, never a held pose; measure it
+  "How he moves" in `engine/README.md`. Then, with two photos: "no one runs with a shotgun pointer up in the air, it should be
+  pointed toward the ground and off to the sides a bit when running. what would a gun safety instructor say about these movements, or a police instructor teaching a door breach with
+  a kick?"; "the elblows don't move at all when he kicks". **Both hands stay on a gun in every pose, its muzzle low and never at his own legs; in a kick it comes up over the leg.** Every action is a movement in time with a beginning and an end, never a held pose; measure it
   (`--motion`) and look at it frame by frame from the front and the side.
 - **One heavy thing at a time**, again: four renders died on 2026-12-29 because something ran beside them. A street at full size takes over 13 GB of the 16; the queue now waits until 14 are free.
 

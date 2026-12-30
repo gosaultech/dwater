@@ -1,7 +1,7 @@
 // damned_waters/engine/include/dw/moves.hpp
 // Purpose: his kick, his dodge and the blow he takes, as movements in time. Each used to be a single pose he slid into and out of. Now:
 //  - a kick: the weight goes onto the left leg and the right hip draws back; the knee comes up to his chest; the hip drives through and
-//    the leg goes out behind it, all of him leaning away from it; it snaps back to the knee, comes down in front of him and he settles;
+//    the leg goes out behind it, all of him leaning away from it, his gun up in front of his chest and clear of the leg; it snaps back to the knee, comes down in front of him and he settles;
 //  - a dodge, any way: he drops and pushes off the far foot, the near one reaches out, he lands low on it with his body still going, and
 //    the far foot is drawn in after; his chest leans into it, then out of it, and his face stays where the danger is;
 //  - a blow: his head and shoulders go first, his hips after, and he folds over it (his feet step by themselves: Character::feet).
@@ -29,6 +29,10 @@ struct Body {
     float toe_l = 0, toe_r = 0;              // + toes up
     Vector3 sho_l{}, sho_r{};                // his arms, if there's nothing in them
     float elb_l = 0, elb_r = 0;
+    // A gun in both hands: moved in his chest's frame (m); 0..1 raised from where he carries it to in front of his chest, the barrel level
+    // and over whatever his legs do; and his elbows lifted out to the sides (rad).
+    Vector3 gun{};
+    float raise = 0, flare = 0;
 };
 constexpr int WIDE = int(sizeof(Body) / sizeof(float));
 struct Key { float t; Body b; };
@@ -62,15 +66,15 @@ inline float kick_travel(float t) {
 }
 inline Body kick(float t) {
     static const Key K[] = {
-        {0.00f, {{0, 0, 0}, {}, {}, {}, {}, {}, 0, 0, {0.40f, 0, 0.20f}, {0.35f, 0, -0.20f}, 1.30f, 1.35f}},
-        {0.06f, {{-0.050f, -0.065f, 0.040f}, {-0.10f, -0.24f, 0.05f}, {-0.16f, 0.08f, 0}, {-0.08f, 0.14f, 0}, {}, {-0.01f, 0.06f, 0.09f}, 0, -0.50f, {0.70f, 0, 0.15f}, {0.10f, 0, -0.25f}, 1.60f, 1.60f}},
-        {0.115f, {{-0.070f, -0.030f, 0.010f}, {0.10f, -0.06f, 0.08f}, {-0.24f, 0.04f, -0.04f}, {-0.16f, 0.04f, 0}, {}, {-0.03f, 0.52f, -0.24f}, 0, -0.10f, {0.95f, 0, 0.10f}, {0.05f, 0, -0.32f}, 1.75f, 1.70f}},
-        {verbs::KICK_AT, {{-0.065f, -0.005f, -0.120f}, {0.36f, 0.38f, 0.12f}, {0.06f, -0.16f, -0.05f}, {0.02f, -0.24f, -0.05f}, {0, 0.020f, 0}, {-0.09f, 0.88f, -1.03f}, -0.12f, 1.25f, {1.10f, 0, 0.25f}, {-0.45f, 0, -0.40f}, 1.45f, 1.05f}},
-        {0.235f, {{-0.060f, -0.020f, -0.145f}, {0.38f, 0.42f, 0.10f}, {0.10f, -0.20f, -0.04f}, {0.05f, -0.28f, -0.04f}, {0, 0.028f, 0}, {-0.09f, 0.86f, -1.10f}, -0.16f, 1.18f, {1.05f, 0, 0.30f}, {-0.52f, 0, -0.42f}, 1.40f, 0.95f}},
-        {0.325f, {{-0.050f, -0.055f, -0.060f}, {0.12f, 0.15f, 0.05f}, {-0.18f, -0.06f, 0}, {-0.12f, -0.08f, 0}, {}, {-0.04f, 0.50f, -0.56f}, 0, 0.20f, {0.80f, 0, 0.20f}, {0.10f, 0, -0.30f}, 1.65f, 1.50f}},
-        {0.425f, {{-0.010f, -0.130f, -0.050f}, {-0.14f, 0.04f, 0}, {-0.30f, 0, 0}, {-0.16f, 0.02f, 0}, {}, {0.0f, 0, -0.44f}, 0, 0.02f, {0.55f, 0, 0.20f}, {0.45f, 0, -0.22f}, 1.45f, 1.55f}},
-        {0.520f, {{0, -0.085f, -0.010f}, {-0.09f, 0.01f, 0}, {-0.18f, 0, 0}, {-0.10f, 0, 0}, {0, 0.045f, -0.10f}, {0.0f, 0, -0.44f}, -0.20f, 0, {0.35f, 0, 0.17f}, {0.32f, 0, -0.17f}, 1.10f, 1.20f}},
-        {0.640f, {{0, -0.030f, 0}, {-0.04f, 0, 0}, {-0.08f, 0, 0}, {-0.04f, 0, 0}, {0, 0, -0.22f}, {0.0f, 0, -0.44f}, 0, 0, {0.20f, 0, 0.13f}, {0.18f, 0, -0.13f}, 0.75f, 0.80f}},
+        {0.00f, {{0, 0, 0}, {}, {}, {}, {}, {}, 0, 0, {0.40f, 0, 0.20f}, {0.35f, 0, -0.20f}, 1.30f, 1.35f, {}, 0, 0}},
+        {0.06f, {{-0.050f, -0.065f, 0.040f}, {-0.10f, -0.24f, 0.05f}, {-0.16f, 0.08f, 0}, {-0.08f, 0.14f, 0}, {}, {-0.01f, 0.06f, 0.09f}, 0, -0.50f, {0.70f, 0, 0.15f}, {0.10f, 0, -0.25f}, 1.60f, 1.60f, {0, 0.010f, 0.030f}, 0.40f, 0.18f}},
+        {0.115f, {{-0.070f, -0.030f, 0.010f}, {0.10f, -0.06f, 0.08f}, {-0.24f, 0.04f, -0.04f}, {-0.16f, 0.04f, 0}, {}, {-0.03f, 0.52f, -0.24f}, 0, -0.10f, {0.95f, 0, 0.10f}, {0.05f, 0, -0.32f}, 1.75f, 1.70f, {0, 0.020f, 0.020f}, 0.92f, 0.38f}},
+        {verbs::KICK_AT, {{-0.065f, -0.005f, -0.120f}, {0.36f, 0.38f, 0.12f}, {0.06f, -0.16f, -0.05f}, {0.02f, -0.24f, -0.05f}, {0, 0.020f, 0}, {-0.09f, 0.88f, -1.03f}, -0.12f, 1.25f, {1.10f, 0, 0.25f}, {-0.45f, 0, -0.40f}, 1.45f, 1.05f, {0, 0.030f, -0.060f}, 1, 0.58f}},
+        {0.235f, {{-0.060f, -0.020f, -0.145f}, {0.38f, 0.42f, 0.10f}, {0.10f, -0.20f, -0.04f}, {0.05f, -0.28f, -0.04f}, {0, 0.028f, 0}, {-0.09f, 0.86f, -1.10f}, -0.16f, 1.18f, {1.05f, 0, 0.30f}, {-0.52f, 0, -0.42f}, 1.40f, 0.95f, {0, 0.035f, -0.070f}, 1, 0.62f}},
+        {0.325f, {{-0.050f, -0.055f, -0.060f}, {0.12f, 0.15f, 0.05f}, {-0.18f, -0.06f, 0}, {-0.12f, -0.08f, 0}, {}, {-0.04f, 0.50f, -0.56f}, 0, 0.20f, {0.80f, 0, 0.20f}, {0.10f, 0, -0.30f}, 1.65f, 1.50f, {0, 0.010f, -0.010f}, 0.95f, 0.45f}},
+        {0.425f, {{-0.010f, -0.130f, -0.050f}, {-0.14f, 0.04f, 0}, {-0.30f, 0, 0}, {-0.16f, 0.02f, 0}, {}, {0.0f, 0, -0.44f}, 0, 0.02f, {0.55f, 0, 0.20f}, {0.45f, 0, -0.22f}, 1.45f, 1.55f, {0, -0.045f, -0.020f}, 0.50f, 0.32f}},
+        {0.520f, {{0, -0.085f, -0.010f}, {-0.09f, 0.01f, 0}, {-0.18f, 0, 0}, {-0.10f, 0, 0}, {0, 0.045f, -0.10f}, {0.0f, 0, -0.44f}, -0.20f, 0, {0.35f, 0, 0.17f}, {0.32f, 0, -0.17f}, 1.10f, 1.20f, {0, -0.015f, 0}, 0.14f, 0.14f}},
+        {0.640f, {{0, -0.030f, 0}, {-0.04f, 0, 0}, {-0.08f, 0, 0}, {-0.04f, 0, 0}, {0, 0, -0.22f}, {0.0f, 0, -0.44f}, 0, 0, {0.20f, 0, 0.13f}, {0.18f, 0, -0.13f}, 0.75f, 0.80f, {}, 0, 0}},
     };
     return at(K, t);
 }
@@ -129,17 +133,19 @@ inline Body dodge(float t, Vector2 way) {
     const float out_e = 0.9f - 0.15f * a, in_e = 1.1f + 0.5f * a;
     b.sho_r = right ? Vector3{out.x, out.y, -out.z} : Vector3{in.x, in.y, -in.z}, b.elb_r = right ? out_e : in_e;
     b.sho_l = right ? in : out, b.elb_l = right ? in_e : out_e;
+    // A gun: up and in as he goes, dropping onto the landing, his elbows out for balance.
+    b.gun = {-0.030f * a * x, 0.060f * a + 0.22f * (g.drop + 0.07f * a), 0.030f * a}, b.flare = 0.60f * a;
     return b;
 }
 
 // ── The blow ──  (his feet: Character's own steps)
 inline Body blow(float t) {
     static const Key K[] = {
-        {0.00f, {{}, {}, {}, {}, {}, {}, 0, 0, {0.30f, 0, 0.20f}, {0.30f, 0, -0.20f}, 0.9f, 0.9f}},
-        {0.07f, {{0.01f, -0.02f, 0.05f}, {0.04f, -0.05f, 0}, {0.20f, -0.10f, 0.05f}, {0.24f, -0.14f, 0.04f}, {}, {}, 0, 0, {0.75f, 0, 0.55f}, {0.60f, 0, -0.60f}, 0.6f, 0.6f}},
-        {0.17f, {{0.02f, -0.07f, 0.10f}, {-0.10f, -0.06f, 0}, {0.02f, -0.12f, 0.08f}, {0.06f, -0.10f, 0.05f}, {}, {}, 0, 0, {0.65f, 0, 0.45f}, {0.55f, 0, -0.45f}, 1.0f, 1.0f}},
-        {0.30f, {{0.01f, -0.13f, 0.06f}, {-0.20f, -0.02f, 0}, {-0.28f, -0.05f, 0.05f}, {-0.16f, -0.03f, 0.03f}, {}, {}, 0, 0, {0.50f, 0, 0.18f}, {0.50f, 0, -0.18f}, 1.6f, 1.6f}},
-        {0.45f, {{0, -0.08f, 0.02f}, {-0.12f, 0, 0}, {-0.20f, 0, 0.02f}, {-0.12f, 0, 0}, {}, {}, 0, 0, {0.30f, 0, 0.14f}, {0.30f, 0, -0.14f}, 1.3f, 1.3f}},
+        {0.00f, {{}, {}, {}, {}, {}, {}, 0, 0, {0.30f, 0, 0.20f}, {0.30f, 0, -0.20f}, 0.9f, 0.9f, {}, 0, 0}},
+        {0.07f, {{0.01f, -0.02f, 0.05f}, {0.04f, -0.05f, 0}, {0.20f, -0.10f, 0.05f}, {0.24f, -0.14f, 0.04f}, {}, {}, 0, 0, {0.75f, 0, 0.55f}, {0.60f, 0, -0.60f}, 0.6f, 0.6f, {0, 0.050f, 0.040f}, 0.25f, 0.55f}},
+        {0.17f, {{0.02f, -0.07f, 0.10f}, {-0.10f, -0.06f, 0}, {0.02f, -0.12f, 0.08f}, {0.06f, -0.10f, 0.05f}, {}, {}, 0, 0, {0.65f, 0, 0.45f}, {0.55f, 0, -0.45f}, 1.0f, 1.0f, {0, 0.015f, 0.035f}, 0.10f, 0.40f}},
+        {0.30f, {{0.01f, -0.13f, 0.06f}, {-0.20f, -0.02f, 0}, {-0.28f, -0.05f, 0.05f}, {-0.16f, -0.03f, 0.03f}, {}, {}, 0, 0, {0.50f, 0, 0.18f}, {0.50f, 0, -0.18f}, 1.6f, 1.6f, {0, -0.030f, 0.020f}, 0, 0.18f}},
+        {0.45f, {{0, -0.08f, 0.02f}, {-0.12f, 0, 0}, {-0.20f, 0, 0.02f}, {-0.12f, 0, 0}, {}, {}, 0, 0, {0.30f, 0, 0.14f}, {0.30f, 0, -0.14f}, 1.3f, 1.3f, {0, -0.010f, 0}, 0, 0.05f}},
     };
     return at(K, t);
 }

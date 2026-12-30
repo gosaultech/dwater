@@ -1,8 +1,8 @@
 // damned_waters/engine/tests/test_mocap.cpp
 // Purpose: GoogleTest suite for the motion-captured gait (dw/mocap.hpp): every loop runs into itself
 // without a jump, starts with the left foot down and the legs a half-step apart, the pace picks the
-// loops either side of his speed and stretches the stride past them, and standing still fades into
-// the idle loop.
+// loops either side of his speed and stretches the stride past them, standing still fades into the idle
+// loop, with a gun up he steps the way he goes, and his empty arms swing with the other side's leg.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -18,7 +18,7 @@ float worst_gap(const Frame& a, const Frame& b) {
         w = std::max({w, std::fabs(a.ang[k].x - b.ang[k].x), std::fabs(a.ang[k].y - b.ang[k].y), std::fabs(a.ang[k].z - b.ang[k].z)});
     return w;
 }
-const Clip* const ALL[] = {&SNEAK, &WALK, &RUN, &IDLE};
+const Clip* const ALL[] = {&SNEAK, &WALK, &RUN, &IDLE, &ASIDE, &ASIDE_L, &BACK, &LIMP};
 }  // namespace
 
 TEST(Mocap, EveryLoopRunsIntoItselfWithoutAJump) {
@@ -50,7 +50,7 @@ TEST(Mocap, ALoopStartsWithTheLeftFootDownAndTheLegsAHalfStepApart) {
 
 TEST(Mocap, HisKneesBendForwardNotOut) {
     // The turn a hip gives the thigh about its own length, and how far a knee's pin leans off square: small, or he runs bow-legged.
-    for (const Clip* c : {&SNEAK, &WALK, &RUN})
+    for (const Clip* c : {&SNEAK, &WALK, &RUN, &ASIDE, &ASIDE_L, &BACK, &LIMP})
         for (int i = 0; i < 64; ++i) {
             const Frame f = sample(*c, float(i) / 64);
             for (int k : {KNE_L, KNE_R}) {
@@ -84,4 +84,55 @@ TEST(Mocap, StandingStillIsTheIdleLoop) {
     const Frame f = at(p, 0.37f, 1.0f, 0.2f), idle = sample(IDLE, 0.2f);
     EXPECT_LT(worst_gap(f, idle), 1e-5f);
     EXPECT_GT(IDLE.time, 3.0f);   // (long enough that its sway doesn't read as a loop)
+}
+
+TEST(Mocap, WithAGunUpHeStepsTheWayHeGoes) {
+    EXPECT_EQ(toward(0, 1, 1).a, &SNEAK);
+    EXPECT_NEAR(toward(0, 1, 1).w, 0, 1e-5f);
+    EXPECT_EQ(toward(1, 0.01f, 1).b, &ASIDE);
+    EXPECT_NEAR(toward(1, 0.01f, 1).w, 1, 1e-2f);
+    EXPECT_EQ(toward(-1, 0.01f, 1).b, &ASIDE_L);
+    EXPECT_EQ(toward(0, -1, 1).b, &BACK);
+    EXPECT_NEAR(toward(0, -1, 1).w, 1, 1e-5f);
+    const Pace between = toward(-0.7f, 0.7f, 1);
+    EXPECT_NEAR(between.w, 0.5f, 1e-3f);
+    EXPECT_GT(between.stride, 0.4f);
+    // To the side one leg reaches out and the other follows: it isn't a walk turned round.
+    float out = 0, ahead = 0;
+    for (int i = 0; i < 32; ++i) {
+        const Frame f = at(toward(0.7f, 0, 1), float(i) / 32, 0, 0), g = at(toward(0.7f, 0, 1), float(i + 1) / 32, 0, 0);
+        out += std::fabs(f.ang[HIP_R].z - g.ang[HIP_R].z) + std::fabs(f.ang[HIP_L].z - g.ang[HIP_L].z);
+    }
+    for (int i = 0; i < 32; ++i) {
+        const Frame f = at(toward(0, 0.7f, 1), float(i) / 32, 0, 0), g = at(toward(0, 0.7f, 1), float(i + 1) / 32, 0, 0);
+        ahead += std::fabs(f.ang[HIP_R].z - g.ang[HIP_R].z) + std::fabs(f.ang[HIP_L].z - g.ang[HIP_L].z);
+    }
+    EXPECT_GT(out, 2 * ahead);
+}
+
+TEST(Mocap, HisLeftIsHisRightInAMirror) {
+    for (int i = 0; i < 16; ++i) {
+        const Frame r = sample(ASIDE, float(i) / 16), l = sample(ASIDE_L, float(i) / 16 + 0.5f);
+        EXPECT_NEAR(r.off.x, -l.off.x, 1e-3f);
+        EXPECT_NEAR(r.ang[HIP_R].z, -l.ang[HIP_L].z, 2e-2f);
+        EXPECT_NEAR(r.ang[KNE_L].x, l.ang[KNE_R].x, 2e-2f);
+    }
+}
+
+TEST(Mocap, EmptyArmsSwingWithTheOtherLeg) {
+    for (const float speed : {1.9f, 3.8f}) {
+        const Pace p = pace(speed, 1, 0.8f, 1.9f, 3.8f);
+        float arm = 0, leg = 0, with = 0, bent = 0;
+        float mean_a = 0, mean_l = 0;
+        for (int i = 0; i < 64; ++i) mean_a += arms(p, float(i) / 64, 0, 0).sho[1].x / 64, mean_l += at(p, float(i) / 64, 0, 0).ang[HIP_L].x / 64;
+        for (int i = 0; i < 64; ++i) {
+            const Arms a = arms(p, float(i) / 64, 0, 0), next = arms(p, float(i + 1) / 64, 0, 0), half = arms(p, float(i) / 64 + 0.5f, 0, 0);
+            const float x = a.sho[1].x - mean_a, y = at(p, float(i) / 64, 0, 0).ang[HIP_L].x - mean_l;
+            arm += x * x, leg += y * y, with += x * y, bent += a.elb[1] / 64;
+            EXPECT_LT(std::fabs(next.sho[1].x - a.sho[1].x), 0.15f);
+            EXPECT_NEAR(a.sho[1].x, half.sho[0].x, 1e-3f);                 // one arm does what the other did half a stride ago
+        }
+        EXPECT_GT(with / std::sqrt(arm * leg), 0.6f) << speed;
+        EXPECT_GT(bent, speed > 3 ? 1.2f : 0.15f);
+    }
 }

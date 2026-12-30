@@ -64,13 +64,43 @@ Pace pace(const Clip& c, float speed, float scale) {
     return p;
 }
 
+Pace toward(float right, float ahead, float scale) {
+    const float speed = std::hypot(right, ahead), off = std::fabs(std::atan2(right, ahead)) / 1.5707963f;      // (0 ahead, 1 aside, 2 back)
+    const Clip* side = right >= 0 ? &ASIDE : &ASIDE_L;
+    Pace p;
+    p.a = off <= 1 ? &SNEAK : side, p.b = off <= 1 ? side : &BACK, p.w = off <= 1 ? off : off - 1;
+    const float stride = (p.a->stride + (p.b->stride - p.a->stride) * p.w) * scale, own = stride / (p.a->time + (p.b->time - p.a->time) * p.w);
+    p.stretch = std::sqrt(std::max(1.0f, speed / std::max(own, 1e-3f)));
+    p.stride = stride * p.stretch;
+    return p;
+}
+
+Arms arms(const Pace& p, float phase, float still, float idle_phase) {
+    constexpr int N = 64, W = 8;
+    auto of = [](const Clip* c) { return c == &RUN ? ARMS_RUN : c == &WALK ? ARMS_WALK : c == &IDLE ? ARMS_IDLE : ARMS_SNEAK; };
+    float out[W] = {};
+    auto add = [&](const float* rows, float at, float much) {
+        if (much <= 0) return;
+        const float x = (at - std::floor(at)) * N;
+        const int i = std::min(int(x), N - 1), j = (i + 1) % N;
+        for (int k = 0; k < W; ++k) out[k] += much * (rows[i * W + k] + (rows[j * W + k] - rows[i * W + k]) * (x - float(i)));
+    };
+    still = std::clamp(still, 0.0f, 1.0f);
+    add(of(p.a), phase, (1 - still) * (1 - p.w)), add(of(p.b), phase, (1 - still) * p.w), add(ARMS_IDLE, idle_phase, still);
+    return {{{out[0], out[1], out[2]}, {out[4], out[5], out[6]}}, {out[3], out[7]}};
+}
+
 Frame at(const Pace& p, float phase, float still, float idle_phase) {
     Frame f = mix(sample(*p.a, phase), sample(*p.b, phase), p.w);
     if (p.stretch > 1.0f) {   // a longer stride: the hips swing further about where they swing round
         for (int k : {HIP_L, HIP_R}) {
-            float mean = 0;
-            for (int i = 0; i < 8; ++i) mean += mix(sample(*p.a, float(i) / 8), sample(*p.b, float(i) / 8), p.w).ang[k].x / 8;
+            float mean = 0, aside = 0;
+            for (int i = 0; i < 8; ++i) {
+                const Vector3 a = mix(sample(*p.a, float(i) / 8), sample(*p.b, float(i) / 8), p.w).ang[k];
+                mean += a.x / 8, aside += a.z / 8;
+            }
             f.ang[k].x = mean + (f.ang[k].x - mean) * p.stretch;
+            f.ang[k].z = aside + (f.ang[k].z - aside) * p.stretch;
         }
     }
     if (still > 0) f = mix(f, sample(IDLE, idle_phase), std::clamp(still, 0.0f, 1.0f));

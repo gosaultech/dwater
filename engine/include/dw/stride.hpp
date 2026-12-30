@@ -6,7 +6,7 @@
 //  - his shoulders themselves ride up and down, and forward and back, with the stride and with his breath (harder after a run);
 //  - a gun in both hands has weight: it swings across him with his shoulders, drops a moment after he lands, and drags behind when he
 //    sets off, brakes or turns. Both hands stay on it, always: the elbows follow the gun, which is where the life in his arms comes from;
-//  - with empty hands his arms swing free, each with the other side's leg.
+//  - with empty hands his arms swing as the captured actor's do (mocap::arms).
 // All of it reads the phase that drives his feet, so it can't fall out of step. Added on top of the pose, after its easing (an eased swing
 // is a late and a small one). Pure, unit-tested (tests/test_stride.cpp).
 //
@@ -71,27 +71,10 @@ inline Upper upper(float phase, const Gait& g, float air, float spent, float aim
     u.lift_r = {0, up + lean, -fore};
     u.lift_l = {0, up - lean, fore};
     // The gun: across him and back, once a loop, toward the side that is swinging back; down and up twice, a moment behind his feet.
-    const float swing = g.mix(0.008f, 0.020f, 0.046f), drop = g.mix(0.003f, 0.009f, 0.024f);
+    const float swing = g.mix(0.006f, 0.015f, 0.034f), drop = g.mix(0.003f, 0.008f, 0.019f);
     u.gun_shift = {-swing * late, -drop * after + 0.006f * deep * in * calm, 0.45f * drop * land};
-    u.gun_turn = {-g.mix(0.010f, 0.030f, 0.085f) * after, g.mix(0.015f, 0.045f, 0.115f) * late, g.mix(0.010f, 0.040f, 0.100f) * late};
+    u.gun_turn = {-g.mix(0.010f, 0.025f, 0.060f) * after, g.mix(0.012f, 0.035f, 0.080f) * late, g.mix(0.010f, 0.035f, 0.080f) * late};
     return u;
-}
-
-// His arms with nothing in them: where they hang at this pace, and how they swing. Angles (rad): shoulder, elbow, wrist.
-struct Arm { Vector3 sho{}, elb{}, wri{}; };
-inline Arm free_arm(float phase, const Gait& g, bool right, float air, float spent) {
-    const float side = right ? 1.0f : -1.0f, still = std::clamp(1 - g.sneak - g.walk - g.run, 0.0f, 1.0f);
-    const float fore = std::cos(TAU * (phase - LEFT_FORE - 0.02f)) * side;            // + this arm forward
-    const float fold = std::cos(TAU * (phase - LEFT_FORE - 0.075f)) * side;           // (the forearm trails the upper arm)
-    const float land = std::cos(2 * TAU * (phase - 0.09f));
-    const float reach = g.mix(0.10f, 0.36f, 0.58f), in = (breath(air) - 0.4f) * (0.35f + 0.65f * spent);
-    Arm a;
-    // Hanging: a little in front of him and off his hips; sneaking, held in and ready; running, elbows square and drawn back.
-    const float hang = 0.05f * still + g.mix(0.16f, -0.02f, -0.30f), out = 0.10f * still + g.mix(0.17f, 0.11f, 0.17f), bent = 0.30f * still + g.mix(0.85f, 0.42f, 1.74f);
-    a.sho = {hang + reach * (fore > 0 ? 1.0f : 0.86f) * fore, side * g.mix(0.03f, 0.08f, 0.16f) * fore + side * g.mix(0.10f, 0.06f, 0.10f), -side * (out + 0.02f * in + g.mix(0, 0.01f, 0.03f) * land)};
-    a.elb = {bent + g.mix(0.05f, 0.17f, 0.24f) * fold - 0.03f * g.run * land, 0, 0};
-    a.wri = {0.04f - g.mix(0.02f, 0.05f, 0.09f) * fold, 0, 0};
-    return a;
 }
 
 // What a gun does that he carries as he sets off, brakes, turns: it lags, then comes with him, past it a little, and settles.

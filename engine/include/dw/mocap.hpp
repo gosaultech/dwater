@@ -35,6 +35,8 @@ struct Frame {
 };
 
 extern const Clip SNEAK, WALK, RUN, IDLE;
+extern const Clip ASIDE, ASIDE_L, BACK;   // with a gun up: to his right, his left, backward
+extern const Clip LIMP;                   // badly hurt: the right leg spared
 extern const Clip DRAG, DRUNK, LURCH;   // the Drowned's shambles (one a variant), kept lopsided
 
 // The loop at `phase` (in loops: any number, wraps), between rows.
@@ -58,6 +60,14 @@ Pace pace(float speed, float scale, float sneak, float walk, float run);
 
 // One loop alone at `speed` (a Drowned's shamble): its stride at that size, stretched past its own speed.
 Pace pace(const Clip& c, float speed, float scale);
+
+// Stepping any way while he faces ahead (m/s, to his right and ahead): the loops for the two ways either side of it.
+Pace toward(float right, float ahead, float scale);
+
+// His arms with nothing in them, as the same actors' swung (dw::stride adds his breath): the shoulders as the rig turns them, the elbows'
+// bend (rad); left, then right.
+struct Arms { Vector3 sho[2]{}; float elb[2]{}; };
+Arms arms(const Pace& p, float phase, float still, float idle_phase);
 
 // His legs, hips and spine moving at `speed`: the loops mixed, the stride stretched, and `still`
 // (0..1) of the idle loop at `idle_phase` over it as he slows to a stop.

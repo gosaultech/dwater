@@ -27,6 +27,7 @@
 #include "dw/clearance.hpp"
 #include "dw/combat.hpp"
 #include "dw/mesh_builder.hpp"
+#include "dw/mocap.hpp"
 #include "dw/moves.hpp"
 #include "dw/reload.hpp"
 #include "dw/strand_tube.hpp"
@@ -418,7 +419,11 @@ private:
     void feet(Pose pose, float dt);
     void leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across);
     void play(const moves::Body& m, Vector3* T, float& bob);
-    float stepped_ = 0, hips_ = 0;            // how much of a walk is in his legs under the raised gun, and how far his hips are turned into it
+    mocap::Pace pace_{};                                            // the loops his stride is of
+    Vector3 lift_gun_{};                                            // a move's own way with a gun in both hands: where to (dw/moves.hpp),
+    float raise_gun_ = 0, flare_ = 0;                               // how far raised over his legs, his elbows how far out
+    float stepped_ = 0;                                             // how much of a walk is in his legs under the raised gun, and which way it goes
+    Vector2 way_now_{0, 1};
     Vector3 glance(int j) const {                                     // his look about, shared between neck and head; a head turned far tips a little
         if (!has_face_ || (j != J_NECK && j != J_HEAD)) return {};
         const float k = j == J_NECK ? 0.42f : 0.58f;

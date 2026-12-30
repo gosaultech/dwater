@@ -73,7 +73,7 @@ std::string Character::fit_carry(const CarryFit& goal) {
             const float sw = over(told.wrist[s].x, 0.52f), tw = over(std::fabs(told.wrist[s].y), 0.9f);
             told.bend[s] = elbow_bend(sh, el, w);
             const float open = over(goal.bent - told.bend[s], 0) + over(told.bend[s], 2.1f);
-            cost += 14.0f * (sw * sw + tw * tw) + 0.6f * (told.wrist[s].x * told.wrist[s].x) + 0.8f * elbow_not_down(sh, el, w) + 6.0f * open * open;
+            cost += 14.0f * (sw * sw + tw * tw) + 0.6f * (told.wrist[s].x * told.wrist[s].x) + (goal.gun == 1 && s ? 0.15f : 0.8f) * elbow_not_down(sh, el, w) + 14.0f * open * open;      // (a long gun across him: the right elbow out)
             for (float k : {0.65f, 0.85f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(sh, el, k), 0.055f + 0.025f * k));
             for (float k : {0.3f, 0.6f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(el, w, k), 0.05f));
         }

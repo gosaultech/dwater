@@ -94,7 +94,7 @@ int main(int argc, char** argv) {
         fit870 = fit870 || std::string(argv[i]) == "--fit870";   // a tool: fit the shotgun hold, print it, exit
         fitgrips = fitgrips || std::string(argv[i]) == "--fitgrips";   // a tool: fit the hands to the guns, write them, exit
         fitpistol = fitpistol || std::string(argv[i]) == "--fitpistol";
-        fitcarry = fitcarry || std::string(argv[i]) == "--fitcarry";   // a tool: fit a carry (DW_CARRY="gun x y z yaw pitch cant turned bent speed"), print it, exit
+        fitcarry = fitcarry || std::string(argv[i]) == "--fitcarry";   // a tool: fit a carry (DW_CARRY="gun x y z yaw pitch cant turned bent speed swing"), print it, exit
         clear = clear || std::string(argv[i]) == "--clearance";   // a tool: play the reloads through, say what goes through what, exit
         fitreload = fitreload || std::string(argv[i]) == "--fitreload";   // a tool: fit where the pistol goes to reload, print it, exit
     }
@@ -150,7 +150,7 @@ int main(int argc, char** argv) {
         std::stringstream all(std::getenv("DW_CARRY") ? std::getenv("DW_CARRY") : "");      // (several: ; between them)
         for (std::string one; std::getline(all, one, ';');) {
             dw::Character::CarryFit f;
-            std::sscanf(one.c_str(), "%d %f %f %f %f %f %f %f %f %f", &f.gun, &f.at.x, &f.at.y, &f.at.z, &f.yaw, &f.pitch, &f.cant, &f.turned, &f.bent, &f.speed);
+            std::sscanf(one.c_str(), "%d %f %f %f %f %f %f %f %f %f %f", &f.gun, &f.at.x, &f.at.y, &f.at.z, &f.yaw, &f.pitch, &f.cant, &f.turned, &f.bent, &f.speed, &f.swing);
             f.pose = f.speed > 2.6f ? dw::Pose::Run : f.speed > 0.1f ? dw::Pose::Walk : dw::Pose::Idle;
             TraceLog(LOG_INFO, "FITCARRY %s\n%s", one.c_str(), c.fit_carry(f).c_str());
         }

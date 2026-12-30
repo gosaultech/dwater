@@ -1,6 +1,6 @@
 // damned_waters/engine/tests/test_stride.cpp
 // Purpose: the upper half of his stride (dw/stride.hpp): his shoulders go against his hips, his face stays ahead, a gun swings with him and
-// is never let go, empty arms swing with the other side's leg, he breathes standing, and it all closes into a loop.
+// is never let go, he breathes standing, and it all closes into a loop.
 #include <gtest/gtest.h>
 
 #include "dw/controls.hpp"
@@ -44,22 +44,9 @@ TEST(Stride, TheGunSwingsWithHim) {
         lo = std::min(lo, u.gun_shift.x), hi = std::max(hi, u.gun_shift.x), drop = std::min(drop, u.gun_shift.y);
         EXPECT_LT(std::hypot(u.gun_shift.x, u.gun_shift.y, u.gun_shift.z), 0.07f);                      // (his hands stay on it, so it stays where they reach)
     }
-    EXPECT_GT(hi - lo, 0.08f);
-    EXPECT_LT(drop, -0.015f);
+    EXPECT_GT(hi - lo, 0.055f);
+    EXPECT_LT(drop, -0.012f);
     EXPECT_LT(std::fabs(upper(LEFT_FORE, RUNS, 0, 0, 1).gun_shift.x), 0.35f * std::fabs(upper(LEFT_FORE, RUNS, 0, 0, 0).gun_shift.x));   // aiming, he holds it still
-}
-
-TEST(Stride, EmptyArmsSwingWithTheOtherLeg) {
-    const Arm r = free_arm(LEFT_FORE + 0.02f, RUNS, true, 0, 0), l = free_arm(LEFT_FORE + 0.02f, RUNS, false, 0, 0);
-    EXPECT_GT(r.sho.x, 0.2f);
-    EXPECT_LT(l.sho.x, -0.6f);
-    for (float p = 0; p < 1; p += 0.05f) {
-        const Arm a = free_arm(p, RUNS, true, 0, 0), b = free_arm(p + 0.5f, RUNS, false, 0, 0);
-        EXPECT_NEAR(a.sho.x, b.sho.x, 1e-4f);
-        EXPECT_NEAR(a.sho.z, -b.sho.z, 1e-4f);
-        EXPECT_GT(a.elb.x, 1.3f);                                          // running, elbows bent
-        EXPECT_LT(free_arm(p, WALKS, true, 0, 0).elb.x, 0.8f);
-    }
 }
 
 TEST(Stride, HeBreathesHarderSpent) {

@@ -246,9 +246,12 @@ be.
 - **The M92FS.** Drawn in to him, his elbows bent nearly square by his sides, the muzzle about 35
   degrees down at the floor ahead. Running, sneaking, dodging and kicking it's at the bottom of his
   ribs; standing and walking a hand lower.
-- **The 870 at port arms.** Across his chest, the muzzle up and to his left, the butt by his right
-  hip, his chest and face where he's going. (It used to be held as he aims it, his whole back turned
-  55 degrees away from the way he walked.)
+- **The 870 across him, muzzle down.** After the user's photos: the stock up by his right shoulder, that
+  hand at the middle of his chest and its elbow out, the left hand low on the other side, the muzzle at the
+  ground ahead of him and off to his left. "No one runs with a shotgun pointed up in the air." Only for a
+  kick does it come up across his chest, out of the leg's way.
+- **What a gun-safety instructor would check** is checked: the line of the barrel never comes near his own
+  legs or feet, in any carry, stride, kick, dodge or change of gun (`motion_report.py`, last column).
 - **How the carries were found:** `--fitcarry` (`src/character_carry.cpp`). Told roughly where the grip
   should be and which way the barrel points, it wriggles gun and elbows until his wrists, elbows and coat
   are all content, and prints the angles. `DW_CARRY="gun x y z yaw pitch cant turned bent speed;..."`.
@@ -886,27 +889,31 @@ The Drowned shamble the same way, each in its own gait (its variant): one drags 
 like a drunk, one lurches bent double; those loops are kept lopsided (not mirrored), and their
 reaching arms, lolling heads and twitches stay the game's own.
 
-Re-bake: `python3 tools/anim/bake_mocap.py --src <folder holding 100STYLE/>` (the 1.5 GB dataset from
+Re-bake: `python3 tools/anim/bake_mocap.py --src <folder holding 100STYLE/>` (`--only aside_l,back,limp,arms`: just those) (the 1.5 GB dataset from
 Zenodo record 8127870). A filmstrip of a stride: `--view "survivor/pose=walk/speed=1.9/t=0.3,90,4,3.2,0,0.95,30" out.png`
 (`t`: seconds further on).
 
 ## How he moves (all of him)
 
 The user's words for it: "the upper body looks extremely stiff when he's running", "fix it for all poses, armed and unarmed", "Leon always
-runs with both hands on his gun", and "I have general concerns about the fluidity". Five things answer them:
+runs with both hands on his gun", and "I have general concerns about the fluidity". Six things answer them:
 
 - **His upper half** (`dw/stride.hpp`, laid on by `Character::live`). His shoulders turn against his hips, ride up and down with each step and
   each breath, and his head undoes it, so his eyes stay ahead. A gun in both hands has weight: it swings across him, drops just after he
-  lands, and drags behind when he sets off, brakes or turns, and his elbows follow it. Empty hands swing, each with the other side's leg.
+  lands, and drags behind when he sets off, brakes or turns, and his elbows follow it (a little: a captured actor's hands move 2 cm against
+  his chest, and the rest is his torso). Empty hands swing as that actor's do (`mocap::arms`).
   After a run he's out of breath, and it shows. Aiming, all of it is held small. ELI5: a full mug of tea: your hands never let go, but your
   elbows and shoulders are busy the whole time.
 - **One movement into the next** (`dw/flow.hpp`). He follows a smooth movement exactly; when what's asked for jumps, the speed he had is
   kept and runs out like a damped spring. (He used to be eased toward each pose, which starts with a jerk and then drags.) ELI5: changing
   trains by jumping across while both are moving.
+- **His steps.** With the gun up he steps ahead, aside, back or between two of them as people do with a gun up (`mocap::toward`; the capture's
+  "Swat" actor), his chest staying on what he aims at. Badly hurt, his walk is a real limp.
 - **His feet** (`Character::feet`). A foot that's down stays where it is while he goes over it; left too far behind, or turned too far
   under him, it takes a step. The legs are then solved to reach them, as his arms are to a gun.
 - **Kick, dodge, blow** (`dw/moves.hpp`). Movements in time, not poses: a kick loads, lifts the knee, drives from the hip, snaps back and
-  comes down in front; a dodge pushes off the far foot, reaches with the near one and lands low on it, any way he goes.
+  comes down in front, and as in a door breach the gun comes up level in front of his chest, over the leg, his
+  elbows lifting with it; a dodge pushes off the far foot, reaches with the near one and lands low on it, any way he goes.
 - **The screen sets the pace** (`main.cpp`). The game used to wait for the screen and for a 60-a-second timer of its own, which dropped or
   doubled a frame now and then, and held a 144 Hz screen to 60. Now only the screen counts, the clock is as even as it is
   (`flow::steady`), and his locs and gear behave the same at any rate.
@@ -969,7 +976,7 @@ His steps are captured from a real walk and run, but an actor's skeleton isn't h
 knees sideways, and he ran bow-legged. `bake_mocap.py`'s `hinged()` keeps where each foot goes and rebuilds the leg over it, each knee a hinge that points
 where he is going.
 
-With the gun up his hips turn into the way he goes, as far as hips turn, and past that he walks backwards on the captured walk's own steps.
+With the gun up he steps any way on steps captured for it (above).
 Film him by a script (seconds, the stick, what is held or pressed):
 `--room rokin_zuid --shot d --clip x,z,yaw,0,0,200,2 out --script "0.8:-1,0,run;0.8:1,0,run;0.3:0,0;0.6:-1,0,aim"`.
 
