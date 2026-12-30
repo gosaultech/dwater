@@ -295,7 +295,7 @@ void Character::step_strands(float dt) {
     const float h = std::clamp(dt, 1e-4f, 1.0f / 20.0f);
     const Vector3 grav{0, -9.8f * h * h, 0};
     // The numbers were found at 60 frames a second; at any other rate they do the same in the same time.
-    const float beats = h * 60, keep = std::pow(0.95f, beats) * h / (strand_h_ > 0 ? strand_h_ : h);
+    const float beats = h * 60, keep = std::pow(0.95f, beats) * strand::pace(h, strand_h_);
     strand_h_ = h;
     // Thrown about in a kick, a dodge or by a blow, his locs go along with his head for the most part: they're heavy, and tied to it.
     const bool thrown = kind == Kind::Survivor && (pose_was_ == Pose::Kick || pose_was_ == Pose::Dodge || pose_was_ == Pose::Hurt);
@@ -1100,7 +1100,7 @@ void Character::step_drips(float dt) {
 void Character::step_dangles(float dt) {
     const float h = std::clamp(dt, 1e-4f, 1.0f / 20.0f);
     const Vector3 grav{0, -9.8f * h * h, 0};
-    const float beats = h * 60, pace = h / (dangle_h_ > 0 ? dangle_h_ : h);      // (the same at any frame rate, as the locs)
+    const float beats = h * 60, pace = strand::pace(h, dangle_h_);      // (the same at any frame rate, as the locs)
     dangle_h_ = h;
     struct Seg { Vector3 a, b; float r; };
     std::vector<Seg> caps;

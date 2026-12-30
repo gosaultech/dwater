@@ -140,5 +140,9 @@ TEST(StrandTube, ACuffIsClaspedWhereItWasAskedFor) {
 // A sprint on a slow machine (6 m/s at 20 frames a second) with a spin on top is still a move; a cut is a leap.
 TEST(StrandTube, OnlyACutIsALeap) {
     EXPECT_FALSE(strand::leapt({0, 1.7f, 0}, {6.0f / 20.0f, 1.7f, 0.1f}));
+    EXPECT_FLOAT_EQ(strand::pace(1.0f / 60, 1.0f / 60), 1);               // (and its speed: the same at an even pace,
+    EXPECT_FLOAT_EQ(strand::pace(1.0f / 60, 1.0f / 72), 1.2f);            // a little more in a longer frame,
+    EXPECT_LE(strand::pace(1.0f / 60, 1e-4f), 1.5f);                      // and never a leap after a frame of nothing)
+    EXPECT_FLOAT_EQ(strand::pace(1.0f / 60, 0), 1);
     EXPECT_TRUE(strand::leapt({0.6f, 1.7f, 0.75f}, {0.95f, 1.7f, 1.6f}));
 }

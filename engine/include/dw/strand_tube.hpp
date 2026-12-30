@@ -7,6 +7,7 @@
 // Pure maths (no OpenGL): Character::step_strands turns the rings into triangles every frame.
 #ifndef DW_STRAND_TUBE_HPP
 #define DW_STRAND_TUBE_HPP
+#include <algorithm>
 #include <raylib.h>
 #include <raymath.h>
 
@@ -38,6 +39,10 @@ struct Ring {
 // or spin takes a hair's root this far in a frame, and hair dragged after a jump flies out like a flag.
 constexpr float LEAP = 0.35f;   // metres
 inline bool leapt(Vector3 was, Vector3 is) { return Vector3DistanceSqr(was, is) > LEAP * LEAP; }
+
+// A strand's speed is how far it moved last step, so a step longer or shorter than the last (`h`, `was`, s) moves it more or less. Only a
+// little more: after a step of no time at all, what the last one put right would come back as a speed of a hundred metres a second.
+inline float pace(float h, float was) { return was > 0 ? std::clamp(h / was, 0.1f, 1.5f) : 1.0f; }
 
 // Rings drawn for a strand of n points: the curve's, plus the cap's.
 inline int rings(int n, int sub) { return (n - 1) * sub + 1 + CAP; }

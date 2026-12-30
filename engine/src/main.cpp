@@ -230,7 +230,7 @@ int main(int argc, char** argv) {
                 std::sscanf(b.c_str(), "%f:%f,%f", &secs, &q.stick.x, &q.stick.y);
                 auto has = [&](const char* w) { return b.find(w) != std::string::npos; };
                 q.run = has("run"), q.aim = has("aim"), q.sneak = has("sneak");
-                q.press = has("fire") ? int(dw::ACT_FIRE) : has("reload") ? int(dw::ACT_RELOAD) : has("dodge") ? int(dw::ACT_DODGE) : has("kick") ? int(dw::ACT_KICK) : -1;
+                q.press = has("fire") ? int(dw::ACT_FIRE) : has("reload") ? int(dw::ACT_RELOAD) : has("dodge") ? int(dw::ACT_DODGE) : has("kick") ? int(dw::ACT_KICK) : has("pistol") ? int(dw::ACT_WEAPON_1) : has("shotgun") ? int(dw::ACT_WEAPON_2) : -1;
                 q.until = total += secs;
                 beats.push_back(q);
             }
