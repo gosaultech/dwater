@@ -56,6 +56,7 @@
 #include <vector>
 
 #include "dw/character.hpp"
+#include "dw/flow.hpp"
 #include "dw/room_spec.hpp"
 #include "dw/telemetry.hpp"
 #include "game.hpp"
@@ -306,8 +307,14 @@ int main(int argc, char** argv) {
         // (tools/dev/play_keys.py) can see what its presses did.
         std::FILE* trace = std::getenv("DW_PLAY_TRACE") ? std::fopen(std::getenv("DW_PLAY_TRACE"), "w") : nullptr;
         double played = 0;
+        // The screen sets the pace, and nothing else: raylib's own timer beside it (SetTargetFPS) waits a second time, and drops or doubles
+        // a frame now and then. Only where the driver doesn't wait for the screen does the timer take over, at the screen's own rate.
+        const int hz = std::clamp(GetMonitorRefreshRate(GetCurrentMonitor()), 30, 360);
+        SetTargetFPS(0);
+        int seen = 0, early = 0;
         while (!WindowShouldClose() && !game.quit_requested()) {
-            float dt = std::min(GetFrameTime(), 1.0f / 20.0f);
+            if (seen < 90 && ++seen > 30 && GetFrameTime() * float(hz) < 0.6f && ++early == 30) SetTargetFPS(hz);
+            const float dt = std::min(dw::flow::steady(GetFrameTime(), float(hz)), 1.0f / 20.0f);
             worst = std::max(worst, double(GetFrameTime()) * 1000.0);
             game.pace(GetFrameTime());
             game.update(dt);

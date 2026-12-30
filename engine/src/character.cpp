@@ -294,6 +294,14 @@ void Character::settle() {
 void Character::step_strands(float dt) {
     const float h = std::clamp(dt, 1e-4f, 1.0f / 20.0f);
     const Vector3 grav{0, -9.8f * h * h, 0};
+    // The numbers were found at 60 frames a second; at any other rate they do the same in the same time.
+    const float beats = h * 60, keep = std::pow(0.95f, beats) * h / (strand_h_ > 0 ? strand_h_ : h);
+    strand_h_ = h;
+    // Thrown about in a kick, a dodge or by a blow, his locs go along with his head for the most part: they're heavy, and tied to it.
+    const bool thrown = kind == Kind::Survivor && (pose_was_ == Pose::Kick || pose_was_ == Pose::Dodge || pose_was_ == Pose::Hurt);
+    thrown_ += ((thrown ? 0.68f : 0.0f) - thrown_) * smoothing(thrown ? 60.0f : 5.0f, h);
+    const Vector3 head = joint(J_HEAD), along = Vector3Scale(Vector3Subtract(head, head_was_), thrown_);
+    head_was_ = head;
     struct Seg { Vector3 a, b; float r; };
     std::vector<Seg> caps;
     for (const auto& c : colliders_) caps.push_back({Vector3Transform(c.oa, W_[c.a]), Vector3Transform(c.ob, W_[c.b]), c.r});
@@ -314,10 +322,10 @@ void Character::step_strands(float dt) {
             const int held = size_t(k) < s.pinned.size() ? std::clamp(s.pinned[size_t(k)], 1, s.n) : 1;   // (these go where the head goes)
             for (int i = 0; i < held; ++i) p[i] = q[i] = rest_at(i);
             for (int i = held; i < s.n; ++i) {
-                const Vector3 v = Vector3Scale(Vector3Subtract(p[i], q[i]), 0.95f);
-                q[i] = p[i];
-                p[i] = Vector3Add(p[i], Vector3Add(v, grav));
-                p[i] = Vector3Lerp(p[i], rest_at(i), hold * s.stiff[k] * (1.0f - 0.45f * float(i) / float(s.n - 1)));   // firm at the root
+                const Vector3 v = Vector3Scale(Vector3Subtract(p[i], q[i]), keep);
+                q[i] = Vector3Add(p[i], along);
+                p[i] = Vector3Add(q[i], Vector3Add(v, grav));
+                p[i] = Vector3Lerp(p[i], rest_at(i), 1 - std::pow(1 - std::min(0.999f, hold * s.stiff[k] * (1.0f - 0.45f * float(i) / float(s.n - 1))), beats));   // firm at the root
             }
             for (int it = 0; it < 3; ++it) {
                 for (int i = held - 1; i + 1 < s.n; ++i) {
@@ -833,8 +841,8 @@ void Character::feet(Pose pose, float dt) {
                 const bool lifted = goes && over > low + 0.018f, left = away > (goes ? reach : 0.11f) || round > 0.45f;
                 const bool now = other.down || away > reach + 0.10f || round > 1.1f;         // (one at a time, unless it can't wait)
                 if (away > 0.7f) f = Foot{}, f.was = goal;                             // (he's somewhere else altogether)
-                else if (lifted || (left && now)) f.down = false, f.step = 0;
-            } else if (f.step >= (goes ? 0.08f : STEP) && (over < low || f.touches) && (!goes || ((slip < slow || f.touches) && v.y < 0.5f))) {
+                else if (lifted || (left && now)) f.down = false, f.step = 0, f.catches_up = !lifted;
+            } else if (f.step >= (goes && !f.catches_up ? 0.08f : STEP) && (over < low || f.touches) && (!goes || ((slip < slow || f.touches) && v.y < 0.5f))) {
                 const Vector3 at = f.at.started ? Vector3Transform(Vector3Add(f.at.want, f.at.off), R) : goal;      // where it is, not where it would be
                 f.down = true, f.held = at, f.held_yaw = yaw;
                 if (dt > 1e-5f) {                                      // (the ground stops it, but for a little give)
@@ -845,7 +853,7 @@ void Character::feet(Pose pose, float dt) {
             if (f.down) {
                 turn = QuaternionMultiply(QuaternionFromAxisAngle({0, 1, 0}, std::remainder(f.held_yaw - yaw, 2 * PI)), turn);
                 goal.x = f.held.x, goal.z = f.held.z;
-            } else if (!goes && f.step < STEP) {
+            } else if (f.catches_up && f.step < STEP) {
                 goal.y += 0.055f * std::sin(PI * f.step / STEP);
             }
         }
@@ -1092,6 +1100,8 @@ void Character::step_drips(float dt) {
 void Character::step_dangles(float dt) {
     const float h = std::clamp(dt, 1e-4f, 1.0f / 20.0f);
     const Vector3 grav{0, -9.8f * h * h, 0};
+    const float beats = h * 60, pace = h / (dangle_h_ > 0 ? dangle_h_ : h);      // (the same at any frame rate, as the locs)
+    dangle_h_ = h;
     struct Seg { Vector3 a, b; float r; };
     std::vector<Seg> caps;
     caps.reserve(colliders_.size());
@@ -1110,12 +1120,12 @@ void Character::step_dangles(float dt) {
         d.p[0] = d.prev[0] = Vector3Transform(d.anchor, W);
         const int last = pinned ? d.n - 1 : d.n;
         for (int i = 1; i < last; ++i) {
-            Vector3 v = Vector3Scale(Vector3Subtract(d.p[i], d.prev[i]), d.drag);
+            Vector3 v = Vector3Scale(Vector3Subtract(d.p[i], d.prev[i]), std::pow(d.drag, beats) * pace);
             d.prev[i] = d.p[i];
             d.p[i] = Vector3Add(d.p[i], Vector3Add(v, grav));
             if (d.stiff > 0) {   // some strands hold a shape (hair plastered down, a stiff tongue)
                 Vector3 rest = Vector3Transform(Vector3Add(d.anchor, Vector3Scale(d.rest, d.seg * i)), W);
-                d.p[i] = Vector3Lerp(d.p[i], rest, d.stiff);
+                d.p[i] = Vector3Lerp(d.p[i], rest, 1 - std::pow(1 - std::min(d.stiff, 0.999f), beats));
             }
         }
         if (pinned) d.p[d.n - 1] = d.prev[d.n - 1] = Vector3Transform(d.pin, W_[d.pin_joint]);
@@ -1510,8 +1520,9 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
     if (!drowned && weapon_ == 1 && carried) {
         // The shotgun at port arms (--fitcarry): across his chest in both hands, the muzzle up and to his left, the butt by his right hip.
         // His chest and his face are where he's going. Raising it, the butt comes up into the shoulder and the muzzle down onto the line.
-        T[J_SHO_R] = {-0.299f, 0.532f, 0.091f}, T[J_ELB_R] = {1.799f, 0, 0}, T[J_WRI_R] = {0.525f, -0.189f, -0.334f};
-        T[J_SHO_L] = {0.779f, -0.646f, -0.430f}, T[J_ELB_L] = {1.351f, 0, 0}, T[J_WRI_L] = {0.051f, 1.054f, -0.116f};
+        T[J_SHO_R] = {-0.127f, 0.405f, 0.224f}, T[J_ELB_R] = {1.759f, 0, 0}, T[J_WRI_R] = {0.305f, -0.448f, -0.644f};
+        T[J_SHO_L] = {0.843f, -0.663f, -0.471f}, T[J_ELB_L] = {1.346f, 0, 0}, T[J_WRI_L] = {0.100f, 0.974f, -0.319f};
+        T[J_CHEST].y -= 0.1f;
     }
     if (!drowned && weapon_ < 0) {
         // Nothing in them: his arms hang and swing (dw/stride.hpp, in live()), the hands loose; the faster he goes, the more they close.

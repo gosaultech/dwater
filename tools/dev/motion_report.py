@@ -21,7 +21,7 @@ def read(path: str) -> tuple[list[str], dict[str, np.ndarray]]:
 def slides(ankle: np.ndarray) -> np.ndarray:
     """m each frame that a foot on the ground moved along it (0 while it's in the air)."""
     d = np.zeros(len(ankle))
-    on = (ankle[1:, 1] < GROUND) & (ankle[:-1, 1] < GROUND)
+    on = (ankle[1:, 1] < GROUND) & (ankle[:-1, 1] < GROUND) & (np.abs(np.diff(ankle[:, 1])) < 0.005)       # (not the frame it comes down in)
     d[1:] = np.where(on, np.hypot(*(ankle[1:, [0, 2]] - ankle[:-1, [0, 2]]).T), 0)
     return d
 

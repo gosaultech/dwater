@@ -41,19 +41,23 @@ inline Quaternion to_quat(Vector3 v) {
 // A place that is asked for, and the place he gives.
 struct Place {
     Vector3 want{}, speed{}, off{}, off_v{};
-    bool started = false;
+    bool started = false, fresh = false;       // fresh: a jump a moment ago, so how fast what's asked moves now isn't known yet
     // `jump`: how far (m) what's asked may stray from where it was heading in one frame before it counts as another movement.
     Vector3 step(Vector3 to, float dt, float half, float jump = 0.02f) {
         if (!started || dt <= 0) {
-            if (!started) want = to, started = true, speed = off = off_v = {};
+            if (!started) want = to, started = fresh = true, speed = off = off_v = {};
             else off = Vector3Add(off, Vector3Subtract(want, to)), want = to;       // (no time has passed: no leaping either)
             return Vector3Add(to, off);
         }
         const Vector3 d = Vector3Subtract(to, want), due = Vector3Scale(speed, dt);
-        if (Vector3Distance(d, due) > jump + 0.6f * Vector3Length(due)) {
+        if (fresh && Vector3Length(d) < 14 * dt) {      // the first frame after a jump tells how fast the new movement goes
+            const Vector3 v = Vector3Scale(d, 1 / dt);
+            if (Vector3LengthSqr(off) + Vector3LengthSqr(off_v) > 1e-12f) off_v = Vector3Subtract(off_v, v);
+            speed = v, fresh = false;
+        } else if (Vector3Distance(d, due) > jump + 0.6f * Vector3Length(due)) {
             off = Vector3Subtract(Vector3Add(off, Vector3Add(want, due)), to);
             off_v = Vector3Add(off_v, speed);
-            speed = {};
+            speed = {}, fresh = true;
         } else {
             speed = Vector3Scale(d, 1 / dt);
         }
@@ -65,7 +69,7 @@ struct Place {
     // Come down on something: from here on it goes as that does (`with`, m/s), and only `slack` of its own speed is left to run out.
     void land(Vector3 on, Vector3 with, float slack) {
         off_v = Vector3Scale(Vector3Subtract(Vector3Add(speed, off_v), with), slack);
-        want = on, speed = with, off = {}, started = true;
+        want = on, speed = with, off = {}, started = true, fresh = false;
     }
 };
 
@@ -73,17 +77,21 @@ struct Place {
 struct Turn {
     Quaternion want{0, 0, 0, 1};
     Vector3 speed{}, off{}, off_v{};           // (off: turned on top of what's asked)
-    bool started = false;
+    bool started = false, fresh = false;
     Quaternion step(Quaternion to, float dt, float half, float jump = 0.05f) {
         auto over = [](Vector3 a, Quaternion b) { return QuaternionNormalize(QuaternionMultiply(to_quat(a), b)); };
-        if (!started) { want = to, started = true, speed = off = off_v = {}; return to; }
+        if (!started) { want = to, started = fresh = true, speed = off = off_v = {}; return to; }
         const Quaternion back = QuaternionInvert(to);
         if (dt <= 0) { off = to_vec(QuaternionMultiply(over(off, want), back)), want = to; return over(off, to); }
         const Vector3 d = to_vec(QuaternionMultiply(to, QuaternionInvert(want))), due = Vector3Scale(speed, dt);
-        if (Vector3Distance(d, due) > jump + 0.6f * Vector3Length(due)) {
+        if (fresh && Vector3Length(d) < 30 * dt) {
+            const Vector3 v = Vector3Scale(d, 1 / dt);
+            if (Vector3LengthSqr(off) + Vector3LengthSqr(off_v) > 1e-10f) off_v = Vector3Subtract(off_v, v);
+            speed = v, fresh = false;
+        } else if (Vector3Distance(d, due) > jump + 0.6f * Vector3Length(due)) {
             off = to_vec(QuaternionMultiply(over(off, over(due, want)), back));
             off_v = Vector3Add(off_v, speed);
-            speed = {};
+            speed = {}, fresh = true;
         } else {
             speed = Vector3Scale(d, 1 / dt);
         }

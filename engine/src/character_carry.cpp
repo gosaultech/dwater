@@ -45,7 +45,7 @@ std::string Character::fit_carry(const CarryFit& goal) {
     const Grip& left = goal.gun == 1 ? grips::SHOTGUN_LEFT : grips::PISTOL_LEFT;
     // Points along the gun, as built: the grip's middle, then what mustn't go into him.
     const Vector3 mid = goal.gun == 1 ? cast::r870_at(-60, -45, 0) : cast::m92fs_at(20, -75);
-    const Vector3 along[5] = {mid, goal.gun == 1 ? Vector3{0, 0.2323f, 0.0512f} : cast::m92fs_at(-10, 0), goal.gun == 1 ? Vector3{0, 0.10f, -0.03f} : cast::m92fs_at(85, -50),
+    const Vector3 along[5] = {mid, goal.gun == 1 ? Vector3{0, 0.2323f, 0.0512f} : cast::m92fs_at(-10, 0), goal.gun == 1 ? cast::r870_at(-318, -75) : cast::m92fs_at(85, -50),
                               goal.gun == 1 ? cast::r870_at(200, -30, 0) : cast::m92fs_at(208, 0), goal.gun == 1 ? cast::r870_at(420, -30, 0) : cast::m92fs_at(208, -20)};
     constexpr int K = 6;                                              // the grip's place (3), the barrel's yaw and pitch, the gun's roll about it
     const float span[K] = {goal.give.x, goal.give.y, goal.give.z, goal.swing, goal.swing, goal.roll};
@@ -74,10 +74,10 @@ std::string Character::fit_carry(const CarryFit& goal) {
             told.bend[s] = elbow_bend(sh, el, w);
             const float open = over(goal.bent - told.bend[s], 0) + over(told.bend[s], 2.1f);
             cost += 14.0f * (sw * sw + tw * tw) + 0.6f * (told.wrist[s].x * told.wrist[s].x) + 0.8f * elbow_not_down(sh, el, w) + 6.0f * open * open;
-            for (float k : {0.65f, 0.85f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(sh, el, k), 0.05f + 0.02f * k));
+            for (float k : {0.65f, 0.85f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(sh, el, k), 0.055f + 0.025f * k));
             for (float k : {0.3f, 0.6f, 1.0f}) told.into = std::max(told.into, torso_in(Vector3Lerp(el, w, k), 0.05f));
         }
-        for (const Vector3& p : along) told.into = std::max(told.into, torso_in(Vector3Transform(p, G), 0.025f));
+        for (const Vector3& p : along) told.into = std::max(told.into, torso_in(Vector3Transform(p, G), goal.gun == 1 ? 0.045f : 0.025f));
         const float in = over(told.into, 0);
         cost += 30000.0f * in * in + 300.0f * in;
         for (int k = 0; k < K; ++k) cost += 0.25f * (q[k] / span[k]) * (q[k] / span[k]);

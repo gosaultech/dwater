@@ -403,10 +403,12 @@ private:
     // His feet. Down, a foot stays where it is while he goes over it; too far behind or turned too far under him, it steps.
     struct Foot {
         flow::Place at; flow::Turn turn;
-        bool down = false, touches = false;                         // held to the ground; come down to it
+        bool down = false, touches = false, catches_up = true;      // held to the ground; come down to it; stepping because he left it behind
         Vector3 held{}, was{};
         float held_yaw = 0, step = 1;                               // step: s since it was let go
     } foot_[2];
+    float strand_h_ = 0, dangle_h_ = 0, thrown_ = 0;                // the last step (s) the locs took, and what dangles; how far the locs are made to follow his head
+    Vector3 head_was_{};
     Matrix root_was_{};                                             // where his middle was a frame ago (world -> it)
     Vector3 step_to_[2]{};                                          // a move's own steps (dw/moves.hpp): from the middle of him, m
     float step_toe_[2]{};
