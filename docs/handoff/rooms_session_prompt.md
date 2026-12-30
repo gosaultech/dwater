@@ -83,6 +83,7 @@ Noted before (2026-12-28), and still so:
   for the notification; don't poll.
 - **What it costs in machine time:** two drafts of the hotel 9 minutes (most of it building the street outside: `DW_SKIP` leaves out what no view sees), a try in `lookdev.sh` about one, a final view 11 to 20. All playtests about 10.
 - **The tools:** `tools/dev/README.md`. For a room: `draft.sh`, `lookdev.sh`, `beside.py --with voorkamer/a`, `standard.py --drafts`, `still.sh`, `playtests.sh`.
+- **A new machine lacks** `numba` (`pip install numba`): only the sound tools' tests need it.
 - **Models and pictures:** scans from Poly Haven and Sketchfab (CC0, CC BY) through `tools/assets`, credited in `docs/`. The network allows those, Wikimedia, Openverse, GitHub, OpenGameArt, Freesound and Zenodo.
 - **Where a look comes from:** `tools/blender/manor*.py` (joinery, surfaces, furniture that know the waterline), `hero_props.py`, `library_props.py`, `deco.py` (the theatre), `gevel.py` (house fronts). A new kind of
   building gets a style file of its own, as the theatre did. Don't dress a church in a canal house's joinery.
