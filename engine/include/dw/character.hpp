@@ -335,7 +335,7 @@ private:
     void face_uniforms(const Shader& sh, size_t part) const;
     struct FaceShift { int move, v; Vector3 d, n; };
     struct FacePart {
-        size_t mesh = 0; bool eye = false, tints = false; Vector3 centre{}; int first = 1 << 30, last = -1;
+        size_t mesh = 0; bool eye = false, tints = false, teeth = false, up = false; float edge = 0; Vector3 centre{}; int first = 1 << 30, last = -1;
         std::vector<FaceShift> shifts; std::vector<float> rest, rest_n, turned;
         struct Swing { int v, eye; float upper, lower; };
         std::vector<Swing> lids;                                     // the points of the lids: they swing about the ball, never through it

@@ -43,6 +43,16 @@ Frame Time: 0.5
 """
 
 
+def _ankle(rows, col, side, s):
+    """Where a leg's ankle and knee are, from the pelvis (the rig's axes)."""
+    at = lambda n: bake_mocap.from_euler_yxz(rows[:, col[n]:col[n] + 3])  # noqa: E731
+    P, flip = at("J_PELVIS"), np.array([s, 1, 1])
+    T = P @ at(f"J_HIP_{side}")
+    S = T @ at(f"J_KNE_{side}")
+    knee = P @ np.array([bake_mocap.HIP * s, 0, 0]) + T @ (bake_mocap.THIGH * flip)
+    return knee + S @ (bake_mocap.SHIN * flip), knee
+
+
 class BakeTests(unittest.TestCase):
     def test_a_bvh_is_read_and_posed_as_written(self):
         with tempfile.TemporaryDirectory() as d:
@@ -79,6 +89,36 @@ class BakeTests(unittest.TestCase):
         # The right hip now does what the left did half a loop before, its y and z turned round.
         np.testing.assert_allclose(sym[:, hr:hr + 3], np.roll(sym[:, hl:hl + 3], -n // 2, axis=0) * [1, -1, -1], atol=1e-12)
         np.testing.assert_allclose(sym[:, 0], -np.roll(sym[:, 0], -n // 2), atol=1e-12)   # the pelvis sways one way, then the other
+
+    def test_a_knee_is_a_hinge_that_points_the_way_he_goes(self):
+        # A run as the actor's skeleton has it: thighs turned out, knees bending askew.
+        n, ph = 32, np.linspace(0, 2 * np.pi, 32, endpoint=False)
+        rows = np.zeros((n, 3 + 3 * len(bake_mocap.JOINTS)))
+        col = {k: 3 + 3 * i for i, (k, _) in enumerate(bake_mocap.JOINTS)}
+        for side, s, at in (("L", 1, 0.0), ("R", -1, np.pi)):
+            rows[:, col[f"J_HIP_{side}"]:][:, :3] = np.stack([0.4 + 0.4 * np.sin(ph + at), s * np.full(n, 0.33), s * np.full(n, 0.2)], 1)
+            rows[:, col[f"J_KNE_{side}"]:][:, :3] = np.stack([-0.9 + 0.5 * np.cos(ph + at), s * 0.3 * np.sin(ph), s * 0.2 * np.cos(ph)], 1)
+        ankle = lambda r, side, s: _ankle(r, col, side, s)  # noqa: E731
+        new = bake_mocap.hinged(rows, 0.05)
+        for side, s in (("L", -1), ("R", 1)):
+            was, now = ankle(rows, side, s), ankle(new, side, s)
+            np.testing.assert_allclose(now[0][:, 1:], was[0][:, 1:], atol=0.004)            # the foot goes the same way, fore and aft and up
+            self.assertAlmostEqual(float((s * now[0][:, 0]).mean()), 0.05, delta=0.004)      # close to his middle line
+            knee, foot = now[1], now[0]
+            self.assertLess(np.abs(s * knee[:, 0] - 0.5 * (bake_mocap.HIP + s * foot[:, 0])).max(), 0.05)      # and the knee between the two, not out to the side
+            self.assertGreater(np.abs(s * was[1][:, 0] - 0.5 * (bake_mocap.HIP + s * was[0][:, 0])).max(), 0.05)
+            pin = bake_mocap.from_euler_yxz(new[:, col[f"J_KNE_{side}"]:][:, :3])[:, 0, 0]
+            self.assertGreater(pin.min(), math.cos(math.radians(5)))                         # a hinge: its pin stays across the leg
+        np.testing.assert_allclose(bake_mocap.hinged(new, 0.05)[:, :3 + 3 * 5], new[:, :3 + 3 * 5])
+        with tempfile.TemporaryDirectory() as d:                                             # and what's baked is only ever done once
+            p = Path(d) / "clips.inc"
+            row = ", ".join(["0.10000f"] * rows.shape[1])
+            p.write_text("// head\n" + "".join(f"\nconst float CLIP_{n.upper()}[] = {{\n" + f"    {row},\n" * 8 + "};\n" for n in bake_mocap.TRACK))
+            self.assertEqual(bake_mocap.reset_legs(p), list(bake_mocap.TRACK))
+            once = p.read_text()
+            self.assertIn(bake_mocap.HINGED, once)
+            self.assertEqual(bake_mocap.reset_legs(p), [])
+            self.assertEqual(p.read_text(), once)
 
     def test_setting_the_lean_leaves_the_legs_where_they_swing(self):
         n, cols = 64, 3 + 3 * len(bake_mocap.JOINTS)

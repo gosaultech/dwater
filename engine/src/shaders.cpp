@@ -249,8 +249,14 @@ void main() {
         vec4 c = texture(u_tColor, vUv), f = texture(u_tSurface, vUv);
         if (c.a < 0.35) discard;
         albedo = lin(c.rgb) * (u_face == 1 ? vec3(1.0) : vColor.rgb);
-        occ = f.r; rough = clamp(f.g, 0.06, 1.0); mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
-        vec3 n = texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
+        occ = u_face == 3 ? mix(0.85, 0.10, smoothstep(-0.006, 0.026, vRest.z - u_eyes.z)) : f.r; rough = clamp(f.g, 0.06, 1.0);     // (teeth: baked behind shut lips, black; here lit from the front, dark to the back)
+        mirror = f.b > 0.96 ? 1.0 : 0.0; flesh = mirror > 0.5 ? 0.0 : f.b;
+        if (u_face == 3) {   // teeth: ivory, a little darker toward the gum they stand in
+            float root = smoothstep(0.0085, 0.0125, (vRest.y - u_crease.x) * u_crease.y);
+            albedo = mix(vec3(0.60, 0.53, 0.42), vec3(0.20, 0.075, 0.062), root);
+            flesh = root * 0.6; rough = 0.28; mirror = 0.0;
+        }
+        vec3 n = u_face == 3 ? normalize(vRestN) : texture(u_tFacing, vUv).rgb * 2.0 - 1.0;
         // From afar the map's finest detail averages out: the average of normals that disagree is shorter
         // than one of them, and by how much says how rough they look together (Toksvig). No sparkle.
         float len = clamp(length(n), 0.3, 1.0);
@@ -272,7 +278,7 @@ void main() {
             crease = line;
         }
         N = normalize(vTurn * n);
-        if (!gl_FrontFacing) { N = -N; albedo *= 0.35; }
+        if (!gl_FrontFacing) { N = -N; if (u_face != 1) albedo *= 0.35; }     // (a coat's lining is dark; the fold at the corner of a mouth isn't)
     }
     if (u_face == 1) { N = bumpN(N, -crease, 0.0011); occ *= 1.0 - 0.38 * min(crease, 1.0); }
     // Seen from the inside, a body is meat: a torn scalp, a split, the far side of a cut.
@@ -376,7 +382,12 @@ void main() {
         float curl = noise(p * 700.0) * 0.6 + noise(p * 260.0) * 0.4;
         albedo *= mix(0.7, 1.15, curl) * mix(1.0, 0.3, u_drowned); h = curl; bk = 0.00035; spec = 0.02; gloss = 10.0; wrap = 0.35; rim = 0.1;   // (soaked: dark)
     } else if (mat == 9 || mat == 10) {   // wet eyes: the upper lid shades the top of the eyeball; fine red vessels in the white
-        albedo *= mix(0.45, 1.0, smoothstep(0.62, 0.05, normalize(vRestN).y));
+        if (u_face == 2) {   // his: no eye's white is white. The lids and the corners shade it, wherever he looks
+            vec3 e = vRest - vec3(sign(vRest.x) * u_eyes.x, u_eyes.yz);
+            float up = atan(e.y, length(e.xz)), side = abs(atan(e.x, -e.z)), white = smoothstep(0.18, 0.45, dot(albedo, vec3(0.33)));
+            albedo *= mix(vec3(1.0), vec3(0.74, 0.65, 0.59), white) * mix(0.30, 1.0, smoothstep(0.34, -0.10, up)) * mix(0.62, 1.0, smoothstep(-0.52, -0.26, up));
+            albedo *= mix(vec3(1.0), vec3(0.50, 0.38, 0.35), smoothstep(0.42, 0.95, side) * white);
+        } else albedo *= mix(0.45, 1.0, smoothstep(0.62, 0.05, normalize(vRestN).y));
         if (mat == 9) albedo = mix(albedo, albedo * vec3(1.0, 0.72, 0.68), smoothstep(0.86, 0.97, ridge(p * 900.0 + fbm(p * 300.0) * 2.0)) * 0.6);
         spec = 0.9; gloss = 260.0; wrap = 0.25; rim = 0.1;
     }

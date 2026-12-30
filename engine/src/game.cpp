@@ -1693,6 +1693,12 @@ bool Game::studio_view(const std::string& spec, const std::string& png) {
         if (key == "live") live = true;
         if (key == "face")                                // a feeling, held at its full: /face=focus (dw/face.hpp)
             for (int f = 0; f < face::MOODS; ++f) if (val == face::MOOD_NAME[f]) { c.face.hold(true); c.face.feel(face::Mood(f), 1.0f); }
+        if (key == "move")                                // single strings of his face, on top: /move=smile:1+mouth_open:0.5
+            for (size_t a = 0; a < val.size();) {
+                const size_t e = std::min(val.find('+', a), val.size()), k = val.find(':', a);
+                for (int m = 0; m < face::MOVES; ++m) if (k < e && val.substr(a, k - a) == face::MOVE_NAME[m]) c.face.pull(face::Move(m), float(std::atof(val.c_str() + k + 1)));
+                a = e + 1;
+            }
         if (key == "right") c.stepping.x = std::stof(val);           // walking with the gun up: m/s to his right, ahead
         if (key == "ahead") c.stepping.y = std::stof(val);
         if (key == "lean") c.weight.roll = std::stof(val);           // his weight, as dw/handling.hpp gives it

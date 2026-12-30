@@ -21,25 +21,54 @@ constexpr float GOES[MOODS] = {0.5f, 0.55f, 0.9f, 0.40f, 0.60f, 0.45f, 1.30f, 1.
 }  // namespace
 
 const Weights& at_rest() {
-    static const Weights w = of({{BROW_DOWN_L, .16f}, {BROW_DOWN_R, .24f}, {SQUINT_L, .16f}, {SQUINT_R, .22f}, {LIPS_PRESS, .10f}, {FROWN, .10f}, {NOSTRILS, .08f}});
+    static const Weights w = of({{BROW_DOWN_L, .05f}, {BROW_DOWN_R, .10f}, {SQUINT_L, .12f}, {SQUINT_R, .16f}, {LIPS_PRESS, .12f}, {FROWN_L, .16f}, {FROWN_R, .10f}, {NOSTRILS, .08f}});
     return w;
 }
 
+// A feeling is told by the mouth as much as by the eyes; and no two corners of a mouth do quite the same.
 const Weights& look_of(Mood m) {
     static const std::array<Weights, MOODS> T = {
-        of({{LID_SHUT_L, .45f}, {LID_SHUT_R, .55f}, {LIPS_PART, .8f}, {MOUTH_OPEN, .12f}}),                                                                   // dead
-        of({{BROW_DOWN_L, .95f}, {BROW_DOWN_R, 1.f}, {LID_SHUT_L, .62f}, {LID_SHUT_R, .8f}, {NOSE_WRINKLE, .7f}, {SNARL, .32f}, {GRIMACE, .65f}, {MOUTH_OPEN, .06f}, {LIPS_PART, .3f}, {NECK_TENSE, .7f}}),
-        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, 1.1f}, {LID_WIDE_R, 1.1f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .10f}, {LIPS_PART, .45f}, {GRIMACE, .55f}, {NECK_TENSE, .8f}}),
-        of({{BROW_DOWN_L, .95f}, {BROW_DOWN_R, .8f}, {SQUINT_L, .85f}, {SQUINT_R, .35f}, {NOSE_WRINKLE, .16f}, {NOSTRILS, .35f}, {LIPS_PRESS, .55f}, {FROWN, .25f}, {NECK_TENSE, .25f}}),   // (the left eye narrows: the right one is on the sights)
-        of({{BROW_DOWN_L, .55f}, {BROW_DOWN_R, .6f}, {SQUINT_L, .3f}, {SQUINT_R, .3f}, {NOSTRILS, .7f}, {MOUTH_OPEN, .045f}, {LIPS_PART, .4f}, {GRIMACE, .55f}, {SNARL, .12f}, {NECK_TENSE, .35f}}),
-        of({{BROW_DOWN_L, .35f}, {BROW_DOWN_R, .3f}, {BROW_IN_UP_L, .2f}, {BROW_IN_UP_R, .2f}, {SQUINT_L, .35f}, {SQUINT_R, .35f}, {LIPS_PART, .15f}}),
-        of({{BROW_DOWN_L, .4f}, {BROW_DOWN_R, .35f}, {BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .5f}, {LID_WIDE_L, .65f}, {LID_WIDE_R, .65f}, {NOSTRILS, .45f}, {LIPS_PART, .28f}, {MOUTH_OPEN, .015f}, {GRIMACE, .15f}, {NECK_TENSE, .25f}}),
-        of({{BROW_IN_UP_L, .65f}, {BROW_IN_UP_R, .55f}, {BROW_DOWN_L, .2f}, {BROW_DOWN_R, .25f}, {LID_SHUT_L, .16f}, {LID_SHUT_R, .2f}, {MOUTH_OPEN, .045f}, {LIPS_PART, .4f}, {GRIMACE, .15f}, {FROWN, .4f}, {NOSTRILS, .4f}}),
-        of({{BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .4f}, {BROW_UP_L, .55f}, {BROW_UP_R, .3f}, {LID_WIDE_L, .4f}, {LID_WIDE_R, .4f}, {LIPS_PART, .32f}, {MOUTH_OPEN, .018f}}),
-        of({{BROW_DOWN_L, .45f}, {BROW_UP_R, .75f}, {SQUINT_L, .45f}, {LIPS_PRESS, .3f}, {FROWN, .3f}, {PUCKER, .06f}}),
-        of({{BROW_DOWN_L, .5f}, {BROW_DOWN_R, .45f}, {BROW_IN_UP_L, .15f}, {SQUINT_L, .4f}, {SQUINT_R, .4f}, {LIPS_PART, .12f}, {NOSTRILS, .15f}}),
+        of({{LID_SHUT_L, .45f}, {LID_SHUT_R, .55f}, {LIPS_PART, .8f}, {MOUTH_OPEN, .16f}, {FROWN_L, .3f}, {FROWN_R, .4f}}),                                                                   // dead
+        of({{BROW_DOWN_L, .85f}, {BROW_DOWN_R, .95f}, {LID_SHUT_L, .95f}, {LID_SHUT_R, 1.f}, {NOSE_WRINKLE, .7f}, {MOUTH_OPEN, .16f}, {LIPS_PART, .6f}, {SNARL_L, .35f}, {SNARL_R, .55f}, {GRIMACE, 1.f}, {ASIDE, .2f}, {NECK_TENSE, .8f}}),
+        of({{BROW_IN_UP_L, 1.f}, {BROW_IN_UP_R, .9f}, {BROW_UP_L, .35f}, {BROW_UP_R, .3f}, {LID_WIDE_L, 1.1f}, {LID_WIDE_R, 1.1f}, {NOSTRILS, .8f}, {MOUTH_OPEN, .34f}, {LIPS_PART, .7f}, {GRIMACE, .8f}, {FROWN_L, .5f}, {FROWN_R, .35f}, {NECK_TENSE, .9f}}),
+        of({{BROW_DOWN_L, .70f}, {BROW_DOWN_R, .55f}, {SQUINT_L, .85f}, {SQUINT_R, .35f}, {NOSE_WRINKLE, .12f}, {NOSTRILS, .4f}, {LIPS_PRESS, .95f}, {GRIMACE, .35f}, {FROWN_L, .50f}, {FROWN_R, .30f}, {NECK_TENSE, .3f}}),   // (the left eye narrows: the right one is on the sights)
+        of({{BROW_DOWN_L, .5f}, {BROW_DOWN_R, .55f}, {SQUINT_L, .3f}, {SQUINT_R, .3f}, {NOSTRILS, .7f}, {MOUTH_OPEN, .16f}, {LIPS_PART, .7f}, {GRIMACE, .65f}, {SNARL_L, .25f}, {SNARL_R, .4f}, {NECK_TENSE, .45f}}),
+        of({{BROW_DOWN_L, .3f}, {BROW_DOWN_R, .25f}, {BROW_IN_UP_L, .2f}, {BROW_IN_UP_R, .2f}, {SQUINT_L, .35f}, {SQUINT_R, .35f}, {PUCKER, .35f}, {LIPS_PART, .3f}}),
+        of({{BROW_DOWN_L, .3f}, {BROW_DOWN_R, .25f}, {BROW_IN_UP_L, .55f}, {BROW_IN_UP_R, .5f}, {LID_WIDE_L, .65f}, {LID_WIDE_R, .65f}, {NOSTRILS, .45f}, {LIPS_PART, .55f}, {MOUTH_OPEN, .07f}, {GRIMACE, .4f}, {FROWN_L, .3f}, {FROWN_R, .2f}, {NECK_TENSE, .35f}}),
+        of({{BROW_IN_UP_L, .65f}, {BROW_IN_UP_R, .55f}, {BROW_DOWN_L, .15f}, {BROW_DOWN_R, .2f}, {LID_SHUT_L, .16f}, {LID_SHUT_R, .2f}, {MOUTH_OPEN, .12f}, {LIPS_PART, .6f}, {GRIMACE, .2f}, {FROWN_L, .55f}, {FROWN_R, .7f}, {NOSTRILS, .4f}}),
+        of({{BROW_IN_UP_L, .45f}, {BROW_IN_UP_R, .35f}, {BROW_UP_L, .6f}, {BROW_UP_R, .4f}, {LID_WIDE_L, .4f}, {LID_WIDE_R, .4f}, {LIPS_PART, .7f}, {MOUTH_OPEN, .11f}, {SMILE_L, .10f}, {SMILE_R, .22f}}),
+        of({{BROW_DOWN_L, .35f}, {BROW_UP_R, .8f}, {SQUINT_L, .45f}, {LIPS_PRESS, .55f}, {SMILE_R, .62f}, {FROWN_L, .45f}, {ASIDE, .7f}}),
+        of({{BROW_DOWN_L, .4f}, {BROW_DOWN_R, .35f}, {BROW_IN_UP_L, .15f}, {SQUINT_L, .4f}, {SQUINT_R, .4f}, {PUCKER, .12f}, {LIPS_PRESS, .5f}, {FROWN_R, .3f}, {ASIDE, .3f}, {NOSTRILS, .15f}}),
     };
     return T[size_t(m)];
+}
+
+// Between feelings a mouth purses, swallows, bites its lip, lets out a breath, pulls at one corner; reading, it follows the words.
+void Face::mouth(float dt, const Cue& c, Weights& w) {
+    next_habit_ -= dt;
+    if (habit_ == NONE && next_habit_ <= 0 && !held_ && !c.dead) {
+        const float r = rnd();
+        habit_ = c.reading ? SPEAK : c.aiming ? (r < 0.6f ? PURSE : SWALLOW) : r < 0.26f ? CORNER : r < 0.48f ? SIGH : r < 0.68f ? PURSE : r < 0.84f ? BITE : SWALLOW;
+        habit_t_ = 0, side_ = rnd() < 0.5f ? 1.0f : 0.0f;
+        habit_for_ = habit_ == SIGH ? between(1.0f, 1.6f) : habit_ == SWALLOW ? 0.7f : habit_ == SPEAK ? between(1.2f, 2.6f) : between(0.6f, 1.5f);
+    }
+    if (habit_ == NONE) return;
+    habit_t_ += dt;
+    const float u = habit_t_ / habit_for_, rise = std::min(1.0f, std::min(habit_t_, habit_for_ - habit_t_) / 0.18f), k = std::max(0.0f, rise * rise * (3 - 2 * rise)) * (1 - mood_[PAIN]) * (1 - 0.7f * mood_[FEAR]);
+    switch (habit_) {
+        case PURSE: w[LIPS_PRESS] += 0.55f * k, w[PUCKER] += 0.14f * k; break;
+        case SIGH: w[LIPS_PART] += 0.65f * k, w[MOUTH_OPEN] += 0.07f * k, w[NOSTRILS] += 0.25f * k; break;
+        case SWALLOW: w[LIPS_PRESS] += 0.7f * k, w[NECK_TENSE] += 0.6f * k, w[FROWN_L] += 0.2f * k, w[FROWN_R] += 0.2f * k; break;
+        case CORNER: w[SMILE_L] += 0.42f * k * (1 - side_), w[SMILE_R] += 0.42f * k * side_, w[LIPS_PRESS] += 0.25f * k; break;
+        case BITE: w[LIPS_PRESS] += 0.9f * k, w[FROWN_L] += 0.35f * k * side_, w[FROWN_R] += 0.35f * k * (1 - side_), w[ASIDE] += 0.4f * k; break;
+        case SPEAK: {   // (under his breath)
+            const float s = 0.5f + 0.5f * std::sin(habit_t_ * 17.0f) * std::sin(habit_t_ * 6.1f + 1);
+            w[LIPS_PART] += 0.5f * s * k, w[MOUTH_OPEN] += 0.055f * s * k, w[PUCKER] += 0.35f * (1 - s) * k;
+            break;
+        }
+        default: break;
+    }
+    if (u >= 1) habit_ = NONE, next_habit_ = c.reading ? between(0.2f, 0.8f) : c.aiming ? between(2.0f, 5.0f) : between(0.7f, 2.8f);
 }
 
 float Face::rnd() {
@@ -89,7 +118,7 @@ void Face::update(float dt, const Cue& c) {
     next_drift_ -= dt;
     if (next_drift_ <= 0) {
         next_drift_ = between(0.5f, 1.6f);
-        for (int m : {BROW_DOWN_L, BROW_DOWN_R, BROW_IN_UP_L, BROW_IN_UP_R, BROW_UP_L, BROW_UP_R, SQUINT_L, SQUINT_R, LIPS_PRESS, LIPS_PART, FROWN, SMILE}) drift_to_[size_t(m)] = between(-0.07f, 0.10f);
+        for (int m : {BROW_DOWN_L, BROW_DOWN_R, BROW_IN_UP_L, BROW_IN_UP_R, BROW_UP_L, BROW_UP_R, SQUINT_L, SQUINT_R, LIPS_PRESS, LIPS_PART, FROWN_L, FROWN_R, SMILE_L, SMILE_R}) drift_to_[size_t(m)] = between(-0.07f, 0.12f);
     }
     for (size_t m = 0; m < MOVES; ++m) {
         drift_[m] = ease(drift_[m], drift_to_[m], dt, 0.35f);
@@ -102,7 +131,9 @@ void Face::update(float dt, const Cue& c) {
     breath_ -= std::floor(breath_);
     const float in = 0.5f - 0.5f * std::cos(breath_ * 6.2831853f);
     w[NOSTRILS] += (0.10f + 0.35f * work) * in * (1 - dead);
-    w[MOUTH_OPEN] += 0.055f * work * in * (1 - dead);
+    w[MOUTH_OPEN] += 0.11f * work * in * (1 - dead);
+    w[LIPS_PART] += 0.25f * work * in * (1 - dead);
+    mouth(dt, c, w);
     w[NECK_TENSE] += 0.25f * work * in * (1 - dead);
 
     // Where he looks. What matters to him, or what might: his eyes hop from one thing to the next, and his head comes after.
@@ -146,14 +177,14 @@ void Face::update(float dt, const Cue& c) {
     }
     squeeze_ = std::max(0.0f, squeeze_ - dt / 0.16f);
     const float jolt = squeeze_ * squeeze_;
-    w[BROW_DOWN_L] += 0.3f * jolt, w[BROW_DOWN_R] += 0.3f * jolt, w[NOSE_WRINKLE] += 0.35f * jolt, w[GRIMACE] += 0.25f * jolt;
+    w[BROW_DOWN_L] += 0.3f * jolt, w[BROW_DOWN_R] += 0.3f * jolt, w[NOSE_WRINKLE] += 0.35f * jolt, w[GRIMACE] += 0.7f * jolt, w[LIPS_PART] += 0.5f * jolt, w[SNARL_L] += 0.3f * jolt, w[SNARL_R] += 0.45f * jolt;
     for (int s : {0, 1}) {
         float& lid = w[size_t(LID_SHUT_L + s)];
         lid = std::max({lid, shut, 0.7f * jolt});
         w[size_t(LID_WIDE_L + s)] *= 1 - std::min(1.0f, lid);              // (a lid can't be wide and shut)
         w[size_t(SQUINT_L + s)] *= 1 - 0.7f * std::min(1.0f, lid);
     }
-    for (size_t m = 0; m < MOVES; ++m) w_[m] = std::clamp(w[m], 0.0f, m >= LID_WIDE_L ? 1.2f : 1.05f);
+    for (size_t m = 0; m < MOVES; ++m) w_[m] = std::clamp(w[m] + pulled_[m], 0.0f, m >= LID_WIDE_L ? 1.2f : 1.05f);
 }
 
 }  // namespace dw::face

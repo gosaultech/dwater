@@ -75,6 +75,27 @@ class Lids(unittest.TestCase):
         np.testing.assert_allclose(np.sqrt(P[edge, 0] ** 2 + y ** 2 + z ** 2), R, atol=1e-9)       # on the ball all the way
 
 
+class Mouth(unittest.TestCase):
+    def test_each_corner_gets_its_own_half(self):
+        x = np.array([-0.02, -0.001, 0.0, 0.02])
+        d = np.ones((4, 3))
+        left, right = faces.half("smile_l", x, d), faces.half("smile_r", x, d)
+        np.testing.assert_allclose(left + right, d)                                # together what it was
+        self.assertEqual((left[0, 0], left[3, 0]), (1, 0))                          # (his left is -x)
+        np.testing.assert_array_equal(faces.half("grimace", x, d), d)
+
+    def test_points_on_one_spot_move_as_one(self):
+        P = np.array([[0, 0, 0], [0, 0, 0], [0.01, 0, 0]], float)
+        (d,) = faces.welded(P, np.array([[1, 0, 0], [0, 1, 0], [2, 2, 2]], float))
+        np.testing.assert_allclose(d, [[0.5, 0.5, 0], [0.5, 0.5, 0], [2, 2, 2]])
+
+    def test_only_the_lining_of_the_mouth_goes_in(self):
+        q = np.array([[0.0, -0.074, -0.02]] * 2 + [[0.0, 0.0, -0.02]])
+        N = np.array([[0, 0, -1.0], [0, 0, 1.0], [0, 0, 1.0]])
+        d = faces.lining(q, N)
+        np.testing.assert_allclose(d, [[0, 0, 0], [0, 0, 0.0025], [0, 0, 0]], atol=1e-9)
+
+
 class Shipped(unittest.TestCase):
     def test_the_file_has_every_move_the_engine_knows(self):
         names = re.search(r"MOVE_NAME\[MOVES\] = \{(.*?)\};", (REPO / "engine/include/dw/face.hpp").read_text(), re.S).group(1)
@@ -83,7 +104,8 @@ class Shipped(unittest.TestCase):
         self.assertEqual(set(faces.UNITS), engine - lids)                       # (the lids swing: they come after)
         b = (REPO / "engine/assets/characters/survivor.face").read_bytes()
         self.assertEqual(b[:4], b"DWF1")
-        self.assertEqual(struct.unpack_from("<I", b, 4)[0], len(faces.UNITS))
+        self.assertEqual(struct.unpack_from("<I", b, 4)[0], len(faces.UNITS) + 1)       # (and "own", how his face differs from the plain one)
+        self.assertIn(b"\x03own", b)
         for n in faces.UNITS:
             self.assertIn(n.encode(), b)
 

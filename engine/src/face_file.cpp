@@ -39,7 +39,8 @@ FaceFile FaceFile::parse(const std::vector<unsigned char>& b) {
                 take(&s.at, 2), take(d, 6), take(q, 3);
                 for (int k = 0; k < 3; ++k) s.d[k] = float(d[k]) * 50e-6f, s.n[k] = float(q[k]) / 127.0f;
             }
-            if (move >= 0) f.moves[move].push_back(std::move(on));       // (a move this build doesn't know is left out)
+            if (name == "own") f.own.push_back(std::move(on));
+            else if (move >= 0) f.moves[move].push_back(std::move(on));       // (a move this build doesn't know is left out)
         }
     }
     const uint32_t lids = good ? u32() : 0;

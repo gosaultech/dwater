@@ -46,12 +46,49 @@ TEST(Face, AimingIsFocusAndLookingAboutIsNot) {
     c.aiming = c.sees = c.keen = true;
     run(f, c, 0.35f);                               // quick: it's there as the gun comes up
     EXPECT_GT(f.feels(FOCUS), 0.85f);
-    EXPECT_GT(brows_down(f), 1.4f);
+    EXPECT_GT(brows_down(f), 1.1f);
+    EXPECT_GT(f.weights()[LIPS_PRESS], 0.8f);       // and his jaw is set
     EXPECT_GT(f.weights()[SQUINT_L], f.weights()[SQUINT_R] + 0.2f);     // the eye that isn't on the sights
     EXPECT_NEAR(f.head().yaw, 0, 0.1f);             // his head stays where the pose put it, behind them
     c = {};
     run(f, c, 3);
     EXPECT_LT(f.feels(FOCUS), 0.05f);
+}
+
+TEST(Face, HisMouthTellsEveryFeelingToo) {
+    auto of_mouth = [](size_t m) { return m >= MOUTH_OPEN && m <= PUCKER; };
+    for (int a = 0; a < MOODS; ++a) {
+        float shift = 0;
+        for (size_t m = 0; m < MOVES; ++m) if (of_mouth(m)) shift += std::fabs(look_of(Mood(a))[m] - at_rest()[m]);
+        EXPECT_GT(shift, 0.6f) << MOOD_NAME[a];                            // not only the eyes
+        for (int b = 0; b < a; ++b) {
+            float apart = 0;
+            for (size_t m = 0; m < MOVES; ++m) if (of_mouth(m)) apart += std::fabs(look_of(Mood(a))[m] - look_of(Mood(b))[m]);
+            EXPECT_GT(apart, 0.25f) << MOOD_NAME[a] << " and " << MOOD_NAME[b];      // and no two alike
+        }
+    }
+}
+
+TEST(Face, HisMouthIsNeverStillForLong) {
+    Face f;
+    Cue c;
+    run(f, c, 2);
+    float quiet = 0, longest = 0;
+    int reads = 0;
+    Weights was = f.weights();
+    for (int i = 0; i < 90 * 60; ++i) {
+        c.reading = i > 60 * 60;
+        f.update(DT, c);
+        float moved = 0;
+        for (size_t m = MOUTH_OPEN; m <= PUCKER; ++m) moved += std::fabs(f.weights()[m] - was[m]);
+        for (size_t m = 0; m < MOVES; ++m) ASSERT_LT(std::fabs(f.weights()[m] - was[m]), 0.6f);      // (nothing jumps)
+        if (c.reading && moved > 0.02f) ++reads;
+        quiet = moved < 0.004f ? quiet + DT : 0;
+        longest = std::max(longest, quiet);
+        was = f.weights();
+    }
+    EXPECT_LT(longest, 3.5f);                       // s
+    EXPECT_GT(reads, 200);                          // he follows the words with his lips
 }
 
 TEST(Face, FearComesFirstAndWearsOffSlowly) {

@@ -5,6 +5,7 @@
 # engine/src/mocap_clips.inc, which the engine plays by speed (include/dw/mocap.hpp).
 #
 #   python3 tools/anim/bake_mocap.py --src <dir holding 100STYLE/>     (writes the .inc and a report)
+#   python3 tools/anim/bake_mocap.py --legs                            (only sets the legs of the baked loops again: hinged())
 #
 # The capture faces +z and the rig -z; both rotate a joint Y then X then Z, so a captured joint's
 # rotation re-expressed for the rig is the same turn seen from behind: its X and Z angles change sign.
@@ -16,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -207,6 +209,83 @@ def posture(rows: np.ndarray, trunk_deg: float, gaze_deg: float) -> np.ndarray:
     return r
 
 
+# His legs at rest (engine/assets/characters/survivor.dwc: hip, knee, ankle; m), his right one; the left is its mirror image.
+HIP, THIGH, SHIN = 0.114, np.array([0.015, -0.424, 0.0]), np.array([0.017, -0.483, 0.0])
+# How far from his middle line each ankle travels on average (m), and how much of the actor's own weaving about that is kept.
+TRACK, WEAVE = {"sneak": 0.085, "walk": 0.072, "run": 0.048}, 0.35
+TOES_OUT = math.radians(4)
+
+
+def frame_of(down: np.ndarray, across: np.ndarray) -> np.ndarray:
+    """The turn whose y axis is -down and whose x axis is as near `across` as that allows (n, 3 each -> n, 3, 3)."""
+    y = -down / np.linalg.norm(down, axis=-1, keepdims=True)
+    x = across - y * (across * y).sum(-1, keepdims=True)
+    x /= np.linalg.norm(x, axis=-1, keepdims=True)
+    return np.stack([x, y, np.cross(x, y)], -1)
+
+
+def hinged(rows: np.ndarray, track: float) -> np.ndarray:
+    """The legs set again so that a knee is a hinge. The actor's skeleton has its legs set otherwise than the rig's: carried over as
+    they were, its angles turned the thighs out and bent the knees sideways, and he ran bow-legged. Kept: how far fore and aft and how
+    high each ankle goes, so his stride and where his feet plant. New: each knee points the way he goes (a little out), the ankles
+    travel `track` from his middle line, and the feet point ahead.
+
+    ELI5: the puppet's strings pull the feet along the same path as before; the legs between are now built like legs."""
+    r = rows.copy()
+    col = {n: 3 + 3 * k for k, (n, _) in enumerate(JOINTS)}
+    at = lambda n: from_euler_yxz(rows[:, col[n]:col[n] + 3])  # noqa: E731
+    P = at("J_PELVIS")
+    for side, s in (("L", -1.0), ("R", 1.0)):
+        flip = np.array([s, 1, 1])
+        b1, b2, hip = THIGH * flip, SHIN * flip, np.array([HIP * s, 0, 0])
+        T = P @ at(f"J_HIP_{side}")
+        S = T @ at(f"J_KNE_{side}")
+        F = S @ at(f"J_ANK_{side}")
+        root = P @ hip
+        a = T @ b1 + S @ b2                                    # hip to ankle, as he goes: x right, y up, -z ahead
+        out = s * (root + a)[:, 0]
+        a[:, 0] = s * (track + WEAVE * (out - out.mean())) - root[:, 0]
+        l1, l2 = np.linalg.norm(b1), np.linalg.norm(b2)
+        n = np.linalg.norm(a, axis=1)
+        a *= (np.minimum(n, 0.998 * (l1 + l2)) / n)[:, None]
+        n = np.linalg.norm(a, axis=1, keepdims=True)
+        u = a / n
+        ahead = np.tile([s * math.sin(TOES_OUT), 0.0, -math.cos(TOES_OUT)], (len(a), 1))
+        e = ahead - u * (ahead * u).sum(1, keepdims=True)
+        e /= np.linalg.norm(e, axis=1, keepdims=True)
+        cos = np.clip((l1 ** 2 + n ** 2 - l2 ** 2) / (2 * l1 * n), -1, 1)
+        thigh = l1 * (cos * u + np.sqrt(1 - cos ** 2) * e)
+        axis = np.cross(u, e)                                  # the hinge: across him
+        rest1, rest2 = (frame_of(b[None], np.array([[1.0, 0, 0]]))[0] for b in (b1, b2))
+        T1, S1 = frame_of(thigh, axis) @ rest1.T, frame_of(a - thigh, axis) @ rest2.T
+        pitch = lambda M: np.arctan2(-(M @ [0, 0, 1.0])[:, 1], (M @ [0, 0, 1.0])[:, 2])  # noqa: E731   (nose up or down, seen from the side)
+        bend = np.unwrap(pitch(F) - pitch(S))
+        bend = (bend + math.pi) % (2 * math.pi) - math.pi
+        for name, M in ((f"J_HIP_{side}", np.swapaxes(P, 1, 2) @ T1), (f"J_KNE_{side}", np.swapaxes(T1, 1, 2) @ S1)):
+            r[:, col[name]:col[name] + 3] = np.unwrap(euler_yxz(M), axis=0)
+        r[:, col[f"J_ANK_{side}"]:col[f"J_ANK_{side}"] + 3] = np.stack([bend, np.zeros(len(bend)), np.zeros(len(bend))], -1)
+    return r
+
+
+HINGED = "// Legs: hinged() (each knee a hinge that points the way he goes)."
+
+
+def reset_legs(path: Path = OUT) -> list[str]:
+    """Runs hinged() over the loops already baked (the capture isn't needed), if that wasn't done yet."""
+    text = path.read_text()
+    if HINGED in text:
+        return []
+    done = []
+    for name, track in TRACK.items():
+        m = re.search(rf"(const float CLIP_{name.upper()}\[\] = {{\n)(.*?)(}};)", text, re.S)
+        rows = np.array([float(v) for v in re.findall(r"-?\d+\.\d+", m.group(2))]).reshape(-1, 3 + 3 * len(JOINTS))
+        body = "".join("    " + ", ".join(f"{v:.5f}f" for v in q) + ",\n" for q in hinged(rows, track))
+        text = text[:m.start(2)] + body + text[m.end(2):]
+        done.append(name)
+    path.write_text(text.replace("\nconst float", f"\n{HINGED}\n\nconst float", 1))
+    return done
+
+
 def angles(clip: dict) -> np.ndarray:
     """(SAMPLES, 3 + 3 * len(JOINTS)): the pelvis's offset, then each joint's (x, y, z), unwrapped
     along the loop and closed (the last sample runs smoothly into the first)."""
@@ -259,13 +338,15 @@ def write_inc(baked: dict, path: Path = OUT) -> None:
              "// re-bake). From the 100STYLE dataset (Mason, Starke, Komura 2022; CC BY 4.0, docs/motion_credits.md).",
              "// Per clip: its stride (m) and time (s) as captured, the capture's standing hip height and leg length",
              "// (m: the engine scales by the rig's), and SAMPLES rows of: the pelvis's offset (x, y, z: m, y the height",
-             "// above the floor) and the joints of mocap::JOINTS as the rig's angles (x, y, z: radians).", ""]
+             "// above the floor) and the joints of mocap::JOINTS as the rig's angles (x, y, z: radians).", HINGED, ""]
     for name, b in baked.items():
         clip, m = b["clip"], b["source"]
         rows = angles(clip)
         if b.get("symmetric"):
             rows = symmetric(rows)
         rows = posture(rows, b["gait"]["trunk"], b["gait"]["gaze"])
+        if name in TRACK:
+            rows = hinged(rows, TRACK[name])
         lines.append(f"const float CLIP_{name.upper()}[] = {{")
         for r in rows:
             lines.append("    " + ", ".join(f"{v:.5f}f" for v in r) + ",")
@@ -278,8 +359,14 @@ def write_inc(baked: dict, path: Path = OUT) -> None:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--src", required=True, help="the directory holding 100STYLE/ (unzipped from Zenodo record 8127870)")
+    ap.add_argument("--legs", action="store_true", help="only set the legs of the loops already baked")
+    ap.add_argument("--src", help="the directory holding 100STYLE/ (unzipped from Zenodo record 8127870)")
     a = ap.parse_args(argv)
+    if a.legs:
+        print("legs set again:", ", ".join(reset_legs()) or "none (they were already)")
+        return
+    if not a.src:
+        ap.error("--src or --legs")
     baked, report = {}, {}
     for name, g in GAITS.items():
         b = bake_gait(Path(a.src), g)

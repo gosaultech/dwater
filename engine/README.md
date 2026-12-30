@@ -896,12 +896,14 @@ Zenodo record 8127870). A filmstrip of a stride: `--view "survivor/pose=walk/spe
 
 ## What his face does
 
-He used to stare. Now every small move of a face (brows, lids, nostrils, lips, jaw, neck: 23 of them) is a shape his head can take, and
+He used to stare. Now every small move of a face (brows, lids, nostrils, each corner of the mouth, lips, jaw, neck: 27 of them) is a shape his head can take, and
 `dw/face.hpp` decides how far each goes from what is happening to him:
 
 - **Feelings, not expressions.** Pain, fear, focus, strain, reading, wariness, weariness, and three that come and go as he explores: wonder,
   doubt, a closer look. Each comes on and wears off at its own pace, several at once; the strongest has first say. Aiming narrows the eye that
   isn't on the sights. A shot makes him wince whatever he means to do.
+- **The mouth tells it too.** Every feeling has a mouth of its own (a jaw set hard over the sights, one corner up in doubt, teeth bared at a blow), and between
+  them his does what mouths do: it purses, swallows, bites its lip, lets out a breath; reading, it follows the words. `test_face.cpp` holds it to that.
 - **Under them, life.** He blinks (seldom with the gun up, often when it's bad), breathes harder with effort, and nothing in his face ever keeps
   quite still.
 - **He looks at things.** Whoever he aims at, whatever is coming, a thing worth picking up; otherwise his eyes wander. The eyes hop there
@@ -912,9 +914,11 @@ ELI5: a puppeteer with two dozen strings and a list of what each feeling pulls. 
 The shapes are MakeHuman's expression units, carried over to his finished head (`tools/characters/faces.py survivor`, eight seconds; run it again
 after `sculpt.py`). They are played bigger than life (`character_face.cpp`), as an actor does on a stage: he is mostly seen from across a room.
 The lids don't slide, they swing round the eyeball.
-His brows and beard are combed into his baked maps hair by hair (`tools/characters/hairs.py survivor`, after `sculpt.py`: a hair is thinner than
-a pixel of the map, and the bake left dots); his lashes are the shader's (`no_lash`). The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
-A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`).
+His own features (a mouth set back and wider, a firmer chin, a slimmer nose) are MakeHuman's modelling shapes, in the same file under `own` and put on
+once as he loads. His brows, his short beard and the colour of his lips are laid on his baked maps by `tools/characters/hairs.py survivor --src <maps as
+sculpt.py left them>`, in shapes measured in millimetres from his eyes (a hair is thinner than a pixel of the map: the bake had left specks). His lashes, his
+teeth and the shade in the whites of his eyes are the shader's. The lines a brow folds into are in the shader. Cost: a few hundredths of a millisecond a frame.
+A portrait: `--view "survivor@face/face=focus,18,2,0.62,0,-0.01,30" out.png` (`/face=` any of `dead pain fear focus strain read wary worn wonder doubt intent`; `/move=smile_r:1+mouth_open:0.3` pulls single strings).
 
 ## How he handles
 
@@ -932,6 +936,10 @@ gets there, never in waiting for him to start.
 
 A walk still stops under him and turns on the spot, so doorways and tight rooms are as easy as they were. ELI5: a loaded shopping trolley against an
 empty one. Both move the moment you push; only one of them you have to steer early.
+
+His steps are captured from a real walk and run, but an actor's skeleton isn't his: copied straight across, its angles turned his thighs out and bent his
+knees sideways, and he ran bow-legged. `bake_mocap.py`'s `hinged()` keeps where each foot goes and rebuilds the leg over it, each knee a hinge that points
+where he is going.
 
 With the gun up his hips turn into the way he goes, as far as hips turn, and past that he walks backwards on the captured walk's own steps.
 Film him by a script (seconds, the stick, what is held or pressed):

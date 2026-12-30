@@ -80,6 +80,9 @@ Leon's dynamic expressions in RE9 ... I really want the controls to feel like I'
   near the lens again. Still painted, further off: the north's end house (`"burning": "flames"`), Thorbeckeplein's; the older rooms' `"fire"` fx is a shader. Next in line.
 - **His face** (`dw/face.hpp`; brows and beard combed in by `tools/characters/hairs.py`) and **his weight** (`dw/handling.hpp`), Type D controls by default: the engine's README has all three. Not there: RE9's own camera (over the
   shoulder), which painted backgrounds can't give; and captured sidesteps, starts and stops (100STYLE has them: zenodo.org was blocked in the cloud container).
+- **Then (2026-12-30)**: "honestly the new face looks horrible. he looks like a cave man especially his mouth. his eyes change and his mouth does not. it is
+  unsettling", and "why is he running bow legged? his knees bend to the sides". Done since: his features reshaped, lips, teeth, a short beard, a mouth that takes part in
+  every feeling (`faces.py`, `hairs.py`, `face.cpp`); his legs rebuilt over the captured steps (`bake_mocap.py` `hinged()`). Look at him from the front and the side, whole.
 - **One heavy thing at a time**, again: four renders died on 2026-12-29 because something ran beside them. A street at full size takes over 13 GB of the 16; the queue now waits until 14 are free.
 
 ## The rules now

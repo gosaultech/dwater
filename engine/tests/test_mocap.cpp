@@ -48,6 +48,19 @@ TEST(Mocap, ALoopStartsWithTheLeftFootDownAndTheLegsAHalfStepApart) {
     }
 }
 
+TEST(Mocap, HisKneesBendForwardNotOut) {
+    // The turn a hip gives the thigh about its own length, and how far a knee's pin leans off square: small, or he runs bow-legged.
+    for (const Clip* c : {&SNEAK, &WALK, &RUN})
+        for (int i = 0; i < 64; ++i) {
+            const Frame f = sample(*c, float(i) / 64);
+            for (int k : {KNE_L, KNE_R}) {
+                const Vector3 a = f.ang[k];                          // (Ry Rx Rz)(1, 0, 0), its share along x
+                const float pin = std::cos(a.y) * std::cos(a.z) + std::sin(a.y) * std::sin(a.x) * std::sin(a.z);
+                ASSERT_GT(pin, 0.99f) << c->name << " " << i;
+            }
+        }
+}
+
 TEST(Mocap, ThePaceIsTheLoopsEitherSideOfHisSpeed) {
     const float sneak = 0.8f, walk = 1.9f, run = 3.8f;
     Pace p = pace(walk, 1.0f, sneak, walk, run);
