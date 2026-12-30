@@ -22,7 +22,7 @@ Techniques* 5(1), 2022.
 | stepping aside with the gun up | Swat | sidestep walk | 3 cycles near 0.75 m/s averaged, to his left; to his right, their mirror image |
 | stepping back with the gun up | Swat | backward walk | 8 cycles near 0.75 m/s averaged, mirrored, the lean and gaze set |
 | badly hurt | LimpRight | forward walk | 10 cycles near 0.7 m/s averaged, kept lopsided |
-| his arms, nothing in them | Neutral, Rushed | forward walk, forward run, idle | which way the upper arms and forearms point, averaged and mirrored, the swing widened to his speed |
+| his arms, nothing in them | SwingShoulders (walk), Neutral (sneak, standing), Rushed (run) | forward walk, forward run, idle | which way the upper arms and forearms point, averaged and mirrored; the swing, the bend and how far off his body set for his speed and his coat |
 | a Drowned dragging a leg (0.85 m/s) | DragRightLeg | forward walk | 6 cycles near 0.8 m/s averaged, kept lopsided, hunched |
 | a Drowned staggering | Drunk | forward walk | 6 cycles near 0.85 m/s averaged, kept lopsided, hunched |
 | a Drowned lurching | BentForward | forward walk | 6 cycles near 0.85 m/s averaged, hunched |

@@ -243,8 +243,9 @@ so nothing knocks it loose and bringing it up is one short move. Like a
 goalkeeper waiting with his knees bent and his hands up: everything is already where it needs to
 be.
 
-- **The M92FS.** Drawn in to him, his elbows bent nearly square by his sides, the muzzle about 35
-  degrees down at the floor ahead. Running, sneaking, dodging and kicking it's at the bottom of his
+- **The M92FS.** Drawn in to him, his elbows bent nearly square and in at his ribs, no wider than his
+  shoulders (his sleeves may press into the coat: it's soft), the muzzle about 30 degrees down at the
+  floor ahead. Running, sneaking, dodging and kicking it's at the bottom of his
   ribs; standing and walking a hand lower.
 - **The 870 across him, muzzle down.** After the user's photos: the stock up by his right shoulder, that
   hand at the middle of his chest and its elbow out, the left hand low on the other side, the muzzle at the
@@ -901,7 +902,8 @@ runs with both hands on his gun", and "I have general concerns about the fluidit
 - **His upper half** (`dw/stride.hpp`, laid on by `Character::live`). His shoulders turn against his hips, ride up and down with each step and
   each breath, and his head undoes it, so his eyes stay ahead. A gun in both hands has weight: it swings across him, drops just after he
   lands, and drags behind when he sets off, brakes or turns, and his elbows follow it (a little: a captured actor's hands move 2 cm against
-  his chest, and the rest is his torso). Empty hands swing as that actor's do (`mocap::arms`).
+  his chest, and the rest is his torso). Empty hands swing as captured actors' do (`mocap::arms`), held a little off his
+  thick coat, the hand trailing the forearm, both arms left behind for a moment when he sets off or stops.
   After a run he's out of breath, and it shows. Aiming, all of it is held small. ELI5: a full mug of tea: your hands never let go, but your
   elbows and shoulders are busy the whole time.
 - **One movement into the next** (`dw/flow.hpp`). He follows a smooth movement exactly; when what's asked for jumps, the speed he had is
