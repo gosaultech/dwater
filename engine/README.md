@@ -786,7 +786,7 @@ as people and objects rather than smooth clay:
   place in the reel behind a short fade. Its light on the houses breathes with the very flames on the screen, and its embers are live.
   Each view has two reels, a sharp one of the flames (`<shot>_vlam.jpg`) and a coarse one of the smoke (`<shot>_rook.jpg`: its firelight over how
   much it hides). A pixel is a number, not a colour: the shader mixes that (`VUUR_FS`).
-  ELI5: a zoetrope of real fire behind a hole in the backdrop. Low latency: two or four small reads a pixel; about 25 MB on the card a view; the sheets go up a megabyte a frame.
+  ELI5: a zoetrope of real fire behind a hole in the backdrop. Low latency: two or four small reads a pixel; about 15 MB on the card a view; the sheets go up a megabyte a frame.
   To make one: `brand.py --out <sim>`, put the prop in the room (`"burning"`, a name) with its `"film"` fx, render the plates, then
   `vuur.py --sim <sim> --room <id> --prop <NAME>`; `--still 20` lays one moment over a plate to judge it first.
 - **Blood lies in the picture, not on it** (`Effects::draw_stains`, `MAT_STAIN`). A pool used to be a red shape laid on the painting, flat and

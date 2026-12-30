@@ -75,9 +75,10 @@ All twelve views by the same rules, judged small on one sheet, then drawn in ful
 The user, on the south: "that boat on fire looks HORRIBLE because the flames don't look real at all. volumetric plumes, smoke and participle effects etc ..don't
 halfway commit to something like this. the rest of the render looks pretty darn good". And on him: a "weird expressionless face like he's just blank staring ... think
 Leon's dynamic expressions in RE9 ... I really want the controls to feel like I'm playing RE9 in Amsterdam".
-- **The fire** is simulated (`tools/art/brand.py`), filmed from each view (`tools/art/vuur.py`) and played live with its reflection and embers. No painted flames on anything
+- **The fire** is simulated (`tools/art/brand.py`, 25 minutes), filmed from each view (`tools/art/vuur.py`, 5 minutes a view; `--still 30` first) and played live with its reflection and embers.
+  In the game in all five views that see it; shown to the user on 2026-12-30, no answer yet. No painted flames on anything
   near the lens again. Still painted, further off: the north's end house (`"burning": "flames"`), Thorbeckeplein's; the older rooms' `"fire"` fx is a shader. Next in line.
-- **His face** (`dw/face.hpp`) and **his weight** (`dw/handling.hpp`), Type D controls by default: the engine's README has all three. Not there: RE9's own camera (over the
+- **His face** (`dw/face.hpp`; brows and beard combed in by `tools/characters/hairs.py`) and **his weight** (`dw/handling.hpp`), Type D controls by default: the engine's README has all three. Not there: RE9's own camera (over the
   shoulder), which painted backgrounds can't give; and captured sidesteps, starts and stops (100STYLE has them: zenodo.org was blocked in the cloud container).
 - **One heavy thing at a time**, again: four renders died on 2026-12-29 because something ran beside them. A street at full size takes over 13 GB of the 16; the queue now waits until 14 are free.
 
