@@ -62,7 +62,7 @@
 #include "game.hpp"
 
 int main(int argc, char** argv) {
-    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion;
+    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion, film;
     long max_frames = -1;
     int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
@@ -75,6 +75,7 @@ int main(int argc, char** argv) {
         else if (a == "--doortest") doors = argv[++i];
         else if (a == "--peopletest") people = argv[++i];
         else if (a == "--sheet") sheet = argv[++i];
+        else if (a == "--film") film = argv[++i];       // a tool: the same routine filmed (tools/dev/film_him.sh)
         else if (a == "--motion") motion = argv[++i];   // a tool: how fluid he is (tools/dev/motion_report.py reads it)
         else if (a == "--only") only = argv[++i];
         else if (a == "--view" && i + 2 < argc) { view = argv[++i]; view_png = argv[++i]; }
@@ -138,6 +139,8 @@ int main(int argc, char** argv) {
         dw::Character c = dw::Character::make(dw::Kind::Survivor);
         TraceLog(LOG_INFO, "FITGRIPS\n%s", c.fit_grips(dw::repo_root() + "/engine/src/grips_fitted.inc").c_str());
         c.unload();
+    } else if (!film.empty()) {
+        if (!game.studio_film(film)) TraceLog(LOG_ERROR, "couldn't write %s", film.c_str());
     } else if (!motion.empty()) {
         dw::Character c = dw::Character::make(dw::Kind::Survivor);
         if (!c.write_motion(motion)) TraceLog(LOG_ERROR, "couldn't write %s", motion.c_str());

@@ -1,10 +1,11 @@
 // damned_waters/engine/src/motion_check.cpp
 // Purpose: a tool (--motion out.csv): how fluid he is, in numbers. Plays him through a routine as the game would (his weight and turning by
 // dw/handling.hpp): standing, walking, running, stopping, turning about, aiming, dodging, kicking, putting his gun away. Writes where his
-// joints are every frame; tools/dev/motion_report.py says how far his feet slid on the ground and how hard any part of him was jerked.
+// joints are every frame (or, --film out.rgb, films it: Game::studio_film); tools/dev/motion_report.py says how far his feet slid on the ground and how hard any part of him was jerked.
 //
 // ELI5: a slow-motion replay with a ruler.
 #include <cstdio>
+#include <functional>
 #include <string>
 
 #include "dw/anatomy.hpp"
@@ -16,7 +17,7 @@
 
 namespace dw {
 
-bool Character::write_motion(const std::string& path) {
+void Character::perform(float dt, const std::function<void(const char* beat, float t)>& each) {
     struct Beat { const char* name; float secs, speed, way; Pose pose; int gun; };      // way: degrees round, + to his left
     static const Beat BEATS[] = {
         {"stand", 1.5f, 0, 0, Pose::Idle, 0},     {"walk", 1.6f, WALK_SPEED, 0, Pose::Walk, 0},  {"stop walking", 1.0f, 0, 0, Pose::Idle, 0},
@@ -28,14 +29,7 @@ bool Character::write_motion(const std::string& path) {
         {"walk empty-handed", 1.4f, WALK_SPEED, -110, Pose::Walk, -1}, {"take the shotgun", 0.9f, 0, 0, Pose::Idle, 1}, {"run with it", 1.6f, RUN_SPEED, 60, Pose::Run, 1},
         {"stop with it", 1.0f, 0, 0, Pose::Idle, 1},
     };
-    static const struct { const char* name; int j; } JOINTS[] = {{"head", J_HEAD}, {"chest", J_CHEST}, {"pelvis", J_PELVIS}, {"hand_l", J_WRI_L}, {"hand_r", J_WRI_R},
-                                                                 {"elbow_l", J_ELB_L}, {"elbow_r", J_ELB_R}, {"knee_l", J_KNE_L}, {"knee_r", J_KNE_R}, {"ankle_l", J_ANK_L}, {"ankle_r", J_ANK_R}};
-    std::FILE* f = std::fopen(path.c_str(), "w");
-    if (!f) return false;
-    std::fprintf(f, "beat,t,x,z,yaw,down_l,down_r");
-    for (const auto& j : JOINTS) std::fprintf(f, ",%s_x,%s_y,%s_z", j.name, j.name, j.name);
-    std::fprintf(f, "\n");
-    constexpr float DT = 1.0f / 60;
+    const float DT = dt;
     handling::Mover m;
     V2 p{0, 0};
     float yaw = 0, t = 0;
@@ -63,11 +57,24 @@ bool Character::write_motion(const std::string& path) {
             weight = m.body;
             place({p.x, 0, p.z}, yaw);
             animate(pose, speed, DT);
-            std::fprintf(f, "%s,%.4f,%.4f,%.4f,%.4f,%d,%d", b.name, t, p.x, p.z, yaw, foot_[0].down, foot_[1].down);
-            for (const auto& j : JOINTS) { const Vector3 at = joint(j.j); std::fprintf(f, ",%.5f,%.5f,%.5f", at.x, at.y, at.z); }
-            std::fprintf(f, "\n");
+            each(b.name, t);
         }
     }
+}
+
+bool Character::write_motion(const std::string& path) {
+    static const struct { const char* name; int j; } JOINTS[] = {{"head", J_HEAD}, {"chest", J_CHEST}, {"pelvis", J_PELVIS}, {"hand_l", J_WRI_L}, {"hand_r", J_WRI_R},
+                                                                 {"elbow_l", J_ELB_L}, {"elbow_r", J_ELB_R}, {"knee_l", J_KNE_L}, {"knee_r", J_KNE_R}, {"ankle_l", J_ANK_L}, {"ankle_r", J_ANK_R}};
+    std::FILE* f = std::fopen(path.c_str(), "w");
+    if (!f) return false;
+    std::fprintf(f, "beat,t,x,z,yaw,down_l,down_r");
+    for (const auto& j : JOINTS) std::fprintf(f, ",%s_x,%s_y,%s_z", j.name, j.name, j.name);
+    std::fprintf(f, "\n");
+    perform(1.0f / 60, [&](const char* beat, float t) {
+        std::fprintf(f, "%s,%.4f,%.4f,%.4f,%.4f,%d,%d", beat, t, pos_.x, pos_.z, yaw_, foot_[0].down, foot_[1].down);
+        for (const auto& j : JOINTS) { const Vector3 at = joint(j.j); std::fprintf(f, ",%.5f,%.5f,%.5f", at.x, at.y, at.z); }
+        std::fprintf(f, "\n");
+    });
     return std::fclose(f) == 0;
 }
 

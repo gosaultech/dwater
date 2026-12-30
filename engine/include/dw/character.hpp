@@ -15,6 +15,7 @@
 #define DW_CHARACTER_HPP
 #include <algorithm>
 #include <array>
+#include <functional>
 #include <cmath>
 #include <string>
 #include <utility>
@@ -93,6 +94,7 @@ public:
     Vector3 head_point() const { return Vector3Transform(head_c_, W_[J_HEAD]); }        // centre of the skull
     Vector3 head_up() const { return Vector3Normalize({W_[J_HEAD].m4, W_[J_HEAD].m5, W_[J_HEAD].m6}); }           // the way the crown points
     Vector3 face_dir() const { return Vector3Normalize({-W_[J_HEAD].m8, -W_[J_HEAD].m9, -W_[J_HEAD].m10}); }
+    Vector3 chest_dir() const { return Vector3Normalize({-W_[J_CHEST].m8, -W_[J_CHEST].m9, -W_[J_CHEST].m10}); }
     Kind kind = Kind::Survivor;
     bool mirror = false;   // lying dead: sprawled the other way round (the other arm reaching, the face turned the other way)
     bool sit = false;      // dead: sat slumped against a wall or a car, not lying (Pose::Dead)
@@ -198,6 +200,7 @@ public:
         Pose pose = Pose::Idle;
     };
     std::string fit_carry(const CarryFit& goal);
+    void perform(float dt, const std::function<void(const char* beat, float t)>& each);      // that routine, a frame at a time
     bool write_motion(const std::string& path);      // a tool (--motion, motion_check.cpp): a routine played through, his joints written down
     // A tool (--fitgrips, grip_fit.cpp): fit his hands to his guns the way people hold them, write
     // the result to `out_path` (src/grips_fitted.inc) and say how close it came.

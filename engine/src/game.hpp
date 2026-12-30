@@ -118,6 +118,7 @@ public:
     // One full-resolution studio shot, for close inspection. spec = "who,orbit_deg,elev_deg,dist,target_x,target_y,fovy"
     // (who: survivor | drowned[N], optionally @head, @chest or @pelvis); the camera orbits the point
     // (target_x, target_y, 0), or that joint offset by (target_x, target_y).
+    bool studio_film(const std::string& path);
     bool studio_view(const std::string& spec, const std::string& png);
     // who: m92fs | r870, a gun on its own, side-on and catalogue-lit; opts: /slide=1 (worked back),
     // /roll=deg, /bg=dark, /synthetic (the 870 in black synthetic), /obj=stem (write the meshes out)
@@ -163,7 +164,7 @@ private:
     float shot_zoom(const std::string& id);         // the zoom a shot starts from (his typical size in it)
     float shot_least(const std::string& id) const;  // how small he may be in it
     void upload_lights();
-    void upload_studio_lights();
+    void upload_studio_lights(Vector3 at = {}, float turn = 0);      // (round someone who isn't in the middle of it, or has turned)
     void set_lights(const Vector4* pos, const Vector4* col, const Vector4* dir, int n);   // uploads and remembers them
     void move_player(float dt, Vector2 in, float speed_scale);   // walking and running
     void walk_him(float dt);                                      // as far as his weight carries him and the walls let him

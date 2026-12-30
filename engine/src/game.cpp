@@ -1551,9 +1551,13 @@ std::string Game::trace_line() const {
                       player_.yaw * RAD2DEG, f.x, f.z, angle, near, int(!text_queue_.empty() || status_.is_open()));
 }
 
-void Game::upload_studio_lights() {
+void Game::upload_studio_lights(Vector3 at, float turn) {
     // Neutral three-point rig for judging a model: warm key front-left, cold fill, cold rim behind.
-    const Vector4 pos[8] = {{-1.3f, 2.7f, -1.7f, 8.0f}, {1.6f, 1.2f, -1.3f, 8.0f}, {0.4f, 2.5f, 1.9f, 8.0f}};
+    Vector4 pos[8] = {{-1.3f, 2.7f, -1.7f, 8.0f}, {1.6f, 1.2f, -1.3f, 8.0f}, {0.4f, 2.5f, 1.9f, 8.0f}};
+    for (int i = 0; i < 3; ++i) {
+        const Vector3 p = Vector3Add(Vector3Transform({pos[i].x, pos[i].y, pos[i].z}, MatrixRotateY(turn)), at);
+        pos[i].x = p.x, pos[i].y = p.y, pos[i].z = p.z;
+    }
     const Vector4 col[8] = {{1.0f * 3.9f, 0.78f * 3.9f, 0.55f * 3.9f, 0}, {0.9f, 1.0f, 1.3f, 0}, {0.6f * 3.2f, 0.7f * 3.2f, 1.0f * 3.2f, 0}};
     const Vector4 dir[8] = {};
     set_lights(pos, col, dir, 3);
@@ -1640,6 +1644,65 @@ void Game::model_sheet(const std::string& dir, const std::string& only) {
         TraceLog(LOG_INFO, "sheet %s", sub.name);
     }
     upload_lights();
+}
+
+// His routine (motion_check.cpp) filmed in the studio, from ahead and from the side, over a floor of half-metre squares: raw 1280 x 720 RGB
+// frames, 30 a second (into a pipe: tools/dev/film_him.sh).
+bool Game::studio_film(const std::string& path) {
+    std::FILE* f = std::fopen(path.c_str(), "wb");
+    if (!f) return false;
+    Character c = Character::make(Kind::Survivor, 0);
+    constexpr int W = 640, H = 720;
+    std::vector<unsigned char> frame(size_t(W * 2 * H * 3));
+    float turn = 0, was = 0;
+    int n = 0;
+    c.perform(1.0f / 60, [&](const char* beat, float) {
+        face::Cue cue;
+        cue.effort = std::string(beat).find("run") == 0 ? 0.75f : 0.5f * c.spent();
+        cue.aiming = std::string(beat) == "aim";
+        c.express(1.0f / 60, cue);
+        const Vector3 at{c.joint(J_PELVIS).x, 0.95f, c.joint(J_PELVIS).z}, d = c.chest_dir();
+        was += std::remainder(std::atan2(-d.x, -d.z) - was, 2 * kPi);
+        turn += (was - turn) * 0.035f;                                     // (the camera comes round after him)
+        if (n++ % 2) return;
+        upload_studio_lights({at.x, 0, at.z}, turn);
+        render_shadows({&c});
+        bind_shadows();
+        for (int v = 0; v < 2; ++v) {
+            const float a = (v ? 82.0f : 18.0f) * DEG2RAD - turn, e = 5 * DEG2RAD, dist = 4.6f;
+            Camera3D cam{{at.x + dist * std::sin(a) * std::cos(e), at.y + dist * std::sin(e), at.z - dist * std::cos(a) * std::cos(e)}, at, {0, 1, 0}, 30, CAMERA_PERSPECTIVE};
+            BeginTextureMode(rt_);
+            ClearBackground(Color{16, 16, 19, 255});
+            BeginMode3D(cam);
+            const float x0 = std::floor(at.x), z0 = std::floor(at.z);
+            for (int i = -14; i <= 14; ++i) {
+                const Color k = i % 2 ? Color{70, 70, 82, 255} : Color{118, 118, 134, 255};
+                DrawLine3D({x0 + float(i) * 0.5f, 0, z0 - 7}, {x0 + float(i) * 0.5f, 0, z0 + 7}, k);
+                DrawLine3D({x0 - 7, 0, z0 + float(i) * 0.5f}, {x0 + 7, 0, z0 + float(i) * 0.5f}, k);
+            }
+            rlDrawRenderBatchActive();
+            SetShaderValue(char_, l_cam_, &cam.position, SHADER_UNIFORM_VEC3);
+            rlDisableBackfaceCulling();
+            c.draw(char_mat_);
+            rlEnableBackfaceCulling();
+            EndMode3D();
+            if (!v) DrawText(beat, RW * 5 / 18, RH / 30, RH / 26, Color{200, 190, 160, 255});
+            EndTextureMode();
+            Image img = LoadImageFromTexture(rt_.texture);
+            ImageFlipVertical(&img);
+            const float cut = float(RH) * float(W) / float(H);
+            ImageCrop(&img, {(float(RW) - cut) / 2, 0, cut, float(RH)});
+            ImageResize(&img, W, H);
+            const auto* px = static_cast<const unsigned char*>(img.data);
+            for (int y = 0; y < H; ++y)
+                for (int x = 0; x < W; ++x)
+                    for (int k = 0; k < 3; ++k) frame[size_t((y * W * 2 + v * W + x) * 3 + k)] = px[(y * W + x) * 4 + k];
+            UnloadImage(img);
+        }
+        std::fwrite(frame.data(), 1, frame.size(), f);
+    });
+    c.unload();
+    return std::fclose(f) == 0;
 }
 
 bool Game::studio_view(const std::string& spec, const std::string& png) {
