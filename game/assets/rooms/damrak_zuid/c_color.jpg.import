@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/damrak_zuid/c_color.png"
+source_file="res://assets/rooms/damrak_zuid/c_color.jpg"
 
 [params]
 
