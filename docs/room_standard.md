@@ -104,6 +104,10 @@ The same, and first:
 - **What it is for:** something to find, something to read, and a reason to be afraid. A room that is only pretty is a corridor.
 - **Its hero props first**, each looked at alone: five things only this place has.
 
+## What the finished rooms taught
+- **Hotel lobby** (2026-12-31): settle every view small, look at it full size and stand him in it *before* any final; two finals were drawn twice (a stair post with corners, a doorway with no surround).
+  Paint a surround (`portaal`) where the game hangs its own door in glass. Red walls drink cold light: count on it when choosing a wall. A lamp that must be strong for the painter gets `people_power`, or it burns him white.
+
 ## What the user has said, so it isn't learned twice
 - "the Rokin area pales in comparison and looks unfinished, unpolished and uncinematic": twenty views built at once, cameras placed by a script, a light over the whole street. *One picture first.*
 - "fake claymation" (an ambulance, posts, body bags). *Scans, seams, glass, mud.*

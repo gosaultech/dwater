@@ -48,7 +48,7 @@ The rooms off a finished street come first: walking from a finished street into 
 
 | # | Place | Views | It has | For the room card (its own texts; the ideas marked ? are proposals, not yet put to the user) |
 | --- | --- | --- | --- | --- |
-| 1 | `hotel_lobby`, off the south Rokin | 4 | rebuilt and in the game (2026-12-30); view `a` approved, the finished room waiting for the user's word | below |
+| 1 | `hotel_lobby`, off the south Rokin | 4 | rebuilt and in the game (2026-12-30); approved by the user on 2026-12-31 ("It looks good") | below |
 | 2 | `politiepost`, off the north Rokin | 2 | nothing new | The armoury cage open, the rifles gone. The cells locked, "something in there is breathing water". ? The cell corridor lit by one torch left burning on the floor, its light through the bars. |
 | 3 | `metro_rokin`, off the north Rokin | 1 | the drowned station outside it (view `g`, which the user calls "very cool") | "The escalators run down into black water. It's up to the third step, and still coming up." ? The lamps still burning under that water. |
 | 4 | `nieuwe_kerk`, off the Dam | 8 | nothing new | **The user asked about this one by name.** Four hundred slept here; the register's last page is one word, over and over: WATER. The organ's bellows left running, breathing. It could be the best room in the game: a real Gothic church, its height, its brass screen, light through one tall window. |
