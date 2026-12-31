@@ -45,7 +45,7 @@ def centraal_hal(s):
         # ── the walls: north (the platforms, the metro), south (the square), west and east (the shops) ──
         wall([W / 2, 0.0, 0.0], 0, W, 4, [{"x": HOLE - W / 2, "w": 4.8, "sill": 2.9, "top": 8.9, "kind": "gat"}, {"x": 0.0, "w": 4.4, "top": 5.2, "kind": "open"}, shop(8.0, "PERRONS 8 - 15"), *pair(8.0)],
              words=[{"text": "PERRONS 1 - 7", "x": HOLE - W / 2, "y": 2.15, "tall": 0.4}]),
-        wall([W / 2, 0.0, D - 0.65], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}], back=0.25),
+        wall([W / 2, 0.0, D - 1.25], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}], back=0.25),
         wall([0.0, 0.0, D / 2], 90, D, 6, [shop(bays[0], "LOKETTEN"), shop(bays[1], "BAGAGE"), shop(bays[2], "BLOEMEN"), shop(bays[3], "KOFFIE \u00b7 BROOD"), shop(bays[4], "KRANTEN"), shop(bays[5], "SIGAREN"), *[q for x in bays for q in pair(x)]]),
         wall([W, 0.0, D / 2], -90, D, 7, [shop(bays[0], "BOEKEN"), shop(bays[1], "STROOPWAFELS"), shop(bays[2], "DROGIST", up=1.1), shop(bays[3], "WISSELKANTOOR"), shop(bays[4], "KAARTEN", up=0.5), shop(bays[5], "WACHTKAMER"), *[q for x in bays for q in pair(x)]]),
         # ── the train ──
@@ -64,7 +64,7 @@ def centraal_hal(s):
         {"type": "lockers", "pos": [0.55, 0.0, 26.0], "yaw": 90, "size": [4.0, 2.0, 0.6], "open": 0.5}, *[{"type": "ticket_machine", "pos": [23.2, 0.0, 24.6 + 1.1 * k], "yaw": -90 + (0, 6, -14)[k], "size": [0.8, 1.7, 0.5]} for k in range(3)],
         # ── the ones who were to wait: made up in rows, one of them slept in ──
         *[{"type": "camp_bed", "pos": [18.1 + 1.12 * k, 0.0, 32.6], "yaw": (0, 4, -3, 0, 7)[k], "size": [0.7, 0.42, 1.9]} for k in range(5)], hek(19.8, 30.0, 1, 5.0, down=[0]), {"type": "evac_board", "pos": [17.3, 0.0, 30.9], "yaw": -26, "size": [1.8, 1.8, 0.7], "to": "METRO 52", "arrow": "left"}, hero("hurricane_lamp", 18.4, 31.0, 50), loose("bulb", [18.4, 0.14, 31.0], [0.04, 0.06, 0.04], color=WARM, strength=24.0),
-        {"type": "sandbags", "pos": [7.6, 0, 34.9], "yaw": 3, "size": [3.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [16.3, 0, 35.0], "yaw": -4, "size": [3.0, 0.72, 0.45]},
+        {"type": "sandbags", "pos": [7.6, 0, 34.2], "yaw": 3, "size": [3.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [17.2, 0, 34.2], "yaw": -4, "size": [3.0, 0.72, 0.45]},
         {"type": "jam", "pos": [21.7, 0.0, 12.6], "yaw": 4, "size": [4.4, 1.15, 9.0], "seed": 63, "chairs": 26, "tables": 6}, {"type": "jam", "pos": [22.0, 0.0, 20.8], "yaw": -5, "size": [4.0, 1.15, 4.6], "seed": 65, "chairs": 14, "tables": 3}, {"type": "jam", "pos": [17.15, 0.0, 12.72], "yaw": 12, "size": [1.8, 1.2, 2.2], "seed": 67, "chairs": 7, "tables": 1}, *[{"type": "licensed", "model": m, "pos": [x, 0.0, z], "yaw": yaw, "size": [0.6, 1.07, 0.7]} for m, x, z, yaw in (("bin_blue", 12.35, 17.9, 80), ("rubbish_bag", 12.65, 18.9, 10), ("bin_green", 8.95, 23.35, 100), ("bin_blue", 17.6, 32.0, 165))], cases(13.95, 32.8, 12, 1.0, 3, 31), {"type": "sandbags", "pos": [16.05, 0, 32.15], "yaw": -12, "size": [2.5, 1.06, 0.45]}, cases(18.2, 14.4, 20, 3.0, 6, 12), hek(17.9, 4.2, 89, 7.5, down=[1]), hek(21.2, 7.9, 2, 6.0),
         {"type": "evac_board", "pos": [16.55, 0.0, 4.7], "yaw": -30, "size": [1.8, 1.8, 0.7], "to": "METRO 52", "arrow": "left"},
     ]
@@ -80,7 +80,7 @@ def centraal_hal(s):
         light("point", [5.2, 1.12, 30.6], WARM, 800, 3.0, 12.0, radius=0.03, unseen=True),                                                                                       # the table where they wrote the names
         light("point", [18.4, 0.34, 31.0], WARM, 380, 2.0, 9.0, radius=0.03, unseen=True),                                                                                      # set down by the bed that was slept in
         light("spot", [12.0, 5.6, 39.5], [0.72, 0.86, 1.0], 2600, 2.0, 16.0, look_at=[12.4, 0.0, 30.0], spot_angle=58, blend=0.6, radius=0.08, unseen=True),
-        light("spot", [12.6, 9.7, 34.8], [1.0, 0.93, 0.8], 9000, 0.0, 32.0, look_at=[7.2, 2.7, 14.6], spot_angle=26, blend=0.5, radius=0.05, unseen=True),                             # the square's own floodlight, in after him
+        light("spot", [12.6, 9.7, 34.3], [1.0, 0.93, 0.8], 9000, 0.0, 32.0, look_at=[7.2, 2.7, 14.6], spot_angle=26, blend=0.5, radius=0.05, unseen=True),                             # the square's own floodlight, in after him
     ]
     for shot, x, z, tx, tz, power in (("a", 14.6, 32.6, 12.4, 24.0, 200.0), ("b", 10.6, 25.4, 12.4, 33.0, 200.0), ("c", 9.2, 24.6, 4.6, 30.0, 170.0), ("d", 14.2, 24.6, 19.0, 28.0, 200.0), ("e", 14.6, 13.6, 12.4, 5.0, 200.0), ("f", 17.4, 5.4, 14.0, 13.0, 200.0)):
         s["lights"].append(dict(light("area", [x, 4.2, z], [0.85, 0.9, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))

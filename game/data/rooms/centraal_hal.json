@@ -193,7 +193,7 @@
    "pos": [
     12.0,
     0.0,
-    35.35
+    34.75
    ],
    "size": [
     24.0,
@@ -1237,7 +1237,7 @@
    "pos": [
     7.6,
     0,
-    34.9
+    34.2
    ],
    "yaw": 3,
    "size": [
@@ -1250,9 +1250,9 @@
   {
    "type": "sandbags",
    "pos": [
-    16.3,
+    17.2,
     0,
-    35.0
+    34.2
    ],
    "yaw": -4,
    "size": [
@@ -1802,7 +1802,7 @@
    "pos": [
     12.6,
     9.7,
-    34.8
+    34.3
    ],
    "color": [
     1.0,
@@ -2278,6 +2278,9 @@
    "lying": true
   }
  ],
+ "style": "stationshal",
+ "lighting": "physical",
+ "flood": 0.6,
  "fx": [],
  "dead": [
   {
@@ -2302,8 +2305,5 @@
    "prone": false,
    "blood": 0.5
   }
- ],
- "style": "stationshal",
- "lighting": "physical",
- "flood": 0.6
+ ]
 }

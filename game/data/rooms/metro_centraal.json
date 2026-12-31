@@ -2222,6 +2222,11 @@
    "emerge": true
   }
  ],
+ "lighting": "physical",
+ "flood": 0.6,
+ "water": {
+  "y": -0.38
+ },
  "fx": [],
  "dead": [
   {
@@ -2235,10 +2240,5 @@
    "prone": true,
    "blood": 0.4
   }
- ],
- "lighting": "physical",
- "flood": 0.6,
- "water": {
-  "y": -0.38
- }
+ ]
 }

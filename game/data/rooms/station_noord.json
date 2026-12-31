@@ -1695,8 +1695,8 @@
   }
  ],
  "enemies": [],
- "fx": [],
- "dead": [],
  "lighting": "physical",
- "flood": 0.6
+ "flood": 0.6,
+ "fx": [],
+ "dead": []
 }

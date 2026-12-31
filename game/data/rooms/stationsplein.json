@@ -2793,6 +2793,33 @@
    "lying": true
   }
  ],
+ "lighting": "physical",
+ "flood": 0.6,
+ "manor": {
+  "water": 0.015,
+  "water_box": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    70.0,
+    63.300000000000004
+   ]
+  ],
+  "film": {
+   "manor": "film",
+   "tint": [
+    0.4,
+    0.4,
+    0.36
+   ],
+   "ripple": 0.09,
+   "rain": 1.6,
+   "rough": 0.02,
+   "mud": 0.018
+  }
+ },
  "fx": [],
  "dead": [
   {
@@ -2828,32 +2855,5 @@
    "prone": true,
    "blood": 0.3
   }
- ],
- "lighting": "physical",
- "flood": 0.6,
- "manor": {
-  "water": 0.015,
-  "water_box": [
-   [
-    0.0,
-    0.0
-   ],
-   [
-    70.0,
-    63.300000000000004
-   ]
-  ],
-  "film": {
-   "manor": "film",
-   "tint": [
-    0.4,
-    0.4,
-    0.36
-   ],
-   "ripple": 0.09,
-   "rain": 1.6,
-   "rough": 0.02,
-   "mud": 0.018
-  }
- }
+ ]
 }
