@@ -217,7 +217,8 @@
     "line": -44.0,
     "facing": "east",
     "lit": 0.03,
-    "shops": 0.0
+    "shops": 0.0,
+    "solid": true
    },
    {
     "from": -40.0,
@@ -225,7 +226,8 @@
     "line": 74.0,
     "facing": "west",
     "lit": 0.03,
-    "shops": 0.0
+    "shops": 0.0,
+    "solid": true
    }
   ],
   "lamps": [],
@@ -235,14 +237,14 @@
   {
    "type": "waterspiegel",
    "pos": [
-    61.4,
+    363.4,
     -0.1,
     24.0
    ],
    "size": [
-    96.0,
+    700.0,
     0.0,
-    170.0
+    1400.0
    ],
    "yaw": 0,
    "collide": false,
@@ -252,14 +254,48 @@
   {
    "type": "waterspiegel",
    "pos": [
-    -27.4,
+    -345.4,
     -0.1,
     24.0
    ],
    "size": [
-    64.0,
+    700.0,
     0.0,
-    170.0
+    1400.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "ripple": 0.035,
+   "by": "house"
+  },
+  {
+   "type": "waterspiegel",
+   "pos": [
+    9.0,
+    -0.1,
+    -354.0
+   ],
+   "size": [
+    8.8,
+    0.0,
+    700.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "ripple": 0.035,
+   "by": "house"
+  },
+  {
+   "type": "waterspiegel",
+   "pos": [
+    9.0,
+    -0.1,
+    410.0
+   ],
+   "size": [
+    8.8,
+    0.0,
+    700.0
    ],
    "yaw": 0,
    "collide": false,

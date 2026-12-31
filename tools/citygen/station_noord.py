@@ -23,6 +23,7 @@ TRAIN = (3.05, 28.2)                          # the train he came on: its middle
 LONG = 34.9
 BACK = 39.6                                  # z: past here the roof has come down
 WARM = [1.0, 0.7, 0.4]
+SEA = 700.0   # how far the water runs, metres
 
 
 def station_noord(s):
@@ -36,7 +37,7 @@ def station_noord(s):
     x0, x1 = EDGE
     o["ground"] = [{"name": "perron", "min": [x0, -4.0], "max": [x1, 60.0], "y": 0.0, "material": slabs}, {"name": "perron_base", "min": [x0, -4.0], "max": [x1, 60.0], "y": -0.5, "material": dark},
                    {"name": "bodem_w", "min": [-60.0, -60.0], "max": [x0, 110.0], "y": -1.4, "material": dark}, {"name": "bodem_e", "min": [x1, -60.0], "max": [110.0, 110.0], "y": -1.4, "material": dark}]
-    o["rows"] = [{"from": -40.0, "to": 100.0, "line": -44.0, "facing": "east", "lit": 0.03, "shops": 0.0}, {"from": -40.0, "to": 100.0, "line": 74.0, "facing": "west", "lit": 0.03, "shops": 0.0}]
+    o["rows"] = [{"from": -40.0, "to": 100.0, "line": -44.0, "facing": "east", "lit": 0.03, "shops": 0.0, "solid": True}, {"from": -40.0, "to": 100.0, "line": 74.0, "facing": "west", "lit": 0.03, "shops": 0.0, "solid": True}]
     o["lamps"], o["lamp_power"] = [], 0.0
     hero = lambda name, x, z, yaw, y=0.0, **k: loose("hero", [x, y, z], k.pop("size", [1.0, 1.0, 1.0]), yaw, name=name, **k)
     solid = lambda x, z, w, d, h=1.0, yaw=0: {"type": "collider", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, h, d]}
@@ -46,7 +47,9 @@ def station_noord(s):
     beds = lambda cx, cz, w, d, seed, **k: loose("veldbedden", [cx, FIELD, cz], [w, 0.44, d], 0, seed=seed, **k)
     s["props"] = [
         # ── the water, both sides, and the beds in it ──
-        loose("waterspiegel", [48.0 + x1, MIRROR, 24.0], [96.0, 0.0, 170.0], 0, ripple=0.035), loose("waterspiegel", [x0 - 32.0, MIRROR, 24.0], [64.0, 0.0, 170.0], 0, ripple=0.035),
+        # (it runs on for 700 m: a sheet that stops sooner has an edge, and the sky shows smeared under it)
+        *[loose("waterspiegel", [x, MIRROR, z], [w, 0.0, d], 0, ripple=0.035) for x, z, w, d in (
+            (x1 + SEA / 2, 24.0, SEA, 2 * SEA), (x0 - SEA / 2, 24.0, SEA, 2 * SEA), ((x0 + x1) / 2, -4.0 - SEA / 2, x1 - x0, SEA), ((x0 + x1) / 2, 60.0 + SEA / 2, x1 - x0, SEA))],
         beds(20.6, 6.0, 9.0, 46.0, 5, used=33, gone=[12]), beds(32.0, 6.0, 9.0, 46.0, 6, gone=[40, 61]),
         solid(x0 / 2, D / 2, x0, D), solid((x1 + W) / 2, D / 2, W - x1, D),
         # ── the train he came on ──

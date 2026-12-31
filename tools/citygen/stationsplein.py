@@ -19,6 +19,7 @@ import canal_house as house
 from canal_house import LAMP, TOWER, interactable, light, loose
 
 W, D = 70.0, 63.6
+LIP = 67.0                                   # (paving, water and rails run on under the lens in Damrak: stopped at D they end in a step)
 WATER = 0.015
 WAVE = (14.0, 52.0, 16.0, 22.0)              # x0, x1, z0, z1: it breaks toward Damrak, so its steep side is the south one
 CUT = (32.35, 34.85)                         # the way somebody cut through it (x)
@@ -36,7 +37,7 @@ def ground():
     clinker = {"ph": "herringbone_brick", "tint": [0.39, 0.365, 0.38], "wet": 0.95, "puddles": 0.0}
     kerb = {"ph": "large_sandstone_blocks", "tint": [0.15, 0.15, 0.155], "scale": 1.0, "wet": 0.9}
     return [{"name": "plein", "min": [0.0, 0.0], "max": [W, 40.0], "y": -0.012, "swell": 0.028, "material": slabs},
-            {"name": "hendrikkade", "min": [0.0, 40.0], "max": [W, D], "y": -0.012, "swell": 0.028, "material": clinker},
+            {"name": "hendrikkade", "min": [0.0, 40.0], "max": [W, LIP], "y": -0.012, "swell": 0.028, "material": clinker},
             {"name": "kerb_stone", "min": [0.0, 39.93], "max": [W, 40.07], "y": 0.012, "material": kerb},
             {"name": "under_w", "min": [-45.0, -1.6], "max": [0.0, D], "y": -0.07, "material": slabs}, {"name": "under_e", "min": [W, -1.6], "max": [115.0, D], "y": -0.07, "material": slabs}]
 
@@ -49,10 +50,10 @@ def stationsplein(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"] = ground()
-    o["tracks"] = [{"from": [34.6, D], "to": [34.6, 32.0], "y": 0.0, "poles": False}, {"from": [34.6, 32.0], "to": [25.0, 24.6], "y": 0.0, "poles": False}, {"from": [25.0, 24.6], "to": [-30.0, 24.6], "y": 0.0}, {"from": [26.0, 19.0], "to": [-30.0, 19.0], "y": 0.0}]
+    o["tracks"] = [{"from": a, "to": b, "y": 0.0, "head": 0.019, **k} for a, b, k in (([34.6, LIP], [34.6, 32.0], {"poles": False}), ([34.6, 32.0], [25.0, 24.6], {"poles": False}), ([25.0, 24.6], [-30.0, 24.6], {}), ([26.0, 19.0], [-30.0, 19.0], {}))]
     for r in o["rows"]:
         r.update(lit=0.07, shops=0.0)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D - 0.3]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.36], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, LIP]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.36], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bags = lambda x, z, yaw, w, h=0.72: {"type": "sandbags", "pos": [x, 0, z], "yaw": yaw, "size": [w, h, 0.45]}
