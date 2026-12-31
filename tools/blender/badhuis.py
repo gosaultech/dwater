@@ -159,7 +159,7 @@ def volbad(root, p, w, h, d):
 
 def haar(root, r, hx, level, w, d):
     """Long dark hair on the water: it comes up out of the black at one place and lies out from there in slow curves; a lock has gone over the rim."""
-    m = M({"color": [0.075, 0.035, 0.016], "rough": 0.28, "bevel": 0.0, "noise": 0.0})
+    m = M({"color": [0.028, 0.013, 0.007], "rough": 0.36, "bevel": 0.0, "noise": 0.0})
     V, F = [], []
 
     def strand(pts, half):
@@ -170,24 +170,25 @@ def haar(root, r, hx, level, w, d):
             q = half * (1.0 if i < len(pts) - 4 else (len(pts) - i) / 5)
             V.extend([(x - (bz - az) / L * q, y, z + (bx - ax) / L * q), (x + (bz - az) / L * q, y + 0.0004, z - (bx - ax) / L * q)])
         F.extend((b + 2 * i, b + 2 * i + 1, b + 2 * i + 3, b + 2 * i + 2) for i in range(len(pts) - 1))
-    for lock in range(64):
-        a0, reach, turn = r.uniform(0, 2 * math.pi), r.uniform(0.2, 0.62), r.gauss(0.0, 1.1)
+    for lock in range(74):
+        a0, reach, turn = r.uniform(0, 2 * math.pi), r.uniform(0.3, 0.72), r.gauss(0.7, 0.8)
         if math.cos(a0) > 0.3:                               # (less of it toward the near end: it would lie on the enamel)
             reach *= 0.45
-        for _ in range(r.randrange(7, 15)):
-            a, L, bend, off = a0 + r.gauss(0, 0.07), reach * r.uniform(0.7, 1.08), turn + r.gauss(0, 0.25), r.uniform(0, 9)
+        own = r.uniform(0, 9)
+        for _ in range(r.randrange(24, 46)):
+            a, L, bend, off = a0 + r.gauss(0, 0.09), reach * r.uniform(0.6, 1.08), turn + r.gauss(0, 0.1), own + r.gauss(0, 0.6)
             x, z, pts = hx + r.gauss(0, 0.045), r.gauss(0, 0.045), []
-            for i in range(17):
-                t = i / 16
+            for i in range(29):
+                t = i / 28
                 y = level + 0.0026 if t > 0.12 else level + 0.0026 - (0.12 - t) * 0.09
                 pts.append((x, y + 0.0004 * r.random(), z))
-                q = a + bend * t + 0.35 * noise.noise((x * 5, z * 5, off * 0.05))
-                nx, nz = x + L / 16 * math.cos(q), z + L / 16 * math.sin(q)
+                q = a + bend * t + (0.9 * noise.noise((x * 3.2, z * 3.2, 4.0)) + 0.35 * noise.noise((x * 9, z * 9, off * 0.08))) * min(1.0, t * 2)
+                nx, nz = x + L / 28 * math.cos(q), z + L / 28 * math.sin(q)
                 edge = (abs(nx) / (w / 2 - 0.075)) ** 2.5 + (abs(nz) / (d / 2 - 0.075)) ** 2.5
                 if edge > 1.0:                               # (at the rim it turns and lies along it)
                     nx, nz = x + (nx - x) * 0.3 - z * 0.03, z * 0.985
                 x, z = nx, nz
-            strand(pts, r.uniform(0.0005, 0.0011))
+            strand(pts, r.uniform(0.0003, 0.0006))
     R = d / 2 - 0.03                                         # the lock over the rim
     for _ in range(90):
         s, u = r.gauss(0, 0.02), r.gauss(0, 0.012)
