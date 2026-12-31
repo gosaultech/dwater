@@ -56,7 +56,7 @@ The rooms off a finished street come first: walking from a finished street into 
 | 6 | `muntplein`; `bloemenmarkt` with `bloemenkraam` | 12; 11, 2 | layouts and builders (`heli`, `klok`, `bloemen`) | The helicopter in the Munttoren; the sheeted dead among the flowers. The same light over the roofs: try each without it. |
 | 7 | `dam`, `damrak_zuid`, `damrak_noord`, with `beurs_zaal`, `warenhuis`, `beveiliging`, `hotel_bar`, `rondvaartboot` | 26, 9, 15; 10, 5, 1, 2, 2 | nothing new | Body bags in the Beurs, one unzipped from the inside. The department store that smells of roses and canal. |
 | 8 | `kalverstraat`, `kalverstraat_noord`, `kalversteeg`, with `drogist`, `juwelier`, `souvenirwinkel`, `magazijn`, `wapenhandel`, `wisselkantoor` | 16, 8, 2; 1 each | nothing new | Six shops that all look like one shop now. Each needs its trade: the jeweller's open safe, the gunsmith's chained rifles. Give each 2 or 3 views, not one. |
-| 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 17, 16, 8, 16 | nothing new | "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
+| 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 9, 6, 4, 5 | rebuilt (2026-12-31); the user hasn't seen them yet | below; "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
 | 10 | `badkamer` | 2 | nothing new | The canal house's attic: its one room that isn't done. |
 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
@@ -72,6 +72,24 @@ What it taught:
 - **Settle every view in `lookdev.sh`, look at it full size, and stand him in it, before any final.** Two finals were drawn twice for a stair post with corners and a doorway with no frame round it.
 - The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
 - A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
+
+## Centraal Station (`tools/citygen/stationsplein.py`, `centraal_hal.py`, `metro_centraal.py`, `station_noord.py`)
+Rebuilt on 2026-12-31, all four, without a stop for approval (the user: "Just go through, rebuild all the remaining rooms and show me pictures"). One line down through the four: what the water did, then what it left alone.
+- **The square:** a wave of 2300 bicycles stands before the station, thrown against a tram, with a way cut through it. The light is the army's floodlight, knocked over and still on.
+- **The hall:** the 23:47 to Haarlem came in through the window. Its own headlamps light the room.
+- **Line 52:** the last train north, warm, empty, every door open; across from it the one before, nose up in black water with its lamp on. Nine pushchairs in a row between them.
+- **Noord:** 180 beds made up in still water. Nobody came.
+
+Still so, honestly:
+- no photographs were looked at (Wikimedia refused every search): the station's front is from knowledge of the building, simplified, and the hall's arches are freer than the real ones;
+- the trains are a scanned London carriage repainted: a Dutch eye will see it isn't an M5 or a Sprinter;
+- the bins close to the lens are clean and plain;
+- `damrak_noord` looks onto the square and still shows the old station: draw its views again once both are approved.
+What it taught:
+- A room's wall is also the back of its neighbour's front: the hall's dark window backs stood out through the station's doors. Look at a shared wall from both sides.
+- Weigh a list of scans by what they are, not by their place in it: one was missing, everything shifted by three, and the wave came out blue.
+- `render_rooms.py --depth-only` answers "is there enough close to the lens" in a minute, without drawing.
+- A street's draft must be a multiple of 256 wide (768x432): the mist refuses anything else.
 
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait
