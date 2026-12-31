@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/bloemenmarkt/k_depth.png"
+source_file="res://assets/rooms/bloemenmarkt/b_color.jpg"
 
 [params]
 
