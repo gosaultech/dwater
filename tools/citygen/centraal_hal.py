@@ -65,7 +65,7 @@ def centraal_hal(s):
         # ── the ones who were to wait: made up in rows, one of them slept in ──
         *[{"type": "camp_bed", "pos": [18.1 + 1.12 * k, 0.0, 32.6], "yaw": (0, 4, -3, 0, 7)[k], "size": [0.7, 0.42, 1.9]} for k in range(5)], hek(19.8, 30.0, 1, 5.0, down=[0]), {"type": "evac_board", "pos": [17.3, 0.0, 30.9], "yaw": -26, "size": [1.8, 1.8, 0.7], "to": "METRO 52", "arrow": "left"}, hero("hurricane_lamp", 18.4, 31.0, 50), loose("bulb", [18.4, 0.14, 31.0], [0.04, 0.06, 0.04], color=WARM, strength=24.0),
         {"type": "sandbags", "pos": [7.6, 0, 34.9], "yaw": 3, "size": [3.4, 0.72, 0.45]}, {"type": "sandbags", "pos": [16.3, 0, 35.0], "yaw": -4, "size": [3.0, 0.72, 0.45]},
-        {"type": "jam", "pos": [21.7, 0.0, 12.6], "yaw": 4, "size": [4.4, 1.15, 9.0], "seed": 63, "chairs": 26, "tables": 6}, {"type": "jam", "pos": [22.0, 0.0, 20.8], "yaw": -5, "size": [4.0, 1.15, 4.6], "seed": 65, "chairs": 14, "tables": 3}, {"type": "jam", "pos": [17.35, 0.0, 12.45], "yaw": 12, "size": [1.8, 1.2, 2.2], "seed": 67, "chairs": 7, "tables": 1}, *[{"type": "licensed", "model": m, "pos": [x, 0.0, z], "yaw": yaw, "size": [0.6, 1.07, 0.7]} for m, x, z, yaw in (("bin_green", 15.58, 32.8, 200), ("bin_blue", 12.25, 17.8, 80), ("bin_green", 8.95, 23.35, 100), ("bin_blue", 16.25, 32.35, 165))], cases(13.95, 32.75, 12, 1.0, 3, 31), cases(18.2, 14.4, 20, 3.0, 6, 12), hek(17.9, 4.2, 89, 7.5, down=[1]), hek(21.2, 7.9, 2, 6.0),
+        {"type": "jam", "pos": [21.7, 0.0, 12.6], "yaw": 4, "size": [4.4, 1.15, 9.0], "seed": 63, "chairs": 26, "tables": 6}, {"type": "jam", "pos": [22.0, 0.0, 20.8], "yaw": -5, "size": [4.0, 1.15, 4.6], "seed": 65, "chairs": 14, "tables": 3}, {"type": "jam", "pos": [17.15, 0.0, 12.72], "yaw": 12, "size": [1.8, 1.2, 2.2], "seed": 67, "chairs": 7, "tables": 1}, *[{"type": "licensed", "model": m, "pos": [x, 0.0, z], "yaw": yaw, "size": [0.6, 1.07, 0.7]} for m, x, z, yaw in (("bin_blue", 12.35, 17.9, 80), ("rubbish_bag", 12.65, 18.9, 10), ("bin_green", 8.95, 23.35, 100), ("bin_blue", 17.6, 32.0, 165))], cases(13.95, 32.8, 12, 1.0, 3, 31), {"type": "sandbags", "pos": [16.05, 0, 32.15], "yaw": -12, "size": [2.5, 1.06, 0.45]}, cases(18.2, 14.4, 20, 3.0, 6, 12), hek(17.9, 4.2, 89, 7.5, down=[1]), hek(21.2, 7.9, 2, 6.0),
         {"type": "evac_board", "pos": [16.55, 0.0, 4.7], "yaw": -30, "size": [1.8, 1.8, 0.7], "to": "METRO 52", "arrow": "left"},
     ]
     s["props"] += [drift(12.6, 31.0, 5.0, 5.0, 1), drift(7.0, 25.0, 5.0, 4.0, 2), drift(17.0, 25.0, 6.0, 4.0, 3), drift(13.4, 14.0, 5.0, 4.0, 4), drift(12.0, 6.0, 4.0, 5.0, 5), drift(19.0, 5.0, 5.0, 4.0, 6), drift(12.0, 20.0, 4.0, 3.0, 7)]
@@ -89,8 +89,8 @@ def centraal_hal(s):
     s["fx"] = []
     shot = lambda i, pos, at, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
-        shot("a", [15.2, 1.4, 34.0], [8.9, 2.9, 14.0], 50, [0.0, 18.4], [W, 31.2], 0),              # THE picture: the train in the hall
-        shot("b", [13.5, 1.22, 16.3], [12.0, 2.5, 36.0], 42, [8.0, 28.4], [16.2, D], 2),              # the way in, the square's light behind him
+        shot("a", [15.1, 1.22, 34.0], [8.9, 2.9, 14.0], 50, [0.0, 18.4], [W, 31.2], 0),              # THE picture: the train in the hall
+        shot("b", [13.48, 1.2, 16.45], [12.0, 2.5, 36.0], 42, [8.0, 28.4], [16.2, D], 2),              # the way in, the square's light behind him
         shot("c", [10.55, 1.34, 23.65], [3.0, 1.2, 31.6], 54, [0.0, 23.8], [9.6, D]),                 # the names, the lockers
         shot("d", [13.1, 1.3, 22.45], [20.4, 1.2, 31.4], 56, [16.2, 23.0], [W, D]),                  # the beds
         shot("e", [16.4, 1.35, 13.8], [11.2, 2.7, 0.0], 54, [6.4, 0.0], [17.8, 9.4]),                # the metro, the flank of the train

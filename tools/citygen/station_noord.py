@@ -31,7 +31,7 @@ def station_noord(s):
                   "under the army's floodlights, a field of camp beds made up for thousands who never came. Laid out by tools/citygen/station_noord.py. Outdoor (street.py builds the ground; noord.py the beds).")
     s["lighting"], s["flood"] = "physical", house.FLOOD
     o["tide"] = house.FLOOD
-    slabs = {"ph": "square_concrete_pavers", "tint": [0.34, 0.335, 0.33], "wet": 0.95, "puddles": 0.45, "puddle_scale": 0.8}
+    slabs = {"ph": "square_concrete_pavers", "tint": [0.22, 0.22, 0.222], "wet": 0.95, "puddles": 0.45, "puddle_scale": 0.8}
     dark = {"color": [0.05, 0.05, 0.048], "rough": 0.9}
     x0, x1 = EDGE
     o["ground"] = [{"name": "perron", "min": [x0, -4.0], "max": [x1, 60.0], "y": 0.0, "material": slabs}, {"name": "perron_base", "min": [x0, -4.0], "max": [x1, 60.0], "y": -0.5, "material": dark},
@@ -58,9 +58,9 @@ def station_noord(s):
         # ── what stands ready on the platform ──
         {"type": "trestle_table", "pos": [11.6, 0.0, 8.6], "yaw": -86, "size": [2.4, 0.76, 0.8], "laptops": 0}, hero("hurricane_lamp", 11.6, 8.0, 30, 0.76), loose("bulb", [11.6, 0.9, 8.0], [0.04, 0.06, 0.04], color=WARM, strength=24.0),
         loose("schoenen", [12.4, 0.0, 21.0], [1.0, 0, 9.0], 0, count=20, seed=5), cases(7.4, 33.4, 86, 4.0, 6, 3), cases(11.9, 28.0, 92, 5.0, 7, 5), cases(7.0, 12.0, 95, 4.0, 5, 8),
-        {"type": "bank", "pos": [10.0, 0.0, 24.0], "yaw": 84, "size": [1.8, 0.85, 0.5]}, loose("kinderwagens", [11.9, 0.0, 16.4], [1.0, 1.0, 1.0], 0, put=[[0, 0, -4, 0]]), solid(11.9, 16.4, 0.7, 0.8),
+        {"type": "bank", "pos": [10.0, 0.0, 24.0], "yaw": 84, "size": [1.8, 0.85, 0.5]}, loose("kinderwagens", [12.75, 0.0, 11.55], [1.0, 1.0, 1.0], 0, put=[[0, 0, 196, 0]]), solid(12.75, 11.55, 0.7, 0.8), cases(7.2, 17.7, 104, 1.8, 4, 11),
         # ── close to the lens: what was carried out for them and never handed round ──
-        *[{"type": "licensed", "model": m, "pos": [x, 0.0, z], "yaw": yaw, "size": [0.6, 1.07 if "bin" in m else 0.5, 0.7]} for m, x, z, yaw in (("bin_green", 11.25, 37.95, 20), ("box_large", 11.9, 37.2, -20), ("box_large", 12.95, 11.5, 12), ("box_large", 12.75, 10.7, -24), ("bin_blue", 13.0, 23.9, 100))],
+        *[{"type": "licensed", "model": m, "pos": [x, 0.0, z], "yaw": yaw, "size": [0.6, 1.07 if "bin" in m else 0.5, 0.7]} for m, x, z, yaw in (("bin_green", 11.25, 37.95, 20), ("bin_blue", 13.0, 23.9, 100))],
         {"type": "camp_bed", "pos": [10.45, 0.0, 11.9], "yaw": 6, "size": [0.75, 0.44, 1.95], "seed": 8}, {"type": "camp_bed", "pos": [9.35, 0.0, 11.7], "yaw": -3, "size": [0.75, 0.44, 1.95], "seed": 9},
         # ── the way out ──
         {"type": "ticket_gates", "pos": [6.1, 0.0, 1.6], "yaw": 0, "size": [2.8, 1.1, 0.3]}, {"type": "ticket_gates", "pos": [11.9, 0.0, 1.6], "yaw": 0, "size": [2.8, 1.1, 0.3]}, loose("wall_sign", [9.0, 3.5, 2.6], [3.2, 0.5, 0.03], 0, text="NOORD", panel={"color": [0.02, 0.05, 0.16], "rough": 0.4}, color=[1.0, 1.0, 1.0], glow=1.6),
@@ -82,8 +82,8 @@ def station_noord(s):
     ]
     for shot, x, z, tx, tz, power in (("a", 14.0, 9.0, 11.0, 17.0, 200.0), ("b", 6.0, 19.6, 10.0, 11.0, 200.0), ("c", 11.8, 38.0, 7.6, 29.0, 200.0), ("d", 10.8, 20.6, 8.4, 33.0, 200.0), ("e", 10.4, 12.6, 9.0, 4.0, 200.0)):
         s["lights"].append(dict(light("area", [x, 3.8, z], [0.85, 0.9, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
-    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 40, "storm": {"seed": 11, "glow": [[96, 0.6], [200, 0.5]], "moon": [70, 0.4], "light": 0.35}}
-    s["render"] = {"exposure": 1.0, "reach": 70.0, "bloom": {"threshold": 0.95, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 24.0, "depth": 170.0, "strength": 0.34}}, "air": 0.0028, "air_box": [[-6.0, -0.1, -20.0], [50.0, 9.0, 60.0]]}
+    s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.034, "tint": [0.55, 0.68, 0.95], "rotation": 40, "storm": {"seed": 11, "glow": [[96, 0.6], [200, 0.5]], "moon": [70, 0.4], "light": 0.35}}
+    s["render"] = {"exposure": 1.0, "reach": 70.0, "bloom": {"threshold": 0.95, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 24.0, "depth": 170.0, "strength": 0.2}}, "air": 0.0019, "air_box": [[-6.0, -0.1, -20.0], [50.0, 9.0, 60.0]]}
     s["fx"] = []
     shot = lambda i, pos, at, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
