@@ -10,6 +10,7 @@
 #   {"type": "werkplek", "size": [1.6, 0.76, 0.8], "seed"}               a steel desk with a screen, a phone off its hook, trays
 #   {"type": "wachtbank", "size": [2.2, 0.8, 0.55]}                      four moulded seats on one beam
 #   {"type": "emaille", "size": [0.6, 0.2, 0.02], "text"}                an enamelled plate
+#   {"type": "zaklamp", "size": [0.06, 0.06, 0.28]}                      a torch on the floor, still on: its beam goes out along +z
 #
 # ELI5: a lock-up seen from outside. The bars are only frightening because the light is on the other side of them.
 import math
@@ -465,4 +466,13 @@ def emaille(root, p, w, h, d):
             kit.lathe(root, "schroef", [(0.0, 0.0), (0.006, 0.0), (0.004, 0.003), (0.0, 0.003)], M({"color": [0.2, 0.09, 0.03], "rough": 0.7, "bevel": 0.0}), (0, 0, 0), 10).matrix_basis = Matrix.Translation(builders.g2b((sx * (w / 2 - 0.03), sy * (h / 2 - 0.03), 0.01))) @ Matrix.Rotation(math.radians(90), 4, "X")
 
 
-kit.PROPS.update({f.__name__: f for f in (loket, tralies, cellengang, kooiwand, wapenrek, ladekast, werkplek, wachtbank, emaille)})
+def zaklamp(root, p, w, h, d):
+    """A service torch lying on its side where it rolled, still on. Its beam leaves along local +z."""
+    black = builders.material({"color": [0.012, 0.012, 0.013], "rough": 0.35, "metal": 0.4, "noise": 0.3, "bevel": 0.0})
+    e = builders.empty_at("zaklamp", (0, 0, 0), 0)
+    e.parent, e.location, e.rotation_euler = root, builders.g2b((0, 0.031, 0)), (math.radians(90), 0, 0)
+    kit.lathe(e, "huis", [(0.0, -0.2), (0.017, -0.2), (0.019, -0.19), (0.019, 0.0), (0.03, 0.04), (0.031, 0.075), (0.027, 0.075), (0.02, 0.05), (0.0, 0.045)], black, (0, 0, 0), 28)
+    kit.lathe(e, "glas", [(0.0, 0.07), (0.0265, 0.069)], builders.emissive("zaklamp_glas", (1.0, 0.76, 0.46), p.get("glow", 60.0)), (0, 0, 0), 24, caps=False)
+
+
+kit.PROPS.update({f.__name__: f for f in (zaklamp, loket, tralies, cellengang, kooiwand, wapenrek, ladekast, werkplek, wachtbank, emaille)})

@@ -65,6 +65,7 @@ def politiepost(s):
         # ── overhead: every tube dead, one let go ──
         loose("tl_bak", [2.2, 3.0, 4.98], [1.5, 0.1, 0.24], 90, up=0.6), loose("tl_bak", [7.0, 3.0, 2.6], [1.5, 0.1, 0.24], 90, up=0.6, loose=38), loose("tl_bak", [7.0, 3.0, 5.6], [1.5, 0.1, 0.24], 90, up=0.6),
         ph("korean_fire_extinguisher_01", [4.75, 0.0, 9.7], 160, 1.0), ph("security_camera_01", [9.8, 3.0, 5.9], -60, 1.0),
+        loose("zaklamp", [3.05, 0.0, 5.88], [0.06, 0.06, 0.28], -35),
         # ── what the water left ──
         loose("papers", [6.4, 0.0, 5.2], [2.6, 0.02, 2.6], 0, count=17, seed=41), loose("papers", [8.6, 0.0, 3.4], [2.2, 0.02, 2.6], 0, count=11, seed=42), loose("papers", [2.0, 0.0, 4.6], [2.6, 0.02, 3.6], 0, count=13, seed=43),
         loose("flotsam", [8.9, 0.006, 4.6], [1.8, 0.02, 2.4], 0, count=54, planks=0, seed=44), loose("flotsam", [1.6, 0.006, 6.2], [2.6, 0.02, 2.6], 0, count=70, planks=0, seed=45),
@@ -72,6 +73,7 @@ def politiepost(s):
     s["lights"] = [
         light("spot", LAMP, HOT, 2600, 4.0, 14.0, look_at=[5.6, 0.5, 5.2], spot_angle=100, blend=0.35, radius=0.011, shadow=5.0, unseen=True),               # the searchlight among the cells, out through the bars
         light("spot", [-7.0, 3.4, 7.4], STREET, 42000, 6.0, 14.0, look_at=[3.4, 0.5, 2.6], spot_angle=36, radius=0.1, stand_in=[-1.2, 2.7, 5.2], shadow=5.0, unseen=True, people_power=16000),      # the army's lamp on the Rokin
+        light("spot", [2.98, 0.13, 5.98], [1.0, 0.7, 0.4], 1500, 0.8, 6.0, look_at=[1.5, 0.45, 8.3], spot_angle=112, blend=0.7, radius=0.03, unseen=True),              # a torch on the floor, on the benches
         light("point", [8.55, 2.32, 8.4], BULB, 190, 1.8, 5.0, radius=0.035, unseen=True),                                                           # the bulb over the empty racks
         light("point", [6.1, 1.06, 6.55], [1.0, 0.72, 0.4], 14, 0.6, 3.0, radius=0.04, unseen=True),                                                 # the lamp somebody left on
     ]
