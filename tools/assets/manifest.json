@@ -575,6 +575,16 @@
     835
    ]
   },
+  "concrete_wall_004": {
+   "kind": "texture",
+   "name": "Concrete Wall 004",
+   "authors": [
+    "Charlotte Baglioni",
+    "Dario Barresi"
+   ],
+   "license": "CC0",
+   "source": "https://polyhaven.com/a/concrete_wall_004"
+  },
   "cotton_jersey": {
    "kind": "texture",
    "name": "Cotton Jersey",
