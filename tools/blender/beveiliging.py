@@ -10,6 +10,7 @@ import math
 import random
 
 import builders
+import drenkeling  # noqa: F401  (who camera 5 sees)
 import hero_props
 import kit
 import manor

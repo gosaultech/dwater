@@ -46,7 +46,7 @@ def beveiliging(s):
     bx, by, bz = screen(BRIGHT)
     s["props"] = [
         # ── what he looked at ──
-        {"type": "beeldschermen", "pos": [W / 2, 0.0, WALL["z"]], "yaw": 0, "size": [WALL["w"], WALL["h"], 0.5], "grid": list(WALL["grid"]), "from": WALL["from"], "dead": DEAD, "seed": 8, "strength": 2.0,
+        {"type": "beeldschermen", "pos": [W / 2, 0.0, WALL["z"]], "yaw": 0, "size": [WALL["w"], WALL["h"], 0.5], "grid": list(WALL["grid"]), "from": WALL["from"], "dead": DEAD, "seed": 8, "strength": 1.9,
          "views": {k: f"tools/art/camera/{v}.png" for k, v in VIEWS.items()}},
         ph("metal_office_desk", [2.25, 0.0, 1.16], 180), solid(2.25, 1.16, 1.5, 0.72, 0.76),
         hero("bankers_lamp", 2.86, 1.12, 0, 0.755), ph("clipboard", [2.42, 0.76, 1.24], 20), ph("can_rusted", [1.72, 0.76, 1.3], 40), loose("papers", [2.3, 0.757, 1.16], [0.8, 0.01, 0.4], 0, count=4, seed=3),
@@ -56,7 +56,7 @@ def beveiliging(s):
         {"type": "wachtkast", "pos": [W - 0.26, 0.0, 5.0], "yaw": -90, "size": [1.0, 1.95, 0.45], "open": [128, 78]}, ph("ammo_box", [W - 0.32, 0.47, 5.25], -70, 0.8),
         ph("steel_frame_shelves_01", [W - 0.28, 0.0, 2.6], -90, size=[1.1, 2.14, 0.5]), ph("cardboard_box_01", [W - 0.3, 0.12, 2.4], -80, 0.7), ph("old_gas_mask", [W - 0.34, 1.0, 2.85], -110), ph("portable_searchlight", [W - 0.4, 0.0, 3.55], -140), ph("Megaphone_01", [W - 0.32, 1.0, 2.35], -60),
         # ── the wall they hung their coats on, and sat under ──
-        hero("jackets_wall", 0.1, 3.7, 0, 0.9), ph("wooden_stool_01", [0.4, 0.0, 5.35], 20, size=[0.36, 0.5, 0.36]), ph("rubber_boots", [0.35, 0.0, 4.5], 70), ph("wall_clock", [0.04, 2.1, 2.3], 90),
+        loose("coats", [0.0, 0.0, 3.55], [1.5, 1.72, 0.2], 90, seed=2), ph("wooden_stool_01", [0.4, 0.0, 5.35], 20, size=[0.36, 0.5, 0.36]), ph("rubber_boots", [0.35, 0.0, 4.5], 70), ph("wall_clock", [0.04, 2.1, 2.3], 90),
         ph("plastic_monobloc_chair_01", [0.75, 0.0, 6.5], 60, tip=90), solid(0.7, 6.5, 0.8, 0.8, 0.5), ph("trashbag", [4.45, 0.0, 7.2], 30), solid(4.45, 7.2, 0.6, 0.6, 0.5),
         # ── over it all ──
         loose("leidingen", [0.0, 0.0, 4.0], [7.9, 0, 0], 90, pipes=[[2.5, 0.12, 0.045, 0], [2.36, 0.09, 0.022, 1], [2.28, 0.08, 0.016, 2]]), loose("leidingen", [W, 0.0, 4.0], [7.9, 0, 0], -90, pipes=[[2.52, 0.1, 0.035, 1], [2.4, 0.08, 0.018, 0]]),
@@ -65,17 +65,17 @@ def beveiliging(s):
         loose("papers", [2.6, 0.0, 4.4], [3.0, 0.02, 3.4], 0, count=15, seed=31), loose("flotsam", [1.6, LIES, 5.0], [2.6, 0.02, 3.6], 0, count=70, planks=0, seed=61), loose("flotsam", [3.6, LIES, 3.4], [1.8, 0.02, 2.4], 0, count=40, planks=0, seed=62),
     ]
     s["lights"] = [
-        light("spot", [bx, by, bz + 0.06], COLD, 620, 7.0, 10.0, look_at=[2.7, 0.35, 5.6], spot_angle=118, blend=0.7, radius=0.1, stand_in=[bx, by, bz + 0.1], shadow=4.0, unseen=True, people_power=260),     # camera 3: the second floor
-        light("point", [2.86, 1.06, 1.18], WARM, 26, 1.0, 4.0, radius=0.03, unseen=True),                                  # the lamp on his desk
+        light("spot", [bx, by, bz + 0.06], COLD, 760, 7.0, 10.0, look_at=[2.7, 0.35, 5.6], spot_angle=118, blend=0.7, radius=0.1, stand_in=[bx, by, bz + 0.1], shadow=4.0, unseen=True, people_power=260),     # camera 3: the second floor
+        light("point", [2.86, 1.06, 1.18], WARM, 64, 1.4, 5.0, radius=0.03, unseen=True),                                  # the lamp on his desk
         light("spot", [2.5, 2.3, 7.75], EXIT, 26, 0.7, 4.0, look_at=[2.5, 0.0, 6.6], spot_angle=130, blend=0.6, radius=0.05, unseen=True),
         light("area", [2.5, 1.9, 0.95], COLD, 34, 0.5, 6.0, look_at=[2.5, 0.8, 6.0], size=1.6, unseen=True),                # the other screens
     ]
     s["world"] = {"color": [0.01, 0.012, 0.016], "strength": 0.5}
-    s["render"] = {"exposure": 1.5, "air": 0.012, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
+    s["render"] = {"exposure": 1.5, "air": 0.0024, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": [bx, by, bz], "amount": 0.1, "radius": 6.0, "seed": 5}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [3.7, 1.35, 7.4], [2.1, 1.25, 0.6], 50, [0.0, 0.0], [W, 5.6]),                     # what the door opens on: the chair against the screens
+        shot("a", [3.25, 1.3, 6.5], [2.3, 1.3, 0.6], 41, [0.0, 0.0], [W, 4.6]),                     # what the door opens on: the chair against the screens
         shot("b", [1.25, 1.5, 0.95], [3.2, 1.1, 7.6], 56, [0.0, 3.6], [W, D], 2),                      # from the screens: whoever comes in
     ]
     interactable(s, "monitors", pos=[2.5, 1.0, 1.5], radius=1.2)
