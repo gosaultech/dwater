@@ -82,7 +82,7 @@ def kalverstraat(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["facades"] = ground(), fronts(o)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, -7.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bags = lambda x, z, yaw, w, h=0.72: {"type": "sandbags", "pos": [x, 0, z], "yaw": yaw, "size": [w, h, 0.45]}
@@ -95,7 +95,7 @@ def kalverstraat(s):
         jam(1.5, 9.2, 80, 3.0, 1.9, 41, 9), bike(7.0, 4.4, 86), bike(7.1, 5.6, 80, 74), loose("koffers", [5.9, 0.0, 12.4], [2.6, 0.7, 1.2], 70, count=6, seed=6), loose("boeken", [6.4, WATER, 10.8], [2.6, 0.0, 4.4], 6, count=46, seed=2),
         pop(1.2, 13.6, "v1", 96, y=0.16, roll=88), pop(2.3, 14.4, "m4", 40, y=0.16, roll=88),
         # ── the jeweller's ──
-        hero("moped", [3.4, 0.0, 26.8], 64, [1.8, 1.1, 0.7]), loose("broken_glass", [6.9, 0.0, 34.0], [2.2, 0.02, 5.0], 0, seed=5), loose("broken_glass", [7.0, 0.0, 32.0], [1.8, 0.02, 2.6], 0, seed=6), hek(2.0, 22.6, 84, 5.0, down=[1]), bags(1.0, 29.6, 86, 2.6),
+        {"type": "licensed", "model": "moped", "pos": [3.4, 0.0, 26.8], "yaw": 64, "size": [1.8, 1.1, 0.7]}, loose("broken_glass", [6.9, 0.0, 34.0], [2.2, 0.02, 5.0], 0, seed=5), loose("broken_glass", [7.0, 0.0, 32.0], [1.8, 0.02, 2.6], 0, seed=6), hek(2.0, 22.6, 84, 5.0, down=[1]), bags(1.0, 29.6, 86, 2.6),
         # ── the organ ──
         {"type": "draaiorgel", "pos": [ORGAN[0], -0.04, ORGAN[1]], "yaw": 164, "size": [3.5, 3.0, 1.25], "name": "DE WATERLELIE", "list": 3, "nod": -2, "seed": 12},
         loose("orgelboek", [0.0, 0.0, 0.0], [0.1, 0.1, 0.1], 0, **{"from": [3.0, 1.15, 51.4], "y": 0.035, "path": [[2.5, 52.4], [2.0, 54.0], [2.9, 56.0], [4.4, 57.4], [4.8, 59.6], [3.8, 61.8], [2.9, 64.0], [3.3, 66.6]]}),
@@ -105,7 +105,7 @@ def kalverstraat(s):
         hek(4.9, 72.6, 10, 5.0, down=[0]), bags(1.0, 71.4, 84, 3.0, 0.9), ph("wooden_crate_01", [1.2, 0.0, 63.8], 24, size=[0.9, 0.5, 0.6]), ph("ammo_box", [1.9, 0.0, 65.2], 60), loose("broken_glass", [1.0, 0.0, 65.0], [1.8, 0.02, 3.0], 0, seed=8),
         jam(6.8, 66.4, 86, 3.2, 1.8, 51, 10), jam(1.4, 76.6, 88, 3.4, 1.9, 52, 11, 3),
         # ── the van that tried ──
-        hero("van_sprinter", [VAN[0], -0.05, VAN[1]], 78, [5.9, 2.5, 2.0]), *[loose("bulb", [VAN[0] + dx, 0.72, VAN[1] - 3.02], [0.17, 0.13, 0.1], color=XENON, strength=9.0) for dx in ()],
+        {"type": "licensed", "model": "van_sprinter", "pos": [VAN[0], -0.05, VAN[1]], "yaw": 78, "size": [5.9, 2.5, 2.0], "color": [0.42, 0.44, 0.44]}, *[loose("bulb", [VAN[0] + dx, 0.72, VAN[1] - 3.02], [0.17, 0.13, 0.1], color=XENON, strength=9.0) for dx in ()],
         pop(1.0, 84.0, "v4", 84), pop(1.5, 84.8, "m6", 110), loose("koffers", [2.4, 0.0, 92.6], [2.2, 0.7, 1.2], 20, count=5, seed=14), ph("cardboard_box_01", [2.0, 0.0, 88.2], 30), ph("cardboard_box_01", [2.6, 0.0, 87.6], 75),
         # ── the druggist's ──
         hek(6.6, 103.6, 86, 5.0), bags(1.0, 98.6, 88, 2.4, 0.9), bags(1.0, 105.4, 92, 2.6, 0.9), loose("koffers", [6.4, 0.0, 99.4], [1.8, 0.7, 1.0], 86, count=4, seed=22), ph("medical_box", [2.0, 0.0, 100.6], 20), bike(7.1, 108.8, 88), bike(7.0, 110.2, 82, 76),
@@ -136,26 +136,26 @@ def kalverstraat(s):
         light("spot", [0.7, 3.5, DRUGGIST - 1.6], GREEN, 420, 2.2, 11.0, look_at=[4.4, 0.0, 97.6], spot_angle=130, blend=0.7, radius=0.08, unseen=True),                 # the druggist's cross
         light("spot", [0.35, 2.3, GUNS + 0.6], WARM, 420, 2.0, 10.0, look_at=[4.4, 0.0, 64.6], spot_angle=100, blend=0.6, radius=0.06, unseen=True),                     # the gun shop, open
     ]
-    for z, x, tx, power in ((13.0, 7.4, 0.2, 2600), (39.0, 0.8, 7.8, 2300), (70.5, 7.2, 0.2, 2600), (104.0, 0.9, 7.8, 2300), (124.0, 7.2, 0.2, 2300)):      # the moon, through gaps in the roofs: raking one side at a time, always toward the lens
-        s["lights"].append(light("spot", [x, 13.5, z + 9.0], MOON, power * 5, 1.4, 34.0, look_at=[tx, 3.0, z], spot_angle=52, blend=0.5, radius=0.1, unseen=True))
+    for z, x, tx, power in ((1.5, 0.8, 7.8, 2000), (13.0, 7.4, 0.2, 2600), (39.0, 0.8, 7.8, 2300), (70.5, 7.2, 0.2, 2600), (104.0, 0.9, 7.8, 2300), (124.0, 7.2, 0.2, 2300)):      # the moon, through gaps in the roofs: raking one side at a time, always toward the lens
+        s["lights"].append(light("spot", [x, 13.5, z + 9.0], MOON, power * 9, 1.4, 34.0, look_at=[tx, 3.0, z], spot_angle=52, blend=0.5, radius=0.1, unseen=True))
 
     # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
-    for shot, x, z, tx, tz, power in (("a", 5.0, -3.6, 4.0, 8.0, 340.0), ("b", 3.0, 13.6, 4.4, 24.0, 340.0), ("c", 5.0, 28.6, 3.8, 40.0, 340.0), ("d", 1.6, 49.0, 3.2, 58.0, 300.0), ("e", 5.6, 59.0, 3.2, 70.0, 340.0), ("f", 4.0, 74.4, 3.6, 84.0, 340.0),
+    for shot, x, z, tx, tz, power in (("a", 5.0, -3.6, 4.0, 8.0, 460.0), ("b", 3.0, 13.6, 4.4, 24.0, 340.0), ("c", 5.0, 28.6, 3.8, 40.0, 340.0), ("d", 1.6, 49.0, 3.2, 58.0, 300.0), ("e", 5.6, 59.0, 3.2, 70.0, 340.0), ("f", 4.0, 74.4, 3.6, 84.0, 340.0),
                                       ("g", 5.4, 92.6, 3.6, 102.0, 340.0), ("h", 3.4, 109.0, 4.4, 118.0, 340.0), ("i", 2.6, 121.6, 4.4, 132.0, 340.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[90, 1.0, [0.8, 0.26, 0.08]], [60, 0.4, [0.5, 0.17, 0.06]]], "moon": [100, 0.5], "light": 0.7}}
-    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 18.0, "depth": 150.0, "strength": 0.36}},
-                   "air": 0.003, "air_box": [[0.2, 0.05, -4.0], [7.8, 9.6, D + 22.0]]}
+    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 18.0, "depth": 150.0, "strength": 0.27}},
+                   "air": 0.0017, "air_box": [[0.2, 0.05, -4.0], [7.8, 9.6, D + 22.0]]}
     s["fx"] = [{"kind": "flicker", "pos": [ORGAN[0], 2.4, ORGAN[1] - 0.8], "radius": 7.0, "amount": 0.12, "seed": 7}, {"kind": "flash", "pos": [7.5, 3.3, JEWELLER - 0.6], "color": ALARM, "every": 1.4, "radius": 8.0, "seed": 4}]
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         zoned("a", [5.6, 1.45, -5.6], [3.6, 2.9, 16.0], 44, [0.0, 0.0], [W, 15.0]),                 # in: all of it, garland after garland, the organ's lamps far off
         zoned("b", [2.0, 1.4, 9.6], [5.2, 2.5, 32.0], 44, [0.0, 15.0], [W, 30.4]),                 # the jeweller's, its lamp going round
-        zoned("c", [5.9, 1.4, 25.6], [3.9, 2.0, 49.0], 44, [0.0, 30.4], [W, 50.0]),                # the organ
-        zoned("d", [0.9, 1.4, 47.2], [4.0, 1.7, 66.0], 50, [0.0, 50.0], [W, 63.4]),                # past its end; its music going on without it
+        zoned("c", [5.9, 1.4, 25.6], [4.0, 1.75, 49.0], 34, [0.0, 30.4], [W, 50.0]),                # the organ
+        zoned("d", [1.25, 1.4, 47.0], [5.0, 1.7, 64.0], 50, [0.0, 50.0], [W, 63.4]),                # past its end; its music going on without it
         zoned("e", [6.6, 1.45, 56.6], [2.6, 2.1, 74.0], 46, [0.0, 63.4], [W, 76.6]),               # the gun shop
         zoned("f", [2.2, 1.3, 71.4], [4.4, 2.0, 90.0], 46, [0.0, 76.6], [W, 91.4]),                # the van, looking at him
         zoned("g", [6.2, 1.45, 87.0 - 0.6], [2.6, 2.3, 105.0], 46, [0.0, 91.4], [W, 106.6]),       # the cross

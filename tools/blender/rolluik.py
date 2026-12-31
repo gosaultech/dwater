@@ -17,9 +17,14 @@ import manor
 FACE = 0.1                               # m: how far out its slats stand from the brick
 
 
+# bare steel gone to rust, galvanised, and three that somebody painted once: no two shops alike
+COATS = [([0.2, 0.21, 0.215], [0.12, 0.125, 0.13], 0.75), ([0.27, 0.285, 0.3], [0.17, 0.18, 0.19], 0.5), ([0.03, 0.062, 0.05], [0.02, 0.04, 0.034], 0.3), ([0.035, 0.047, 0.075], [0.022, 0.03, 0.05], 0.3), ([0.3, 0.285, 0.25], [0.19, 0.18, 0.155], 0.3)]
+
+
 def hang(root, u0, u1, top, down, r):
     seed = r.random() * 60
-    steel = builders.material({"color": [0.2, 0.21, 0.215], "color2": [0.12, 0.125, 0.13], "rough": 0.42, "metal": 0.75, "noise": 0.7, "grime": 0.9, "streaks": 1.0, "silt": 0.8, "bevel": 0.0})
+    coat, coat2, metal = COATS[int(seed) % len(COATS)]
+    steel = builders.material({"color": coat, "color2": coat2, "rough": 0.42, "metal": metal, "noise": 0.7, "grime": 0.9, "streaks": 1.0, "silt": 0.8, "bevel": 0.0})
     dark = builders.material({"color": [0.03, 0.03, 0.032], "rough": 0.5, "metal": 0.4, "noise": 0.4, "bevel": 0.0})
     a, b, foot = u0 + 0.02, u1 - 0.02, max(0.03, top - 0.12 - (top - 0.15) * min(1.0, down))
     kit.soft(root, "rolkast", ((a + b) / 2, top - 0.03, FACE - 0.02), (b - a + 0.1, 0.26, 0.2), steel, 0.02, 3)

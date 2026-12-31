@@ -84,6 +84,7 @@ THINGS = {
     "kassa_oud": dict(key="kassa_oud", length=None, tall=0.5, keep=90000, pca=False, px=2048),
     "cctv_monitor": dict(key="cctv_monitor", length=None, tall=0.4, keep=13000, pca=False, px=1024),
     "keuken": dict(key="keuken", length=None, tall=2.26, keep=100000, pca=False, px=2048),
+    "wheelie_bin": dict(key="wheelie_bin", length=None, tall=1.07, keep=14000, pca=False, px=1024),
 }
 
 

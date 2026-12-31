@@ -82,7 +82,7 @@ def kalverstraat_noord(s):
         # ── the line that was meant to hold the Dam ──
         hek(14.9, 1.5, 4, 2.5), hek(20.6, 3.0, 84, 5.0, down=[1]), bags(21.2, 7.6, 88, 3.4, 0.9), {"type": "evac_board", "pos": [13.6, 0.0, 4.4], "yaw": 40, "size": [2.0, 1.8, 0.8], "to": "CENTRAAL", "arrow": "up", "after": True},
         # ── what it swept along ──
-        hero("moped", [19.8, 0.0, 20.6], 116, [1.8, 1.1, 0.7]), loose("koffers", [15.2, 0.0, 21.4], [3.2, 0.7, 1.4], 14, count=8, seed=6), loose("koffers", [6.4, 0.0, 15.8], [2.4, 0.7, 1.1], 60, count=5, seed=9),
+        {"type": "licensed", "model": "moped", "pos": [19.8, 0.0, 20.6], "yaw": 116, "size": [1.8, 1.1, 0.7]}, loose("koffers", [15.2, 0.0, 21.4], [3.2, 0.7, 1.4], 14, count=8, seed=6), loose("koffers", [6.4, 0.0, 15.8], [2.4, 0.7, 1.1], 60, count=5, seed=9),
         bike(21.3, 12.6, 88), bike(21.2, 13.9, 94, 78), jam(12.6, 23.4, 4, 4.0, 1.8, 47, 11, 3), bags(9.6, 23.8, 88, 1.4), bike(1.0, 19.4, 88), bike(1.1, 20.8, 92),
         {"type": "bank", "pos": [18.6, 0.0, 23.9], "yaw": 180, "size": [1.8, 0.85, 0.5]}, loose("broken_glass", [1.0, 0.0, 12.0], [1.8, 0.02, 5.0], 0, seed=5),
     ]
