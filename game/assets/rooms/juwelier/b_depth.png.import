@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/juwelier/a_color.png"
+source_file="res://assets/rooms/juwelier/b_depth.png"
 
 [params]
 
