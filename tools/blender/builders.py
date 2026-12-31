@@ -512,6 +512,10 @@ def build_shell(spec):
         import cellar
         cellar.shell(spec)
         return
+    if spec.get("style") == "stationshal":   # Centraal's hall: iron trusses; its walls are props (stationshal.py)
+        import stationshal
+        stationshal.shell(spec)
+        return
     mats = spec["materials"]
     (x0, z0), (x1, z1) = spec["bounds"]["min"], spec["bounds"]["max"]
     h, t = spec["height"], WALL_T
@@ -744,6 +748,10 @@ def build_prop(p, room_h):
     import grand  # noqa: F401  (a grand hotel's columns, and what fell off its ceiling)
     import hotel  # noqa: F401  (the Keizerskroon's lobby: its fallen chandelier, keys, cage lift, barricaded stairs)
     import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
+    import centraal  # noqa: F401  (Centraal Station: its front, the wave of bicycles, its hall and trains)
+    import lijn52  # noqa: F401  (metro line 52: its trains)
+    import stationshal  # noqa: F401  (the hall's walls)
+    import noord  # noqa: F401  (Station Noord: the made-up beds, the still water)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)
