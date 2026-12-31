@@ -68,7 +68,7 @@ Rebuilt on 2026-12-31. The user has not judged them yet, so they are not in `APP
 - **Draw again when the streets change**: `juwelier/b`, `wapenhandel/b`, `drogist/b` and `c`, `souvenirwinkel/b`, `wisselkantoor/b` look out on one (the others only at an edge).
 - Leave a room's own street out of `DW_SKIP` when you draw its finals: `kalverstraat` for the first three, the Damrak for `souvenirwinkel` and `wisselkantoor`.
 - A wall of glass (`winkels.helder(wall=True)`) stays out of the depth plate, so people show behind it. A showcase's lid stays in, or he seems to stand on the case.
-- A draft has no light grid, so his shadow comes out pitch black in it. The final has one.
+- His shadow near a lamp comes out pitch black: that is the lamp's `shadow=`, not the draft. 0.9 is enough for a lamp he can stand beside.
 
 ## The hotel lobby (`tools/citygen/hotel_lobby.py`)
 Rebuilt on 2026-12-30, four views, passing every gate and playtest. The user approved view `a` before the others were made. The idea held: the chandelier has come down and burns on in the water, so the light in

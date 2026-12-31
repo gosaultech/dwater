@@ -58,7 +58,7 @@ def wisselkantoor(s):
     ]
     x, y, z = LAMP
     s["lights"] = [
-        light("spot", [x, y, z], WARM, 1400, 3.6, 10.0, look_at=[3.4, 1.7, 1.2], spot_angle=140, blend=0.3, radius=0.012, unseen=True, shadow=2.6),            # the cashier's lamp, out through the glass
+        light("spot", [x, y, z], WARM, 1400, 3.6, 10.0, look_at=[3.4, 1.7, 1.2], spot_angle=140, blend=0.3, radius=0.012, unseen=True, shadow=0.9),            # the cashier's lamp, out through the glass
         light("point", [x - 0.1, y - 0.2, z], WARM, 34, 0.9, 4.0, radius=0.04, unseen=True),                                                                 # and round behind it
         light("area", [GLASS + 0.2, 3.02, 2.5], [1.0, 0.42, 0.1], 34, 0.6, 5.0, look_at=[4.6, 0.6, 2.9], size=1.6, unseen=True),                                # the board of rates
         light("spot", [13.6, 3.6, -1.0], STREET, 46000, 4.6, 14.0, look_at=[3.4, 0.3, 5.4], spot_angle=40, radius=0.08, stand_in=[7.6, 2.5, 2.6], shadow=4.0, unseen=True),       # the lamps on the Damrak, through the window

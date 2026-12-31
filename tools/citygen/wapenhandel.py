@@ -62,7 +62,7 @@ def wapenhandel(s):
     ]
     x, y, z = LAMP
     s["lights"] = [
-        light("spot", [x, y, z], OIL, 3000, 5.0, 11.0, look_at=[0.0, 2.1, 4.8], spot_angle=150, blend=0.25, radius=0.012, unseen=True, shadow=2.6),        # the lantern: at the stag, and the wall behind it
+        light("spot", [x, y, z], OIL, 3000, 5.0, 11.0, look_at=[0.0, 2.1, 4.8], spot_angle=150, blend=0.25, radius=0.012, unseen=True, shadow=0.9),        # the lantern: at the stag, and the wall behind it
         light("point", [x + 0.05, y + 0.02, z], OIL, 300, 1.6, 7.0, radius=0.02, unseen=True),                                                          # and round itself
         light("spot", [14.0, 3.5, 0.4], STREET, 30000, 5.0, 14.0, look_at=[4.6, 0.3, 5.6], spot_angle=40, radius=0.08, stand_in=[9.6, 2.5, 2.9], shadow=4.0, unseen=True),      # the army's lamp in the Kalverstraat, through the window
     ]
