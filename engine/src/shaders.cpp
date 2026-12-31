@@ -592,6 +592,8 @@ void main() {
         h = fbm(p * 160.0); bk = 0.0002; spec = mix(0.07, 0.2, m.a) + 0.06 * edge; gloss = mix(18.0, 46.0, m.a); wrap = 0.3;
     } else if (mat == 38) {   // a drop of water: dark and glassy, it shows only where it catches the light
         spec = 1.4; gloss = 320.0; wrap = 0.0; rim = 0.5;
+    } else if (mat == 44) {   // window glass: flat, so a lamp shows in it as a small spot and never fills the pane
+        spec = 0.05; gloss = 4000.0; wrap = 0.0; rim = 0.5;
     } else if (mat == 24) {   // raw dermis where the outer skin slipped off: wet and pink
         albedo *= mix(0.7, 1.1, fbm(p * 55.0)); h = fbm(p * 140.0); bk = 0.0008; spec = 0.35; gloss = 50.0; wrap = 0.5;
         sss = vec3(0.09, 0.04, 0.035);

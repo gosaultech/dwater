@@ -52,7 +52,8 @@ enum Mat : int {
     MAT_BLOOD = 40,      // fresh blood: dark red, wet, glossy where it pools
     MAT_POLYMER = 41,    // gun furniture: black synthetic stock and fore-end, faintly stippled
     MAT_CARD = 42,       // card and paper: matte, fibrous, scuffed pale along its edges (ammunition boxes, tags)
-    MAT_STAIN = 43       // blood lying on a floor: a glaze over the painting, not a thing on top of it (aux: 1 in its middle, 0 at its rim)
+    MAT_STAIN = 43,      // blood lying on a floor: a glaze over the painting, not a thing on top of it (aux: 1 in its middle, 0 at its rim)
+    MAT_PANE = 44        // a door's window glass: the faint, small glint of a lamp, not a drop's sparkle
 };
 
 struct MeshData {
