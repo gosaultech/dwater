@@ -43,7 +43,9 @@ def grachtglas(n, out, k):
     nt, c, milk = n.nt, k.get("color", [0.94, 0.96, 0.95]), k.get("milk", 0.0)
     tr, gl, tl, m0, m1 = n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeBsdfGlossy"), n.node("ShaderNodeBsdfTranslucent"), n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
     lw, fr = n.node("ShaderNodeLayerWeight"), n.node("ShaderNodeFresnel")
-    lw.inputs["Blend"].default_value, fr.inputs["IOR"].default_value = 0.4, k.get("ior", 1.45)
+    ior = k.get("ior", 1.45)
+    lw.inputs["Blend"].default_value = 0.4                   # (seen from inside, a skin would mirror all it meets at a slant: each glass then held an egg of light)
+    n.put(n.add(ior, n.mul(1 / ior - ior, n.node("ShaderNodeNewGeometry").outputs["Backfacing"])), fr.inputs["IOR"])
     rim = n.ss(lw.outputs["Facing"], 0.45, 0.98)
     n.put(n.mix(c, [v * 0.35 for v in c], rim), tr.inputs["Color"])
     tl.inputs["Color"].default_value = (*[min(1.0, v * 1.15) for v in c], 1)
@@ -70,7 +72,7 @@ def kinds():
     """Each kind of glass as two meshes, glass and water, to be stood about a thousand times over."""
     if _KINDS and all(m.name in bpy.data.meshes for pair in _KINDS.values() for m in pair):
         return _KINDS
-    glass, water = M({"manor": "grachtglas"}), M({"manor": "grachtglas", "color": [0.66, 0.76, 0.6], "ior": 1.33, "milk": 0.3})
+    glass, water = M({"manor": "grachtglas"}), M({"manor": "grachtglas", "color": [0.66, 0.76, 0.6], "ior": 1.33, "milk": 0.12})
     for name, (outer, inner, level) in GLAS.items():
         a = kit.lathe(None, "glas", outer + inner, glass, (0, 0, 0), 28)
         r_at = next(r0 + (r1 - r0) * (level - y0) / (y1 - y0) for (r0, y0), (r1, y1) in zip(inner, inner[1:]) if y1 <= level <= y0)
