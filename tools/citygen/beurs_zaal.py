@@ -54,7 +54,7 @@ def beurs_zaal(s):
         {"type": "trestle_table", "pos": [3.0, 0.0, 35.0], "yaw": 90, "size": [1.8, 0.76, 0.8], "seed": 5}, {"type": "trestle_table", "pos": [3.0, 0.0, 37.1], "yaw": 90, "size": [1.8, 0.76, 0.8], "seed": 6, "laptops": 0},
         loose("hero", [3.0, 0.76, 36.35], [0.2, 0.35, 0.2], 30, name="hurricane_lamp"), loose("bulb", [3.0, 0.91, 36.35], [0.04, 0.06, 0.04], color=LAMP, strength=24.0),
         loose("schoenen", [6.6, 0.0, 33.6], [5.2, 0, 1.0], 0, count=30, seed=9), loose("koffers", [16.7, 0.0, 37.4], [11.4, 0.7, 1.3], 88, count=20, seed=31), solid(16.7, 37.4, 11.4, 1.2, 0.7, 88),
-        {"type": "army_crate", "pos": [2.2, 0.0, 30.6], "yaw": 90, "size": [1.0, 0.5, 0.6]}, {"type": "jam", "pos": [19.3, 0.0, 33.4], "yaw": 3, "size": [4.6, 1.15, 2.2], "seed": 91, "chairs": 16, "tables": 3},
+        {"type": "army_crate", "pos": [2.2, 0.0, 30.6], "yaw": 90, "size": [1.0, 0.5, 0.6]}, {"type": "army_crate", "pos": [19.0, 0.0, 31.9], "yaw": 6, "size": [1.0, 0.5, 0.6]}, {"type": "army_crate", "pos": [20.2, 0.0, 32.0], "yaw": -8, "size": [1.0, 0.5, 0.6]}, solid(19.3, 32.0, 4.0, 0.7, 0.5), {"type": "jam", "pos": [19.3, 0.0, 37.6], "yaw": 3, "size": [4.6, 1.15, 2.2], "seed": 91, "chairs": 16, "tables": 3},
         {"type": "rubble", "pos": [2.1, 0, 7.4], "yaw": 86, "size": [3.4, 0.7, 2.3], "seed": 47, "beams": 3}, {"type": "rubble", "pos": [19.9, 0, 7.4], "yaw": 94, "size": [3.4, 0.7, 2.3], "seed": 48, "beams": 3},
         {"type": "baren", "pos": [13.0, 0.0, 38.4], "yaw": 64, "size": [2.1, 0.4, 2.6], "rows": 3, "abreast": 1, "from": 160, "seed": 41}, solid(13.0, 38.4, 2.0, 2.6, 0.5, 64),        # (they stopped carrying here)
         {"type": "hero", "name": "light_tower_site", "pos": [11.0, 0.0, 1.4], "yaw": 0, "size": [1.6, 3.2, 1.6], "scale": 0.8},
@@ -76,7 +76,7 @@ def beurs_zaal(s):
         light("spot", [-3.6, 4.6, GATE - 2.0], [0.72, 0.86, 1.0], 9000, 2.0, 18.0, look_at=[8.0, 0.0, GATE - 2.4], spot_angle=60, blend=0.4, radius=0.07, unseen=True),           # the street's, in at the gate
         *[light("point", [x, 0.32, z], WARM, 40, 0.7, 5.0, radius=0.12, unseen=True) for x, z in ((9.9, 26.6), (12.1, 19.8), (9.9, 12.4), (12.1, 5.0), (4.6, 16.4))],
     ]
-    for shot, x, y, z, tx, tz, power in (("a", 17.0, 3.6, 41.0, 6.0, 37.0, 300.0), ("b", 12.4, 3.4, 34.0, 10.8, 26.0, 300.0), ("c", 11.0, 4.0, 18.0, 11.0, 8.0, 320.0), ("d", 3.0, 3.0, 20.0, 7.0, 16.0, 220.0), ("e", 18.0, 3.4, 32.0, 19.0, 24.0, 240.0)):
+    for shot, x, y, z, tx, tz, power in (("a", 17.0, 3.6, 41.0, 6.0, 37.0, 300.0), ("b", 12.4, 3.4, 34.0, 10.8, 26.0, 300.0), ("c", 11.0, 4.0, 18.0, 11.0, 8.0, 320.0), ("d", 3.0, 3.0, 20.0, 7.0, 16.0, 220.0), ("e", 18.0, 3.4, 32.0, 19.0, 24.0, 300.0), ("w", 3.6, 3.4, 30.0, 2.2, 21.0, 300.0)):
         s["lights"].append(dict(light("area", [x, y, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["world"] = {"color": [0.012, 0.016, 0.024], "strength": 0.7}
     s["render"] = {"exposure": 1.2, "air": 0.0045, "beyond": 0.45, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.55}}
@@ -88,7 +88,7 @@ def beurs_zaal(s):
         shot("c", [10.2, 1.4, 21.4], [11.8, 3.6, 0.0], 50, [2.8, 0.0], [19.2, 15.0]),           # the far end
         shot("d", [4.6, 0.85, 19.6], [8.4, 1.0, 13.6], 50, [3.4, 15.0], [9.9, 17.0], 2),          # the one that was opened
         shot("w", [2.4, 1.5, 36.2], [2.1, 2.6, 8.0], 50, [0.8, 0.0], [3.3, 31.0]),                # down the west arcade
-        shot("e", [19.9, 1.5, 36.0], [19.8, 2.6, 8.0], 50, [18.7, 0.0], [21.2, 33.0]),            # and the east
+        shot("e", [19.9, 1.5, 35.4], [19.8, 2.6, 8.0], 50, [18.7, 0.0], [21.2, 33.0]),            # and the east
     ]
     interactable(s, "open_bag", pos=[OPENED[0], 1.0, OPENED[1]], radius=1.2)
     interactable(s, "registration", pos=[4.2, 1.0, 35.2], radius=1.4)

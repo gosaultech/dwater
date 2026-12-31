@@ -21,7 +21,7 @@ from canal_house import LAMP, interactable, light, loose
 from thorbeckeplein import WATER, hero
 
 W, D = 20.0, 90.0
-CANAL, FAR = -0.35, 46.0                     # the water in the basin; the houses' own line across it (x)
+CANAL, FAR = -0.35, 38.0                     # the water in the basin; the houses' own line across it (x)
 COLD, WARM = [0.72, 0.86, 1.0], [1.0, 0.72, 0.42]
 HOTEL, PONTOON = 31.8042, 46.0               # the hotel's door, the way onto the boat (z)
 GAP = 10.4                                   # where the barriers were dragged apart (x)
@@ -53,7 +53,7 @@ def across():
              "lean": round(r.uniform(0.6, 3.2), 2), "tilt": round((-1) ** n * r.uniform(0.5, 1.9), 2), "stoop": 0.0, "door_bay": 1}
         windows = 3 * len(storeys) - 1                         # (the ground floor has a door in the middle of it)
         lit = sorted(r.sample(range(windows), round(windows * r.uniform(0.4, 0.62)))) if -6 < z < D - 4 else []
-        f["fine"] = {"arch": "segment" if n % 2 else "flat", "stone": n % 3 == 0, "pipe": ["r"], "drawn": 0.0, "broken": 0.1, "lit": {str(i): [ROOMS[r.randrange(4)], round(r.uniform(0.45, 0.85), 2)] for i in lit},
+        f["fine"] = {"arch": "segment" if n % 2 else "flat", "stone": n % 3 == 0, "pipe": ["r"], "drawn": 0.0, "broken": 0.1, "lit": {str(i): [ROOMS[r.randrange(4)], round(r.uniform(1.3, 2.4), 2)] for i in lit},
                      "who": {str(i): r.randrange(6) for i in lit}}
         out.append(f)
         z, n = z + wide + 0.05, n + 1
@@ -109,7 +109,7 @@ def damrak_noord(s):
         *[loose("mooring", [19.6, 0.55, z], [0.1, 0.1, 0.1], 0, to=[22.9, 0.9 + CANAL, z + dz], sag=0.35, round=0.12) for z, dz in ((12.0, 1.4), (24.4, -1.6), (64.0, 1.4))],
         *[{"type": "bollard", "pos": [19.55, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (12.0, 24.4, 40.9, 48.4, 64.0, 76.0)],
         # ── the queue for the last boat ──
-        queue(17.0, 52.4, 84, 11, 51, 7.0), queue(15.8, 41.0, 98, 7, 52, 4.6), {"type": "evac_board", "pos": [15.0, 0.0, 47.6], "yaw": 62, "size": [1.4, 2.1, 0.3], "to": "CENTRAAL", "arrow": "up"}, hek(14.2, 56.6, 88, 5.0), hek(14.0, 38.4, 92, 5.0, down=[1]),
+        queue(17.0, 52.4, 84, 11, 51, 7.0), queue(15.8, 41.0, 98, 7, 52, 4.6), {"type": "evac_board", "pos": [15.0, 0.0, 47.6], "yaw": 62, "size": [1.4, 2.1, 0.3], "to": "CENTRAAL", "arrow": "up"}, hek(13.9, 50.4, 88, 5.0), hek(14.0, 38.4, 92, 5.0, down=[1]),
         loose("hero", [17.7, 0.0, 46.6], [0.4, 0.35, 0.4], -40, name="teddybeer"), loose("ballon", [18.6, 0.0, 48.6], [0.3, 1.7, 0.3], 0, high=1.6), loose("paraplus", [16.6, WATER, 60.6], [4.0, 0, 5.0], 0, count=4, seed=5),
         {"type": "bank", "pos": [18.4, 0.0, 34.6], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [18.4, 0.0, 60.6], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "bank", "pos": [18.4, 0.0, 79.4], "yaw": 90, "size": [1.8, 0.85, 0.5]},
         # ── the road ──
@@ -131,8 +131,8 @@ def damrak_noord(s):
         light("spot", [17.2, 5.5, 6.4], COLD, 46000, 5.0, 70.0, look_at=[7.0, 1.2, 46.0], spot_angle=84, blend=0.4, radius=0.06, unseen=True, people_power=8000.0),
         light("spot", [7.9, 0.64, 32.2], [1.0, 0.95, 0.86], 2600, 4.0, 22.0, look_at=[10.4, 0.2, 48.0], spot_angle=58, blend=0.6, radius=0.05, unseen=True),                    # the police car's lamps
         # Against it: what falls out of all those windows, across the water and up to your feet.
-        light("spot", [44.6, 9.0, 40.0], WARM, 9000, 3.0, 50.0, look_at=[15.0, 0.0, 44.0], spot_angle=100, blend=0.8, radius=0.12, unseen=True, people_power=2600.0),
-        light("spot", [44.6, 9.0, 74.0], WARM, 7000, 3.0, 50.0, look_at=[14.0, 0.0, 74.0], spot_angle=90, blend=0.8, radius=0.12, unseen=True, people_power=2600.0),
+        light("spot", [36.6, 9.0, 40.0], WARM, 5200, 3.0, 50.0, look_at=[15.0, 0.0, 44.0], spot_angle=100, blend=0.8, radius=0.12, unseen=True, people_power=2600.0),
+        light("spot", [36.6, 9.0, 74.0], WARM, 4200, 3.0, 50.0, look_at=[14.0, 0.0, 74.0], spot_angle=90, blend=0.8, radius=0.12, unseen=True, people_power=2600.0),
         light("area", [0.6, 2.6, HOTEL], [1.0, 0.8, 0.55], 220, 2.4, 11.0, look_at=[5.0, 0.4, HOTEL], size=2.6, unseen=True),                                                  # the hotel's door
         light("area", [0.6, 2.6, 56.0], [1.0, 0.86, 0.66], 110, 2.0, 9.0, look_at=[5.0, 0.4, 56.0], size=2.4, unseen=True),                                                   # the ticket office
         light("point", [19.4, 1.0, 43.6], LAMP, 70, 3.0, 9.0, radius=0.03, unseen=True),                                                                                    # the lantern at the pontoon
@@ -153,7 +153,7 @@ def damrak_noord(s):
     s["shots"] = [
         zoned("a", [3.4, 1.5, 95.6], [14.4, 4.0, 66.0], 46, [0.0, 67.0], [W, D]),                 # in: the quay, the boat that's going down, the first of the houses
         zoned("b", [1.4, 1.4, 76.4], [16.6, 4.2, 49.0], 46, [0.0, 42.6], [W, 67.0]),              # THE picture: all of them
-        zoned("p", [11.4, 1.3, 59.8], [21.0, 2.9, 44.0], 46, [13.4, 38.2], [W + 0.6, 54.6], 2),    # the pontoon, the last boat, the windows over it
+        zoned("p", [11.8, 1.4, 59.4], [20.8, 2.7, 44.0], 46, [13.4, 38.2], [W + 0.6, 54.6], 2),    # the pontoon, the last boat, the windows over it
         zoned("d", [2.0, 1.4, 51.4], [9.4, 3.2, 24.0], 46, [0.0, 18.2], [W, 43.0]),             # the police car, the hotel
         zoned("f", [11.2, 1.4, 32.8], [10.0, 4.4, 0.0], 46, [0.0, 0.0], [W, 18.6]),              # Centraal
     ]
