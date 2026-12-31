@@ -79,7 +79,7 @@ The user asked for the pictures without a stop after the first one ("Just go thr
 - `politiepost`: a searchlight left burning in the cells, so the bars lie in shadow over the whole office; the armoury cage with its racks empty.
 - `metro_rokin`: the escalators run down into water that is still lit from below.
 - `nieuwe_kerk`: camp beds under the vaults, the organ's bellows still going, WATER on the wall and in the register.
-- `hotel_bar`: every glass in the house filled and set out in rings on the floor.
+- `hotel_bar`: every glass in the house filled and set out in rings on the floor, one candle in the middle.
 - `badkamer`: the bath full and still, hair on the water, wet footprints going up to it and none coming back.
 
 What they taught:

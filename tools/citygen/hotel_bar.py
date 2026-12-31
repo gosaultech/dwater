@@ -38,7 +38,7 @@ def hotel_bar(s):
     tx, tz, tw = TOOG
     s["props"] = [
         # ── the glasses ──
-        loose("glazen", [rx, 0.0, rz], [rw, 0.0, rd], 0, rings=11, gap=[-9, 9], step=0.15, seed=4), solid(rx, rz, rw + 0.1, rd + 0.1, 0.2),
+        loose("glazen", [rx, 0.0, rz], [rw, 0.0, rd], 0, rings=11, gap=[-9, 9], step=0.15, seed=4), *[loose("stompkaars", [rx + x, 0.0, rz + z], [w, h, w], 0, seed=i) for i, (x, z, w, h) in enumerate(((0.0, 0.0, 0.07, 0.17), (0.085, 0.03, 0.06, 0.1)))], solid(rx, rz, rw + 0.1, rd + 0.1, 0.2),
         glas(tx - 2.2, 1.12, tz + 0.04, 3.0, 0.5, 74, 11), glas(tx + 1.0, 1.12, tz + 0.08, 0.7, 0.34, 12, 12, mix=["borrel", "coupe"]), glas(tx + 3.5, 1.12, tz + 0.04, 1.2, 0.46, 26, 13),
         # ── the bar ──
         loose("buffet", [tx, 0.0, 0.03], [tw, 3.15, 0.42], 0, seed=6, bays=6), solid(tx, 0.24, tw, 0.5, 2.0),
@@ -60,6 +60,7 @@ def hotel_bar(s):
         light("spot", [19.5, 3.1, 8.4], STREET, 80000, 6.0, 15.0, look_at=[5.2, 0.25, 4.7], spot_angle=34, radius=0.09, stand_in=[13.1, 2.3, 6.5], shadow=5.0, unseen=True, people_power=16000),     # the army's lamp on the Damrak, low across the glasses
         light("spot", PEAR, WARM, 620, 1.8, 7.0, look_at=[PEAR[0], 0.0, PEAR[2] + 0.12], spot_angle=128, blend=0.35, radius=0.035, shadow=2.0, unseen=True),                                      # the lamp over the counter that's still on
         light("spot", [19.5, 3.1, 1.6], STREET, 42000, 0.0, 15.0, look_at=[7.0, 0.9, 1.4], spot_angle=18, radius=0.09, unseen=True),                                                       # its second head: along the bottles
+        light("point", [RING[0], 0.24, RING[1]], [1.0, 0.6, 0.28], 260, 1.4, 5.0, radius=0.02, flicker=True, unseen=True),                                                                       # the candle in the middle of the glasses
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
     s["render"] = {"exposure": 1.3, "air": 0.0011, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
