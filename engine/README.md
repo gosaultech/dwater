@@ -588,6 +588,8 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   division (lamp to wall over lamp to thing), so the tests check it. The gaper (`gaper.py`) is carved in code: balls melted together, holes
   scooped out of them, then paint; Blender's OpenVDB turns that block of numbers into a surface. `winkels.getint` repaints a scan (one clog,
   six colours) without a second copy of its shape. What every shop's test asks is one list: `tools/citygen/tests/shop_checks.py`.
+  The handprints (`afdruk.py`) are pictures made of numbers: pads that press hard, joints that hardly touch, a stamp that never prints evenly.
+  Material `doorzicht` marks a wall of glass: the depth plate leaves it out, so the game draws people behind it instead of hiding them.
 - **The vehicles** (`tools/blender/vehicles.py`; look-development in `tools/blender/vehicle_studio.py`).
   Cars, vans, the bus, the army truck and the trams are modelled the way a car designer's clay is:
   cross-sections along the body (sill, shoulder, window line, roof), lofted and smoothed with the
