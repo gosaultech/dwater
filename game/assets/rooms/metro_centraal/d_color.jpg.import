@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/metro_centraal/h_color.png"
+source_file="res://assets/rooms/metro_centraal/d_color.jpg"
 
 [params]
 
