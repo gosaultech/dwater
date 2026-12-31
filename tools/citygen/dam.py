@@ -41,7 +41,7 @@ def ground():
     out += [{"name": "kerb_stone", "min": [4.93, 5.0], "max": [5.07, D], "y": 0.012, "material": kerb}, {"name": "kerb_stone", "min": [5.0, 4.93], "max": [W, 5.07], "y": 0.012, "material": kerb},
             {"name": "kerb_stone", "min": [43.93, 5.0], "max": [44.07, D], "y": 0.012, "material": kerb}, {"name": "kerb_stone", "min": [55.93, 5.0], "max": [56.07, D], "y": 0.012, "material": kerb}]
     return out + [{"name": "under_n", "min": [-14.0, -30.0], "max": [W + 14.0, 0.0], "y": -0.07, "material": clinker}, {"name": "under_s", "min": [-14.0, D], "max": [W + 14.0, D + 24.0], "y": -0.07, "material": clinker},
-                  {"name": "under_w", "min": [-14.0, 0.0], "max": [0.0, D], "y": -0.07, "material": slabs}, {"name": "under_e", "min": [W, 0.0], "max": [W + 14.0, D], "y": -0.07, "material": slabs}]
+                  {"name": "under_w", "min": [-14.0, 0.0], "max": [0.0, D], "y": -0.07, "material": slabs}, {"name": "under_nw", "min": [-44.0, -14.0], "max": [-14.0, 10.0], "y": -0.07, "material": clinker}, {"name": "under_e", "min": [W, 0.0], "max": [W + 14.0, D], "y": -0.07, "material": slabs}]
 
 
 def fronts(o):
@@ -69,7 +69,10 @@ def fronts(o):
     f["north", 60]["shop"].update(smashed=[1], frame=[0.04, 0.03, 0.02])
     f["south", 26]["shop"].update(smashed=[0], frame=[0.014, 0.022, 0.05])
     f["south", 56]["fine"].update(sheets=[{"u": 2.9, "v": 7.4, "text": "GEEN PLAATS|MEER"}])
-    return o["facades"]
+    back = lambda z0, z1, seed, gable, brick, tint, lit: {"facing": "east", "storeys": [4.4, 3.6, 3.4, 3.1], "bays": 3, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -30.0, "stoop": 0.0, "door_bay": 1, "brick": brick, "tint": tint,
+                                                          "fine": {"arch": "flat", "stone": True, "drawn": 0.5, "broken": 0.2, "lit": lit}}
+    return o["facades"] + [back(-14.0, -6.1, 941, "step", "dark_brick_wall", [0.7, 0.64, 0.6], {"4": ["warm_bar", 0.4]}), back(-6.0, 1.6, 942, "neck", "medieval_red_brick", [0.58, 0.48, 0.44], {"5": ["fireplace", 0.4]}),      # (what stands at the end of the lane between the palace and the church)
+                           back(1.7, 10.0, 943, "bell", "red_brick_03", [0.54, 0.48, 0.45], {"3": ["small_empty_room_2", 0.35], "8": ["warm_bar", 0.4]})]
 
 
 def dam(s):
@@ -102,7 +105,7 @@ def dam(s):
         # ── the fair ──
         {"type": "ferris_wheel", "pos": [WHEEL[0], 0.0, WHEEL[1]], "yaw": WHEEL_YAW, "size": [18.0, 32.0, 5.0], "seed": 3, "colours": ["white", "blue"], "name": "REUZENRAD", "steel": {"color": [0.3, 0.31, 0.32], "rough": 0.42, "metal": 0.7, "rust": 0.25, "grime": 0.8},
          "cabin": [0.16, 0.024, 0.02]},
-        {"type": "opstap", "pos": [22.4, 0.0, 25.6], "yaw": WHEEL_YAW, "size": [7.0, 0.9, 2.6], "power": 60.0},
+        {"type": "opstap", "pos": [25.0, 0.0, 29.6], "yaw": WHEEL_YAW, "size": [5.4, 0.9, 2.4], "power": 60.0},
         {"type": "drop_tower", "pos": [TOWER[0] + 1.2, 0.0, TOWER[1] - 0.6], "yaw": 20, "size": [5.0, 46.0, 5.0], "name": "VRIJE VAL", "stopped": 0.62},
         {"type": "draaimolen", "pos": [MOLEN[0], 0.0, MOLEN[1]], "yaw": 0, "size": [11.0, 6.4, 11.0], "seed": 6, "power": 300.0},
         {"type": "fair_stall", "pos": [30.4, 0.0, 55.6], "yaw": 0, "size": [5.0, 2.8, 2.6], "kind": "oliebollen", "seed": 12},
@@ -124,7 +127,9 @@ def dam(s):
         bags(62.0, 0.7, 90, 1.5), hek(64.6, 1.4, 0, 5.0), hek(70.0, 1.5, 2, 5.0), hek(75.2, 1.3, -2, 5.0), hek(80.2, 1.4, 0, 5.0), block(64.0, 3.4, 4, text="DICHT"), block(67.4, 3.0, -5), block(71.0, 3.3, 3), wire(65.6, 4.6, 6.0, 3, 5), hero("truck_cargo", [67.6, -0.05, 9.0], 96, [6.7, 2.8, 2.4]), bags(65.8, 13.6, 4, 3.0),
         bags(55.6, 14.4, 0, 8.4, 0.8), hek(66.0, 11.4, 80, 2.5), hero("light_tower_site", [MAST[0], 0.0, MAST[1]], 200, [1.6, 5.0, 1.6], scale=1.3), hero("light_tower_site", [MAST_2[0], 0.0, MAST_2[1]], 60, [1.6, 5.0, 1.6]),
         # ── by the shop, by the church ──
-        {"type": "jam", "pos": [31.4, 0.0, 2.2], "yaw": 4, "size": [4.0, 1.15, 2.4], "seed": 71, "chairs": 14, "tables": 3}, loose("noveenkaarsen", [13.6, 0.0, 1.0], [2.0, 0.2, 0.7], 0, count=22, seed=9, out=0.4), loose("noveenkaarsen", [18.4, 0.0, 1.0], [2.0, 0.2, 0.7], 0, count=22, seed=10, out=0.5),
+        {"type": "jam", "pos": [29.6, 0.0, 2.2], "yaw": 4, "size": [4.0, 1.15, 2.4], "seed": 71, "chairs": 14, "tables": 3},
+        # (an army lamp on its sandbags, shining in at De Zwerm's window: it is the light inside the store too)
+        bags(35.0, 3.1, 4, 2.0, 0.5), hero("light_tower_site", [35.0, 0.0, 3.9], 180, [1.2, 2.6, 1.2], scale=0.6), *[loose("bulb", [35.0 + 0.2 * k, 2.42, 3.62], [0.15, 0.12, 0.15], color=COLD, strength=40.0) for k in (-1, 0, 1)], loose("noveenkaarsen", [13.6, 0.0, 1.0], [2.0, 0.2, 0.7], 0, count=22, seed=9, out=0.4), loose("noveenkaarsen", [18.4, 0.0, 1.0], [2.0, 0.2, 0.7], 0, count=22, seed=10, out=0.5),
         {"type": "bank", "pos": [36.6, 0.0, 13.0], "yaw": 180, "size": [1.8, 0.85, 0.5]},
     ]
     s["props"] += [drift(x, z, w, d, 200 + i, yaw) for i, (x, z, w, d, yaw) in enumerate((
@@ -140,8 +145,9 @@ def dam(s):
         light("spot", [MAST_2[0] + 0.3, 4.9, MAST_2[1] - 0.5], COLD, 15000, 4.0, 40.0, look_at=[74.0, 5.0, 38.0], spot_angle=88, blend=0.5, radius=0.06, unseen=True, people_power=4000.0),     # the second: the monument, the sides of the buses
         light("spot", [66.2, 1.1, 5.4], FLOODS, 3600, 4.0, 26.0, look_at=[50.0, 0.4, 9.6], spot_angle=62, blend=0.6, radius=0.05, unseen=True),                             # the truck by the barrier: its lamps left on
         # Against it: what the fair left burning.
-        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 7000, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
+        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 16000, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
         light("spot", [WHEEL[0] - 1.6, 17.0, WHEEL[1] - 2.4], BULBS, 5000, 3.0, 40.0, look_at=[WHEEL[0] - 6.0, 0.0, WHEEL[1] - 16.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),        # and behind it, by the church
+        light("spot", [35.0, 2.4, 3.5], COLD, 2600, 3.0, 12.0, look_at=[37.0, 1.6, -1.0], spot_angle=100, blend=0.6, radius=0.06, unseen=True),                                    # the one at De Zwerm's window
         light("point", [30.4, 2.1, 56.6], WARM, 160, 2.5, 10.0, radius=0.05, unseen=True),                                                                                 # the oliebollen stall
         light("point", [16.0, 1.9, 1.1], LAMP, 60, 2.5, 8.0, radius=0.04, unseen=True),                                                                                      # the lamp over the church's door
         light("area", [ZWERM, 2.9, 1.0], [1.0, 0.82, 0.58], 260, 2.5, 12.0, look_at=[ZWERM, 0.2, 5.0], size=2.6, unseen=True),                                                # De Zwerm's door

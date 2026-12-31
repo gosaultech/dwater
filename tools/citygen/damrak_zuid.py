@@ -91,7 +91,7 @@ def damrak_zuid(s):
         hero("light_tower_site", [MAST[0], 0.0, MAST[1]], 20, [1.6, 5.0, 1.6], scale=1.15), hek(16.6, 38.2, 2, 6.9), bags(13.6, 41.6, 88, 4.6), hek(14.5, 43.9, 6, 1.7), hek(18.9, 44.4, 0, 2.2), bags(13.5, 36.9, 60, 2.0),
         # ── the way to the Dam: chained ──
         hek(5.0, 69.2, 0, 10.0), hek(15.0, 69.3, 1, 10.0), {"type": "jerseyblok", "pos": [6.2, 0.0, 67.6], "yaw": 3, "size": [3.0, 0.85, 0.6]}, {"type": "jerseyblok", "pos": [9.8, 0.0, 67.9], "yaw": -4, "size": [3.0, 0.85, 0.6], "text": "DICHT"},
-        {"type": "jerseyblok", "pos": [12.9, 0.0, 67.3], "yaw": 2, "size": [3.0, 0.85, 0.6]}, bags(17.2, 66.6, -4, 5.7), hek(2.4, 66.4, -4, 5.0), {"type": "rubble", "pos": [18.2, 0, 61.6], "yaw": 88, "size": [4.6, 0.7, 2.4], "seed": 44, "beams": 4},
+        {"type": "jerseyblok", "pos": [12.9, 0.0, 67.3], "yaw": 2, "size": [3.0, 0.85, 0.6]}, bags(17.2, 65.7, 25, 6.2), hek(2.4, 66.4, -4, 5.0), {"type": "rubble", "pos": [18.2, 0, 61.6], "yaw": 88, "size": [4.6, 0.7, 2.4], "seed": 44, "beams": 4},
         # ── the tram to Centraal ──
         {"type": "city_tram", "pos": [TRAM[0], 0.0, TRAM[1]], "yaw": -90, "size": [30.0, 3.4, 2.5], "board": "24  CENTRAAL", "number": "2068", "open": [0, 1, 3], "jammed": [2], "dark": [4], "gone": [[4, 1, 2]], "power": 420.0, "seed": 11},
         queue(8.4, 34.8, 82, 9, 41, 5.0), queue(8.9, 26.6, 88, 8, 42, 4.6), queue(8.8, 13.4, 90, 7, 43, 4.6), queue(5.4, 59.8, 70, 8, 44, 5.0), loose("hero", [9.6, 0.02, 22.6], [0.4, 0.3, 0.2], 40, name="herenschoen"), loose("hero", [7.6, 0.0, 31.2], [0.4, 0.35, 0.4], 100, name="teddybeer"),
