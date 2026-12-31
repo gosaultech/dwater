@@ -116,6 +116,9 @@ def stationsplein(s):
         light("spot", [17.6, 2.3, 36.0], [0.9, 0.95, 1.0], 2400, 3.0, 18.0, look_at=[23.0, 0.0, 34.0], spot_angle=110, blend=0.7, radius=0.1, unseen=True),        # the bus's own doors
         light("spot", [33.8, 7.0, 71.0], TOWER, 4200, 4.0, 24.0, look_at=[35.0, 0.0, 55.0], spot_angle=62, blend=0.6, radius=0.08, unseen=True),                   # in from Damrak, over his shoulder
     ]
+    # What still moves: the ambulance's beacon, the floodlight failing, the tram's wire spitting where the wave pulled at it.
+    s["fx"] = [{"kind": "strobe", "pos": [55.6, 2.5, 34.6], "color": [0.1, 0.3, 1.0], "rate": 1.7, "seed": 11}, {"kind": "flicker", "pos": [fx, 0.7, fz], "amount": 0.1, "radius": 9.0, "seed": 4},
+               {"kind": "sparks", "pos": [25.0, 5.8, 24.6], "every": 6.5, "seed": 8}]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
     for shot, x, z, tx, tz, power in (("a", 35.6, 66.0, 35.0, 56.0, 460.0), ("i", 32.0, 53.0, 35.0, 43.0, 460.0), ("b", 36.6, 39.0, 34.0, 29.0, 420.0), ("c", 28.4, 42.0, 22.0, 33.0, 460.0), ("d", 43.6, 42.6, 50.0, 31.0, 460.0), ("e", 32.0, 29.0, 34.0, 20.0, 300.0),
                                       ("f", 38.6, 14.6, 35.0, 4.0, 360.0), ("g", 35.0, 11.0, 26.0, 8.0, 400.0), ("h", 36.0, 1.0, 34.0, 11.0, 360.0)):

@@ -74,6 +74,7 @@ def station_noord(s):
         loose("aid_post", [44.0, FIELD, 32.0], [6.0, 3.4, 6.0], -90, military=True, seed=6), loose("hero", [15.6, MIRROR - 0.3, 25.4], [1.0, 0.5, 0.5], 20, name="life_vest"),
     ]
     s["props"] += [drift(10.6, 35.0, 4.0, 5.0, 1), drift(6.6, 25.0, 3.4, 6.0, 2), drift(11.6, 13.0, 3.0, 5.0, 3), drift(8.0, 6.0, 5.0, 4.0, 4), drift(10.6, 19.0, 4.0, 5.0, 5)]
+    s["fx"] = [{"kind": "flicker", "pos": [9.0, 4.0, 10.0], "amount": 0.14, "radius": 6.0, "seed": 5}]      # one of the tubes is going
     s["lights"] = [
         # The main one: the army's tower behind the beds. Low and hard over the water: every blanket has a bright edge and a black side toward him.
         light("spot", [38.2, 6.6, 2.4], TOWER, 26000, 8.0, 46.0, look_at=[13.0, 0.0, 12.0], spot_angle=92, blend=0.5, radius=0.09, shadow=4.0, unseen=True),

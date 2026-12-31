@@ -62,7 +62,7 @@ class CordonTests(unittest.TestCase):
             self.assertEqual(int(outside.sum()), 0, rid)
 
     def test_the_big_rooms_lose_most_of_their_open_floor(self):
-        for rid in ("dam", "stationsplein", "rembrandtplein"):
+        for rid in ("dam", "rembrandtplein"):        # (stationsplein is laid out by hand now: test_stationsplein walks it)
             open_square = json.loads((ROOMS / f"{rid}.json").read_text())
             open_square["props"] = [p for p in open_square["props"] if not p.get("barricade")]
             before = cameras.floor_grid(open_square)[2].sum()
