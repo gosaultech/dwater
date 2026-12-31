@@ -172,10 +172,10 @@ def beurshal(root, p, w, h, d):
         for i in range(n):
             (x0, y0), (x1, y1) = curve(math.pi * i / n), curve(math.pi * (i + 1) / n)
             bars.rod((x0, y0 + 0.15, z), (x1, y1 + 0.15, z), 0.014, 0.014, 4)
-            if j < m and r.random() > p.get("broken", 0.05):
+            if j < m and r.random() > p.get("broken", 0.14):
                 panes.quad((x0, y0 + 0.17, z), (x0, y0 + 0.17, z + d / m), (x1, y1 + 0.17, z + d / m), (x1, y1 + 0.17, z))
     bars.build("roeden", iron, root, smooth=False)
-    panes.build("dakglas", gevel.combino._glass("beursglas", (0.62, 0.7, 0.68), 0.75), root, smooth=False)
+    panes.build("dakglas", gevel.combino._glass("beursglas", (0.8, 0.86, 0.85), 0.12), root, smooth=False)
     # his lamps, dead: a hoop of iron with a ring of bulbs, on a long rod
     def hoop(e):
         acc = Acc()

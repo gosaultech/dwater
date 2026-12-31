@@ -8,7 +8,9 @@
 import math
 import random
 
+import bmesh
 import bpy
+import mathutils
 
 import builders
 import gevel
@@ -18,6 +20,7 @@ import manor
 import manor_mats
 import museum
 import street
+import surfaces
 from museum import ZAND, at
 from street import Acc
 
@@ -706,6 +709,66 @@ def hero_props_there(name):
     return False
 
 
+_PAARD = {}
+
+
+def _paard_mesh():
+    """Poly Haven's porcelain horse (CC0), off its wooden foot: its mesh, a metre and a half high, its head at +x."""
+    me = _PAARD.get("mesh")
+    try:
+        if me is not None and me.users >= 0:
+            return me
+    except ReferenceError:
+        pass
+    a = surfaces.asset("horse_statue_01")
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(surfaces.Path(a["_dir"]) / a["gltf"]))
+    new = [o for o in bpy.data.objects if o not in before]
+    src = next(o for o in new if o.type == "MESH")
+    me = src.data.copy()
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == 1], context="FACES")
+    lo = min(v.co.z for v in bm.verts)
+    for v in bm.verts:
+        v.co = (v.co.x * 7.4, v.co.y * 7.4, (v.co.z - lo) * 7.4)
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if all(v.co.z < 0.115 for v in f.verts)], context="FACES")      # (and off the puddle of china it stands in)
+    bm.to_mesh(me)
+    bm.free()
+    for o in new:
+        bpy.data.objects.remove(o)
+    _PAARD["mesh"], _PAARD["bare"] = me, {}
+    return me
+
+
+def paard(root, at, yaw, size, k, brass):
+    """One of the roundabout's horses, on its pole: painted, varnished, saddled, with a hundred years of children's hands on it."""
+    me = _paard_mesh()
+    coat = ([0.58, 0.54, 0.45], [0.58, 0.54, 0.45], [0.05, 0.032, 0.024], [0.3, 0.29, 0.28], [0.24, 0.1, 0.045])[k % 5]
+    trim = ([0.36, 0.02, 0.016], [0.02, 0.07, 0.15], [0.4, 0.26, 0.05])[k % 3]
+    e = _at(root, *at)
+    e.rotation_euler[2] = math.radians(yaw)
+    e.scale = (size, size, size)
+    mine = _PAARD["bare"].get(k % 5)
+    if mine is None:
+        mine = _PAARD["bare"][k % 5] = me.copy()
+        while len(mine.materials) > 1:
+            mine.materials.pop()
+        mine.materials[0] = builders.material({"color": coat, "rough": 0.2, "noise": 0.35, "grime": 0.8, "coat": 1.0, "bevel": 0.0})
+    ob = bpy.data.objects.new("draaipaard", mine)
+    bpy.context.scene.collection.objects.link(ob)
+    ob.parent, ob.location = e, (-0.2, 0.0, -0.09)           # (the pole goes through its middle)
+    paint = builders.material({"color": trim, "rough": 0.25, "noise": 0.4, "grime": 0.8, "coat": 1.0, "bevel": 0.0})
+    seat = _at(e, -0.62, 0.71, 0.0)                          # (its back climbs to its neck at half a right angle)
+    seat.rotation_euler[1] = math.radians(36)
+    kit.soft(seat, "dek", (0.0, 0.0, 0.0), (0.46, 0.05, 0.4), paint, 0.024, 3)
+    kit.soft(seat, "zadel", (0.02, 0.045, 0.0), (0.32, 0.06, 0.26), brass, 0.028, 4)
+    kit.soft(seat, "lepel", (-0.15, 0.1, 0.0), (0.05, 0.13, 0.26), paint, 0.024, 3)
+    e.rotation_euler = (0.0, 0.0, 0.0)
+    turn = mathutils.Matrix.Rotation(math.radians(yaw), 4, "Z") @ mathutils.Matrix.Rotation(math.radians(-24 - 5 * math.sin(k * 1.9)), 4, "Y")      # (reared up as it was made: laid forward, it gallops)
+    e.rotation_euler = turn.to_euler()
+
+
 def draaimolen(root, p, w, h, d):
     """A roundabout of 1905, w across: three rings of galloping horses stopped at their own heights on twisted brass, a drum of
     clouded mirrors in gilt, a canvas roof in red and cream, painted shields round its edge, a lamp every hand's breadth.
@@ -809,6 +872,7 @@ def draaimolen(root, p, w, h, d):
                 continue
             s = 1.0 if rr > R - 1.5 else 0.88 if rr > R - 2.5 else 0.76
             if not hero_props_there("draaipaard"):
+                paard(root, (x, deck + lift, z), -math.degrees(a) - 90, s, j, brass)
                 continue
             hero_props.place(root, "draaipaard", at=(x, deck + lift, z), yaw=-math.degrees(a) + 90, roll=r.uniform(-1, 1), scale=s)
     for a in (0.6, 2.7, 4.8):                                # what they light: the deck, the horses, the water round it
@@ -816,4 +880,32 @@ def draaimolen(root, p, w, h, d):
         ob.data.type, ob.data.shadow_soft_size = "POINT", 0.12
 
 
-kit.PROPS.update({"draaimolen": draaimolen, "paleis_dam": paleis_dam, "nieuwe_kerk": nieuwe_kerk, "dam_monument": dam_monument, "opstap": opstap})
+def boomvoet(root, p, w, h, d):
+    """Where the Christmas tree stood, until the water lifted it out: its steel foot, empty, the wedges it was held by, the four cables
+    that did not hold it, and what came off it. (The tree itself lies in the Kalverstraat.)"""
+    r = random.Random(p.get("seed", 24))
+    steel = builders.material({"color": [0.1, 0.11, 0.1], "rough": 0.5, "metal": 0.7, "noise": 0.7, "grime": 0.9, "rust": 0.5, "bevel": 0.0})
+    wood = builders.material({"ph": "wood_planks_grey", "tint": [0.6, 0.5, 0.38], "scale": 1.0, "wet": 0.7, "bevel": 0.004})
+    kit.lathe(root, "koker", [(0.44, 0.0), (0.44, 0.95), (0.5, 0.97), (0.5, 1.03), (0.4, 1.03), (0.4, 0.1), (0.0, 0.1)], steel, (0, 0, 0), 40)
+    for k in range(4):
+        a = math.pi / 2 * k + 0.3
+        e = _at(root, 0, 0, 0)
+        e.rotation_euler[2] = a
+        kit.soft(e, "ligger", (1.05, 0.1, 0), (1.5, 0.2, 0.2), steel, 0.008, 2)
+        kit.prism(e, "schoor", [(0.44, 0.2), (1.5, 0.2), (0.44, 0.85)], 0.03, steel, ((0, 0, -0.015), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
+        kit.soft(e, "betonblok", (1.95, 0.25, 0), (0.8, 0.5, 0.8), builders.material({"color": [0.34, 0.33, 0.3], "rough": 0.85, "noise": 0.7, "grime": 1.0, "bevel": 0.0}), 0.03, 3)
+        wedge = kit.soft(e, "wig", (0.33, 1.02 + r.uniform(0, 0.12), 0.0), (0.07, 0.5, 0.16), wood, 0.006, 2)
+        wedge.rotation_euler[1] = math.radians(r.uniform(-14, 14))
+        pts, x, y, z, way = [], 1.95, 0.52, 0.0, r.uniform(-0.5, 0.5)                      # a cable, slack, off across the stones
+        for i in range(40):
+            pts.append((x, max(0.012, y), z))
+            way += r.gauss(0, 0.16)
+            x, z, y = x + 0.13 * math.cos(way), z + 0.13 * math.sin(way), y - 0.075
+        manor.tube(pts, 0.009, steel, 6, "tuidraad").parent = e
+    balls = [builders.material({"color": c, "rough": 0.12, "metal": 0.9, "noise": 0.2, "grime": 0.5, "bevel": 0.0}) for c in ([0.42, 0.02, 0.016], [0.5, 0.33, 0.08])]
+    for _ in range(p.get("balls", 34)):
+        a, q, k = r.uniform(0, 6.283), 0.9 + r.expovariate(0.55), r.uniform(0.045, 0.09)
+        kit.lathe(root, "kerstbal", [(k * math.sin(math.pi * j / 10), k - k * math.cos(math.pi * j / 10)) for j in range(11)], r.choice(balls), (q * math.cos(a), 0.0, q * math.sin(a)), 16)
+
+
+kit.PROPS.update({"boomvoet": boomvoet, "draaimolen": draaimolen, "paleis_dam": paleis_dam, "nieuwe_kerk": nieuwe_kerk, "dam_monument": dam_monument, "opstap": opstap})

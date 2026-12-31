@@ -166,6 +166,8 @@ def beurspand(root, p, w, h, d):
         for k in range(8):
             v = spring * k / 8
             kit.soft(f, "neut", (cu + s * (gw / 2 + (0.36 if k % 2 else 0.28)), v + spring / 16, -0.16), (0.72 if k % 2 else 0.56, spring / 8 - 0.01, 0.52), stone, 0.02, 3)
+        kit.soft(f, "dagkant", (cu + s * (gw / 2 + 0.16), spring / 2, -0.8), (0.3, spring, 1.6), brick, 0.004, 1)
+        kit.soft(f, "gangwand", (cu + s * (gw / 2 + 0.75), 2.6, -5.2), (0.3, 5.2, 7.2), brick, 0.004, 1)      # (the passage in: brick, unlit, a glow of candles at its end)
         leaf = _at(f, cu + s * (gw / 2 - 0.02), 0.0, 0.02)     # (each leaf folded back against the jamb, into the street)
         leaf.rotation_euler[2] = math.radians(-s * 104 if s > 0 else 104)
         bars = Acc()
@@ -176,6 +178,10 @@ def beurspand(root, p, w, h, d):
         for y in (0.14, 1.1, 1.24, 3.2):
             bars.rod((0.0, y, 0.0), (-s * wide, y, 0.0), 0.022, 0.022, 8)
         bars.build("hekvleugel", iron, leaf)
+    kit.soft(f, "ganggewelf", (cu, 5.1, -5.2), (gw + 1.8, 0.3, 7.2), brick, 0.004, 1)
+    kit.soft(f, "gangeind", (cu, 2.6, -8.9), (gw + 1.8, 5.2, 0.2), brick, 0.004, 1)
+    ob = street.area_light(f, (cu - 1.0, 0.5, -8.0), 1.6, 0.3, p.get("within", 70.0), (1.0, 0.55, 0.22), "kaarsgloed")
+    ob.rotation_euler = (math.radians(150), 0, 0)
     lamp = _at(f, cu, gh + 1.35, 0.0)                         # a wrought lantern over it
     manor.tube([(0, 0.4, 0.05), (0, 0.62, 0.35), (0, 0.5, 0.75), (0, 0.24, 0.8)], 0.022, iron, 8, "lantaarnarm").parent = lamp
     kit.lathe(lamp, "lantaarn", [(0.03, 0.24), (0.2, 0.14), (0.22, 0.08), (0.2, 0.06)], iron, (0, 0, 0.8), 8, smooth=False)
@@ -183,7 +189,7 @@ def beurspand(root, p, w, h, d):
     if p.get("sign"):                                         # the army's word for it, on ply wired across the arch
         ply = builders.material({"ph": "wood_planks_grey", "tint": [0.5, 0.43, 0.34], "scale": 1.0, "wet": 0.7, "bevel": 0.002})
         kit.soft(f, "bordhout", (cu, 4.15, 0.16), (3.3, 0.74, 0.02), ply, 0.004, 2)
-        street.text(f, p["sign"], (cu, 4.15, 0.18), 0.42, builders.material({"color": [0.012, 0.01, 0.01], "rough": 0.7, "bevel": 0.0}), "DejaVuSansCondensed-Bold.ttf", 0.001)
+        street.text(f, p["sign"], (cu, 4.15, 0.18), 0.42, builders.material({"color": [0.55, 0.52, 0.46], "rough": 0.7, "noise": 0.6, "grime": 0.7, "bevel": 0.0}), "DejaVuSansCondensed-Bold.ttf", 0.001)
 
 
 def _laid(root, name, prof, m, where):

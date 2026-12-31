@@ -148,6 +148,11 @@ def ferris_wheel(root, p, w, h, d):
 
 
 # ── The drop tower ──────────────────────────────────────────────────────────────────────
+def rng_(i, j):
+    """0 to 1, the same every time: how far this plate stands proud."""
+    return ((i * 7 + j * 13) % 10) / 10
+
+
 def drop_tower(root, p, w, h, d):
     """A free-fall tower: a mast h high of square truss lit from top to bottom in running colours, a
     ring of seats around it stopped part way up ("stopped": 0..1 of the way), the crown at the top
@@ -186,7 +191,27 @@ def drop_tower(root, p, w, h, d):
         ring.box((x - 0.3 * nz - 0.05 * nx, y, z + 0.3 * nx - 0.05 * nz), (x + 0.3 * nz + 0.05 * nx, y + 1.1, z - 0.3 * nx + 0.05 * nz))
     ring.build("tower_seats", seat_m, root, smooth=False)
     lbox(root, "seat_carriage", (-rr + 0.3, y - 0.4, -rr + 0.3), (rr - 0.3, y, rr - 0.3), steel)
-    lbox(root, "tower_base", (-rr - 2.0, 0.0, -rr - 2.0), (rr + 2.0, 0.5, rr + 2.0), M({"color": [0.1, 0.1, 0.11], "rough": 0.5, "metal": 0.6}))
+    lbox(root, "tower_base", (-rr - 2.0, 0.0, -rr - 2.0), (rr + 2.0, 0.5 if not p.get("plates") else 0.47, rr + 2.0), M({"color": [0.1, 0.1, 0.11], "rough": 0.5, "metal": 0.6}))
+    if p.get("plates"):                              # seen from close by: its deck is bolted plates, its sides painted boards, bulbs along its lip
+        q = rr + 2.0
+        n, plate = 7, M({"color": [0.16, 0.155, 0.15], "color2": [0.08, 0.07, 0.06], "rough": 0.42, "metal": 0.7, "noise": 1.0, "grime": 1.2, "rust": 0.5, "wet": 0.8, "bevel": 0.0})
+        board = [M({"color": c, "rough": 0.4, "noise": 0.5, "grime": 1.2, "streaks": 0.9, "rust": 0.2, "bevel": 0.0}) for c in ([0.3, 0.03, 0.022], [0.44, 0.4, 0.32])]
+        step, bolts, lip = 2 * q / n, Acc(), Acc()
+        for i in range(n):
+            for j in range(n):
+                x, z = -q + step * (i + 0.5), -q + step * (j + 0.5)
+                kit.soft(root, "traanplaat", (x, 0.485 + rng_(i, j) * 0.004, z), (step - 0.012, 0.03, step - 0.012), plate, 0.004, 1)
+                for sx in (-1, 1):
+                    for sz in (-1, 1):
+                        bolts.rod((x + sx * (step / 2 - 0.07), 0.5, z + sz * (step / 2 - 0.07)), (x + sx * (step / 2 - 0.07), 0.51, z + sz * (step / 2 - 0.07)), 0.016, 0.013, 6)
+        for side in range(4):
+            c, s_ = [(1, 0), (0, 1), (-1, 0), (0, -1)][side]
+            for i in range(14):
+                t = -q + 2 * q * (i + 0.5) / 14
+                kit.soft(root, "schort", (c * (q + 0.012) - s_ * t, 0.24, s_ * (q + 0.012) + c * t), (0.024 if c else 2 * q / 14 - 0.01, 0.44, 0.024 if s_ else 2 * q / 14 - 0.01), board[i % 2], 0.004, 1)
+            bulb_line(lip, (c * (q + 0.05) - s_ * q, 0.46, s_ * (q + 0.05) + c * q), (c * (q + 0.05) + s_ * q, 0.46, s_ * (q + 0.05) - c * q), gap=0.5, r=0.028)
+        bolts.build("bouten", steel, root)
+        lip.build("dekrand", bulbs_mat("warm", 7.0), root)
     import landmarks
     landmarks.spot(root, (0.0, 0.5, rr + 6.0), (0.0, y, 0.0), p.get("flood", 900.0), (1.0, 0.4, 0.75), size=30.0)
 
