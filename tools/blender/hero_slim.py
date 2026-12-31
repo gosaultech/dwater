@@ -24,7 +24,8 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # name: the model, its real length (m; or how "tall" it stands), how many triangles to keep, a half turn if its nose came out at -x,
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
 # "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
-# whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
+# whose mesh is left behind (a display stand); "smooth": materials made plain (a tyre with its maker's name in
+# the rubber); "patch": (picture, from, to), a clean piece of a picture laid over a
 # maker's name, both as fractions (left, top, right, bottom); "mow": it was scanned on its grass, so what's green
 # near the ground goes, and everything lower than this (m); "weld": the scan came cut in pieces: sew it up before
 # thinning, or it cracks along the cuts; "beret": a painter's velvet cap on his head; "queen": Wilhelmina, on an emperor's horse
@@ -34,7 +35,9 @@ THINGS = {
     "wreck_white": dict(key="wreck_pair", length=3.95, keep=320000, side=-1),
     "corpse_bag": dict(key="corpse_bag", length=1.86, keep=150000),
     "ambulance": dict(key="ambulance_vito", length=5.35, keep=600000, flip=True,
-                      strip=[(-2.62, 0.2, 1.17, 0.5, "chrome"), (-2.62, -0.4, 1.17, 0.5, "chrome"), (2.4, 0.0, 0.85, 0.42, "chrome")]),
+                      strip=[(-2.62, 0.2, 1.17, 0.5, "chrome"), (-2.62, -0.4, 1.17, 0.5, "chrome"), (2.4, 0.0, 0.85, 0.42, "chrome"),
+                             *((x, y, 0.35, 0.1, "plastic", 0.15) for x in (1.87, -1.66) for y in (0.93, -0.93))],
+                      smooth=("tire",)),
     "barge": dict(key="barge", length=21.0, keep=420000),
     # ── the Dam: a bus that never left, the army's tent, a roundabout's horse ──
     "lijnbus": dict(key="lijnbus", length=18.0, keep=420000, px=2048),
@@ -327,6 +330,13 @@ def slim(name):
         beret(ob)
     if t.get("queen"):
         koningin(ob)
+    for m in ob.data.materials if t.get("smooth") else ():
+        if m and m.use_nodes and m.name.lower().startswith(tuple(t["smooth"])):
+            for link in [v for v in m.node_tree.links if v.to_socket.name in ("Normal", "Base Color")]:
+                m.node_tree.links.remove(link)
+            for v in m.node_tree.nodes:
+                if v.type == "BSDF_PRINCIPLED":
+                    v.inputs["Base Color"].default_value = (0.012, 0.012, 0.012, 1.0)
     if t.get("strip"):   # the maker's star and name: small bright things of a given material, near a given place
         import bmesh
         bm = bmesh.new()
@@ -348,7 +358,7 @@ def slim(name):
                             todo.append(g)
             pts = np.array([v.co for f1 in isle for v in f1.verts])
             c, ext = (pts.min(0) + pts.max(0)) / 2, np.ptp(pts, 0).max()
-            if ext < 0.3 and any(np.linalg.norm(c - np.array(s[:3])) < s[3] for s in t["strip"]):
+            if any(ext < (s[5] if len(s) > 5 else 0.3) and np.linalg.norm(c - np.array(s[:3])) < s[3] and names[f0.material_index].startswith(s[4]) for s in t["strip"]):
                 kill += isle
                 off += 1
         print(f"[hero] {name}: took {off} small pieces of badge off")
