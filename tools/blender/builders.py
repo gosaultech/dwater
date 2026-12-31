@@ -730,6 +730,7 @@ def build_prop(p, room_h):
     import library_props  # noqa: F401  (its library: the wall of books, the map, the aviary)
     import hero_props  # noqa: F401  (what stands close to the lens: scanned wrecks, sandbags, the city's posts)
     import canalboat  # noqa: F401  (the glass canal boat, and what moors it)
+    import rondvaart  # noqa: F401  (the last trip: one of them to walk through)
     import tram  # noqa: F401  (the city tram you can see into, and its stop)
     import square  # noqa: F401  (Rembrandtplein: the police car, the crowd barriers, neon shapes, a birthday)
     import reclame  # noqa: F401  (its neon names, its strings of bulbs, its awnings, the club with the great screen)
