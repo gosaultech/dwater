@@ -48,7 +48,7 @@ def hotel_bar(s):
         *[loose("hanglamp", [x, 1.96, 2.0], [0.42, 0.26, 0.42], 0, drop=H - 1.96 - 0.26, on=x == PEAR[0]) for x in (2.3, 4.4, PEAR[0], 8.4)],
         # ── the tables: two glasses that aren't water, and the ones that are ──
         ph("round_wooden_table_01", [2.0, 0.0, 7.75], 0, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), loose("tweeglazen", [2.0, 0.672, 7.75], [0.36, 0.1, 0.3], -30), hero("clubstoel", 0.95, 7.1, 60), solid(0.95, 7.1, 0.9, 0.9), hero("clubstoel", 1.55, 8.95, 172), solid(1.55, 8.95, 0.95, 0.95),
-        ph("round_wooden_table_01", [9.7, 0.0, 8.5], 20, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), glas(9.7, 0.672, 8.5, 0.9, 0.9, 56, 21, round=True), hero("fauteuil", 10.55, 9.2, 215), solid(10.55, 9.2, 0.7, 0.7), hero("fauteuil", 8.75, 9.0, 130), solid(8.75, 9.0, 0.7, 0.7),
+        ph("round_wooden_table_01", [8.45, 0.0, 7.85], 20, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), glas(8.45, 0.672, 7.85, 0.9, 0.9, 56, 21, round=True), hero("fauteuil", 10.55, 9.2, 215), solid(10.55, 9.2, 0.7, 0.7), hero("fauteuil", 8.75, 9.0, 130), solid(8.75, 9.0, 0.7, 0.7),
         hero("chesterfield", 5.2, 8.85, 176), hero("clubstoel", 3.35, 8.75, 158), hero("clubstoel", 7.2, 8.6, 212), solid(5.35, 8.85, 5.6, 2.4), ph("round_wooden_table_01", [11.1, 0.0, 2.7], 50, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), glas(11.1, 0.672, 2.7, 0.9, 0.9, 56, 22, round=True), hero("fauteuil", 11.3, 1.6, 10), solid(11.3, 1.6, 0.7, 0.7),
         # ── the walls ──
         ph("ornate_mirror_01", [0.05, 1.5, 5.3], 90, 1.4), ph("fancy_picture_frame_02", [5.2, 2.3, D - 0.03], 180, 1.5), ph("hanging_picture_frame_02", [2.2, 2.2, D - 0.03], 180, 1.3, roll=5), ph("hanging_picture_frame_02", [8.2, 2.2, D - 0.03], 180, 1.3),
@@ -68,7 +68,7 @@ def hotel_bar(s):
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         shot("a", [10.5, 1.1, 7.9], [4.5, 1.05, 3.3], 47, [0.0, 2.4], [8.8, D]),                   # over the glasses to the bar
-        shot("b", [0.7, 1.3, 8.0], [8.8, 1.05, 4.6], 45, [8.5, 0.0], [W, D], 0),                  # the way in, through them, against the light
+        shot("b", [0.8, 1.15, 8.1], [8.8, 0.9, 4.8], 47, [8.5, 0.0], [W, D], 0),                  # the way in, through them, against the light
         shot("c", [0.8, 1.6, 0.95], [6.8, 1.0, 1.35], 48, [0.0, 0.0], [9.3, 1.75], 2),            # behind the bar
     ]
     interactable(s, "glasses", pos=[2.3, 1.0, 7.2], radius=1.2)

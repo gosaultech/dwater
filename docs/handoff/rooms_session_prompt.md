@@ -85,6 +85,8 @@ The user asked for the pictures without a stop after the first one ("Just go thr
 What they taught:
 - **Look at the first final at full size before the second starts.** The police desk had its lamp standing on the telephone; no draft at 640 pixels showed it.
 - **Hundreds of glasses are not glass.** Refraction inside refraction goes black. `hotelbar.grachtglas` lets light straight through and adds the gloss; the scene needs 96 transparent bounces.
+- **Measure what stands near the lens before the finals** (`tools/dev/nearby.py`, 15 seconds on the draft's scene). The church's seven finals were drawn, looked right, and four failed that gate. A step back behind
+  a pew or a sheeted bed mended them, and the pictures got better for it.
 - Check which street a room stands on (`origin`) before leaving streets out with `DW_SKIP`: Hotel de IJ is on `damrak_noord`.
 
 ## How the work goes
