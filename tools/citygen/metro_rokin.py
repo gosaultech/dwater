@@ -76,6 +76,7 @@ def metro_rokin(s):
         shot("b", [12.0, 1.5, 8.1], [6.5, 0.2, 5.9], 50, [4.3, 0.0], [6.4, D], 2),                 # from over the water, up the escalators: the shoes, and him behind the gates
     ]
     s.pop("floor_holes", None)
+    s["pits"] = [[WELL[0], WELL[1], W, WELL[2]]]                     # where the street's slab stops (house.dug)
     interactable(s, "escalators", pos=[6.0, 1.0, 4.975], radius=1.6)
     interactable(s, "dressing_machines", pos=[3.95, 0.0, 1.2], radius=0.9)
     if not any(i["id"] == "schoenen" for i in s["interactables"]):

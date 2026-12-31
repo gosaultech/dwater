@@ -49,15 +49,15 @@ The rooms off a finished street come first: walking from a finished street into 
 | # | Place | Views | It has | For the room card (its own texts; the ideas marked ? are proposals, not yet put to the user) |
 | --- | --- | --- | --- | --- |
 | 1 | `hotel_lobby`, off the south Rokin | 4 | rebuilt and in the game (2026-12-30); approved by the user on 2026-12-31 ("It looks good") | below |
-| 2 | `politiepost`, off the north Rokin | 2 | nothing new | The armoury cage open, the rifles gone. The cells locked, "something in there is breathing water". ? The cell corridor lit by one torch left burning on the floor, its light through the bars. |
-| 3 | `metro_rokin`, off the north Rokin | 1 | the drowned station outside it (view `g`, which the user calls "very cool") | "The escalators run down into black water. It's up to the third step, and still coming up." ? The lamps still burning under that water. |
-| 4 | `nieuwe_kerk`, off the Dam | 8 | nothing new | **The user asked about this one by name.** Four hundred slept here; the register's last page is one word, over and over: WATER. The organ's bellows left running, breathing. It could be the best room in the game: a real Gothic church, its height, its brass screen, light through one tall window. |
+| 2 | `politiepost`, off the north Rokin | 3 | rebuilt (2026-12-31), waiting for the user's notes | "Five rooms, 31 December", below |
+| 3 | `metro_rokin`, off the north Rokin | 2 | rebuilt (2026-12-31), waiting for the user's notes | "Five rooms, 31 December", below |
+| 4 | `nieuwe_kerk`, off the Dam | 7 | rebuilt (2026-12-31), waiting for the user's notes | "Five rooms, 31 December", below |
 | 5 | `reguliersbreestraat` with `bioscoop` and `apotheek_zwarte_kat` | 8, 4, 2 | layouts and builders (`paleis`, `premiere`, `deco`, `apotheek`) | Premiere night; Zaal 1 chained from the inside, the film still running. The two rooms look out on the street: draw them together. Try it without its light over the roofs first. |
 | 6 | `muntplein`; `bloemenmarkt` with `bloemenkraam` | 12; 11, 2 | layouts and builders (`heli`, `klok`, `bloemen`) | The helicopter in the Munttoren; the sheeted dead among the flowers. The same light over the roofs: try each without it. |
 | 7 | `dam`, `damrak_zuid`, `damrak_noord`, with `beurs_zaal`, `warenhuis`, `beveiliging`, `hotel_bar`, `rondvaartboot` | 26, 9, 15; 10, 5, 1, 2, 2 | nothing new | Body bags in the Beurs, one unzipped from the inside. The department store that smells of roses and canal. |
 | 8 | `kalverstraat`, `kalverstraat_noord`, `kalversteeg`, with `drogist`, `juwelier`, `souvenirwinkel`, `magazijn`, `wapenhandel`, `wisselkantoor` | 16, 8, 2; 1 each | nothing new | Six shops that all look like one shop now. Each needs its trade: the jeweller's open safe, the gunsmith's chained rifles. Give each 2 or 3 views, not one. |
 | 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 17, 16, 8, 16 | nothing new | "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
-| 10 | `badkamer` | 2 | nothing new | The canal house's attic: its one room that isn't done. |
+| 10 | `badkamer`, the canal house's attic | 2 | rebuilt (2026-12-31), waiting for the user's notes | "Five rooms, 31 December", below |
 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
 
@@ -72,6 +72,20 @@ What it taught:
 - **Settle every view in `lookdev.sh`, look at it full size, and stand him in it, before any final.** Two finals were drawn twice for a stair post with corners and a doorway with no frame round it.
 - The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
 - A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
+
+## Five rooms, 31 December: `politiepost`, `metro_rokin`, `nieuwe_kerk`, `hotel_bar`, `badkamer`
+The user asked for the pictures without a stop after the first one ("Just go through, rebuild all the remaining rooms and show me pictures then i can tell you what needs to be adjusted for each"), so none is in
+`APPROVED` yet. Each has a layout (`tools/citygen/<room>.py`), a test beside it, and pieces of its own (`tools/blender/`: `zakelijk` + `bureau`, `metrohal`, `kerk`, `hotelbar`, `badhuis`).
+- `politiepost`: a searchlight left burning in the cells, so the bars lie in shadow over the whole office; the armoury cage with its racks empty.
+- `metro_rokin`: the escalators run down into water that is still lit from below.
+- `nieuwe_kerk`: camp beds under the vaults, the organ's bellows still going, WATER on the wall and in the register.
+- `hotel_bar`: every glass in the house filled and set out in rings on the floor.
+- `badkamer`: the bath full and still, hair on the water, wet footprints going up to it and none coming back.
+
+What they taught:
+- **Look at the first final at full size before the second starts.** The police desk had its lamp standing on the telephone; no draft at 640 pixels showed it.
+- **Hundreds of glasses are not glass.** Refraction inside refraction goes black. `hotelbar.grachtglas` lets light straight through and adds the gloss; the scene needs 96 transparent bounces.
+- Check which street a room stands on (`origin`) before leaving streets out with `DW_SKIP`: Hotel de IJ is on `damrak_noord`.
 
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait

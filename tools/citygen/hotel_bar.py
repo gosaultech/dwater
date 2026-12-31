@@ -57,12 +57,12 @@ def hotel_bar(s):
         loose("papers", [9.6, 0.0, 5.4], [2.0, 0.02, 2.6], 0, count=9, seed=31), loose("papers", [4.6, 0.0, 7.9], [3.4, 0.02, 0.7], 0, count=8, seed=32), loose("flotsam", [10.0, 0.006, 4.4], [2.4, 0.02, 2.6], 0, count=56, planks=0, seed=33), loose("flotsam", [2.0, 0.006, 5.0], [1.6, 0.02, 2.4], 0, count=46, planks=0, seed=34),
     ]
     s["lights"] = [
-        light("spot", [19.5, 3.1, 8.4], STREET, 56000, 6.0, 15.0, look_at=[5.2, 0.25, 4.7], spot_angle=34, radius=0.09, stand_in=[13.1, 2.3, 6.5], shadow=5.0, unseen=True, people_power=16000),     # the army's lamp on the Damrak, low across the glasses
+        light("spot", [19.5, 3.1, 8.4], STREET, 80000, 6.0, 15.0, look_at=[5.2, 0.25, 4.7], spot_angle=34, radius=0.09, stand_in=[13.1, 2.3, 6.5], shadow=5.0, unseen=True, people_power=16000),     # the army's lamp on the Damrak, low across the glasses
         light("spot", PEAR, WARM, 620, 1.8, 7.0, look_at=[PEAR[0], 0.0, PEAR[2] + 0.12], spot_angle=128, blend=0.35, radius=0.035, shadow=2.0, unseen=True),                                      # the lamp over the counter that's still on
         light("spot", [19.5, 3.1, 1.6], STREET, 42000, 0.0, 15.0, look_at=[7.0, 0.9, 1.4], spot_angle=18, radius=0.09, unseen=True),                                                       # its second head: along the bottles
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
-    s["render"] = {"exposure": 1.1, "air": 0.0011, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
+    s["render"] = {"exposure": 1.3, "air": 0.0011, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": PEAR, "amount": 0.1, "radius": 2.5, "seed": 5}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [

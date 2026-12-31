@@ -220,6 +220,19 @@ class RealHouseTests(unittest.TestCase):
             for (name, *_), w in zip(targets, ways):
                 self.assertIn(main, w, f"{rid}: {name} cannot be reached from the rest of the room")
 
+    def test_paving_is_cut_round_a_pit(self):
+        street = {"origin": [100.0, 0.0], "outdoor": {"ground": [{"name": "under", "min": [0.0, 0.0], "max": [10.0, 10.0], "y": -0.07}, {"name": "far", "min": [20.0, 0.0], "max": [30.0, 5.0]}]}}
+        hall = {"origin": [102.0, 3.0], "pits": [[0.0, 0.0, 4.0, 2.0]]}   # x 2..6, z 3..5 of the street
+        ground = house.dug(street, [street, hall])["outdoor"]["ground"]
+        under = [g for g in ground if g["name"] == "under"]
+        area = sum((g["max"][0] - g["min"][0]) * (g["max"][1] - g["min"][1]) for g in under)
+        self.assertAlmostEqual(area, 100.0 - 8.0)
+        self.assertFalse([g for g in under if g["min"][0] < 4.0 < g["max"][0] and g["min"][1] < 4.0 < g["max"][1]])
+        self.assertTrue(all(g["y"] == -0.07 for g in under))
+        self.assertEqual(len([g for g in ground if g["name"] == "far"]), 1)
+        self.assertEqual(len(street["outdoor"]["ground"]), 2)              # the file's own list is left alone
+        self.assertIs(house.dug(street, [street]), street)
+
     def test_peeks_are_shots(self):
         ids = [s["id"] for s in house.peek_shots(self.specs["voorkamer"])]
         self.assertEqual(ids, ["peek_door_gang"])

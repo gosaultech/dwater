@@ -729,6 +729,7 @@ def build_house(specs, room_id):
     kit.preload([specs[r] for r in storey])
     for rid in storey:
         spec = dict(specs[rid])
+        spec = house.dug(spec, [specs[r] for r in storey])
         spec["_shared"] = house.shared_sides(specs, rid)
         spec["_live"] = house.live_openings(specs, rid)
         spec["_stairs"] = house.stair_openings(specs, rid)
