@@ -84,7 +84,7 @@ def dam(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.35
     o["ground"], o["facades"] = ground(), fronts(o)
-    o["tracks"] = [{"from": [50.0, D + 16.0], "to": [50.0, 26.0], "y": 0.0}, {"from": [50.0, 26.0], "to": [72.0, 6.0], "y": 0.0}, {"from": [72.0, 6.0], "to": [72.0, -20.0], "y": 0.0}]
+    o["tracks"] = [{"from": [50.0, D + 16.0], "to": [50.0, 26.0], "y": 0.0, "poles": False}, {"from": [50.0, 26.0], "to": [72.0, 6.0], "y": 0.0, "poles": False}, {"from": [72.0, 6.0], "to": [72.0, -20.0], "y": 0.0}]
     o["rows"] = []
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D - 0.3]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
@@ -114,7 +114,7 @@ def dam(s):
         hek(17.4, 13.0, 0, 10.0), hek(26.2, 13.6, -14, 7.5, down=[1]), hek(WEST, 18.0, 90, 10.0), hek(WEST, 28.0, 88, 10.0), bags(WEST + 0.1, 39.7, 90, 3.8), hek(WEST, 45.2, 91, 7.5), hek(WEST + 0.2, 51.4, 90, 5.0),
         shut(20.4, 22.0, 15.0, 17.0), hek(28.2, 27.2, 90, 2.5), hek(27.6, 35.3, 88, 12.5), hek(31.4, 41.3, 0, 7.5), hek(18.6, 57.6, 0, 7.5), hek(25.0, 57.0, 6, 5.0), hek(33.8, 56.4, -8, 2.5), hek(40.1, 56.4, 1, 10.0), hek(45.4, 54.5, 90, 3.8), hek(36.1, 17.2, 19.5, 17.5),
         # ── the queue for the buses: they put their cases down, and that is where the cases are ──
-        queue(47.4, 60.4, 82, 13, 21), queue(52.6, 53.0, 86, 12, 22), queue(48.6, 41.0, 88, 9, 24, 5.0), queue(38.0, 30.6, 40, 9, 25, 5.0), queue(67.4, 49.6, 4, 12, 26, 7.0), queue(76.0, 50.4, -3, 11, 27, 6.5), queue(7.6, 50.6, 86, 7, 28, 4.6), queue(23.6, 65.0, 8, 8, 29, 5.0),
+        queue(47.4, 60.4, 82, 13, 21), queue(52.6, 53.0, 86, 12, 22), queue(48.6, 41.0, 88, 9, 24, 5.0), queue(38.0, 30.6, 40, 9, 25, 5.0), queue(33.6, 25.4, 16, 12, 61, 7.0), queue(40.4, 25.6, 100, 12, 62, 7.0), queue(35.2, 35.4, 12, 12, 63, 7.0), queue(31.0, 30.6, 95, 9, 64, 5.0), queue(42.2, 34.0, 76, 9, 65, 5.0), queue(43.4, 66.2, 20, 7, 66, 3.6), queue(67.4, 49.6, 4, 12, 26, 7.0), queue(76.0, 50.4, -3, 11, 27, 6.5), queue(7.6, 50.6, 86, 7, 28, 4.6), queue(23.6, 65.0, 8, 8, 29, 5.0),
         hek(56.0, 45.0, 90, 5.0), hek(46.0, 28.0, 88, 5.0, down=[0]), loose("hero", [48.4, 0.0, 57.6], [0.4, 0.35, 0.4], 30, name="teddybeer"), loose("ballon", [47.3, 0.0, 58.9], [0.3, 1.7, 0.3], 0, high=1.7),
         # ── the entrance: the way in is a gap in concrete ──
         hek(60.2, 61.0, 90, 7.5), bags(60.0, 67.2, 90, 5.0), block(36.0, 68.6, 4), wire(36.4, 67.6, 3.4, 4, 3),
@@ -136,7 +136,7 @@ def dam(s):
         (52.0, 65.0, 6.0, 4.4, 10), (44.6, 62.6, 5.0, 3.2, -8), (54.0, 57.4, 5.0, 3.4, 4), (48.6, 48.6, 5.0, 3.6, 12), (52.4, 37.4, 6.0, 4.0, -10), (47.0, 30.6, 5.0, 3.4, 0), (51.6, 21.4, 6.0, 4.0, 8), (46.4, 9.6, 6.0, 4.0, -6), (57.4, 8.4, 5.0, 3.4, 10),
         (37.0, 21.4, 6.0, 4.4, 14), (33.4, 33.6, 5.0, 3.6, -12), (38.6, 5.4, 5.0, 3.2, 0), (24.6, 7.4, 6.0, 3.6, 8), (10.6, 7.2, 6.0, 3.6, -8), (5.6, 18.4, 4.6, 5.0, 0), (7.4, 28.4, 4.6, 5.0, 10), (5.4, 38.6, 4.4, 5.0, -6), (7.8, 60.4, 5.0, 4.0, 0),
         (17.4, 65.0, 6.0, 4.0, 10), (31.6, 63.6, 6.0, 4.0, -10), (59.8, 38.4, 5.0, 4.0, 6), (61.6, 48.0, 6.0, 4.0, -6), (72.0, 48.2, 6.0, 3.0, 4), (79.4, 49.6, 5.0, 3.4, -8)))]
-    o["lamps"], o["lamp_power"] = [[4.0, 9.0], [30.0, 4.4], [58.0, 4.4], [86.0, 4.0], [87.0, 34.0], [58.0, 66.0], [32.0, 68.6], [5.2, 57.6], [5.2, 33.0]], 130.0
+    o["lamps"], o["lamp_power"] = [[4.0, 9.0], [30.0, 4.4], [58.0, 4.4], [40.6, 38.6], [86.0, 4.0], [87.0, 34.0], [58.0, 66.0], [32.0, 68.6], [5.2, 57.6], [5.2, 33.0]], 130.0
     o["rooftop_signs"] = [{"at": [44.5, 22.6, -1.5], "text": "DE ZWERM", "color": [1.0, 0.82, 0.4], "size": 2.0, "yaw": 0.0}]
 
     s["lights"] = [
@@ -148,6 +148,9 @@ def dam(s):
         light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 16000, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
         light("spot", [WHEEL[0] - 1.6, 17.0, WHEEL[1] - 2.4], BULBS, 5000, 3.0, 40.0, look_at=[WHEEL[0] - 6.0, 0.0, WHEEL[1] - 16.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),        # and behind it, by the church
         light("spot", [35.0, 2.4, 3.5], COLD, 2600, 3.0, 12.0, look_at=[37.0, 1.6, -1.0], spot_angle=100, blend=0.6, radius=0.06, unseen=True),                                    # the one at De Zwerm's window
+        *[light("point", [x, 2.45, 56.0], [1.0, 0.86, 0.66], 60, 1.5, 7.0, radius=0.3, unseen=True) for x in (66.4, 70.4, 73.2)],                                                 # the first bus: its lights still on
+        light("spot", [63.1, 0.95, 55.2], [1.0, 0.92, 0.78], 1500, 3.0, 20.0, look_at=[50.0, 0.0, 50.6], spot_angle=60, blend=0.6, radius=0.06, unseen=True),                  # and its lamps
+        light("area", [88.6, 3.2, 40.0], [1.0, 0.8, 0.55], 420, 3.0, 16.0, look_at=[82.0, 0.2, 42.0], size=5.0, unseen=True),                                                 # the hotel's awning
         light("point", [30.4, 2.1, 56.6], WARM, 160, 2.5, 10.0, radius=0.05, unseen=True),                                                                                 # the oliebollen stall
         light("point", [16.0, 1.9, 1.1], LAMP, 60, 2.5, 8.0, radius=0.04, unseen=True),                                                                                      # the lamp over the church's door
         light("area", [ZWERM, 2.9, 1.0], [1.0, 0.82, 0.58], 260, 2.5, 12.0, look_at=[ZWERM, 0.2, 5.0], size=2.6, unseen=True),                                                # De Zwerm's door
@@ -162,7 +165,7 @@ def dam(s):
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 0.95, "reach": 80.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 30.0, "depth": 220.0, "strength": 0.34}},
-                   "air": 0.0022, "air_box": [[0.3, -0.3, 0.3], [W - 0.3, 14.0, D + 12.0]]}
+                   "air": 0.0011, "air_box": [[0.3, -0.3, 0.3], [W - 0.3, 14.0, D + 12.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [60.2, 2.5, 43.6], "color": [0.1, 0.3, 1.0], "rate": 1.4, "seed": 5}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
@@ -171,7 +174,7 @@ def dam(s):
         zoned("b", [58.0, 1.4, 62.6], [43.0, 4.8, 36.0], 46, [43.4, 30.0], [57.4, 56.0]),                    # past the horses, the wheel over them
         zoned("c", [48.0, 1.5, 65.0], [22.0, 3.0, 61.6], 46, [17.0, 56.0], [40.0, D]),                       # west: the stall, the tower, the palace's corner
         zoned("w", [25.4, 1.45, 60.6], [5.0, 2.4, 65.6], 46, [0.0, 55.0], [17.0, D]),                        # to the Kalverstraat
-        zoned("d", [9.4, 1.4, 63.6], [4.6, 4.4, 36.0], 46, [0.0, 29.0], [13.0, 55.4]),                       # along the palace
+        zoned("d", [4.6, 1.4, 64.4], [7.6, 4.4, 36.0], 46, [0.0, 29.0], [13.0, 55.4]),                       # along the palace
         zoned("n", [10.4, 1.4, 42.0], [9.0, 5.4, 6.0], 46, [0.0, 13.0], [13.0, 29.0]),                       # the church's window at the end of it
         zoned("e", [34.0, 1.5, 11.4], [11.0, 4.2, 3.0], 46, [0.0, 0.0], [26.0, 13.4]),                       # the church's door
         zoned("f", [57.0, 1.5, 11.6], [36.0, 3.6, 4.4], 46, [26.0, 0.0], [49.0, 14.0]),                      # De Zwerm, its windows still dressed
@@ -179,7 +182,7 @@ def dam(s):
         zoned("h", [49.4, 1.5, 38.6], [50.4, 4.6, 8.0], 46, [44.0, 14.0], [60.0, 30.2]),                     # north, the way to the shop
         zoned("i", [54.4, 1.45, 56.2], [63.6, 4.4, 33.0], 46, [57.0, 25.0], [68.0, 53.8]),                   # the hospital, the monument over it
         zoned("j", [54.0, 1.4, 51.4], [80.0, 3.4, 48.8], 46, [59.5, 44.0], [85.0, 55.2], 2),                    # the buses
-        zoned("k", [16.0, 16.5, 30.0], [37.0, 0.0, 28.4], 52, [27.0, 14.0], [44.0, 42.0]),                   # THE high one: out of a gondola, over the lanes
+        zoned("k", [16.0, 16.0, 30.6], [40.0, 0.0, 28.8], 54, [27.0, 14.0], [44.0, 42.0]),                   # THE high one: out of a gondola, over the lanes
     ]
     interactable(s, "palace", pos=[3.2, 1.0, 40.0], radius=2.6)
     interactable(s, "wheel", pos=[29.4, 1.0, 24.0], radius=2.4)
