@@ -132,7 +132,7 @@ def watertrap(root, p, w, h, d):
             s = r.uniform(0.002, 0.007)
             kit.lathe(e, "druppel", [(0.0, -s), (s, 0.0), (0.0, s * 1.3)], water, (u0 + r.uniform(-0.48, 0.48), y + abs(r.gauss(0, 0.05)), z - r.uniform(0, 0.1)), 6)
     # the balustrade between them and the solid skirt under them
-    skirt = mat(WOOD)
+    skirt = mat(dict(WOOD, tint=[0.2, 0.16, 0.13], gloss=0.5))
     for u in (-d / 2, d / 2):
         S = [(u, 0.0, -0.4), (u, 0.0, long_), (u, top - 0.3, long_ + 0.2), (u, 0.12, -0.1)]
         kit.mesh("borst", S, [(0, 1, 2, 3)], skirt, e)
