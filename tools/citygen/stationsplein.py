@@ -128,7 +128,6 @@ def stationsplein(s):
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 1.3, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[8.0, -0.3, 0.0], [64.0, 12.0, 70.0]]}
-    s["fx"] = []
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [

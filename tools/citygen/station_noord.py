@@ -88,7 +88,6 @@ def station_noord(s):
         s["lights"].append(dict(light("area", [x, 3.8, z], [0.85, 0.9, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.034, "tint": [0.55, 0.68, 0.95], "rotation": 40, "storm": {"seed": 11, "glow": [[96, 0.6], [200, 0.5]], "moon": [70, 0.4], "light": 0.35}}
     s["render"] = {"exposure": 1.0, "reach": 70.0, "bloom": {"threshold": 0.95, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 24.0, "depth": 170.0, "strength": 0.2}}, "air": 0.0019, "air_box": [[-6.0, -0.1, -20.0], [50.0, 9.0, 60.0]]}
-    s["fx"] = []
     shot = lambda i, pos, at, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
         shot("a", [22.0, 0.72, 8.2], [9.0, 1.45, 18.4], 44, [4.6, 12.6], [13.4, 22.6]),            # THE picture: from between the beds, across the water, at him and the lit train
