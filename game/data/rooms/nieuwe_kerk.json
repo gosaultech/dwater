@@ -2628,20 +2628,6 @@
    "yaw": 160
   }
  ],
- "fx": [
-  {
-   "kind": "flicker",
-   "pos": [
-    10.2,
-    0.3,
-    7.7
-   ],
-   "amount": 0.16,
-   "radius": 3.0,
-   "seed": 4
-  }
- ],
- "dead": [],
  "style": "kerk",
  "flood": 0.6,
  "lighting": "physical",
@@ -2704,5 +2690,19 @@
     2
    ]
   ]
- }
+ },
+ "fx": [
+  {
+   "kind": "flicker",
+   "pos": [
+    10.2,
+    0.3,
+    7.7
+   ],
+   "amount": 0.16,
+   "radius": 3.0,
+   "seed": 4
+  }
+ ],
+ "dead": []
 }

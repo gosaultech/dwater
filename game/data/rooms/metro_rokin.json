@@ -815,20 +815,6 @@
    "yaw": 160
   }
  ],
- "fx": [
-  {
-   "kind": "flicker",
-   "pos": [
-    8.0,
-    0.3,
-    7.25
-   ],
-   "amount": 0.2,
-   "radius": 2.5,
-   "seed": 9
-  }
- ],
- "dead": [],
  "style": "zakelijk",
  "flood": 0.6,
  "lighting": "physical",
@@ -926,6 +912,19 @@
    ]
   }
  },
+ "fx": [
+  {
+   "kind": "flicker",
+   "pos": [
+    8.0,
+    0.3,
+    7.25
+   ],
+   "amount": 0.2,
+   "radius": 2.5,
+   "seed": 9
+  }
+ ],
  "pits": [
   [
    8.0,
@@ -933,5 +932,6 @@
    16.0,
    8.8
   ]
- ]
+ ],
+ "dead": []
 }

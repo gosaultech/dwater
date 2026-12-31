@@ -82,6 +82,12 @@ The user asked for the pictures without a stop after the first one ("Just go thr
 - `hotel_bar`: every glass in the house filled and set out in rings on the floor, one candle in the middle.
 - `badkamer`: the bath full and still, hair on the water, wet footprints going up to it and none coming back.
 
+Still so, honestly:
+- the game's own door leaf looks laid on: a flat brown one in the church, a thin black frame in the metro's and the bar's glass fronts;
+- the glass wings of the metro's gates hide him as if they were solid;
+- the church is very dark by the register and behind the organ;
+- `playtests.sh` on `hotel_bar` fails `wander` over two people in `beurs_zaal` (`in_de_rij`, `op_de_schragen` stand inside something), as it did before; `badkamer` fails `shoot`, as its old room did (nobody there to hit).
+
 What they taught:
 - **Look at the first final at full size before the second starts.** The police desk had its lamp standing on the telephone; no draft at 640 pixels showed it.
 - **Hundreds of glasses are not glass.** Refraction inside refraction goes black. `hotelbar.grachtglas` lets light straight through and adds the gloss; the scene needs 96 transparent bounces. Its Fresnel must turn round on a back face
