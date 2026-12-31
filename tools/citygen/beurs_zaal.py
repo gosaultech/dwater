@@ -30,7 +30,7 @@ def beurs_zaal(s):
     s["_file"] = ("damned_waters/game/data/rooms/beurs_zaal.json \u2014 RoomSpec for Beurs van Berlage (the city, district 6: Damrak): the great hall of the exchange, its brick arcades and gallery, its roof of iron and glass, as "
                   "the army's mortuary: rows of the dead in builder's film from side to side, each with a number, candles between them, the registration by the gate. One of them is empty. Every business name is made up. "
                   "Laid out by tools/citygen/beurs_zaal.py; its architecture is tools/blender/beurszaal.py.")
-    s["lighting"], s["flood"] = "physical", house.FLOOD
+    s["style"], s["lighting"], s["flood"] = "manor", "physical", house.FLOOD
     s["height"] = H
     s["manor"] = {"wainscot": 0.4, "crown": H - 0.3, "water": LIES, "hanging": None, "plaster": {"manor": "gevelsteen", "ph": "red_brick_03", "tint": [0.74, 0.58, 0.44]}, "ceiling": {"kind": "open"},
                   "paint": {"color": [0.1, 0.085, 0.065], "rough": 0.6},
@@ -65,23 +65,23 @@ def beurs_zaal(s):
         s["props"] += [solid(x, (z0 + z1) / 2, 6.3, z1 - z0 + 0.1) for x in SIDES]
     s["lights"] = [
         # The main one: the army's mast on the roofs across the street, down through the glass. The iron lays its ribs across the rows and up the far arcade.
-        light("spot", [-7.0, 34.0, 13.0], MOON, 260000, 5.0, 60.0, look_at=[14.5, 0.0, 21.0], spot_angle=58, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=26000.0),
+        light("spot", [-7.0, 34.0, 15.0], MOON, 300000, 5.0, 60.0, look_at=[13.5, 0.0, 24.0], spot_angle=66, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=26000.0),
         # The builder's lamp at the far end, on its last petrol: from behind all of them, along the floor.
         light("spot", [11.0, 1.25, 1.7], HALOGEN, 5200, 3.0, 40.0, look_at=[11.0, 0.3, 24.0], spot_angle=104, blend=0.7, radius=0.06, unseen=True, people_power=2200.0),
         # Against them: the lamp on the register.
-        light("point", [3.0, 1.0, 36.35], LAMP, 90, 1.4, 8.0, radius=0.03, unseen=True),
+        light("point", [3.0, 1.0, 36.35], LAMP, 240, 1.4, 9.0, radius=0.03, unseen=True),
         light("spot", [-3.6, 4.6, GATE - 2.0], [0.72, 0.86, 1.0], 9000, 2.0, 18.0, look_at=[8.0, 0.0, GATE - 2.4], spot_angle=60, blend=0.4, radius=0.07, unseen=True),           # the street's, in at the gate
-        *[light("point", [x, 0.32, z], WARM, 16, 0.7, 4.0, radius=0.12, unseen=True) for x, z in ((9.9, 26.6), (12.1, 19.8), (9.9, 12.4), (12.1, 5.0), (4.6, 16.4))],
+        *[light("point", [x, 0.32, z], WARM, 40, 0.7, 5.0, radius=0.12, unseen=True) for x, z in ((9.9, 26.6), (12.1, 19.8), (9.9, 12.4), (12.1, 5.0), (4.6, 16.4))],
     ]
     for shot, x, y, z, tx, tz, power in (("a", 17.0, 3.6, 41.0, 6.0, 37.0, 300.0), ("b", 12.4, 3.4, 34.0, 10.8, 26.0, 300.0), ("c", 11.0, 4.0, 18.0, 11.0, 8.0, 320.0), ("d", 3.0, 3.0, 20.0, 7.0, 16.0, 220.0), ("e", 18.0, 3.4, 32.0, 19.0, 24.0, 240.0)):
         s["lights"].append(dict(light("area", [x, y, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["world"] = {"color": [0.012, 0.016, 0.024], "strength": 0.7}
-    s["render"] = {"exposure": 1.1, "air": 0.006, "beyond": 0.45, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.55}}
+    s["render"] = {"exposure": 1.2, "air": 0.006, "beyond": 0.45, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": [11.0, 1.3, 1.7], "amount": 0.12, "radius": 9.0, "seed": 3}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         shot("a", [19.6, 1.5, 43.0], [5.0, 2.0, 35.6], 50, [0.0, 31.0], [17.0, D]),                 # in at the gate: the register's lamp, the first of them
-        shot("b", [10.0, 1.35, 41.6], [11.5, 3.5, 12.0], 50, [2.8, 15.0], [19.2, 33.6]),        # THE picture: up the middle, the rows either side, the lamp behind them all
+        shot("b", [10.3, 1.3, 40.4], [11.4, 3.3, 12.0], 50, [2.8, 15.0], [19.2, 33.6]),        # THE picture: up the middle, the rows either side, the lamp behind them all
         shot("c", [10.2, 1.4, 21.4], [11.8, 3.6, 0.0], 50, [2.8, 0.0], [19.2, 15.0]),           # the far end
         shot("d", [4.6, 0.85, 19.6], [8.4, 1.0, 13.6], 50, [3.4, 15.0], [9.9, 17.0], 2),          # the one that was opened
         shot("w", [2.4, 1.5, 36.2], [2.1, 2.6, 8.0], 50, [0.8, 0.0], [3.3, 31.0]),                # down the west arcade

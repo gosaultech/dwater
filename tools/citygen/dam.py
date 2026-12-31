@@ -63,7 +63,7 @@ def fronts(o):
     zwerm["fine"].update(broken=0.08, lit={"11": ["fireplace", 0.3], "16": ["warm_bar", 0.35], "23": ["fireplace", 0.25]})
     zwerm["shop"].update(glow=0.8, power=90.0, sign_strength=1.6, frame=[0.045, 0.034, 0.022])            # (its Christmas windows: they run off the emergency set)
     hotel["fine"].update(lit={"20": ["fireplace", 0.3], "41": ["small_empty_room_2", 0.3]}, sheets=[{"u": 22.0, "v": 11.0, "text": "WATER?"}])
-    hotel["shop"].update(sign_strength=1.2, glow=0.3, power=30.0, frame=[0.03, 0.026, 0.02])
+    hotel["shop"].update(sign_strength=1.8, glow=0.9, power=110.0, frame=[0.03, 0.026, 0.02])
     f["north", 16]["shop"].update(smashed=[0, 2], frame=[0.05, 0.018, 0.014])
     f["north", 25]["shop"].update(glow=0.7, power=55.0, sign_strength=1.2, frame=[0.05, 0.03, 0.014])
     f["north", 60]["shop"].update(smashed=[1], frame=[0.04, 0.03, 0.02])
@@ -71,7 +71,7 @@ def fronts(o):
     f["south", 56]["fine"].update(sheets=[{"u": 2.9, "v": 7.4, "text": "GEEN PLAATS|MEER"}])
     back = lambda z0, z1, seed, gable, brick, tint, lit: {"facing": "east", "storeys": [4.4, 3.6, 3.4, 3.1], "bays": 3, "gable": gable, "seed": seed, "lit": 0.05, "z0": z0, "z1": z1, "x": -30.0, "stoop": 0.0, "door_bay": 1, "brick": brick, "tint": tint,
                                                           "fine": {"arch": "flat", "stone": True, "drawn": 0.5, "broken": 0.2, "lit": lit}}
-    return o["facades"] + [back(-14.0, -6.1, 941, "step", "dark_brick_wall", [0.7, 0.64, 0.6], {"4": ["warm_bar", 0.4]}), back(-6.0, 1.6, 942, "neck", "medieval_red_brick", [0.58, 0.48, 0.44], {"5": ["fireplace", 0.4]}),      # (what stands at the end of the lane between the palace and the church)
+    return [q for q in o["facades"] if q["seed"] not in (941, 942, 943)] + [back(-14.0, -6.1, 941, "step", "dark_brick_wall", [0.7, 0.64, 0.6], {"4": ["warm_bar", 0.4]}), back(-6.0, 1.6, 942, "neck", "medieval_red_brick", [0.58, 0.48, 0.44], {"5": ["fireplace", 0.4]}),      # (what stands at the end of the lane between the palace and the church)
                            back(1.7, 10.0, 943, "bell", "red_brick_03", [0.54, 0.48, 0.45], {"3": ["small_empty_room_2", 0.35], "8": ["warm_bar", 0.4]})]
 
 
@@ -106,13 +106,15 @@ def dam(s):
         {"type": "ferris_wheel", "pos": [WHEEL[0], 0.0, WHEEL[1]], "yaw": WHEEL_YAW, "size": [18.0, 32.0, 5.0], "seed": 3, "colours": ["white", "blue"], "name": "REUZENRAD", "steel": {"color": [0.3, 0.31, 0.32], "rough": 0.42, "metal": 0.7, "rust": 0.25, "grime": 0.8},
          "cabin": [0.16, 0.024, 0.02]},
         {"type": "opstap", "pos": [25.0, 0.0, 29.6], "yaw": WHEEL_YAW, "size": [5.4, 0.9, 2.4], "power": 60.0},
-        {"type": "drop_tower", "pos": [TOWER[0] + 1.2, 0.0, TOWER[1] - 0.6], "yaw": 20, "size": [5.0, 46.0, 5.0], "name": "VRIJE VAL", "stopped": 0.62},
+        {"type": "drop_tower", "pos": [TOWER[0] + 1.2, 0.0, TOWER[1] - 0.6], "yaw": 20, "size": [5.0, 46.0, 5.0], "name": "VRIJE VAL", "stopped": 0.62, "plates": True},
         {"type": "draaimolen", "pos": [MOLEN[0], 0.0, MOLEN[1]], "yaw": 0, "size": [11.0, 6.4, 11.0], "seed": 6, "power": 300.0},
         {"type": "fair_stall", "pos": [30.4, 0.0, 55.6], "yaw": 0, "size": [5.0, 2.8, 2.6], "kind": "oliebollen", "seed": 12},
         {"type": "fair_stall", "pos": [13.4, 0.0, 35.6], "yaw": -90, "size": [5.0, 2.8, 2.6], "kind": "zuurstok", "seed": 13},
         # ── the wheel's fence, and the lanes the army made of the rest ──
         hek(17.4, 13.0, 0, 10.0), hek(26.2, 13.6, -14, 7.5, down=[1]), hek(WEST, 18.0, 90, 10.0), hek(WEST, 28.0, 88, 10.0), bags(WEST + 0.1, 39.7, 90, 3.8), hek(WEST, 45.2, 91, 7.5), hek(WEST + 0.2, 51.4, 90, 5.0),
         shut(20.4, 22.0, 15.0, 17.0), hek(28.2, 27.2, 90, 2.5), hek(27.6, 35.3, 88, 12.5), hek(31.4, 41.3, 0, 7.5), hek(18.6, 57.6, 0, 7.5), hek(25.0, 57.0, 6, 5.0), hek(33.8, 56.4, -8, 2.5), hek(40.1, 56.4, 1, 10.0), hek(45.4, 54.5, 90, 3.8), hek(36.1, 17.2, 19.5, 17.5),
+        # ── the Christmas tree's foot: the water had the tree out of it (it lies in the Kalverstraat) ──
+        {"type": "boomvoet", "pos": [50.8, 0.0, 32.4], "yaw": 20, "size": [2.0, 1.1, 2.0], "seed": 24},
         # ── the queue for the buses: they put their cases down, and that is where the cases are ──
         queue(47.4, 60.4, 82, 13, 21), queue(52.6, 53.0, 86, 12, 22), queue(48.6, 41.0, 88, 9, 24, 5.0), queue(38.0, 30.6, 40, 9, 25, 5.0), queue(33.6, 25.4, 16, 12, 61, 7.0), queue(40.4, 25.6, 100, 12, 62, 7.0), queue(35.2, 35.4, 12, 12, 63, 7.0), queue(31.0, 30.6, 95, 9, 64, 5.0), queue(42.2, 34.0, 76, 9, 65, 5.0), queue(43.4, 66.2, 20, 7, 66, 3.6), queue(67.4, 49.6, 4, 12, 26, 7.0), queue(76.0, 50.4, -3, 11, 27, 6.5), queue(7.6, 50.6, 86, 7, 28, 4.6), queue(23.6, 65.0, 8, 8, 29, 5.0),
         hek(56.0, 45.0, 90, 5.0), hek(46.0, 28.0, 88, 5.0, down=[0]), loose("hero", [48.4, 0.0, 57.6], [0.4, 0.35, 0.4], 30, name="teddybeer"), loose("ballon", [47.3, 0.0, 58.9], [0.3, 1.7, 0.3], 0, high=1.7),
@@ -122,7 +124,7 @@ def dam(s):
         tent(62.4, 19.0, 90), tent(63.2, 27.4, 88), {"type": "hulppost", "pos": [55.6, 0.0, 31.2], "yaw": 74, "size": [1.9, 0.8, 0.8], "seed": 5, "litter": [0.2, 1.5], "power": 90.0},
         loose("opgebaard", [63.4, 0.0, 35.2], [5.4, 0.4, 2.0], 90, count=5, seed=14), hero("ambulance", [62.0, -0.05, 42.6], 152, [5.35, 2.4, 2.0]), bags(57.6, 24.0, 90, 5.0),
         # ── the buses that never left ──
-        bus(69.4, 56.0, 180), bus(82.2, 56.4, 178), hek(61.6, 54.1, 0, 7.5), hek(57.8, 55.4, 90, 3.6), hek(58.6, 57.3, 0, 3.6), bags(84.6, 50.8, 90, 8.0), hek(84.4, 45.0, 92, 5.0), hek(83.4, 43.6, 0, 2.5), {"type": "evac_board", "pos": [65.2, 0.0, 53.0], "yaw": -40, "size": [1.4, 2.1, 0.3], "to": "CENTRAAL", "arrow": "right"},
+        bus(69.4, 56.0, 180), bus(82.2, 56.4, 178), hek(61.6, 54.1, 0, 7.5), hek(57.8, 55.4, 90, 3.6), hek(58.6, 57.3, 0, 3.6), bags(84.6, 50.8, 90, 8.0), hek(84.4, 45.0, 92, 5.0), hek(83.4, 43.6, 0, 2.5), {"type": "evac_board", "pos": [65.2, 0.0, 53.0], "yaw": -82, "size": [1.4, 2.1, 0.3], "to": "CENTRAAL", "arrow": "right"},
         # ── Damrak, chained shut ──
         bags(62.0, 0.7, 90, 1.5), hek(64.6, 1.4, 0, 5.0), hek(70.0, 1.5, 2, 5.0), hek(75.2, 1.3, -2, 5.0), hek(80.2, 1.4, 0, 5.0), block(64.0, 3.4, 4, text="DICHT"), block(67.4, 3.0, -5), block(71.0, 3.3, 3), wire(65.6, 4.6, 6.0, 3, 5), hero("truck_cargo", [67.6, -0.05, 9.0], 96, [6.7, 2.8, 2.4]), bags(65.8, 13.6, 4, 3.0),
         bags(55.6, 14.4, 0, 8.4, 0.8), hek(66.0, 11.4, 80, 2.5), hero("light_tower_site", [MAST[0], 0.0, MAST[1]], 200, [1.6, 5.0, 1.6], scale=1.3), hero("light_tower_site", [MAST_2[0], 0.0, MAST_2[1]], 60, [1.6, 5.0, 1.6]),
@@ -145,7 +147,7 @@ def dam(s):
         light("spot", [MAST_2[0] + 0.3, 4.9, MAST_2[1] - 0.5], COLD, 15000, 4.0, 40.0, look_at=[74.0, 5.0, 38.0], spot_angle=88, blend=0.5, radius=0.06, unseen=True, people_power=4000.0),     # the second: the monument, the sides of the buses
         light("spot", [66.2, 1.1, 5.4], FLOODS, 3600, 4.0, 26.0, look_at=[50.0, 0.4, 9.6], spot_angle=62, blend=0.6, radius=0.05, unseen=True),                             # the truck by the barrier: its lamps left on
         # Against it: what the fair left burning.
-        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 16000, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
+        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 19500, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
         light("spot", [WHEEL[0] - 1.6, 17.0, WHEEL[1] - 2.4], BULBS, 5000, 3.0, 40.0, look_at=[WHEEL[0] - 6.0, 0.0, WHEEL[1] - 16.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),        # and behind it, by the church
         light("spot", [35.0, 2.4, 3.5], COLD, 2600, 3.0, 12.0, look_at=[37.0, 1.6, -1.0], spot_angle=100, blend=0.6, radius=0.06, unseen=True),                                    # the one at De Zwerm's window
         *[light("point", [x, 2.45, 56.0], [1.0, 0.86, 0.66], 60, 1.5, 7.0, radius=0.3, unseen=True) for x in (66.4, 70.4, 73.2)],                                                 # the first bus: its lights still on
@@ -165,7 +167,7 @@ def dam(s):
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 0.95, "reach": 80.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 30.0, "depth": 220.0, "strength": 0.34}},
-                   "air": 0.0011, "air_box": [[0.3, -0.3, 0.3], [W - 0.3, 14.0, D + 12.0]]}
+                   "air": 0.0007, "air_box": [[0.3, -0.3, 0.3], [W - 0.3, 14.0, D + 12.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [60.2, 2.5, 43.6], "color": [0.1, 0.3, 1.0], "rate": 1.4, "seed": 5}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
@@ -182,7 +184,7 @@ def dam(s):
         zoned("h", [49.4, 1.5, 38.6], [50.4, 4.6, 8.0], 46, [44.0, 14.0], [60.0, 30.2]),                     # north, the way to the shop
         zoned("i", [54.4, 1.45, 56.2], [63.6, 4.4, 33.0], 46, [57.0, 25.0], [68.0, 53.8]),                   # the hospital, the monument over it
         zoned("j", [54.0, 1.4, 51.4], [80.0, 3.4, 48.8], 46, [59.5, 44.0], [85.0, 55.2], 2),                    # the buses
-        zoned("k", [16.0, 16.0, 30.6], [40.0, 0.0, 28.8], 54, [27.0, 14.0], [44.0, 42.0]),                   # THE high one: out of a gondola, over the lanes
+        zoned("k", [16.0, 16.0, 30.6], [39.0, 0.0, 28.6], 51, [27.0, 14.0], [44.0, 42.0]),                   # THE high one: out of a gondola, over the lanes
     ]
     interactable(s, "palace", pos=[3.2, 1.0, 40.0], radius=2.6)
     interactable(s, "wheel", pos=[29.4, 1.0, 24.0], radius=2.4)
