@@ -63,7 +63,7 @@ def kalversteeg(s):
         light("spot", [27.0, 4.6, 3.0], COLD, 9000, 2.4, 30.0, look_at=[11.0, 0.4, 1.4], spot_angle=34, blend=0.5, radius=0.08, stand_in=[21.6, 3.6, 2.7], shadow=4.0, unseen=True),      # Muntplein, down the lane at him
         light("spot", [-3.6, 5.4, 6.0], COLD, 7000, 1.0, 16.0, look_at=[5.0, 1.8, 0.0], spot_angle=46, blend=0.6, radius=0.08, unseen=True),       # the Singel end, raking the brick
     ]
-    for shot, x, z, tx, tz, power in (("a", 0.4, 2.4, 7.0, 1.6, 220.0), ("k", 8.6, 4.6, 6.6, 1.6, 70.0), ("b", 6.0, 2.6, 12.6, 1.6, 220.0)):
+    for shot, x, z, tx, tz, power in (("a", 0.4, 2.4, 7.0, 1.6, 150.0), ("k", 8.6, 4.6, 6.6, 1.6, 70.0), ("b", 6.0, 2.6, 12.6, 1.6, 150.0)):
         s["lights"].append(dict(light("area", [x, 3.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 12.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[90, 1.0, [0.8, 0.26, 0.08]], [60, 0.4, [0.5, 0.17, 0.06]]], "moon": [100, 0.5], "light": 0.7}}

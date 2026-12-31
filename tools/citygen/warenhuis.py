@@ -70,6 +70,7 @@ def warenhuis(s):
         hero("chesterfield", 18.6, 6.4, 24), solid(18.6, 6.4, 1.9, 1.0, 1.0, 24), hero("koffer_leer", 12.6, 15.6, 40), hero("koffer_leer", 12.3, 16.1, 100), solid(12.4, 15.9, 0.9, 0.9, 0.4),
         ph("ornate_mirror_01", [W - 0.05, 1.3, 7.4], -90, 1.7), ph("ornate_mirror_01", [0.05, 1.3, 12.4], 90, 1.7),
         *[loose("wandlamp", [x, 2.4, z], [0.5, 0.3, 0.25], yaw, power=w) for x, z, yaw, w in ((17.4, 0.03, 0, 3), (0.03, 7.4, 90, 0), (W - 0.03, 12.5, -90, 0))],
+        loose("portaal", [DOOR, 0.0, D - 0.1], [1.335, 2.27, 0.24], 180),                                   # (the game hangs its door in it)
         *[loose("block", at, size, yaw, material=HANGING) for at, size, yaw in (([20.5, 2.98, 0.016], [1.2, 1.64, 0.02], 0), ([W - 0.016, 3.08, 2.0], [1.3, 1.54, 0.02], -90))],      # (the hanging goes on over the doors)
         loose("exit_sign", [20.5, 2.46, 0.08], [0.42, 0.17, 0.07], 0), {"type": "wall_sign", "pos": [W - 0.04, 2.62, 2.0], "size": [1.0, 0.2, 0.03], "yaw": -90, "text": "PERSONEEL", "collide": False, "panel": {"color": [0.03, 0.03, 0.03], "rough": 0.4}, "color": [0.8, 0.7, 0.5], "glow": 0.5},
         # ── what the water left ──
@@ -84,6 +85,9 @@ def warenhuis(s):
         light("spot", [20.5, 2.36, 0.5], EXIT, 90, 1.2, 6.0, look_at=[20.3, 0.0, 2.6], spot_angle=120, blend=0.6, radius=0.05, unseen=True),                       # the way out for the staff
         light("spot", [17.4, 2.4, 0.4], WARM, 260, 1.4, 7.0, look_at=[19.6, 0.4, 3.4], spot_angle=130, blend=0.6, radius=0.05, unseen=True),                        # the bracket by it, still on
     ]
+    # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
+    for shot, x, z, tx, tz, power in (("a", 16.6, 15.8, 11.0, 8.6, 220.0), ("b", 12.8, 7.2, 10.6, 16.0, 220.0), ("c", 21.0, 3.8, 13.0, 3.0, 200.0), ("d", 7.0, 15.6, 3.6, 7.4, 220.0), ("e", 15.2, 6.2, 20.0, 2.2, 190.0), ("f", 21.2, 4.0, 19.8, 11.0, 200.0)):
+        s["lights"].append(dict(light("area", [x, 3.3, z], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["world"] = {"color": [0.012, 0.015, 0.02], "strength": 0.6}
     s["render"] = {"exposure": 1.1, "air": 0.0018, "beyond": 0.6, "bloom": {"threshold": 1.1, "strength": 0.32, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": [17.4, 2.4, 0.3], "amount": 0.2, "radius": 5.0, "seed": 3}]
@@ -93,7 +97,7 @@ def warenhuis(s):
         shot("b", [13.2, 1.35, 6.4], [10.3, 1.75, 19.0], 52, [0.0, 13.0], [18.0, D], 0),              # the way in: all of them against the light
         shot("c", [21.9, 1.5, 4.0], [11.6, 1.95, 2.8], 46, [6.9, 0.0], [18.0, 5.6], 2),                # the foot of the stairs, and what comes down them
         shot("d", [7.5, 1.4, 16.5], [2.5, 1.5, 4.6], 52, [0.0, 0.0], [6.9, 13.4], 2),                # behind the counter, the stairs from under
-        shot("e", [15.7, 1.6, 7.7], [20.6, 1.3, 0.2], 50, [18.0, 0.0], [W, 6.4], 3),                  # the staff's doors, their shadows over them
+        shot("e", [14.1, 1.6, 6.75], [20.9, 1.35, 1.0], 44, [18.0, 0.0], [W, 6.4], 3),                  # the staff's doors, their shadows over them
         shot("f", [21.6, 1.5, 3.2], [19.4, 1.4, 17.0], 52, [17.4, 5.6], [W, D], 2),                   # the east aisle, the glass at its end
     ]
     interactable(s, "escalators", pos=[16.0, 1.0, 2.8], radius=1.6)

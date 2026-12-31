@@ -71,6 +71,9 @@ def beveiliging(s):
         light("area", [2.5, 1.9, 0.95], COLD, 34, 0.5, 6.0, look_at=[2.5, 0.8, 6.0], size=1.6, unseen=True),                # the other screens
     ]
     s["world"] = {"color": [0.01, 0.012, 0.016], "strength": 0.5}
+    # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
+    for shot, x, z, tx, tz, power in (("a", 3.0, 6.3, 2.3, 3.0, 52.0), ("b", 1.3, 1.2, 2.4, 5.6, 110.0)):
+        s["lights"].append(dict(light("area", [x, 2.35, z], [0.8, 0.87, 1.0], 0.0, 0.0, 9.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["render"] = {"exposure": 1.5, "air": 0.0024, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": [bx, by, bz], "amount": 0.1, "radius": 6.0, "seed": 5}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}

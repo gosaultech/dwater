@@ -73,6 +73,15 @@ What it taught:
 - The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
 - A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
 
+## The Kalverstraat, its lane and the department store (2026-12-31, seen by the user? not yet)
+Five places, 24 views (the old ones had 32), each laid out by `tools/citygen/<place>.py`. The user asked for all of them to be taken through without stopping, and will say what to adjust per room.
+- `warenhuis`: the window's mannequins on the wrong side of the glass, the army's lamp on the Dam throwing them life size over the walls; the escalators still running. Its list says 28, "There are 29".
+- `beveiliging`: fifteen screens, five alive. They show the store in real frames (`tools/art/camera.py` puts a drawing through a guard's camera), and camera 5 shows this room with somebody at the desk.
+- `kalverstraat`: a street organ playing with nobody at the wheel, its book run out down the street; every shutter down; Christmas lamps all the way to the army's light on the Singel.
+- `kalverstraat_noord`: the Dam's Christmas tree, lamps on, lying across the square.
+- `kalversteeg`: a kitchen's back door standing open, the only warm light in the lane.
+- **Draw again after the Dam is merged:** `warenhuis` `b` and `kalverstraat_noord` `a`, which look onto it. The army's lamp must reach the store's window: keep the Dam clear for x 33 to 56 in front of it.
+
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait
   for the notification; don't poll.
