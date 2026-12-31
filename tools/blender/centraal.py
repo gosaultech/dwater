@@ -526,7 +526,8 @@ def fietsgolf(root, p, w, h, d):
             q *= min(1.0, (out + 0.02) / 0.55) ** 0.6 if out < 0.55 else 1.0
         return q
 
-    silt(root, w, d, lambda x, z: high(x, z) * 0.6 - 0.25 - 1.2 * max(0.0, 0.16 - (z + d / 2) / d))    # (what holds it up: mud and weed, so nobody sees through the heap to the water)
+    cut = lambda x: gap is not None and gap[0] - 0.35 < x < gap[1] + 0.35       # (the way through is swept: no mud where he walks)
+    silt(root, w, d, lambda x, z: -1.0 if cut(x) else high(x, z) * 0.6 - 0.25 - 1.2 * max(0.0, 0.16 - (z + d / 2) / d))    # (what holds it up: mud and weed, so nobody sees through the heap to the water)
     heavy = [q["veel"] for q in src]
     n = 0
     for _ in range(p.get("count", 260) * 40):
@@ -581,6 +582,7 @@ def silt(root, w, d, high, step=0.16):
     k = nx + 1
     me = bpy.data.meshes.new("slib")
     me.from_pydata(vs, [], [(j * k + i, (j + 1) * k + i, (j + 1) * k + i + 1, j * k + i + 1) for j in range(nz) for i in range(nx)])
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     ob = bpy.data.objects.new("slib", me)
     bpy.context.scene.collection.objects.link(ob)
     ob.parent = root
@@ -588,7 +590,7 @@ def silt(root, w, d, high, step=0.16):
     m.use_nodes = True
     b = m.node_tree.nodes["Principled BSDF"]
     b.inputs["Base Color"].default_value = (0.012, 0.011, 0.009, 1)
-    b.inputs["Roughness"].default_value = 0.45
+    b.inputs["Roughness"].default_value = 0.7
     me.materials.append(m)
 
 
