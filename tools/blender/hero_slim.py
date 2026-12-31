@@ -36,6 +36,11 @@ THINGS = {
     "ambulance": dict(key="ambulance_vito", length=5.35, keep=600000, flip=True,
                       strip=[(-2.62, 0.2, 1.17, 0.5, "chrome"), (-2.62, -0.4, 1.17, 0.5, "chrome"), (2.4, 0.0, 0.85, 0.42, "chrome")]),
     "barge": dict(key="barge", length=21.0, keep=420000),
+    # ── the Dam: a bus that never left, the army's tent, a roundabout's horse ──
+    "lijnbus": dict(key="lijnbus", length=18.0, keep=420000, px=2048),
+    "legertent": dict(key="legertent", length=6.2, keep=60000, px=2048),
+    "draaipaard": dict(key="draaipaard", length=1.55, keep=60000, px=2048),
+    "teddybeer": dict(key="teddybeer", length=None, tall=0.34, keep=20000, pca=False, px=1024),
     "light_tower_site": dict(key="light_tower_site", length=None, keep=60000, pca=False),
     "sandbags_burlap": dict(key="sandbags_burlap", length=None, keep=190000, pca=False),
     "writing_desk": dict(key="writing_desk", length=1.46, keep=130000, pca=False, px=1024),

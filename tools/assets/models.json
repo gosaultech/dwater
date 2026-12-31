@@ -190,12 +190,12 @@
   "author": "League Studio",
   "author_url": "https://sketchfab.com/leaguestudio",
   "faces": 146524,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of the Grand Hotel de Keizerskroon",
   "title": "chesterfield-sofa",
   "uid": "66ba4225efaa4de59d9a9b7086363199",
-  "url": "https://sketchfab.com/3d-models/chesterfield-sofa-66ba4225efaa4de59d9a9b7086363199",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/chesterfield-sofa-66ba4225efaa4de59d9a9b7086363199"
  },
  "clothes_hanging": {
   "author": "nillenice45",
@@ -212,12 +212,12 @@
   "author": "khalandarthameem97",
   "author_url": "https://sketchfab.com/khalandarthameem97",
   "faces": 40000,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of the Grand Hotel de Keizerskroon",
   "title": "Classic Victorian Wooden Armchair – Red Velvet",
   "uid": "045a190f982b40f28b62eb7f503f3948",
-  "url": "https://sketchfab.com/3d-models/classic-victorian-wooden-armchair-red-velvet-045a190f982b40f28b62eb7f503f3948",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/classic-victorian-wooden-armchair-red-velvet-045a190f982b40f28b62eb7f503f3948"
  },
  "corpse_bag": {
   "author": "Dennis",
@@ -230,16 +230,27 @@
   "uid": "fb2fe10ba9b14982b5785d73d7155daa",
   "url": "https://sketchfab.com/3d-models/corpse-in-a-black-body-bag-with-ropes-fb2fe10ba9b14982b5785d73d7155daa"
  },
+ "draaipaard": {
+  "author": "Ramón Ruiz",
+  "author_url": "https://sketchfab.com/ramon.ruiz",
+  "faces": 2324,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the carousel on the Dam",
+  "title": "Carousel Horse",
+  "uid": "7872323d00cf4654845c8f39d907e57d",
+  "url": "https://sketchfab.com/3d-models/carousel-horse-7872323d00cf4654845c8f39d907e57d"
+ },
  "fauteuil": {
   "author": "fowen",
   "author_url": "https://sketchfab.com/fowen",
   "faces": 610617,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of the Grand Hotel de Keizerskroon",
   "title": "French Louis XVI Giltwood Armchair",
   "uid": "ce5aea3174fa43329a80acbe302c7e3a",
-  "url": "https://sketchfab.com/3d-models/french-louis-xvi-giltwood-armchair-ce5aea3174fa43329a80acbe302c7e3a",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/french-louis-xvi-giltwood-armchair-ce5aea3174fa43329a80acbe302c7e3a"
  },
  "gladiator": {
   "author": "matousekfoto",
@@ -322,12 +333,23 @@
   "author": "chrissayer",
   "author_url": "https://sketchfab.com/chrissayer",
   "faces": 486052,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of the Grand Hotel de Keizerskroon",
   "title": "Vintage Leather Suitcase",
   "uid": "c12fb43df49e47e791c018d8d1bda663",
-  "url": "https://sketchfab.com/3d-models/vintage-leather-suitcase-c12fb43df49e47e791c018d8d1bda663",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/vintage-leather-suitcase-c12fb43df49e47e791c018d8d1bda663"
+ },
+ "legertent": {
+  "author": "challe3d",
+  "author_url": "https://sketchfab.com/challe3d",
+  "faces": 6961,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the field hospital on the Dam",
+  "title": "Large militery tent",
+  "uid": "bd3d3d8afa3c4a5097d3d22911d6a921",
+  "url": "https://sketchfab.com/3d-models/large-militery-tent-bd3d3d8afa3c4a5097d3d22911d6a921"
  },
  "life_vest": {
   "author": "DPMA",
@@ -350,6 +372,17 @@
   "title": "Light Tower",
   "uid": "9addea6a4129438b83a1fc3ed4a784ec",
   "url": "https://sketchfab.com/3d-models/light-tower-9addea6a4129438b83a1fc3ed4a784ec"
+ },
+ "lijnbus": {
+  "author": "tonielpro520",
+  "author_url": "https://sketchfab.com/tonielpro520",
+  "faces": 1055864,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the evacuation buses on the Dam",
+  "title": "2014 Volvo 7900A Hybrid",
+  "uid": "a2b47c32fc024f5ebca70f43306f6d04",
+  "url": "https://sketchfab.com/3d-models/2014-volvo-7900a-hybrid-a2b47c32fc024f5ebca70f43306f6d04"
  },
  "marble_lion": {
   "author": "cachgill",
@@ -608,6 +641,17 @@
   "uid": "8013d8e6af4645d1a7c3d5b24054bfc8",
   "url": "https://sketchfab.com/3d-models/pbr-street-props-pack-game-ready-8013d8e6af4645d1a7c3d5b24054bfc8"
  },
+ "teddybeer": {
+  "author": "artsydigitalartist",
+  "author_url": "https://sketchfab.com/artsy1064",
+  "faces": 126311,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a bear off the fair on the Dam",
+  "title": "Teddy Bear (3D Scan)",
+  "uid": "1e96e20ff7b0499ba785688d32a40e47",
+  "url": "https://sketchfab.com/3d-models/teddy-bear-3d-scan-1e96e20ff7b0499ba785688d32a40e47"
+ },
  "thoth_pillar": {
   "author": "Allard Pierson",
   "author_url": "https://sketchfab.com/AllardPierson",
@@ -770,12 +814,12 @@
   "author": "hippolyte.bouillard",
   "author_url": "https://sketchfab.com/hippolyte.bouillard",
   "faces": 629968,
+  "full": true,
   "licence": "CC BY 4.0",
   "role": "the lobby of the Grand Hotel de Keizerskroon",
   "title": "Corinthian column",
   "uid": "f284020df0874c2ab493c4e96d054422",
-  "url": "https://sketchfab.com/3d-models/corinthian-column-f284020df0874c2ab493c4e96d054422",
-  "full": true
+  "url": "https://sketchfab.com/3d-models/corinthian-column-f284020df0874c2ab493c4e96d054422"
  },
  "zuilkrater": {
   "author": "Allard Pierson",
