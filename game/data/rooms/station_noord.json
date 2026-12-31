@@ -1,1263 +1,1702 @@
 {
-  "_file": "damned_waters/game/data/rooms/station_noord.json \u2014 RoomSpec for Station Noord (the city, district 8: Noord): the end of line 52, across the IJ: an island platform under a long canopy between the tracks, the train he came on standing at it; past the gate line the bus station, where the army set up to receive the city: floodlights, tents, trucks in rows. Nobody is there. Modelled after openly licensed photographs; every business name is made up, the landmarks keep theirs. The power is still on; nobody is there. Outdoor (street.py, city.py and landmarks.py build it). Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "station_noord",
-  "display_name": "Station Noord",
-  "storey": 18,
-  "origin": [
-    930.0,
-    -720.0
+ "_file": "damned_waters/game/data/rooms/station_noord.json — RoomSpec for Station Noord (line 52's last stop): a platform between two flooded tracks, the train he came on, and beside it, in still black water under the army's floodlights, a field of camp beds made up for thousands who never came. Laid out by tools/citygen/station_noord.py. Outdoor (street.py builds the ground; noord.py the beds).",
+ "id": "station_noord",
+ "display_name": "Station Noord",
+ "storey": 18,
+ "origin": [
+  930.0,
+  -720.0
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   18.0,
+   56.0
+  ]
+ },
+ "height": 10.0,
+ "materials": {
+  "floor": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "wall": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  },
+  "ceiling": {
+   "color": [
+    0.2,
+    0.2,
+    0.2
+   ]
+  }
+ },
+ "footsteps": "marble",
+ "ambience": "amb_street_rain",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.014,
+   0.019,
+   0.036
+  ],
+  "strength": 1.0
+ },
+ "sky": {
+  "hdri": "kloofendal_overcast_puresky",
+  "strength": 0.015,
+  "camera": 0.034,
+  "tint": [
+   0.55,
+   0.68,
+   0.95
+  ],
+  "rotation": 40,
+  "storm": {
+   "seed": 11,
+   "glow": [
+    [
+     96,
+     0.6
+    ],
+    [
+     200,
+     0.5
+    ]
+   ],
+   "moon": [
+    70,
+    0.4
+   ],
+   "light": 0.35
+  }
+ },
+ "render": {
+  "exposure": 1.0,
+  "reach": 70.0,
+  "bloom": {
+   "threshold": 0.95,
+   "strength": 0.4,
+   "size": 0.6,
+   "haze": {
+    "color": [
+     0.03,
+     0.036,
+     0.05
+    ],
+    "start": 24.0,
+    "depth": 170.0,
+    "strength": 0.2
+   }
+  },
+  "air": 0.0019,
+  "air_box": [
+   [
+    -6.0,
+    -0.1,
+    -20.0
+   ],
+   [
+    50.0,
+    9.0,
+    60.0
+   ]
+  ]
+ },
+ "outdoor": {
+  "window_rooms": [
+   "warm_bar",
+   "fireplace",
+   "small_empty_room_2",
+   "christmas_photo_studio_04",
+   "warm_restaurant_night",
+   "unfinished_office_night"
+  ],
+  "lamp_power": 0.0,
+  "lamp_energy": 1.0,
+  "rain": false,
+  "ground": [
+   {
+    "name": "perron",
     "min": [
-      0.0,
-      0.0
+     4.6,
+     -4.0
     ],
     "max": [
-      18.0,
-      56.0
-    ]
-  },
-  "height": 10.0,
-  "materials": {
-    "floor": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "wall": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
-    },
-    "ceiling": {
-      "color": [
-        0.2,
-        0.2,
-        0.2
-      ]
+     13.4,
+     60.0
+    ],
+    "y": 0.0,
+    "material": {
+     "ph": "square_concrete_pavers",
+     "tint": [
+      0.22,
+      0.22,
+      0.222
+     ],
+     "wet": 0.95,
+     "puddles": 0.45,
+     "puddle_scale": 0.8
     }
+   },
+   {
+    "name": "perron_base",
+    "min": [
+     4.6,
+     -4.0
+    ],
+    "max": [
+     13.4,
+     60.0
+    ],
+    "y": -0.5,
+    "material": {
+     "color": [
+      0.05,
+      0.05,
+      0.048
+     ],
+     "rough": 0.9
+    }
+   },
+   {
+    "name": "bodem_w",
+    "min": [
+     -60.0,
+     -60.0
+    ],
+    "max": [
+     4.6,
+     110.0
+    ],
+    "y": -1.4,
+    "material": {
+     "color": [
+      0.05,
+      0.05,
+      0.048
+     ],
+     "rough": 0.9
+    }
+   },
+   {
+    "name": "bodem_e",
+    "min": [
+     13.4,
+     -60.0
+    ],
+    "max": [
+     110.0,
+     110.0
+    ],
+    "y": -1.4,
+    "material": {
+     "color": [
+      0.05,
+      0.05,
+      0.048
+     ],
+     "rough": 0.9
+    }
+   }
+  ],
+  "rows": [
+   {
+    "from": -40.0,
+    "to": 100.0,
+    "line": -44.0,
+    "facing": "east",
+    "lit": 0.03,
+    "shops": 0.0
+   },
+   {
+    "from": -40.0,
+    "to": 100.0,
+    "line": 74.0,
+    "facing": "west",
+    "lit": 0.03,
+    "shops": 0.0
+   }
+  ],
+  "lamps": [],
+  "tide": 0.6
+ },
+ "props": [
+  {
+   "type": "waterspiegel",
+   "pos": [
+    61.4,
+    -0.1,
+    24.0
+   ],
+   "size": [
+    96.0,
+    0.0,
+    170.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "ripple": 0.035,
+   "by": "house"
   },
-  "footsteps": "marble",
-  "ambience": "amb_street_rain",
-  "move_scale": 1.0,
-  "world": {
+  {
+   "type": "waterspiegel",
+   "pos": [
+    -27.4,
+    -0.1,
+    24.0
+   ],
+   "size": [
+    64.0,
+    0.0,
+    170.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "ripple": 0.035,
+   "by": "house"
+  },
+  {
+   "type": "veldbedden",
+   "pos": [
+    20.6,
+    -0.4,
+    6.0
+   ],
+   "size": [
+    9.0,
+    0.44,
+    46.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 5,
+   "used": 33,
+   "gone": [
+    12
+   ],
+   "by": "house"
+  },
+  {
+   "type": "veldbedden",
+   "pos": [
+    32.0,
+    -0.4,
+    6.0
+   ],
+   "size": [
+    9.0,
+    0.44,
+    46.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 6,
+   "gone": [
+    40,
+    61
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    2.3,
+    0.0,
+    28.0
+   ],
+   "yaw": 0,
+   "size": [
+    4.6,
+    1.0,
+    56.0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    15.7,
+    0.0,
+    28.0
+   ],
+   "yaw": 0,
+   "size": [
+    4.6,
+    1.0,
+    56.0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "metrotrein",
+   "pos": [
+    3.05,
+    0.0,
+    28.2
+   ],
+   "size": [
+    34.9,
+    3.6,
+    3.0
+   ],
+   "yaw": 90,
+   "collide": false,
+   "cars": [
+    {
+     "open": {
+      "l": 0.85,
+      "r": 0.85
+     },
+     "tubes": 7.0,
+     "color": [
+      1.0,
+      0.8,
+      0.55
+     ],
+     "head": 30.0
+    },
+    {
+     "open": {
+      "l": 0.85,
+      "r": 0.85
+     },
+     "tubes": 7.0,
+     "color": [
+      1.0,
+      0.8,
+      0.55
+     ],
+     "head": 6.0,
+     "head_color": [
+      1.0,
+      0.03,
+      0.02
+     ]
+    }
+   ],
+   "by": "house"
+  },
+  {
+   "type": "platform_edge",
+   "pos": [
+    5.1,
+    0.0,
+    28.0
+   ],
+   "size": [
+    64.0,
+    0.01,
+    1.0
+   ],
+   "yaw": -90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "platform_edge",
+   "pos": [
+    12.9,
+    0.0,
+    28.0
+   ],
+   "size": [
+    64.0,
+    0.01,
+    1.0
+   ],
+   "yaw": 90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "perronkap",
+   "pos": [
+    9.0,
+    0.0,
+    18.0
+   ],
+   "size": [
+    42.0,
+    4.4,
+    9.4
+   ],
+   "yaw": 90,
+   "collide": false,
+   "seed": 4,
+   "on": 0.3,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    -2.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.5,
+    4.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    8.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.5,
+    4.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    18.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.5,
+    4.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    28.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.5,
+    4.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    38.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.5,
+    4.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "rubble",
+   "pos": [
+    9.0,
+    0.0,
+    43.2
+   ],
+   "size": [
+    8.6,
+    1.7,
+    6.0
+   ],
+   "yaw": 4,
+   "collide": false,
+   "seed": 12,
+   "beams": 16,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    9.0,
+    0.0,
+    40.6
+   ],
+   "yaw": 0,
+   "size": [
+    9.0,
+    1.0,
+    1.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    6.6,
+    0.0,
+    39.6
+   ],
+   "yaw": 4,
+   "size": [
+    2.5,
+    1.1,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hek",
+   "pos": [
+    11.4,
+    0.0,
+    39.5
+   ],
+   "yaw": -6,
+   "size": [
+    2.5,
+    1.1,
+    0.5
+   ],
+   "down": [
+    0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "trestle_table",
+   "pos": [
+    11.6,
+    0.0,
+    8.6
+   ],
+   "yaw": -86,
+   "size": [
+    2.4,
+    0.76,
+    0.8
+   ],
+   "laptops": 0,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    11.6,
+    0.76,
+    8.0
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 30,
+   "collide": false,
+   "name": "hurricane_lamp",
+   "by": "house"
+  },
+  {
+   "type": "bulb",
+   "pos": [
+    11.6,
+    0.9,
+    8.0
+   ],
+   "size": [
+    0.04,
+    0.06,
+    0.04
+   ],
+   "yaw": 0.0,
+   "collide": false,
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "strength": 24.0,
+   "by": "house"
+  },
+  {
+   "type": "schoenen",
+   "pos": [
+    12.4,
+    0.0,
+    21.0
+   ],
+   "size": [
+    1.0,
+    0,
+    9.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 20,
+   "seed": 5,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    7.4,
+    0.0,
+    33.4
+   ],
+   "size": [
+    4.0,
+    0.7,
+    0.9
+   ],
+   "yaw": 86,
+   "collide": false,
+   "count": 6,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    11.9,
+    0.0,
+    28.0
+   ],
+   "size": [
+    5.0,
+    0.7,
+    0.9
+   ],
+   "yaw": 92,
+   "collide": false,
+   "count": 7,
+   "seed": 5,
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    7.0,
+    0.0,
+    12.0
+   ],
+   "size": [
+    4.0,
+    0.7,
+    0.9
+   ],
+   "yaw": 95,
+   "collide": false,
+   "count": 5,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "bank",
+   "pos": [
+    10.0,
+    0.0,
+    24.0
+   ],
+   "yaw": 84,
+   "size": [
+    1.8,
+    0.85,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "kinderwagens",
+   "pos": [
+    12.75,
+    0.0,
+    11.55
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "put": [
+    [
+     0,
+     0,
+     196,
+     0
+    ]
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    12.75,
+    0.0,
+    11.55
+   ],
+   "yaw": 0,
+   "size": [
+    0.7,
+    1.0,
+    0.8
+   ],
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    7.2,
+    0.0,
+    17.7
+   ],
+   "size": [
+    1.8,
+    0.7,
+    0.9
+   ],
+   "yaw": 104,
+   "collide": false,
+   "count": 4,
+   "seed": 11,
+   "by": "house"
+  },
+  {
+   "type": "licensed",
+   "model": "bin_green",
+   "pos": [
+    11.25,
+    0.0,
+    37.95
+   ],
+   "yaw": 20,
+   "size": [
+    0.6,
+    1.07,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "licensed",
+   "model": "bin_blue",
+   "pos": [
+    13.0,
+    0.0,
+    23.9
+   ],
+   "yaw": 100,
+   "size": [
+    0.6,
+    1.07,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "camp_bed",
+   "pos": [
+    10.45,
+    0.0,
+    11.9
+   ],
+   "yaw": 6,
+   "size": [
+    0.75,
+    0.44,
+    1.95
+   ],
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "camp_bed",
+   "pos": [
+    9.35,
+    0.0,
+    11.7
+   ],
+   "yaw": -3,
+   "size": [
+    0.75,
+    0.44,
+    1.95
+   ],
+   "seed": 9,
+   "by": "house"
+  },
+  {
+   "type": "ticket_gates",
+   "pos": [
+    6.1,
+    0.0,
+    1.6
+   ],
+   "yaw": 0,
+   "size": [
+    2.8,
+    1.1,
+    0.3
+   ],
+   "by": "house"
+  },
+  {
+   "type": "ticket_gates",
+   "pos": [
+    11.9,
+    0.0,
+    1.6
+   ],
+   "yaw": 0,
+   "size": [
+    2.8,
+    1.1,
+    0.3
+   ],
+   "by": "house"
+  },
+  {
+   "type": "wall_sign",
+   "pos": [
+    9.0,
+    3.5,
+    2.6
+   ],
+   "size": [
+    3.2,
+    0.5,
+    0.03
+   ],
+   "yaw": 0,
+   "collide": false,
+   "text": "NOORD",
+   "panel": {
     "color": [
-      0.014,
-      0.019,
-      0.036
+     0.02,
+     0.05,
+     0.16
     ],
-    "strength": 1.0
+    "rough": 0.4
+   },
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "glow": 1.6,
+   "by": "house"
   },
-  "sky": {
-    "hdri": "kloppenheim_07_puresky",
-    "strength": 0.05,
-    "camera": 0.1,
-    "tint": [
-      0.6,
-      0.7,
-      1.0
+  {
+   "type": "sandbags",
+   "pos": [
+    12.2,
+    0,
+    3.6
+   ],
+   "yaw": 86,
+   "size": [
+    2.6,
+    0.72,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "evac_board",
+   "pos": [
+    6.0,
+    0.0,
+    6.4
+   ],
+   "yaw": 14,
+   "size": [
+    1.8,
+    1.8,
+    0.7
+   ],
+   "to": "OPVANG",
+   "arrow": "up",
+   "by": "house"
+  },
+  {
+   "type": "light_tower",
+   "pos": [
+    38.6,
+    -0.4,
+    2.0
+   ],
+   "size": [
+    1.6,
+    7.4,
+    1.2
+   ],
+   "yaw": -80,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "light_tower",
+   "pos": [
+    39.0,
+    -0.4,
+    24.0
+   ],
+   "size": [
+    1.6,
+    7.4,
+    1.2
+   ],
+   "yaw": -100,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    44.0,
+    -0.6000000000000001,
+    10.0
+   ],
+   "size": [
+    6.7,
+    2.8,
+    2.4
+   ],
+   "yaw": 84,
+   "collide": false,
+   "name": "truck_cargo",
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    44.6,
+    -0.6000000000000001,
+    17.6
+   ],
+   "size": [
+    6.7,
+    2.8,
+    2.4
+   ],
+   "yaw": 92,
+   "collide": false,
+   "name": "truck_cargo",
+   "by": "house"
+  },
+  {
+   "type": "bus",
+   "pos": [
+    43.0,
+    -0.6000000000000001,
+    -8.0
+   ],
+   "size": [
+    12.0,
+    3.2,
+    2.6
+   ],
+   "yaw": 80,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "aid_post",
+   "pos": [
+    44.0,
+    -0.4,
+    32.0
+   ],
+   "size": [
+    6.0,
+    3.4,
+    6.0
+   ],
+   "yaw": -90,
+   "collide": false,
+   "military": true,
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "pos": [
+    15.6,
+    -0.4,
+    25.4
+   ],
+   "size": [
+    1.0,
+    0.5,
+    0.5
+   ],
+   "yaw": 20,
+   "collide": false,
+   "name": "life_vest",
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    10.6,
+    0.004,
+    35.0
+   ],
+   "size": [
+    4.0,
+    0,
+    5.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 1,
+   "planks": 0,
+   "count": 60,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    6.6,
+    0.004,
+    25.0
+   ],
+   "size": [
+    3.4,
+    0,
+    6.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 2,
+   "planks": 0,
+   "count": 60,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    11.6,
+    0.004,
+    13.0
+   ],
+   "size": [
+    3.0,
+    0,
+    5.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 3,
+   "planks": 0,
+   "count": 60,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    8.0,
+    0.004,
+    6.0
+   ],
+   "size": [
+    5.0,
+    0,
+    4.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 4,
+   "planks": 0,
+   "count": 60,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    10.6,
+    0.004,
+    19.0
+   ],
+   "size": [
+    4.0,
+    0,
+    5.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 5,
+   "planks": 0,
+   "count": 60,
+   "by": "house"
+  }
+ ],
+ "walls": {},
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    38.2,
+    6.6,
+    2.4
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 26000,
+   "godot_energy": 8.0,
+   "range": 46.0,
+   "look_at": [
+    13.0,
+    0.0,
+    12.0
+   ],
+   "spot_angle": 92,
+   "blend": 0.5,
+   "radius": 0.09,
+   "shadow": 4.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    38.6,
+    6.6,
+    23.6
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 24000,
+   "godot_energy": 4.0,
+   "range": 46.0,
+   "look_at": [
+    14.0,
+    0.0,
+    27.0
+   ],
+   "spot_angle": 92,
+   "blend": 0.5,
+   "radius": 0.09,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    15.2
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 0.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    15.2
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    20.3
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 2.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    20.3
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    25.4
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 0.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    25.4
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    30.9
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 2.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    30.9
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    36.0
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 0.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    36.0
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.35,
+    2.1,
+    41.1
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 140,
+   "godot_energy": 2.0,
+   "range": 8.0,
+   "look_at": [
+    9.0,
+    0.0,
+    41.1
+   ],
+   "size": 1.2,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    11.6,
+    1.05,
+    8.0
+   ],
+   "color": [
+    1.0,
+    0.7,
+    0.4
+   ],
+   "blender_power": 90,
+   "godot_energy": 2.4,
+   "range": 8.0,
+   "radius": 0.03,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    9.0,
+    4.3,
+    -3.0
+   ],
+   "color": [
+    0.72,
+    0.86,
+    1.0
+   ],
+   "blender_power": 1200,
+   "godot_energy": 3.0,
+   "range": 14.0,
+   "look_at": [
+    9.0,
+    0.0,
+    5.0
+   ],
+   "spot_angle": 80,
+   "blend": 0.6,
+   "radius": 0.08,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    14.0,
+    3.8,
+    9.0
+   ],
+   "color": [
+    0.85,
+    0.9,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    11.0,
+    1.0,
+    17.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "a",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    6.0,
+    3.8,
+    19.6
+   ],
+   "color": [
+    0.85,
+    0.9,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    10.0,
+    1.0,
+    11.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "b",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    11.8,
+    3.8,
+    38.0
+   ],
+   "color": [
+    0.85,
+    0.9,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    7.6,
+    1.0,
+    29.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "c",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    10.8,
+    3.8,
+    20.6
+   ],
+   "color": [
+    0.85,
+    0.9,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    8.4,
+    1.0,
+    33.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "d",
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    10.4,
+    3.8,
+    12.6
+   ],
+   "color": [
+    0.85,
+    0.9,
+    1.0
+   ],
+   "blender_power": 0.0,
+   "godot_energy": 0.0,
+   "range": 14.0,
+   "look_at": [
+    9.0,
+    1.0,
+    4.0
+   ],
+   "people_power": 200.0,
+   "for_shot": "e",
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    22.0,
+    0.72,
+    8.2
+   ],
+   "look_at": [
+    9.0,
+    1.45,
+    18.4
+   ],
+   "fov": 44,
+   "zone": {
+    "min": [
+     4.6,
+     12.6
+    ],
+    "max": [
+     13.4,
+     22.6
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "render": {
-    "exposure": 0.85,
-    "bloom": {
-      "threshold": 0.9,
-      "strength": 0.4,
-      "size": 0.55,
-      "haze": {
-        "color": [
-          0.045,
-          0.052,
-          0.068
-        ],
-        "start": 12.0,
-        "depth": 85.0,
-        "strength": 0.5
-      }
-    }
-  },
-  "outdoor": {
-    "window_rooms": [
-      "warm_bar",
-      "fireplace",
-      "small_empty_room_2",
-      "christmas_photo_studio_04",
-      "warm_restaurant_night",
-      "unfinished_office_night"
+  {
+   "id": "b",
+   "pos": [
+    5.3,
+    1.35,
+    20.4
+   ],
+   "look_at": [
+    13.2,
+    1.0,
+    5.0
+   ],
+   "fov": 58,
+   "zone": {
+    "min": [
+     4.6,
+     8.0
     ],
-    "lamp_power": 380.0,
-    "lamp_energy": 1.0,
-    "rain": false,
-    "ground": [
-      {
-        "name": "perron",
-        "min": [
-          4.6,
-          -4.0
-        ],
-        "max": [
-          13.4,
-          60.0
-        ],
-        "y": 0.0,
-        "material": {
-          "ph": "square_concrete_pavers",
-          "tint": [
-            0.75,
-            0.74,
-            0.72
-          ],
-          "wet": 0.55,
-          "puddles": 0.12,
-          "puddle_scale": 0.9
-        }
-      },
-      {
-        "name": "perron_base",
-        "min": [
-          4.6,
-          -4.0
-        ],
-        "max": [
-          13.4,
-          60.0
-        ],
-        "y": -0.4,
-        "material": {
-          "color": [
-            0.3,
-            0.3,
-            0.29
-          ],
-          "rough": 0.8
-        }
-      },
-      {
-        "name": "kade_w",
-        "min": [
-          -40.0,
-          -40.0
-        ],
-        "max": [
-          0.0,
-          96.0
-        ],
-        "y": 0.0,
-        "material": {
-          "ph": "square_concrete_pavers",
-          "tint": [
-            0.75,
-            0.74,
-            0.72
-          ],
-          "wet": 0.55,
-          "puddles": 0.12,
-          "puddle_scale": 0.9
-        }
-      },
-      {
-        "name": "kade_w_base",
-        "min": [
-          -40.0,
-          -40.0
-        ],
-        "max": [
-          0.0,
-          96.0
-        ],
-        "y": -0.4,
-        "material": {
-          "color": [
-            0.3,
-            0.3,
-            0.29
-          ],
-          "rough": 0.8
-        }
-      },
-      {
-        "name": "busstation",
-        "min": [
-          18.0,
-          -40.0
-        ],
-        "max": [
-          80.0,
-          96.0
-        ],
-        "y": 0.0,
-        "material": {
-          "ph": "herringbone_brick",
-          "tint": [
-            0.72,
-            0.7,
-            0.72
-          ],
-          "wet": 0.8,
-          "puddles": 0.27,
-          "puddle_scale": 0.9
-        }
-      },
-      {
-        "name": "busstation_base",
-        "min": [
-          18.0,
-          -40.0
-        ],
-        "max": [
-          80.0,
-          96.0
-        ],
-        "y": -0.4,
-        "material": {
-          "color": [
-            0.3,
-            0.3,
-            0.29
-          ],
-          "rough": 0.8
-        }
-      },
-      {
-        "name": "baan_w",
-        "min": [
-          0.0,
-          -40.0
-        ],
-        "max": [
-          4.6,
-          96.0
-        ],
-        "y": -1.0,
-        "material": {
-          "ph": "gravel_floor",
-          "tint": [
-            0.6,
-            0.58,
-            0.55
-          ],
-          "wet": 0.6,
-          "puddles": 0.24,
-          "puddle_scale": 0.9
-        }
-      },
-      {
-        "name": "baan_e",
-        "min": [
-          13.4,
-          -40.0
-        ],
-        "max": [
-          18.0,
-          96.0
-        ],
-        "y": -1.0,
-        "material": {
-          "ph": "gravel_floor",
-          "tint": [
-            0.6,
-            0.58,
-            0.55
-          ],
-          "wet": 0.6,
-          "puddles": 0.24,
-          "puddle_scale": 0.9
-        }
-      }
-    ],
-    "rows": [
-      {
-        "from": -30.0,
-        "to": 90.0,
-        "line": -34.0,
-        "facing": "east",
-        "lit": 0.25,
-        "shops": 0.0
-      }
-    ],
-    "lamps": [
-      [
-        24.0,
-        6.0
-      ],
-      [
-        24.0,
-        30.0
-      ],
-      [
-        24.0,
-        54.0
-      ]
+    "max": [
+     13.4,
+     12.6
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "props": [
-    {
-      "type": "trackbed",
-      "pos": [
-        2.3,
-        -1.0,
-        28.0
-      ],
-      "yaw": -90,
-      "size": [
-        80.0,
-        0.5,
-        3.4
-      ],
-      "collide": false
-    },
-    {
-      "type": "trackbed",
-      "pos": [
-        15.7,
-        -1.0,
-        28.0
-      ],
-      "yaw": 90,
-      "size": [
-        80.0,
-        0.5,
-        3.4
-      ],
-      "collide": false
-    },
-    {
-      "type": "tram",
-      "yaw": 90,
-      "size": [
-        48.0,
-        3.5,
-        2.7
-      ],
-      "board": "52 NOORD",
-      "power": 380.0,
-      "material": {
-        "color": [
-          0.8,
-          0.81,
-          0.82
-        ],
-        "rough": 0.35,
-        "noise": 0.08,
-        "noise_scale": 1.5,
-        "coat": 1.0,
-        "grime": 0.9
-      },
-      "band": {
-        "color": [
-          0.62,
-          0.04,
-          0.04
-        ],
-        "rough": 0.35
-      },
-      "pantograph": false,
-      "doors_open": "all",
-      "inside": 0.3,
-      "underframe": 0.6,
-      "collide": false,
-      "pos": [
-        2.3,
-        -0.4,
-        30.0
-      ]
-    },
-    {
-      "type": "platform_edge",
-      "pos": [
-        5.1,
-        0.0,
-        28.0
-      ],
-      "yaw": -90,
-      "size": [
-        64.0,
-        0.01,
-        1.0
-      ],
-      "collide": false
-    },
-    {
-      "type": "platform_edge",
-      "pos": [
-        12.9,
-        0.0,
-        28.0
-      ],
-      "yaw": 90,
-      "size": [
-        64.0,
-        0.01,
-        1.0
-      ],
-      "collide": false
-    },
-    {
-      "type": "canopy",
-      "pos": [
-        9.0,
-        0.0,
-        28.0
-      ],
-      "yaw": 90,
-      "size": [
-        52.0,
-        4.6,
-        10.0
-      ],
-      "light": 300.0,
-      "seed": 18,
-      "collide": false
-    },
-    {
-      "type": "collider",
-      "pos": [
-        2.3,
-        0.0,
-        28.0
-      ],
-      "size": [
-        4.6,
-        1.0,
-        64.0
-      ]
-    },
-    {
-      "type": "collider",
-      "pos": [
-        15.7,
-        0.0,
-        28.0
-      ],
-      "size": [
-        4.6,
-        1.0,
-        64.0
-      ]
-    },
-    {
-      "type": "ticket_gates",
-      "pos": [
-        9.0,
-        0.0,
-        1.6
-      ],
-      "yaw": 0,
-      "size": [
-        8.8,
-        1.1,
-        0.3
-      ]
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        9.0,
-        3.6,
-        2.6
-      ],
-      "yaw": 0,
-      "size": [
-        3.2,
-        0.5,
-        0.03
-      ],
-      "text": "NOORD",
-      "panel": {
-        "color": [
-          0.02,
-          0.05,
-          0.16
-        ],
-        "rough": 0.4
-      },
-      "color": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "glow": 2.0,
-      "collide": false
-    },
-    {
-      "type": "bench",
-      "pos": [
-        9.0,
-        0.0,
-        20.0
-      ],
-      "yaw": 90,
-      "size": [
-        1.8,
-        0.85,
-        0.5
-      ]
-    },
-    {
-      "type": "bench",
-      "pos": [
-        9.0,
-        0.0,
-        38.0
-      ],
-      "yaw": 90,
-      "size": [
-        1.8,
-        0.85,
-        0.5
-      ]
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        9.0,
-        0.0,
-        28.0
-      ],
-      "size": [
-        8.0,
-        0.0,
-        52.0
-      ],
-      "seed": 861,
-      "count": 40,
-      "collide": false
-    },
-    {
-      "type": "crowd_barrier",
-      "pos": [
-        19.0,
-        0.0,
-        28.0
-      ],
-      "yaw": 90,
-      "size": [
-        40.0,
-        1.1,
-        0.7
-      ],
-      "seed": 862,
-      "collide": false
-    },
-    {
-      "type": "bus",
-      "pos": [
-        27.0,
-        0.0,
-        18.0
-      ],
-      "yaw": 90,
-      "size": [
-        12.0,
-        3.2,
-        2.6
-      ],
-      "seed": 863,
-      "collide": false
-    },
-    {
-      "type": "bus",
-      "pos": [
-        31.0,
-        0.0,
-        38.0
-      ],
-      "yaw": 90,
-      "size": [
-        12.0,
-        3.2,
-        2.6
-      ],
-      "seed": 864,
-      "collide": false
-    },
-    {
-      "type": "vehicle",
-      "pos": [
-        40.0,
-        0.0,
-        8.0
-      ],
-      "yaw": 60,
-      "size": [
-        7.0,
-        3.0,
-        2.4
-      ],
-      "livery": "army",
-      "van": true,
-      "door_open": "left",
-      "collide": false
-    },
-    {
-      "type": "vehicle",
-      "pos": [
-        44.0,
-        0.0,
-        20.0
-      ],
-      "yaw": 60,
-      "size": [
-        7.0,
-        3.0,
-        2.4
-      ],
-      "livery": "army",
-      "van": true,
-      "collide": false
-    },
-    {
-      "type": "light_tower",
-      "pos": [
-        22.0,
-        0.0,
-        4.0
-      ],
-      "yaw": -52.4,
-      "size": [
-        2.2,
-        8.5,
-        1.4
-      ],
-      "aim": [
-        0.0,
-        0.0,
-        16.0
-      ],
-      "collide": false
-    },
-    {
-      "type": "light_tower",
-      "pos": [
-        36.0,
-        0.0,
-        30.0
-      ],
-      "yaw": -163.3,
-      "size": [
-        2.2,
-        8.5,
-        1.4
-      ],
-      "aim": [
-        0.0,
-        0.0,
-        20.0
-      ],
-      "collide": false
-    },
-    {
-      "type": "aid_post",
-      "pos": [
-        48.0,
-        0.0,
-        34.0
-      ],
-      "yaw": -90,
-      "size": [
-        6.0,
-        3.4,
-        6.0
-      ],
-      "military": true,
-      "covered": 0,
-      "stretchers": 3,
-      "seed": 865,
-      "collide": false
-    },
-    {
-      "type": "aid_post",
-      "pos": [
-        48.0,
-        0.0,
-        44.0
-      ],
-      "yaw": -90,
-      "size": [
-        6.0,
-        3.4,
-        6.0
-      ],
-      "military": true,
-      "covered": 0,
-      "stretchers": 3,
-      "seed": 866,
-      "collide": false
-    },
-    {
-      "type": "silt",
-      "pos": [
-        9.0,
-        0.0,
-        28.0
-      ],
-      "size": [
-        18.0,
-        0.0,
-        56.0
-      ],
-      "material": {
-        "ph": "brown_mud_02",
-        "wet": 0.75,
-        "puddles": 0.3
-      },
-      "cover": 0.5,
-      "seed": 378,
-      "collide": false,
-      "catastrophe": true
-    },
-    {
-      "type": "model",
-      "model": "sf:bin_green",
-      "pos": [
-        8.15,
-        0.0,
-        20.15
-      ],
-      "yaw": 196.3,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:bleach_bottle",
-      "pos": [
-        7.83,
-        0.0,
-        20.96
-      ],
-      "yaw": 357.2,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_container",
-      "pos": [
-        7.5,
-        0.0,
-        20.48
-      ],
-      "yaw": 110.3,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        7.77,
-        0.0,
-        19.39
-      ],
-      "yaw": 111.5,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:can_rusted",
-      "pos": [
-        7.42,
-        0.0,
-        19.78
-      ],
-      "yaw": 346.6,
-      "collide": false,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    }
-  ],
-  "walls": {},
-  "lights": [
-    {
-      "kind": "sun",
-      "dir_from": [
-        -0.35,
-        0.55,
-        1.0
-      ],
-      "color": [
-        0.55,
-        0.66,
-        1.0
-      ],
-      "blender_power": 0.12,
-      "godot_energy": 0.25,
-      "angle": 2.0
-    }
-  ],
-  "shots": [
-    {
-      "pos": [
-        2.37,
-        5.2,
-        11.74
-      ],
-      "look_at": [
-        5.75,
-        1.79,
-        8.13
-      ],
-      "fov": 43.2,
-      "zone": {
-        "min": [
-          4.25,
-          1.25
-        ],
-        "max": [
-          9.75,
-          9.5
-        ]
-      },
-      "priority": 1,
-      "id": "a"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        9.74
-      ],
-      "look_at": [
-        11.17,
-        0.15,
-        6.4
-      ],
-      "fov": 46.9,
-      "zone": {
-        "min": [
-          8.25,
-          1.25
-        ],
-        "max": [
-          13.75,
-          9.5
-        ]
-      },
-      "priority": 1,
-      "id": "b"
-    },
-    {
-      "pos": [
-        2.37,
-        5.2,
-        18.12
-      ],
-      "look_at": [
-        5.76,
-        1.73,
-        14.59
-      ],
-      "fov": 45.7,
-      "zone": {
-        "min": [
-          4.25,
-          8.0
-        ],
-        "max": [
-          9.75,
-          16.25
-        ]
-      },
-      "priority": 1,
-      "id": "c"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        17.12
-      ],
-      "look_at": [
-        11.35,
-        0.4,
-        13.41
-      ],
-      "fov": 45.1,
-      "zone": {
-        "min": [
-          8.25,
-          8.0
-        ],
-        "max": [
-          13.75,
-          16.25
-        ]
-      },
-      "priority": 1,
-      "id": "d"
-    },
-    {
-      "pos": [
-        2.36,
-        5.2,
-        24.92
-      ],
-      "look_at": [
-        5.74,
-        1.74,
-        21.37
-      ],
-      "fov": 45.4,
-      "zone": {
-        "min": [
-          4.25,
-          14.75
-        ],
-        "max": [
-          9.75,
-          23.0
-        ]
-      },
-      "priority": 1,
-      "id": "e"
-    },
-    {
-      "pos": [
-        15.63,
-        2.4,
-        23.87
-      ],
-      "look_at": [
-        11.36,
-        0.41,
-        20.16
-      ],
-      "fov": 45.0,
-      "zone": {
-        "min": [
-          8.25,
-          14.75
-        ],
-        "max": [
-          13.75,
-          23.0
-        ]
-      },
-      "priority": 1,
-      "id": "f"
-    },
-    {
-      "pos": [
-        2.37,
-        5.2,
-        32.62
-      ],
-      "look_at": [
-        5.62,
-        1.99,
-        28.72
-      ],
-      "fov": 41.1,
-      "zone": {
-        "min": [
-          4.25,
-          21.5
-        ],
-        "max": [
-          9.75,
-          29.75
-        ]
-      },
-      "priority": 1,
-      "id": "g"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        30.62
-      ],
-      "look_at": [
-        11.35,
-        0.4,
-        26.91
-      ],
-      "fov": 45.1,
-      "zone": {
-        "min": [
-          8.25,
-          21.5
-        ],
-        "max": [
-          13.75,
-          29.75
-        ]
-      },
-      "priority": 1,
-      "id": "h"
-    },
-    {
-      "pos": [
-        2.37,
-        5.2,
-        39.49
-      ],
-      "look_at": [
-        5.63,
-        1.97,
-        35.63
-      ],
-      "fov": 41.9,
-      "zone": {
-        "min": [
-          4.25,
-          28.25
-        ],
-        "max": [
-          9.75,
-          36.62
-        ]
-      },
-      "priority": 1,
-      "id": "i"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        37.49
-      ],
-      "look_at": [
-        11.34,
-        0.38,
-        33.81
-      ],
-      "fov": 46.3,
-      "zone": {
-        "min": [
-          8.25,
-          28.25
-        ],
-        "max": [
-          13.75,
-          36.62
-        ]
-      },
-      "priority": 1,
-      "id": "j"
-    },
-    {
-      "pos": [
-        2.36,
-        5.2,
-        45.27
-      ],
-      "look_at": [
-        5.75,
-        1.71,
-        41.76
-      ],
-      "fov": 46.4,
-      "zone": {
-        "min": [
-          4.25,
-          35.12
-        ],
-        "max": [
-          9.75,
-          43.5
-        ]
-      },
-      "priority": 1,
-      "id": "k"
-    },
-    {
-      "pos": [
-        15.63,
-        2.4,
-        44.23
-      ],
-      "look_at": [
-        11.34,
-        0.38,
-        40.55
-      ],
-      "fov": 46.4,
-      "zone": {
-        "min": [
-          8.25,
-          35.12
-        ],
-        "max": [
-          13.75,
-          43.5
-        ]
-      },
-      "priority": 1,
-      "id": "l"
-    },
-    {
-      "pos": [
-        2.37,
-        5.2,
-        51.86
-      ],
-      "look_at": [
-        5.75,
-        1.77,
-        48.28
-      ],
-      "fov": 44.1,
-      "zone": {
-        "min": [
-          4.25,
-          42.0
-        ],
-        "max": [
-          9.75,
-          49.75
-        ]
-      },
-      "priority": 1,
-      "id": "m"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        49.86
-      ],
-      "look_at": [
-        11.17,
-        0.13,
-        46.55
-      ],
-      "fov": 48.2,
-      "zone": {
-        "min": [
-          8.25,
-          42.0
-        ],
-        "max": [
-          13.75,
-          49.75
-        ]
-      },
-      "priority": 1,
-      "id": "n"
-    },
-    {
-      "pos": [
-        15.37,
-        3.1,
-        52.99
-      ],
-      "look_at": [
-        9.52,
-        2.02,
-        52.25
-      ],
-      "fov": 40.6,
-      "zone": {
-        "min": [
-          4.25,
-          48.25
-        ],
-        "max": [
-          9.75,
-          56.0
-        ]
-      },
-      "priority": 1,
-      "id": "o"
-    },
-    {
-      "pos": [
-        15.62,
-        2.4,
-        47.99
-      ],
-      "look_at": [
-        11.18,
-        0.15,
-        51.33
-      ],
-      "fov": 46.7,
-      "zone": {
-        "min": [
-          8.25,
-          48.25
-        ],
-        "max": [
-          13.75,
-          56.0
-        ]
-      },
-      "priority": 1,
-      "id": "p"
-    }
-  ],
-  "spawns": {
-    "from_metro": {
-      "pos": [
-        5.8,
-        0.0,
-        29.21
-      ],
-      "yaw": -90
-    }
+  {
+   "id": "c",
+   "pos": [
+    12.8,
+    1.45,
+    38.8
+   ],
+   "look_at": [
+    7.6,
+    1.5,
+    22.0
+   ],
+   "fov": 54,
+   "zone": {
+    "min": [
+     4.6,
+     22.6
+    ],
+    "max": [
+     13.4,
+     35.2
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "interactables": [
-    {
-      "id": "train_back",
-      "kind": "examine",
-      "pos": [
-        5.0,
-        1.0,
-        40.0
-      ],
-      "radius": 1.2,
-      "text": "The train hums at the platform, doors open, lights on. It isn't going back."
-    },
-    {
-      "id": "the_end",
-      "kind": "end",
-      "pos": [
-        9.0,
-        1.0,
-        3.2
-      ],
-      "radius": 2.0,
-      "text": "Noord. Past the gates the army's floodlights are on over the bus station: tents pitched, stretchers made up, trucks parked in rows. Nobody. Not a soldier, not one of the thousands who came this way tonight.\n\nOut on the IJ a ship's horn sounds, once, and stops."
-    }
-  ],
-  "enemies": [],
-  "fx": [],
-  "dead": [
-    {
-      "pos": [
-        9.12,
-        0.0,
-        32.88
-      ],
-      "yaw": 214,
-      "variant": 1,
-      "prone": true,
-      "blood": 0.83,
-      "catastrophe": true
-    },
-    {
-      "pos": [
-        8.38,
-        0.0,
-        9.88
-      ],
-      "yaw": 3,
-      "variant": 1,
-      "prone": false,
-      "blood": 0.65,
-      "catastrophe": true
-    }
-  ]
+  {
+   "id": "d",
+   "pos": [
+    11.8,
+    1.4,
+    22.8
+   ],
+   "look_at": [
+    7.6,
+    1.5,
+    40.0
+   ],
+   "fov": 54,
+   "zone": {
+    "min": [
+     4.6,
+     35.2
+    ],
+    "max": [
+     13.4,
+     39.6
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  },
+  {
+   "id": "e",
+   "pos": [
+    12.2,
+    1.4,
+    13.4
+   ],
+   "look_at": [
+    8.4,
+    2.0,
+    0.0
+   ],
+   "fov": 54,
+   "zone": {
+    "min": [
+     4.6,
+     0.0
+    ],
+    "max": [
+     13.4,
+     8.0
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_metro": {
+   "pos": [
+    6.0,
+    0.0,
+    30.9
+   ],
+   "yaw": -90
+  }
+ },
+ "interactables": [
+  {
+   "id": "train_back",
+   "kind": "examine",
+   "pos": [
+    5.0,
+    1.0,
+    36.0
+   ],
+   "radius": 1.2,
+   "text": "The train hums at the platform, doors open, lights on. It isn't going back."
+  },
+  {
+   "id": "the_end",
+   "kind": "end",
+   "pos": [
+    9.0,
+    1.0,
+    3.2
+   ],
+   "radius": 2.0,
+   "text": "Noord. The army's floodlights are on over the bus station: tents pitched, trucks parked in rows, and beds, made up, as far as the lamps reach. The water stands between them without a ripple. Nobody. Not a soldier, not one of the thousands who came this way tonight.\n\nOut on the IJ a ship's horn sounds, once, and stops."
+  },
+  {
+   "id": "bedden",
+   "kind": "examine",
+   "pos": [
+    12.8,
+    0.8,
+    18.6
+   ],
+   "radius": 1.6,
+   "text": "A hundred and eighty beds. Every blanket squared, every sheet turned down, a paper tag on each with a name and a time from Centraal's list. One has been slept in. The tag on that one has been torn off."
+  }
+ ],
+ "enemies": [],
+ "fx": [],
+ "dead": [],
+ "lighting": "physical",
+ "flood": 0.6
 }
