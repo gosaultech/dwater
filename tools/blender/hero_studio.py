@@ -126,6 +126,11 @@ SHOTS = {   # name: (props, what to look at, how far off, which way round, how h
     "watertrap": ([{"type": "watertrap", "pos": [3.4, 0, 0], "size": [1.0, 5.5, 2.5], "ceiling": 5.4}], (0, 1.6, 0), 9.5, 30, 1.6),
     "kledingrek": ([{"type": "kledingrek", "pos": [0, 0, 0], "size": [1.8, 1.7, 0.5]}, {"type": "hero", "name": "kassa_oud", "pos": [1.4, 0, 0.3], "yaw": -90}], (0, 0.9, 0), 4.0, 66, 1.5),
     "beeldschermen": ([{"type": "beeldschermen", "pos": [0, 0, 0], "size": [2.4, 2.05, 0.5], "grid": [4, 2], "dead": [2], "views": {"5": "game/assets/rooms/warenhuis/a_color.png"}}], (0, 1.4, 0), 3.6, 80, 1.5),
+    "wacht": ([{"type": "wachtkast", "pos": [-0.75, 0, 0], "size": [1.0, 1.95, 0.45]}, {"type": "bureaustoel", "pos": [0.75, 0, 0.5], "yaw": 150, "coat": "hang_9"}], (0, 0.95, 0), 4.2, 66, 1.5),
+    "draaiorgel": ([{"type": "draaiorgel", "pos": [0, 0, 0], "yaw": 0, "size": [3.3, 2.95, 1.25]}, {"type": "orgelboek", "pos": [0, 0, 0], "from": [1.5, 1.3, -0.5], "path": [[2.1, 0.3], [1.9, 1.3], [0.6, 1.9], [-1.4, 1.7], [-2.6, 2.6]]}], (0.1, 1.5, 0.4), 7.6, 74, 1.7),
+    "hangers": ([{"type": "hero", "name": f"hang_{q}", "pos": [-2.4 + 0.7 * i, 0, 0], "yaw": 0} for i, q in enumerate((1, 2, 5, 6, 8, 9, 12, 13))], (0, 0.6, 0), 6.6, 74, 1.5),
+    "kerstboom": ([{"type": "kerstboom", "pos": [-6.5, 0, 0], "yaw": 0, "size": [14.0, 1.0, 5.2]}], (-1.0, 1.0, 0.6), 11.0, 60, 1.7),
+    "achterdeur": ([{"type": "achterdeur", "pos": [0, 0, 0], "yaw": 0, "size": [3.2, 5.0, 3.0], "brick": {"ph": "medieval_red_brick", "tint": [0.5, 0.43, 0.4]}}, {"type": "afzuigkanaal", "pos": [1.2, 0, 0], "yaw": 0, "size": [0.45, 5.0, 0.4]}, {"type": "bierfusten", "pos": [-2.0, 0, 0.6], "yaw": 0, "size": [1.3, 0.6, 0.9]}], (0, 1.3, 0), 5.2, 76, 1.6),
     "keuken": ([{"type": "hero", "name": "keuken", "pos": [0, 0, 0], "yaw": -90}], (0, 1.1, 0), 4.4, 74, 1.5),
     "barge": ([{"type": "hero", "name": "barge", "pos": [0, -1.0, 0], "yaw": 0}], (0, 1.4, 0), 27.0, 38, 4.0),
 }
