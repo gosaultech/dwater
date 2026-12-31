@@ -78,6 +78,17 @@ THINGS = {
     "clubstoel": dict(key="clubstoel", length=None, tall=1.08, keep=40000, pca=False, px=2048),
     "chesterfield": dict(key="chesterfield", length=1.9, keep=146000, pca=False, px=2048),
     "zuil_goud": dict(key="zuil_goud", length=None, tall=4.2, keep=300000, pca=False, px=2048),
+    # ── the small shops off the Kalverstraat and the Damrak (tools/blender/winkels.py) ──
+    "hertenkop": dict(key="hertenkop", length=None, tall=1.25, keep=200000, pca=False, px=2048),
+    "vos": dict(key="vos", length=0.8, keep=140000, pca=False, px=2048, mow=0.135),
+    "bosuil": dict(key="bosuil", length=None, tall=0.5, keep=90000, pca=False, px=2048, mow=0.012),
+    "zwijnskop": dict(key="zwijnskop", length=None, tall=0.55, keep=150000, pca=False, px=2048),
+    "jachtgeweer": dict(key="jachtgeweer", length=1.12, keep=17000, px=2048),
+    "sieraden": dict(key="sieraden", length=0.62, keep=47000, pca=False, px=2048),
+    "kassa_oud": dict(key="kassa_oud", length=0.46, keep=79000, pca=False, px=2048),
+    "klomp_wit": dict(key="klomp_wit", length=0.27, keep=9000, px=1024),
+    "steekwagen": dict(key="steekwagen", length=None, tall=1.2, keep=24000, pca=False, px=1024),
+    "draaistoel": dict(key="draaistoel", length=None, tall=0.98, keep=27000, pca=False, px=1024),
 }
 
 

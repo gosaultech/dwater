@@ -11,7 +11,7 @@ step() { local t=$SECONDS log; log=$(mktemp); local name=$1; shift
 B="blender -b --factory-startup -P"
 export DW_ROOMS=${DW_ROOMS:-$PWD/pipeline_out/drafts/specs/}          # the layouts not in the game yet: the painters read what these ask for
 mkdir -p "$DW_ROOMS"; cp game/data/rooms/*.json "$DW_ROOMS"
-for r in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby; do step "layout $r" python3 tools/citygen/$r.py; done
+for r in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby juwelier wapenhandel souvenirwinkel magazijn wisselkantoor drogist; do step "layout $r" python3 tools/citygen/$r.py; done
 # (what waits on the network, all at once)
 step "textures and models (Poly Haven)" python3 tools/assets/polyhaven.py fetch --res 2k --specs "$DW_ROOMS" &
 step "photographs" python3 tools/assets/photos.py fetch &
