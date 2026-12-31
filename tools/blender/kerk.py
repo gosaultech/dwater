@@ -700,7 +700,7 @@ def bed(kind, seed):
         for s in (-1, 1):
             obs.append(manor.tube([(s * 0.33, y, z), (-s * 0.3, 0.0, z + 0.02 * s)], 0.011, alu, 8, "poot"))
     n, k = 12, 8
-    V = [((-0.33 + 0.66 * i / k), y + 0.014 - 0.05 * math.sin(math.pi * i / k) * (0.4 + 0.6 * math.sin(math.pi * j / n)), -0.94 + 1.88 * j / n) for j in range(n + 1) for i in range(k + 1)]
+    V = [((-0.33 + 0.66 * i / k), y + 0.014 - (0.018 if kind == "leeg" else 0.05) * math.sin(math.pi * i / k) * (0.4 + 0.6 * math.sin(math.pi * j / n)), -0.94 + 1.88 * j / n) for j in range(n + 1) for i in range(k + 1)]
     obs.append(manor.fab("doek_bed", V, [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(n) for i in range(k)], canvas, None, 60))
     if kind != "kaal" and kind != "om":
         q = kussen(r, white)
@@ -719,7 +719,7 @@ def bed(kind, seed):
             raise FileNotFoundError(f"{f}: drop it first (blender -b --factory-startup -P tools/blender/deken_sim.py)")
         q = np.load(f)
         nx, nz, s = int(q["nx"]), int(q["nz"]), 1 if seed < 3 else -1      # (the last two fell off the other side)
-        obs.append(manor.fab("deken", [(s * float(a), float(b), float(c)) for a, b, c in q["v"]], [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(nz - 1) for i in range(nx - 1)], wool, None, 180))
+        obs.append(manor.fab("deken", [(s * float(a), float(b) + 0.034 * min(1.0, max(0.0, (float(b) - 0.2) / 0.2)), float(c)) for a, b, c in q["v"]], [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(nz - 1) for i in range(nx - 1)], wool, None, 180))
     return obs
 
 
