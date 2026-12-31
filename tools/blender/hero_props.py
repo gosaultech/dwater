@@ -25,14 +25,14 @@ from manor_mats import Net
 
 REPO = Path(__file__).resolve().parents[2]
 CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
-KEYS = {"koningin": "ruiter", "wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito"}
+KEYS = {"koningin": "ruiter", "wreck_wagon": "wreck_pair", "wreck_white": "wreck_pair", "ambulance": "ambulance_vito", **{f"pop_{q}": "mannequins" for q in ("v1", "v2", "v3", "v4", "v5", "m1", "m2", "m3", "m4", "m5", "m6", "m7")}, **{f"hang_{i}": "mannequins" for i in range(1, 14)}}
 # where a badge or a plate would show (in the thing's own metres: nose +x, up +z), and how big a slap of mud
 MUD_ON = {"truck_cargo": [(0.5, 0.05, 2.03, 0.3)], "wreck_blue": [(1.7, 0.0, 0.76, 0.17), (-1.8, -0.45, 1.08, 0.2), (-1.8, -0.64, 0.95, 0.15), (-1.88, -0.12, 0.86, 0.15), (-1.88, 0.05, 0.6, 0.3)], "wreck_wagon": [(2.0, 0.0, 0.62, 0.2), (-2.0, 0.0, 0.7, 0.34)],
           "politie_v70": [(2.3, 0.0, 0.62, 0.17), (-2.3, 0.0, 0.8, 0.3)],
           "wreck_white": [(1.9, 0.0, 0.6, 0.2), (-1.9, 0.3, 0.8, 0.45), (-1.9, -0.4, 0.8, 0.45)], "ambulance": [(-2.62, 0.0, 0.62, 0.3)]}
 # carved stone: how dark its hollows and how light its faces are in the scan's own picture
 MARBLE = {"caryatid": (0.03, 0.15), "gladiator": (0.08, 0.5), "marble_lion": (0.02, 0.26), "thoth_pillar": (0.2, 0.7), "marble_prince": (0.18, 0.44)}
-INDOORS = {"writing_desk", "typewriter", "bankers_lamp", "koffer_leer", "fauteuil", "clubstoel", "chesterfield", "zuil_goud"}      # (no rain on these: only the flood's mark, if they stood in it)
+INDOORS = {"writing_desk", "typewriter", "bankers_lamp", "koffer_leer", "fauteuil", "clubstoel", "chesterfield", "zuil_goud", "kassa_oud", "cctv_monitor", "keuken", *(k for k in KEYS if k.startswith(("pop_", "hang_")))}      # (no rain on these: only the flood's mark, if they stood in it)
 _LIB = {}
 
 

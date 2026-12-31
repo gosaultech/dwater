@@ -24,7 +24,7 @@ CACHE = REPO / "pipeline_out" / "assets" / "sketchfab"
 # name: the model, its real length (m; or how "tall" it stands), how many triangles to keep, a half turn if its nose came out at -x,
 # and which half of the scan ("side": the sign of what's across the middle) when there are two things in it;
 # "px": its pictures no wider than this (small things in a room that has no memory to spare); "drop": a material (or a few)
-# whose mesh is left behind (a display stand); "patch": (picture, from, to), a clean piece of a picture laid over a
+# whose mesh is left behind (a display stand); "only": of a pack, just what its maker's name for it starts with; "patch": (picture, from, to), a clean piece of a picture laid over a
 # maker's name, both as fractions (left, top, right, bottom); "mow": it was scanned on its grass, so what's green
 # near the ground goes, and everything lower than this (m); "weld": the scan came cut in pieces: sew it up before
 # thinning, or it cracks along the cuts; "beret": a painter's velvet cap on his head; "queen": Wilhelmina, on an emperor's horse
@@ -78,6 +78,12 @@ THINGS = {
     "clubstoel": dict(key="clubstoel", length=None, tall=1.08, keep=40000, pca=False, px=2048),
     "chesterfield": dict(key="chesterfield", length=1.9, keep=146000, pca=False, px=2048),
     "zuil_goud": dict(key="zuil_goud", length=None, tall=4.2, keep=300000, pca=False, px=2048),
+    # ── department store de Zwerm: its mannequins, the guards' screens (the second man wears a real brand: he stays in the crate); and the kitchen on the Kalversteeg ──
+    **{f"pop_{q}{i}": dict(key="mannequins", length=None, tall=1.84 if q == "v" else 1.72, keep=70000, pca=False, px=1024, only=f"{who} mannequin {i}_") for q, who, n in (("v", "Women", 5), ("m", "Men", 7)) for i in range(1, n + 1) if (q, i) != ("m", 2)},
+    **{f"hang_{i}": dict(key="mannequins", length=None, keep=12000, pca=False, px=1024, only=f"Hanged Cloth{'s' if i > 4 else ''} {i}_") for i in (1, 2, 5, 6, 7, 8, 9, 12, 13)},
+    "kassa_oud": dict(key="kassa_oud", length=None, tall=0.5, keep=90000, pca=False, px=2048),
+    "cctv_monitor": dict(key="cctv_monitor", length=None, tall=0.4, keep=13000, pca=False, px=1024),
+    "keuken": dict(key="keuken", length=None, tall=2.26, keep=100000, pca=False, px=2048),
 }
 
 
@@ -246,7 +252,7 @@ def slim(name):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=str(sketchfab.model_path(t["key"], CACHE)))
     bpy.context.view_layer.update()
-    ms = [o for o in bpy.data.objects if o.type == "MESH" and not (t.get("drop") and o.data.materials and o.data.materials[0].name.startswith(t["drop"]))]
+    ms = [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(t.get("only", "")) and not (t.get("drop") and o.data.materials and o.data.materials[0].name.startswith(t["drop"]))]
     for o in ms:
         o.data.transform(o.matrix_world)
         o.parent, o.matrix_world = None, Matrix()
