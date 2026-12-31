@@ -19,6 +19,7 @@ import math
 import random
 
 import bpy
+import numpy as np
 from mathutils import Matrix
 
 import bloemen
@@ -667,6 +668,25 @@ def balgen(root, p, w, h, d):
 _BEDS = {}
 
 
+def kussen(r, m):
+    """A pillow somebody's head was on: full in the middle, thin at its seams, its corners pulled out, a hollow in it."""
+    from mathutils import noise
+    n, k, o = 44, 30, r.uniform(0, 50)
+    V, F = [], []
+    for s in (1, -1):
+        for j in range(k + 1):
+            for i in range(n + 1):
+                u, v = 2 * i / n - 1, 2 * j / k - 1
+                full = ((1 - abs(u) ** 2.6) * (1 - abs(v) ** 2.6)) ** 0.55
+                x, z = 0.24 * u * (1 - 0.07 * (1 - v * v)), 0.17 * v * (1 - 0.09 * (1 - u * u))
+                fold = 0.012 * abs(noise.noise((u * 3.4 + o, v * 3.4, o))) + 0.006 * noise.noise((u * 9, v * 9 + o, 2.0))
+                hollow = 0.55 * math.exp(-((u - 0.05) ** 2 + (v * 0.9) ** 2) / 0.16)
+                V.append((x, 0.035 + (full * (0.085 * (1 - hollow) + fold) if s > 0 else -0.03 * full), z))
+        b = len(V) - (n + 1) * (k + 1)
+        F += [(b + j * (n + 1) + i, b + (j + 1) * (n + 1) + i, b + (j + 1) * (n + 1) + i + 1, b + j * (n + 1) + i + 1)[::s] for j in range(k) for i in range(n)]
+    return manor.fab("kussen", V, F, m, None, 180)
+
+
 def bed(kind, seed):
     """One camp bed at the origin, its head at -z: the frame, the canvas, and what was left on it."""
     r, grid = random.Random(seed * 7 + len(kind)), []
@@ -683,7 +703,8 @@ def bed(kind, seed):
     V = [((-0.33 + 0.66 * i / k), y + 0.014 - 0.05 * math.sin(math.pi * i / k) * (0.4 + 0.6 * math.sin(math.pi * j / n)), -0.94 + 1.88 * j / n) for j in range(n + 1) for i in range(k + 1)]
     obs.append(manor.fab("doek_bed", V, [(j * (k + 1) + i, j * (k + 1) + i + 1, (j + 1) * (k + 1) + i + 1, (j + 1) * (k + 1) + i) for j in range(n) for i in range(k)], canvas, None, 60))
     if kind != "kaal" and kind != "om":
-        q = kit.soft(None, "kussen", (r.uniform(-0.04, 0.04), y + 0.05, -0.74), (0.46, 0.12, 0.3), white, 0.055, 5)
+        q = kussen(r, white)
+        q.location = builders.g2b((r.uniform(-0.04, 0.04), y - 0.012, -0.72))
         q.rotation_euler[2] = r.uniform(-0.25, 0.25)
         obs.append(q)
     if kind == "stil":                                       # a sheet that really fell over somebody, up on the bed
@@ -692,23 +713,13 @@ def bed(kind, seed):
         for q in ob.data.loops:
             ob.data.uv_layers[0].data[q.index].uv = uv[q.vertex_index]
         obs.append(ob)
-    if kind == "leeg":                                       # the blanket thrown back: over the foot, down one side, folded on itself
-        from mathutils import noise
-        side, nu, nv, o = r.choice((-1, 1)), 44, 40, r.uniform(0, 50)
-        reach = r.uniform(0.0, 0.35)
-        V = []
-        for j in range(nv + 1):
-            for i in range(nu + 1):
-                u, v = -0.42 + 1.02 * i / nu, reach + (0.98 - reach) * j / nv
-                edge = v + 0.22 * max(0.0, 0.5 - i / nu) * (1 - j / nv)
-                fold = 0.05 * math.exp(-((j / nv) / 0.16) ** 2)
-                ridge = abs(noise.noise((u * 4 + v * 2.2 + o, v * 5 - u * 1.5, o))) * 0.09 + 0.02 * noise.noise((u * 14 + o, v * 13, 3.0))
-                yy, x = y + 0.02 + fold + ridge, u
-                if u > 0.34:                                 # (over the rail it hangs, in folds)
-                    x = 0.35 + 0.05 * math.sin(v * 21 + o) * min(1.0, (u - 0.34) * 6) + ridge * 0.4
-                    yy = max(0.012 + ridge * 0.3, y + 0.03 - (u - 0.34) * 1.75 * (0.75 + 0.35 * math.sin(v * 3 + o)))
-                V.append((side * x, yy, edge - 0.02))
-        obs.append(manor.fab("deken", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], wool, None, 180))
+    if kind == "leeg":                                       # the blanket thrown back (tools/blender/deken_sim.py let it go)
+        f = manor_mats.ART / f"deken{seed % 3}.npz"
+        if not f.exists():
+            raise FileNotFoundError(f"{f}: drop it first (blender -b --factory-startup -P tools/blender/deken_sim.py)")
+        q = np.load(f)
+        nx, nz, s = int(q["nx"]), int(q["nz"]), 1 if seed < 3 else -1      # (the last two fell off the other side)
+        obs.append(manor.fab("deken", [(s * float(a), float(b), float(c)) for a, b, c in q["v"]], [(j * nx + i, (j + 1) * nx + i, (j + 1) * nx + i + 1, j * nx + i + 1) for j in range(nz - 1) for i in range(nx - 1)], wool, None, 180))
     return obs
 
 

@@ -64,7 +64,7 @@ def nieuwe_kerk(s):
         loose("koorhek", [10.0, 0.0, SCREEN], [9.0, 3.4, 0.5], 0, gate=2.3, open=[74, 52]), solid(7.1, SCREEN, 3.5, 0.6, 3.4), solid(12.9, SCREEN, 3.5, 0.6, 3.4),
         loose("orgel", [10.0, 0.0, 0.0], [8.8, 16.2, 3.0], 0, shut=34), *[solid(10.0 + x, 2.65, 0.9, 0.9, 5.0) for x in (-3.9, -1.9, 1.9, 3.9)], solid(10.0, 1.0, 10.0, 2.0, 5.0),
         loose("balgen", [10.0, 0.0, 0.28], [5.2, 0.55, 1.75], 0, open=[25, 8, 17]),
-        ph("wooden_stool_01", [8.7, 0.0, 3.3], 20, 1.0), hero("hurricane_lamp", 8.7, 3.3, 10, 0.47, scale=1.5),
+        ph("wooden_stool_01", [8.7, 0.0, 3.3], 20, 1.0), hero("hurricane_lamp", 8.7, 3.3, 10, 0.47, scale=1.5), hero("hurricane_lamp", 11.0, 2.45, 60, 0.0, scale=1.5),
         # ── the pulpit, on the west pier in the middle of the nave ──
         loose("preekstoel", [6.35, 0.0, 17.9], [1.6, 5.6, 1.6], 180), solid(6.2, 16.6, 1.9, 4.4, 3.0),
         # ── by the door: the register, the first aid post ──
@@ -93,6 +93,7 @@ def nieuwe_kerk(s):
         light("spot", [10.4, 6.25, 2.7], [1.0, 0.72, 0.42], 5200, 1.6, 14.0, look_at=[9.9, 10.6, 0.9], spot_angle=132, blend=0.7, radius=0.05, unseen=True),   # the lamp on the organ's gallery
         light("point", [DESK[0] - 0.62, 1.06, DESK[1] - 0.18], WARM, 150, 1.6, 6.0, radius=0.035, unseen=True),                             # the lamp by the register
         light("point", [8.7, 0.74, 3.3], WARM, 210, 1.2, 6.0, radius=0.035, unseen=True),                                                    # the lamp on the organist's stool
+        light("point", [11.0, 0.27, 2.45], WARM, 190, 1.2, 6.0, radius=0.035, unseen=True),                                                  # and one stood on the floor in front of the bellows
         light("point", [10.2, 0.32, 7.7], FLAME, 34, 0.8, 5.0, radius=0.09, flicker=True, unseen=True),                                    # the candles at the screen
     ]
     s["world"] = {"color": [0.012, 0.015, 0.021], "strength": 0.6}

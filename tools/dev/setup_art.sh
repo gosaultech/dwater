@@ -27,6 +27,7 @@ step "scans unpacked" $B tools/blender/hero_slim.py &
 wait
 step "the great screen's tulips" $B tools/blender/beeld.py; step "painted: plein" python3 tools/art/plein.py
 [ -s pipeline_out/assets/dutch/hemd.npz ] || step "a nightdress falling" $B tools/blender/hemd_sim.py
+[ -s pipeline_out/assets/dutch/deken2.npz ] || step "blankets falling" $B tools/blender/deken_sim.py
 step "the museum's portrait" $B tools/art/allard.py -- portret; step "painted: allard" python3 tools/art/allard.py
 [ -s pipeline_out/assets/dutch/doek_baar0.npz ] || for n in op0+op1 op2+plat0 plat1+plat2+baar0; do step "sheets falling: $n (the slowest)" $B tools/blender/laken_sim.py -- ${n//+/ } & done; wait
 echo "SETUP FINISHED (any step that failed says SETUP BAD above)"
