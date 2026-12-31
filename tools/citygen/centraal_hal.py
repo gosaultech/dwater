@@ -45,7 +45,7 @@ def centraal_hal(s):
         # ── the walls: north (the platforms, the metro), south (the square), west and east (the shops) ──
         wall([W / 2, 0.0, 0.0], 0, W, 4, [{"x": HOLE - W / 2, "w": 4.8, "sill": 2.9, "top": 8.9, "kind": "gat"}, {"x": 0.0, "w": 4.4, "top": 5.2, "kind": "open"}, shop(8.0, "PERRONS 8 - 15"), *pair(8.0)],
              words=[{"text": "PERRONS 1 - 7", "x": HOLE - W / 2, "y": 2.15, "tall": 0.4}]),
-        wall([W / 2, 0.0, D], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}]),
+        wall([W / 2, 0.0, D - 0.65], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}]),
         wall([0.0, 0.0, D / 2], 90, D, 6, [shop(bays[0], "LOKETTEN"), shop(bays[1], "BAGAGE"), shop(bays[2], "BLOEMEN"), shop(bays[3], "KOFFIE \u00b7 BROOD"), shop(bays[4], "KRANTEN"), shop(bays[5], "SIGAREN"), *[q for x in bays for q in pair(x)]]),
         wall([W, 0.0, D / 2], -90, D, 7, [shop(bays[0], "BOEKEN"), shop(bays[1], "STROOPWAFELS"), shop(bays[2], "DROGIST", up=1.1), shop(bays[3], "WISSELKANTOOR"), shop(bays[4], "KAARTEN", up=0.5), shop(bays[5], "WACHTKAMER"), *[q for x in bays for q in pair(x)]]),
         # ── the train ──
@@ -80,7 +80,7 @@ def centraal_hal(s):
         light("point", [5.2, 1.12, 30.6], WARM, 800, 3.0, 12.0, radius=0.03, unseen=True),                                                                                       # the table where they wrote the names
         light("point", [18.4, 0.34, 31.0], WARM, 380, 2.0, 9.0, radius=0.03, unseen=True),                                                                                      # set down by the bed that was slept in
         light("spot", [12.0, 5.6, 39.5], [0.72, 0.86, 1.0], 2600, 2.0, 16.0, look_at=[12.4, 0.0, 30.0], spot_angle=58, blend=0.6, radius=0.08, unseen=True),
-        light("spot", [12.6, 9.7, 35.2], [1.0, 0.93, 0.8], 9000, 0.0, 32.0, look_at=[7.2, 2.7, 14.6], spot_angle=26, blend=0.5, radius=0.05, unseen=True),                             # the square's own floodlight, in after him
+        light("spot", [12.6, 9.7, 34.8], [1.0, 0.93, 0.8], 9000, 0.0, 32.0, look_at=[7.2, 2.7, 14.6], spot_angle=26, blend=0.5, radius=0.05, unseen=True),                             # the square's own floodlight, in after him
     ]
     for shot, x, z, tx, tz, power in (("a", 14.6, 32.6, 12.4, 24.0, 200.0), ("b", 10.6, 25.4, 12.4, 33.0, 200.0), ("c", 9.2, 24.6, 4.6, 30.0, 170.0), ("d", 14.2, 24.6, 19.0, 28.0, 200.0), ("e", 14.6, 13.6, 12.4, 5.0, 200.0), ("f", 17.4, 5.4, 14.0, 13.0, 200.0)):
         s["lights"].append(dict(light("area", [x, 4.2, z], [0.85, 0.9, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))

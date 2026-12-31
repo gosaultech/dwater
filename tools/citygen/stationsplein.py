@@ -108,11 +108,11 @@ def stationsplein(s):
         # The main one: the army's floodlight, knocked over and still on. It lies lower than the wheels, so the wave stands on the front of the station three storeys tall, and so does he.
         light("spot", [fx - 0.1, 0.6, fz - 0.25], TOWER, 60000, 9.0, 46.0, look_at=[31.4, 9.0, 0.0], spot_angle=112, blend=0.35, radius=0.04, shadow=4.0, unseen=True),
         # The one against it: the lamps in the hall, through the only arch the army left open.
-        light("spot", [35.0, 5.0, -4.6], WARM, 16000, 7.0, 26.0, look_at=[34.6, 0.0, 9.0], spot_angle=74, blend=0.6, radius=0.12, shadow=3.0, unseen=True),
+        light("spot", [35.0, 5.0, -4.6], WARM, 9000, 7.0, 26.0, look_at=[34.6, 0.0, 9.0], spot_angle=74, blend=0.6, radius=0.12, shadow=3.0, unseen=True),
         light("point", [35.0, 5.6, -1.4], WARM, 1100, 2.0, 10.0, radius=0.2, unseen=True),
         light("point", [26.0, 1.0, 10.5], LAMP, 90, 2.4, 8.0, radius=0.03, unseen=True),                          # the army's table
-        light("spot", [56.6, 2.7, 28.2], WARM, 900, 3.0, 12.0, look_at=[51.0, 0.0, 28.6], spot_angle=110, blend=0.7, radius=0.08, shadow=2.0, unseen=True),      # the tent
-        light("spot", [17.6, 2.3, 36.0], [0.9, 0.95, 1.0], 420, 3.0, 12.0, look_at=[23.0, 0.0, 34.0], spot_angle=110, blend=0.7, radius=0.1, unseen=True),        # the bus's own doors
+        light("spot", [56.6, 2.7, 28.2], WARM, 3400, 3.0, 18.0, look_at=[51.0, 0.0, 28.6], spot_angle=110, blend=0.7, radius=0.08, shadow=2.0, unseen=True),      # the tent
+        light("spot", [17.6, 2.3, 36.0], [0.9, 0.95, 1.0], 2400, 3.0, 18.0, look_at=[23.0, 0.0, 34.0], spot_angle=110, blend=0.7, radius=0.1, unseen=True),        # the bus's own doors
         light("spot", [33.8, 7.0, 71.0], TOWER, 4200, 4.0, 24.0, look_at=[35.0, 0.0, 55.0], spot_angle=62, blend=0.6, radius=0.08, unseen=True),                   # in from Damrak, over his shoulder
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees and no other view gets.
@@ -122,7 +122,7 @@ def stationsplein(s):
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
-    s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
+    s["render"] = {"exposure": 1.3, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
                    "air": 0.0026, "air_box": [[8.0, -0.3, 0.0], [64.0, 12.0, 70.0]]}
     s["fx"] = []
 
@@ -130,7 +130,7 @@ def stationsplein(s):
     s["shots"] = [
         zoned("a", [36.4, 1.5, 68.2], [34.0, 4.2, 40.0], 48, [0.0, 50.0], [W, D]),                 # in from Damrak: the queue's fences, the wave, the station over it
         zoned("i", [31.0, 1.3, 56.0], [36.8, 4.4, 30.0], 52, [28.4, 37.4], [41.9, 50.2]),          # between the fences, the lamp on the ground ahead
-        zoned("b", [36.6, 1.0, 41.0], [31.0, 5.0, 18.0], 54, [28.4, 23.8], [39.2, 37.6]),          # THE picture: the wave, and what it throws on the station
+        zoned("b", [36.6, 1.0, 41.0], [31.0, 5.0, 18.0], 48, [28.4, 23.8], [39.2, 37.6]),          # THE picture: the wave, and what it throws on the station
         zoned("c", [29.2, 1.4, 44.4], [19.6, 2.3, 24.0], 50, [0.0, 22.0], [28.6, 47.0]),           # the west side: the tram running into it, the bus
         zoned("d", [40.8, 1.4, 42.8], [50.4, 1.9, 24.0], 50, [38.8, 22.0], [W, 41.6], 2),             # the east side: past the fallen lamp to the tent
         zoned("e", [31.4, 1.3, 31.0], [34.6, 3.2, 10.0], 50, [28.4, 16.2], [39.2, 24.0]),          # the cut

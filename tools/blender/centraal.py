@@ -526,7 +526,7 @@ def fietsgolf(root, p, w, h, d):
         return q
 
     silt(root, w, d, lambda x, z: high(x, z) * 0.6 - 0.25 - 1.2 * max(0.0, 0.16 - (z + d / 2) / d))    # (what holds it up: mud and weed, so nobody sees through the heap to the water)
-    heavy = ([0.5, 6, 1.6, 6, 0.6, 0.45, 0.9] + [1] * len(src))[:len(src)]      # (Amsterdam's bicycles are black)
+    heavy = ([0.0, 6, 1.4, 6, 0.0, 0.35, 0.9] + [1] * len(src))[:len(src)]      # (Amsterdam's bicycles are black)
     n = 0
     for _ in range(p.get("count", 260) * 40):
         if n >= p.get("count", 260):
