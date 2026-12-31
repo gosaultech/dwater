@@ -870,7 +870,7 @@ float occluded(sampler2D sm, mat4 vp, vec3 lp, vec3 P) {
 float castShadow(sampler2D sm, mat4 vp, vec4 L, vec3 P, vec3 N) {
     vec3 toL = L.xyz - P;
     float dist = length(toL);
-    float facing = min(1.0, abs(dot(N, toL / dist)) * 1.6);   // how squarely this surface faces the light
+    float facing = clamp(dot(N, toL / dist) * 1.6, 0.0, 1.0);   // how squarely this surface faces the light (its far side was never lit by it)
     return occluded(sm, vp, L.xyz, P) * facing * min(1.0, 2.2 * L.w / (1.0 + dist * dist * 0.35));
 }
 // Where the painting's surface is, at a spot in it (world).
@@ -895,13 +895,13 @@ void main() {
     vec2 px = 1.0 / vec2(textureSize(u_depth, 0)), mid = (floor(fragTexCoord / px) + 0.5) * px;   // (from the plate's pixel's own middle)
     vec3 Pm = at(mid, d);
     vec3 N = normalize(cross(along(mid, vec2(2.0 * px.x, 0.0), d, Pm), along(mid, vec2(0.0, -2.0 * px.y), d, Pm)) + vec3(0.0, 1e-9, 0.0));
-    float dark = 0.0;
-    if (u_shadowL[0].w > 0.0) dark += castShadow(u_shadow0, u_shadowVP[0], u_shadowL[0], P, N);
-    if (u_shadowL[1].w > 0.0) dark += castShadow(u_shadow1, u_shadowVP[1], u_shadowL[1], P, N);
-    // Relight the painting: the plate's own colour stands in for the surface's (it's already lit, so
-    // give the dark corners a floor), turned toward the new light by the normal rebuilt from depth.
     vec3 cam = (u_invView * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     vec3 Nf = dot(N, cam - P) < 0.0 ? -N : N;
+    float dark = 0.0;
+    if (u_shadowL[0].w > 0.0) dark += castShadow(u_shadow0, u_shadowVP[0], u_shadowL[0], P, Nf);
+    if (u_shadowL[1].w > 0.0) dark += castShadow(u_shadow1, u_shadowVP[1], u_shadowL[1], P, Nf);
+    // Relight the painting: the plate's own colour stands in for the surface's (it's already lit, so
+    // give the dark corners a floor), turned toward the new light by the normal rebuilt from depth.
     vec3 alb = max(col, vec3(0.07)) * 1.5, add = vec3(0.0);
     for (int i = 0; i < 2; i++) {
         if (dot(u_dynCol[i].rgb, vec3(1.0)) <= 0.0) continue;
