@@ -1,923 +1,852 @@
 {
-  "_file": "damned_waters/game/data/rooms/apotheek.json \u2014 RoomSpec for Apotheek de Zwarte Kat (the city, district 2: the Munt): a chemist's off Reguliersbreestraat: shelving of packets and bottles, picked over, the counter at the back with the dispensary shelves behind it, and on the wall the big green EHBO case. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "apotheek",
-  "display_name": "Apotheek de Zwarte Kat",
-  "storey": 11,
-  "origin": [
-    926.25,
-    -59.599999999999994
+ "_file": "damned_waters/game/data/rooms/apotheek.json — RoomSpec for Apotheek de Zwarte Kat (the city, district 2: the Munt): an old chemist's off the Reguliersbreestraat, looted. Its front wall is the street's (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/apotheek_zwarte_kat.py.",
+ "id": "apotheek",
+ "display_name": "Apotheek de Zwarte Kat",
+ "storey": 11,
+ "origin": [
+  926.25,
+  -59.599999999999994
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   9.45,
+   9.0
+  ]
+ },
+ "height": 4.0,
+ "materials": {
+  "floor": {
+   "ph": "terrazzo_tiles",
+   "tint": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "rough": 0.3
+  },
+  "wall": {
+   "ph": "plastered_wall",
+   "tint": [
+    1.0,
+    1.047,
+    1.128
+   ],
+   "rough": 0.8
+  },
+  "ceiling": {
+   "ph": "ceiling_interior",
+   "tint": [
+    1.0,
+    1.108,
+    1.218
+   ],
+   "rough": 0.7
+  },
+  "wainscot": {
+   "color": [
+    0.06,
+    0.24,
+    0.14
+   ],
+   "rough": 0.25,
+   "noise": 0.06
+  },
+  "wainscot_height": 1.1,
+  "skirting": {
+   "color": [
+    0.03,
+    0.1,
+    0.06
+   ],
+   "rough": 0.4
+  },
+  "skirting_height": 0.1
+ },
+ "footsteps": "marble",
+ "ambience": "amb_cellar",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.014,
+   0.019,
+   0.02
+  ],
+  "strength": 0.9
+ },
+ "render": {
+  "exposure": 1.1,
+  "air": 0.008,
+  "bloom": {
+   "threshold": 1.1,
+   "strength": 0.32,
+   "size": 0.55
+  }
+ },
+ "walls": {
+  "south": {
+   "facade": true,
+   "openings": [
+    {
+     "kind": "door",
+     "style": "glass",
+     "center": 5.4625,
+     "width": 1.375,
+     "height": 2.25,
+     "hinge": "left"
+    }
+   ]
+  },
+  "north": {
+   "openings": [
+    {
+     "kind": "door",
+     "center": 0.9,
+     "width": 0.9,
+     "height": 2.1,
+     "hinge": "right"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "portaal",
+   "pos": [
+    5.4625,
+    0.0,
+    8.9
+   ],
+   "size": [
+    1.405,
+    2.27,
+    0.24
+   ],
+   "yaw": 180,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "ladenkast",
+   "pos": [
+    4.72,
+    0.0,
+    0.3
+   ],
+   "size": [
+    5.2,
+    3.5,
+    0.55
+   ],
+   "name": "ANNO 1784",
+   "open": 12,
+   "gone": 7,
+   "seed": 4,
+   "by": "house"
+  },
+  {
+   "type": "toonbank",
+   "pos": [
+    4.5,
+    0.0,
+    2.65
+   ],
+   "size": [
+    4.2,
+    1.0,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "vitrine",
+   "pos": [
+    0.23,
+    0.0,
+    4.9
+   ],
+   "yaw": 90,
+   "size": [
+    3.7,
+    2.5,
+    0.42
+   ],
+   "broken": [
+    1,
+    4
+   ],
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "vitrine",
+   "pos": [
+    9.22,
+    0.0,
+    5.6
+   ],
+   "yaw": -90,
+   "size": [
+    3.1,
+    2.5,
+    0.42
+   ],
+   "broken": [
+    3,
+    4
+   ],
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "ehbo_kast",
+   "pos": [
+    8.3,
+    1.25,
+    0.03
+   ],
+   "size": [
+    0.5,
+    0.6,
+    0.17
+   ],
+   "yaw": 0,
+   "collide": false,
+   "ajar": 62,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:gallinera_chair",
+   "pos": [
+    8.95,
+    0.0,
+    2.9
+   ],
+   "yaw": -80,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.55,
+    1.0,
+    0.55
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:gallinera_chair",
+   "pos": [
+    6.05,
+    0.0,
+    6.55
+   ],
+   "yaw": 150,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.55,
+    1.0,
+    0.55
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    3.0,
+    0.0,
+    8.3
+   ],
+   "yaw": 4,
+   "size": [
+    2.6,
+    0.62,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "sandbags",
+   "pos": [
+    8.0,
+    0.0,
+    8.35
+   ],
+   "yaw": -3,
+   "size": [
+    2.2,
+    0.62,
+    0.45
+   ],
+   "by": "house"
+  },
+  {
+   "type": "laatjes",
+   "pos": [
+    4.2,
+    0.0,
+    4.5
+   ],
+   "size": [
+    3.4,
+    0.2,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 5,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "laatjes",
+   "pos": [
+    6.9,
+    0.0,
+    1.5
+   ],
+   "size": [
+    0.9,
+    0.2,
+    0.9
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 2,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "doosjes",
+   "pos": [
+    1.9,
+    0.0,
+    5.4
+   ],
+   "size": [
+    3.0,
+    0.0,
+    3.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 48,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "doosjes",
+   "pos": [
+    7.2,
+    0.0,
+    5.4
+   ],
+   "size": [
+    3.2,
+    0.0,
+    3.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 52,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "doosjes",
+   "pos": [
+    4.8,
+    0.0,
+    3.9
+   ],
+   "size": [
+    3.4,
+    0.0,
+    1.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 26,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    4.9,
+    0.0,
+    6.6
+   ],
+   "size": [
+    3.6,
+    0.02,
+    2.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 12,
+   "seed": 31,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    2.4,
+    0.0,
+    1.6
+   ],
+   "size": [
+    1.4,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 5,
+   "seed": 32,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    5.3,
+    0.012,
+    7.9
+   ],
+   "size": [
+    2.6,
+    0.02,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 70,
+   "planks": 0,
+   "seed": 33,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    2.0,
+    0.012,
+    7.2
+   ],
+   "size": [
+    2.0,
+    0.02,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "planks": 0,
+   "seed": 34,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:mantel_clock_01",
+   "pos": [
+    6.2,
+    1.0,
+    2.5
+   ],
+   "yaw": 172,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    3.6,
+    3.0,
+    10.9
+   ],
+   "color": [
+    1.0,
+    0.72,
+    0.4
+   ],
+   "blender_power": 24000,
+   "godot_energy": 22,
+   "range": 14.0,
+   "look_at": [
+    4.6,
+    0.6,
+    3.4
+   ],
+   "spot_angle": 66,
+   "radius": 0.1,
+   "shadow": 3.0,
+   "unseen": true,
+   "people_power": 7000,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    0.7,
+    3.5,
+    10.4
+   ],
+   "color": [
+    0.16,
+    1.0,
+    0.34
+   ],
+   "blender_power": 2600,
+   "godot_energy": 3.5,
+   "range": 11.0,
+   "look_at": [
+    5.0,
+    0.4,
+    4.4
+   ],
+   "spot_angle": 60,
+   "radius": 0.1,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    3.55,
+    1.32,
+    2.61
+   ],
+   "color": [
+    1.0,
+    0.55,
+    0.24
+   ],
+   "blender_power": 58,
+   "godot_energy": 2.0,
+   "range": 6.0,
+   "radius": 0.05,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    0.7,
+    2.3,
+    4.9
+   ],
+   "color": [
+    0.86,
+    1.0,
+    0.92
+   ],
+   "blender_power": 0,
+   "godot_energy": 0.5,
+   "range": 4.0,
+   "look_at": [
+    3.0,
+    0.6,
+    4.9
+   ],
+   "size": 2.4,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    8.7,
+    2.3,
+    5.6
+   ],
+   "color": [
+    0.86,
+    1.0,
+    0.92
+   ],
+   "blender_power": 0,
+   "godot_energy": 0.5,
+   "range": 4.0,
+   "look_at": [
+    6.4,
+    0.6,
+    5.6
+   ],
+   "size": 2.4,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "area",
+   "pos": [
+    4.7,
+    3.7,
+    4.6
+   ],
+   "color": [
+    0.62,
+    0.76,
+    0.9
+   ],
+   "blender_power": 50,
+   "godot_energy": 0.9,
+   "range": 9.0,
+   "look_at": [
+    4.7,
+    0.0,
+    4.0
+   ],
+   "size": 3.6,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    4.5,
+    3.4,
+    1.9
+   ],
+   "color": [
+    0.75,
+    0.9,
+    1.0
+   ],
+   "blender_power": 150,
+   "godot_energy": 0.0,
+   "range": 4.0,
+   "look_at": [
+    4.72,
+    2.25,
+    0.2
+   ],
+   "spot_angle": 34,
+   "radius": 0.04,
+   "unseen": true,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    7.9,
+    1.4,
+    8.25
+   ],
+   "look_at": [
+    5.2,
+    1.4,
+    1.0
+   ],
+   "fov": 58,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     0.0,
+     0.0
     ],
     "max": [
-      9.45,
-      9.0
+     9.45,
+     6.3
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 4.0,
-  "materials": {
-    "floor": {
-      "ph": "terrazzo_tiles",
-      "tint": [
-        0.8,
-        0.8,
-        0.78
-      ],
-      "rough": 0.3
-    },
-    "wall": {
-      "ph": "plastered_wall",
-      "tint": [
-        1.0,
-        1.047,
-        1.128
-      ],
-      "rough": 0.8
-    },
-    "ceiling": {
-      "ph": "ceiling_interior",
-      "tint": [
-        1.0,
-        1.108,
-        1.218
-      ],
-      "rough": 0.7
-    },
-    "wainscot": {
-      "color": [
-        0.06,
-        0.24,
-        0.14
-      ],
-      "rough": 0.25,
-      "noise": 0.06
-    },
-    "wainscot_height": 1.1,
-    "skirting": {
-      "color": [
-        0.03,
-        0.1,
-        0.06
-      ],
-      "rough": 0.4
-    },
-    "skirting_height": 0.1
-  },
-  "footsteps": "marble",
-  "ambience": "amb_cellar",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
-      0.01,
-      0.012,
-      0.016
+  {
+   "id": "b",
+   "pos": [
+    1.05,
+    2.55,
+    1.5
+   ],
+   "look_at": [
+    5.7,
+    0.8,
+    7.9
+   ],
+   "fov": 60,
+   "zone": {
+    "min": [
+     0.0,
+     5.5
     ],
-    "strength": 0.5
+    "max": [
+     9.45,
+     9.0
+    ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "render": {
-    "exposure": 0.615,
-    "bloom": {
-      "threshold": 0.95,
-      "strength": 0.25,
-      "size": 0.5
-    }
+  {
+   "id": "c",
+   "pos": [
+    1.1,
+    1.7,
+    1.75
+   ],
+   "look_at": [
+    8.4,
+    1.2,
+    1.35
+   ],
+   "fov": 52,
+   "zone": {
+    "min": [
+     3.8,
+     0.0
+    ],
+    "max": [
+     9.45,
+     2.2
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_street": {
+   "pos": [
+    5.462499999999999,
+    0.0,
+    8.3
+   ],
+   "yaw": 0
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_street",
+   "kind": "door",
+   "pos": [
+    5.462499999999999,
+    1.0,
+    8.55
+   ],
+   "radius": 1.0
   },
-  "walls": {
-    "south": {
-      "facade": true,
-      "openings": [
-        {
-          "kind": "door",
-          "style": "glass",
-          "center": 5.4625,
-          "width": 1.375,
-          "height": 2.25,
-          "hinge": "left"
-        }
-      ]
-    },
-    "north": {
-      "openings": [
-        {
-          "kind": "door",
-          "center": 0.9,
-          "width": 0.9,
-          "height": 2.1,
-          "hinge": "right"
-        }
-      ]
-    }
+  {
+   "id": "ehbo_case",
+   "kind": "pickup",
+   "item": "med_large",
+   "count": 1,
+   "pos": [
+    8.3,
+    1.5,
+    0.45
+   ],
+   "radius": 1.1
   },
-  "props": [
-    {
-      "type": "counter",
-      "pos": [
-        4.4,
-        0.0,
-        2.6
-      ],
-      "size": [
-        4.4,
-        1.0,
-        0.7
-      ],
-      "yaw": 0
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        4.4,
-        0.0,
-        0.3
-      ],
-      "size": [
-        5.2,
-        2.4,
-        0.45
-      ],
-      "yaw": 0,
-      "palette": "pharmacy",
-      "empty": 0.45,
-      "seed": 1,
-      "fallen": 0,
-      "photo": "apothecary_jars"
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        2.6,
-        0.0,
-        5.9
-      ],
-      "size": [
-        2.6,
-        1.6,
-        0.9
-      ],
-      "yaw": 0,
-      "double": true,
-      "palette": "pharmacy",
-      "empty": 0.3,
-      "seed": 2,
-      "shelves": 4,
-      "photo": "health_wall"
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        7.6,
-        0.0,
-        5.9
-      ],
-      "size": [
-        2.6,
-        1.6,
-        0.9
-      ],
-      "yaw": 0,
-      "double": true,
-      "palette": "pharmacy",
-      "empty": 0.25,
-      "seed": 3,
-      "shelves": 4,
-      "photo": "health_wall"
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        0.3,
-        0.0,
-        6.0
-      ],
-      "size": [
-        4.6,
-        2.2,
-        0.45
-      ],
-      "yaw": 90,
-      "palette": "pharmacy",
-      "empty": 0.2,
-      "seed": 4,
-      "photo": "health_wall"
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        8.3,
-        1.85,
-        0.04
-      ],
-      "size": [
-        0.9,
-        0.22,
-        0.03
-      ],
-      "text": "EHBO",
-      "color": [
-        0.3,
-        1.0,
-        0.45
-      ],
-      "glow": 2.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:WetFloorSign_01",
-      "pos": [
-        5.0,
-        0.0,
-        4.4
-      ],
-      "yaw": 30,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:korean_fire_extinguisher_01",
-      "pos": [
-        0.25,
-        0.0,
-        8.6
-      ],
-      "yaw": 90,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        4.4,
-        2.75,
-        0.04
-      ],
-      "size": [
-        3.6,
-        0.55,
-        0.03
-      ],
-      "text": "APOTHEEK",
-      "color": [
-        0.3,
-        1.0,
-        0.45
-      ],
-      "glow": 2.5,
-      "collide": false
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        0.04,
-        2.3,
-        6.0
-      ],
-      "size": [
-        2.4,
-        0.4,
-        0.03
-      ],
-      "yaw": 90,
-      "text": "VERZORGING",
-      "lit": false,
-      "color": [
-        0.85,
-        0.88,
-        0.85
-      ],
-      "panel": {
-        "color": [
-          0.06,
-          0.24,
-          0.14
-        ],
-        "rough": 0.4
-      },
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        2.6,
-        4.0,
-        4.5
-      ],
-      "size": [
-        3.0,
-        0.1,
-        0.2
-      ],
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        7.6,
-        4.0,
-        4.5
-      ],
-      "size": [
-        3.0,
-        0.1,
-        0.2
-      ],
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        4.4,
-        4.0,
-        1.6
-      ],
-      "size": [
-        4.4,
-        0.1,
-        0.2
-      ],
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        9.03,
-        0.0,
-        7.06
-      ],
-      "yaw": -66,
-      "scale": 0.95,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        9.03,
-        0.0,
-        4.3
-      ],
-      "yaw": -64,
-      "scale": 0.82,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        9.03,
-        0.0,
-        3.22
-      ],
-      "yaw": -94,
-      "scale": 0.98,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        0.42,
-        0.0,
-        2.97
-      ],
-      "yaw": 96,
-      "scale": 0.81,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        9.03,
-        0.0,
-        5.08
-      ],
-      "yaw": -68,
-      "scale": 0.96,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        9.03,
-        0.0,
-        1.67
-      ],
-      "yaw": -98,
-      "scale": 0.84,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        0.42,
-        0.0,
-        1.77
-      ],
-      "yaw": 97,
-      "scale": 0.97,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        9.03,
-        0.0,
-        8.04
-      ],
-      "yaw": -112,
-      "scale": 0.94,
-      "collide": false
-    },
-    {
-      "type": "drop_ceiling",
-      "pos": [
-        4.725,
-        3.988,
-        4.5
-      ],
-      "size": [
-        9.45,
-        0.02,
-        9.0
-      ],
-      "seed": 92,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        5.463,
-        2.43,
-        8.92
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": 180,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        0.9,
-        2.28,
-        0.08
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": 0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:security_camera_01",
-      "pos": [
-        9.25,
-        3.5,
-        0.2
-      ],
-      "yaw": -45,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        2.63,
-        0.0,
-        5.68
-      ],
-      "size": [
-        3.78,
-        0.01,
-        3.0
-      ],
-      "seed": 623,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        4.21,
-        0.0,
-        5.09
-      ],
-      "size": [
-        3.78,
-        0.01,
-        3.0
-      ],
-      "seed": 988,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "block",
-      "pos": [
-        8.25,
-        0.0,
-        0.3
-      ],
-      "size": [
-        1.9,
-        1.05,
-        0.5
-      ],
-      "material": {
-        "ph": "dark_wood",
-        "tint": [
-          0.42,
-          0.3,
-          0.22
-        ],
-        "scale": 0.5
-      },
-      "interior": true
-    },
-    {
-      "type": "photo_layer",
-      "photo": "pharmacy_drawers",
-      "pos": [
-        8.25,
-        0.06,
-        0.56
-      ],
-      "size": [
-        1.8,
-        0.95,
-        0.01
-      ],
-      "collide": false,
-      "interior": true
-    },
-    {
-      "type": "poster",
-      "pos": [
-        9.42,
-        0.9,
-        4.2
-      ],
-      "size": [
-        1.0,
-        1.4,
-        0.05
-      ],
-      "yaw": -90,
-      "title": "GRIEPPRIK",
-      "line": "VRAAG HET UW APOTHEKER",
-      "color": [
-        0.1,
-        0.45,
-        0.35
-      ],
-      "collide": false,
-      "interior": true
-    },
-    {
-      "type": "poster",
-      "pos": [
-        9.42,
-        0.9,
-        6.6
-      ],
-      "size": [
-        1.0,
-        1.4,
-        0.05
-      ],
-      "yaw": -90,
-      "title": "HOOIKOORTS?",
-      "line": "WIJ HELPEN U VERDER",
-      "color": [
-        0.85,
-        0.75,
-        0.2
-      ],
-      "collide": false,
-      "interior": true
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        1.84,
-        0.0,
-        4.84
-      ],
-      "yaw": 273.2,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    },
-    {
-      "type": "model",
-      "model": "ph:multi_cleaner_bottle",
-      "pos": [
-        8.53,
-        0.0,
-        4.88
-      ],
-      "yaw": 97.2,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        2.6,
-        3.9,
-        4.5
-      ],
-      "look_at": [
-        2.6,
-        0.0,
-        4.5
-      ],
-      "size": 0.88,
-      "color": [
-        0.92,
-        0.97,
-        1.0
-      ],
-      "blender_power": 120,
-      "godot_energy": 0.5,
-      "range": 8.0
-    },
-    {
-      "kind": "area",
-      "pos": [
-        7.6,
-        3.9,
-        4.5
-      ],
-      "look_at": [
-        7.6,
-        0.0,
-        4.5
-      ],
-      "size": 0.88,
-      "color": [
-        0.92,
-        0.97,
-        1.0
-      ],
-      "blender_power": 70,
-      "godot_energy": 0.4,
-      "range": 8.0
-    },
-    {
-      "kind": "area",
-      "pos": [
-        4.4,
-        3.9,
-        1.6
-      ],
-      "look_at": [
-        4.4,
-        0.0,
-        1.6
-      ],
-      "size": 0.77,
-      "color": [
-        0.92,
-        0.97,
-        1.0
-      ],
-      "blender_power": 90,
-      "godot_energy": 0.4,
-      "range": 6.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        5.462499999999999,
-        2.6,
-        8.6
-      ],
-      "color": [
-        0.4,
-        1.0,
-        0.55
-      ],
-      "blender_power": 12,
-      "godot_energy": 0.3,
-      "range": 4.0,
-      "radius": 0.2
-    },
-    {
-      "kind": "point",
-      "pos": [
-        5.463,
-        2.28,
-        8.65
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    },
-    {
-      "kind": "point",
-      "pos": [
-        0.9,
-        2.13,
-        0.35
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    }
-  ],
-  "shots": [
-    {
-      "pos": [
-        8.68,
-        3.4,
-        8.12
-      ],
-      "look_at": [
-        4.23,
-        0.42,
-        5.42
-      ],
-      "fov": 48.3,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          5.47,
-          9.0
-        ]
-      },
-      "priority": 1,
-      "id": "a"
-    },
-    {
-      "pos": [
-        1.87,
-        2.7,
-        8.27
-      ],
-      "look_at": [
-        5.93,
-        -0.3,
-        5.03
-      ],
-      "fov": 62.6,
-      "zone": {
-        "min": [
-          3.97,
-          0.0
-        ],
-        "max": [
-          9.45,
-          9.0
-        ]
-      },
-      "priority": 1,
-      "id": "b"
-    }
-  ],
-  "spawns": {
-    "from_street": {
-      "pos": [
-        5.462499999999999,
-        0.0,
-        8.3
-      ],
-      "yaw": 0
-    }
+  {
+   "id": "first_aid_counter",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    3.0,
+    1.02,
+    2.6
+   ],
+   "radius": 1.0
   },
-  "interactables": [
-    {
-      "id": "door_street",
-      "kind": "door",
-      "pos": [
-        5.462499999999999,
-        1.0,
-        8.55
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "ehbo_case",
-      "kind": "pickup",
-      "item": "med_large",
-      "count": 1,
-      "pos": [
-        8.3,
-        1.3,
-        0.4
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "first_aid_counter",
-      "kind": "pickup",
-      "item": "first_aid",
-      "count": 1,
-      "pos": [
-        3.0,
-        1.02,
-        2.6
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "dispensary",
-      "kind": "examine",
-      "pos": [
-        4.4,
-        1.0,
-        1.4
-      ],
-      "radius": 1.4,
-      "text": "The dispensary shelves are bare where the painkillers were. Someone came for those first."
-    },
-    {
-      "id": "back_door",
-      "kind": "examine",
-      "pos": [
-        0.9,
-        1.0,
-        0.35
-      ],
-      "radius": 1.0,
-      "text": "The back room. Bolted from the other side."
-    }
-  ],
-  "enemies": [
-    {
-      "id": "de_apotheker",
-      "kind": "verdronkene",
-      "pos": [
-        5.6,
-        0.0,
-        1.5
-      ],
-      "yaw": 180
-    }
-  ],
-  "fx": [],
-  "dead": [
-    {
-      "pos": [
-        7.38,
-        0.0,
-        3.62
-      ],
-      "yaw": 41,
-      "variant": 0,
-      "prone": false,
-      "blood": 0.73,
-      "catastrophe": true
-    }
-  ]
+  {
+   "id": "dispensary",
+   "kind": "examine",
+   "pos": [
+    4.4,
+    1.0,
+    1.0
+   ],
+   "radius": 1.4,
+   "text": "Two hundred drawers, and the only ones that are out have red labels. Whoever it was knew what they came for."
+  },
+  {
+   "id": "back_door",
+   "kind": "examine",
+   "pos": [
+    0.9,
+    1.0,
+    0.35
+   ],
+   "radius": 1.0,
+   "text": "The back room. Bolted from the other side."
+  },
+  {
+   "id": "zwarte_kat",
+   "kind": "examine",
+   "pos": [
+    5.2,
+    1.6,
+    0.9
+   ],
+   "radius": 1.3,
+   "text": "The black cat. It's sat there since 1784, through eleven chemists. They took the morphine and left it exactly where it was."
+  }
+ ],
+ "enemies": [
+  {
+   "id": "de_apotheker",
+   "kind": "verdronkene",
+   "pos": [
+    5.9,
+    0.0,
+    1.45
+   ],
+   "yaw": 180
+  }
+ ],
+ "style": "manor",
+ "flood": 0.6,
+ "lighting": "physical",
+ "manor": {
+  "wainscot": 1.05,
+  "crown": 3.62,
+  "water": 0.012,
+  "hanging": null,
+  "paint": {
+   "manor": "paint",
+   "color": [
+    0.055,
+    0.105,
+    0.078
+   ]
+  },
+  "plaster": {
+   "manor": "lime"
+  },
+  "beams": {
+   "count": 3,
+   "depth": 0.2,
+   "width": 0.2,
+   "corbels": false
+  },
+  "floor": {
+   "kind": "marble",
+   "slab": 0.45
+  },
+  "film": {
+   "manor": "film",
+   "tint": [
+    0.88,
+    0.89,
+    0.83
+   ],
+   "ripple": 0.045,
+   "mud": 0.008
+  }
+ },
+ "fx": [],
+ "dead": []
 }
