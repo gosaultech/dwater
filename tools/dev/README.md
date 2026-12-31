@@ -23,6 +23,7 @@ replaced.
 - `standard.py <place> [--drafts]`: does it meet `docs/room_standard.md`? Every gate, what it got and what it wants. `--all --board out.jpg`: every place in the game, and a picture of each.
 - `cameras.py <room> <door> [--nudge a,b]`: does each camera have him at every spot of its zone, and how far off does it stand? A check, not a composer.
 - `still.sh <room> <shot> <x> <z> <yaw> <cast> <out.png>`: a frame out of the game, in the room's own metres.
+- `hidden.py <room> <spawn>`: where scenery stands between him and the camera, read from the drawn depth: share of each view's floor, and the spots.
 - `playtests.sh <built game> [room ...]`: every test the game plays by itself, side by side. Run before anything goes to the playtest branch.
 
 ELI5: the night shift's checklist, pinned to the wall instead of kept in someone's head.
