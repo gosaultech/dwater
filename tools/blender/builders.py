@@ -508,6 +508,10 @@ def build_shell(spec):
         import deco
         deco.shell(spec)
         return
+    if spec.get("style") == "zakelijk":   # a plain public room: tiles, plaster, concrete (zakelijk.py)
+        import zakelijk
+        zakelijk.shell(spec)
+        return
     if spec.get("style") == "cellar":   # under it: brick vaults, piers, standing water (cellar.py)
         import cellar
         cellar.shell(spec)
@@ -744,6 +748,8 @@ def build_prop(p, room_h):
     import grand  # noqa: F401  (a grand hotel's columns, and what fell off its ceiling)
     import hotel  # noqa: F401  (the Keizerskroon's lobby: its fallen chandelier, keys, cage lift, barricaded stairs)
     import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
+    import zakelijk  # noqa: F401  (a plain public room's dead tube lights)
+    import bureau  # noqa: F401  (the police post: its counter, the barred gate and the cells, the armoury cage)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)
