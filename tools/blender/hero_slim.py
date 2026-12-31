@@ -84,7 +84,7 @@ THINGS = {
     "kassa_oud": dict(key="kassa_oud", length=None, tall=0.5, keep=90000, pca=False, px=2048),
     "cctv_monitor": dict(key="cctv_monitor", length=None, tall=0.4, keep=13000, pca=False, px=1024),
     "keuken": dict(key="keuken", length=None, tall=2.26, keep=100000, pca=False, px=2048),
-    "wheelie_bin": dict(key="wheelie_bin", length=None, tall=1.07, keep=14000, pca=False, px=1024),
+    "wheelie_bin": dict(key="wheelie_bin", length=None, tall=1.07, keep=14000, pca=False, px=1024, patch=("image_0", (0.445, 0.09, 0.545, 0.16), (0.445, 0.225, 0.545, 0.295), (0.06, 0.09, 0.11, 0.14), (0.003, 0.283, 0.053, 0.333))),
 }
 
 
@@ -363,10 +363,10 @@ def slim(name):
             px = np.empty(w * h * 4, np.float32)
             im.pixels.foreach_get(px)
             px = px.reshape(h, w, 4)[::-1].copy()
-            (a, b, c, d), (e, f, g, i) = t["patch"][1:]
-            H, W = int((i - f) * h), int((g - e) * w)
-            rows, cols = np.linspace(b * h, d * h - 1, H).astype(int), np.linspace(a * w, c * w - 1, W).astype(int)
-            px[int(f * h):int(f * h) + H, int(e * w):int(e * w) + W] = px[np.ix_(rows, cols)]
+            for (a, b, c, d), (e, f, g, i) in zip(t["patch"][1::2], t["patch"][2::2]):
+                H, W = int((i - f) * h), int((g - e) * w)
+                rows, cols = np.linspace(b * h, d * h - 1, H).astype(int), np.linspace(a * w, c * w - 1, W).astype(int)
+                px[int(f * h):int(f * h) + H, int(e * w):int(e * w) + W] = px[np.ix_(rows, cols)]
             im.pixels.foreach_set(px[::-1].ravel())
             im.pack()
     for im in bpy.data.images if t.get("px") else ():
