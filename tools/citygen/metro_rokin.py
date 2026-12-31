@@ -21,7 +21,7 @@ DOOR = 4.1958                        # the way in from the street (z, on the wes
 WELL = (8.0, 1.2, 8.8)               # the stairs down: from this x to the east wall, between these z
 BRIM = -0.5                          # how far under the floor the water stands: the third step
 GATES = 6.75                         # x of the gate line
-ROW = (7.52, 5.0)                    # the shoes
+ROW = (8.0, 7.85)                    # the shoes
 WATER, STREET, FLAME = [0.62, 1.0, 0.86], [0.62, 0.78, 1.0], [1.0, 0.56, 0.24]
 
 
@@ -48,7 +48,7 @@ def metro_rokin(s):
         # ── the gates, shut; one wing pulled off ──
         loose("poortjes", [GATES, 0.0, D / 2], [D - 0.04, 1.02, 1.35], -90, lanes=9, broken=[5], seed=3, ajar={"5": 74}),
         # ── what they left at the edge ──
-        loose("schoenenrij", [ROW[0], 0.0, ROW[1]], [3.9, 0.0, 0.3], -90, pairs=10, seed=5), hero("hurricane_lamp", ROW[0] - 0.06, 7.25, 30), loose("bulb", [ROW[0] - 0.06, 0.13, 7.25], [0.03, 0.07, 0.03], 0, color=[1.0, 0.5, 0.16], strength=40.0),
+        loose("schoenenrij", [ROW[0], 0.003, ROW[1]], [1.75, 0.0, 0.3], -90, pairs=5, seed=5), loose("schoenenrij", [ROW[0], 0.003, 2 * 5.0 - ROW[1]], [1.75, 0.0, 0.3], -90, pairs=5, seed=8), hero("hurricane_lamp", ROW[0] - 0.3, 7.2, 30), loose("bulb", [ROW[0] - 0.3, 0.13, 7.2], [0.03, 0.07, 0.03], 0, color=[1.0, 0.5, 0.16], strength=40.0),
         # ── the machines ──
         machine(1.5, False), machine(2.42, False), machine(3.34, True),
         loose("bank", [2.35, 0.0, 7.75], [2.4, 0.46, 0.5], 172), solid(2.0, 8.6, 3.9, 2.2, 0.5),
@@ -62,10 +62,10 @@ def metro_rokin(s):
         loose("flotsam", [8.75, BRIM + 0.01, 5.0], [0.7, 0.02, 6.6], 0, count=60, planks=0, seed=55),
     ]
     s["lights"] = [
-        light("spot", [11.4, -0.75, 4.4], WATER, 9000, 4.0, 16.0, look_at=[4.6, 4.4, 4.9], spot_angle=104, blend=0.5, radius=0.02, shadow=3.0, unseen=True, stand_in=[8.6, 0.2, 4.6], water={"scale": 9.0, "depth": 0.7}, people_power=2600),     # the station's lamps, up through the water
-        light("spot", [13.6, -0.8, 6.4], WATER, 2600, 0.0, 9.0, look_at=[15.8, 2.6, 4.6], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 6.0, "depth": 0.85, "seed": 3.0}),                                         # and on the wall over it
+        light("spot", [11.4, -0.75, 4.4], WATER, 6000, 4.0, 16.0, look_at=[4.6, 4.4, 4.9], spot_angle=104, blend=0.5, radius=0.02, shadow=3.0, unseen=True, stand_in=[8.6, 0.2, 4.6], water={"scale": 9.0, "depth": 0.7}, people_power=2600),     # the station's lamps, up through the water
+        light("spot", [13.6, -0.8, 6.4], WATER, 900, 0.0, 9.0, look_at=[15.8, 2.6, 4.6], spot_angle=130, blend=0.6, radius=0.03, unseen=True, water={"scale": 6.0, "depth": 0.85, "seed": 3.0}),                                         # and on the wall over it
         light("spot", [-7.0, 3.6, 8.6], STREET, 30000, 6.0, 14.0, look_at=[4.6, 0.6, 2.4], spot_angle=36, radius=0.1, stand_in=[-1.2, 2.8, 6.6], shadow=5.0, unseen=True, people_power=12000),                                          # the army's lamp on the Rokin
-        light("point", [ROW[0] - 0.06, 0.2, 7.25], FLAME, 30, 1.0, 4.0, radius=0.02, flicker=True, unseen=True),                                                                                                                 # the lantern
+        light("point", [ROW[0] - 0.3, 0.2, 7.2], FLAME, 60, 1.0, 4.0, radius=0.02, flicker=True, unseen=True),                                                                                                                 # the lantern
     ]
     s["world"] = {"color": [0.01, 0.013, 0.015], "strength": 0.6}
     s["render"] = {"exposure": 1.1, "air": 0.004, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
@@ -73,7 +73,7 @@ def metro_rokin(s):
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         shot("a", [0.4, 1.6, 9.65], [7.0, 1.12, 2.0], 57, [0.0, 0.0], [6.4, D]),                 # across the hall to the light under the stairs
-        shot("b", [8.0, 1.35, 8.1], [1.4, 1.35, 2.7], 52, [0.0, 0.0], [6.4, 3.4], 2),              # from over the shoes: the machines, the way out
+        shot("b", [12.0, 1.5, 8.1], [6.5, 0.2, 5.9], 50, [4.3, 0.0], [6.4, D], 2),                 # from over the water, up the escalators: the shoes, and him behind the gates
     ]
     s.pop("floor_holes", None)
     interactable(s, "escalators", pos=[6.0, 1.0, 4.975], radius=1.6)

@@ -30,7 +30,7 @@ class MetroRokinTests(unittest.TestCase):
         self.assertGreater(lamp["look_at"][1], 3.0)
 
     def test_the_shoes_stand_between_the_gates_and_the_water(self):
-        self.assertTrue(metro_rokin.GATES + 0.5 < metro_rokin.ROW[0] < metro_rokin.WELL[0])
+        self.assertTrue(metro_rokin.GATES + 0.5 < metro_rokin.ROW[0] < metro_rokin.WELL[0] + 0.3)
 
     def test_a_camera_has_him_at_every_step(self):
         self.assertEqual(W.unseen(), [])

@@ -47,9 +47,9 @@ def hotel_bar(s):
         *[{"type": "barkruk", "pos": [x, 0.0, z], "yaw": 0, "size": [0.4, 0.78, 0.4]} for x, z in ((2.2, 2.78), (3.35, 2.74), (6.0, 2.8), (7.9, 2.76))], loose("barkruk", [0.75, 0.2, 3.7], [0.4, 0.78, 0.4], 64, roll=90), solid(0.6, 3.7, 0.9, 0.7, 0.4),
         *[loose("hanglamp", [x, 1.96, 2.0], [0.42, 0.26, 0.42], 0, drop=H - 1.96 - 0.26, on=x == PEAR[0]) for x in (2.3, 4.4, PEAR[0], 8.4)],
         # ── the tables: two glasses that aren't water, and the ones that are ──
-        ph("round_wooden_table_01", [2.0, 0.0, 7.75], 0, 0.86, [1.0, 0.7, 1.0]), loose("tweeglazen", [2.0, 0.672, 7.75], [0.36, 0.1, 0.3], -30), hero("clubstoel", 0.95, 7.1, 60), solid(0.95, 7.1, 0.9, 0.9), hero("clubstoel", 1.55, 8.95, 172), solid(1.55, 8.95, 0.95, 0.95),
-        ph("round_wooden_table_01", [9.7, 0.0, 8.5], 20, 0.86, [1.0, 0.7, 1.0]), glas(9.7, 0.672, 8.5, 0.9, 0.9, 56, 21, round=True), hero("fauteuil", 10.55, 9.2, 215), solid(10.55, 9.2, 0.7, 0.7), hero("fauteuil", 8.75, 9.0, 130), solid(8.75, 9.0, 0.7, 0.7),
-        hero("chesterfield", 5.2, 8.85, 176), hero("clubstoel", 3.35, 8.75, 158), hero("clubstoel", 7.2, 8.6, 212), solid(5.35, 8.85, 5.6, 2.4), ph("round_wooden_table_01", [11.1, 0.0, 2.7], 50, 0.86, [1.0, 0.7, 1.0]), glas(11.1, 0.672, 2.7, 0.9, 0.9, 56, 22, round=True), hero("fauteuil", 11.3, 1.6, 10), solid(11.3, 1.6, 0.7, 0.7),
+        ph("round_wooden_table_01", [2.0, 0.0, 7.75], 0, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), loose("tweeglazen", [2.0, 0.672, 7.75], [0.36, 0.1, 0.3], -30), hero("clubstoel", 0.95, 7.1, 60), solid(0.95, 7.1, 0.9, 0.9), hero("clubstoel", 1.55, 8.95, 172), solid(1.55, 8.95, 0.95, 0.95),
+        ph("round_wooden_table_01", [9.7, 0.0, 8.5], 20, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), glas(9.7, 0.672, 8.5, 0.9, 0.9, 56, 21, round=True), hero("fauteuil", 10.55, 9.2, 215), solid(10.55, 9.2, 0.7, 0.7), hero("fauteuil", 8.75, 9.0, 130), solid(8.75, 9.0, 0.7, 0.7),
+        hero("chesterfield", 5.2, 8.85, 176), hero("clubstoel", 3.35, 8.75, 158), hero("clubstoel", 7.2, 8.6, 212), solid(5.35, 8.85, 5.6, 2.4), ph("round_wooden_table_01", [11.1, 0.0, 2.7], 50, 1.0, [1.0, 0.7, 1.0], fit=[1.02, 0.67, 1.02]), glas(11.1, 0.672, 2.7, 0.9, 0.9, 56, 22, round=True), hero("fauteuil", 11.3, 1.6, 10), solid(11.3, 1.6, 0.7, 0.7),
         # ── the walls ──
         ph("ornate_mirror_01", [0.05, 1.5, 5.3], 90, 1.4), ph("fancy_picture_frame_02", [5.2, 2.3, D - 0.03], 180, 1.5), ph("hanging_picture_frame_02", [2.2, 2.2, D - 0.03], 180, 1.3, roll=5), ph("hanging_picture_frame_02", [8.2, 2.2, D - 0.03], 180, 1.3),
         *[loose("wandlamp", [x, 2.2, D - 0.03], [0.5, 0.3, 0.25], 180, power=0) for x in (3.6, 6.8)], ph("potted_plant_04", [0.5, 0.0, 9.5], 40, 1.0), ph("vintage_grandfather_clock_01", [0.28, 0.0, 6.2], 90, 1.0, [0.5, 2.3, 0.4]),
@@ -62,7 +62,7 @@ def hotel_bar(s):
         light("spot", [19.5, 3.1, 1.6], STREET, 42000, 0.0, 15.0, look_at=[7.0, 0.9, 1.4], spot_angle=18, radius=0.09, unseen=True),                                                       # its second head: along the bottles
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
-    s["render"] = {"exposure": 1.1, "air": 0.0035, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
+    s["render"] = {"exposure": 1.1, "air": 0.0011, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": PEAR, "amount": 0.1, "radius": 2.5, "seed": 5}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [

@@ -19,7 +19,7 @@ from canal_house import interactable, light, loose, ph
 W, D, H = 4.6, 5.4, 4.1
 EAVE = 1.1
 BATH = (2.05, 3.45)                  # its middle; it lies along z, its taps to the north
-GLASS = {"side": "east", "center": 2.55, "width": 0.95, "from": 1.35, "to": 2.45}      # the roof light: along the ridge, and up the slope
+GLASS = {"side": "east", "center": 2.55, "width": 1.3, "from": 1.25, "to": 2.6}      # the roof light: along the ridge, and up the slope
 COLD, FLAME, CANDLE = [0.62, 0.78, 1.0], [1.0, 0.45, 0.14], [1.0, 0.58, 0.24]
 
 
@@ -38,7 +38,7 @@ def badkamer(s):
                   "full to the rim with black still water. Storey 2, not reachable yet (the stairs are blocked by the fallen wardrobe). Single source of truth for Blender (render) and the engine (collision, cameras, things). "
                   "Units: metres, Y up, north = -Z; placed in the house at \"origin\". Laid out by tools/citygen/badkamer.py.")
     s.update(style="zolder", flood=0.03, height=H, lighting="physical", footsteps="marble")
-    s["roof"] = {"axis": "z", "eave": EAVE, "collar": 2.55, "trusses": [0.75, 3.55, 4.95], "material": {"ph": "roof_planks", "tint": [0.5, 0.42, 0.35]}, "timber": {"ph": "dark_wood", "tint": [0.42, 0.31, 0.22], "scale": 0.6}, "skylights": [GLASS]}
+    s["roof"] = {"axis": "z", "eave": EAVE, "collar": 2.55, "trusses": [1.45, 3.6, 4.95], "material": {"ph": "roof_planks", "tint": [0.5, 0.42, 0.35]}, "timber": {"ph": "dark_wood", "tint": [0.42, 0.31, 0.22], "scale": 0.6}, "skylights": [GLASS]}
     s["manor"] = {"dado": 1.43, "water": 0.004}
     solid = lambda x, z, w, d, h=1.0, yaw=0: {"type": "collider", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, h, d]}
     bx, bz = BATH
@@ -51,12 +51,13 @@ def badkamer(s):
         loose("handdoekrek", [0.6, 0.0, 2.3], [0.72, 0.95, 0.35], 76), solid(0.6, 2.3, 0.45, 0.8),
         ph("wooden_stool_01", [1.1, 0.0, 3.05], 20, 1.0, fit=[0.36, 0.46, 0.36]), solid(1.1, 3.05, 0.4, 0.4, 0.4), *[loose("stompkaars", [x, 0.46, z], [0.06, h, 0.06], 0, seed=i) for i, (x, z, h) in enumerate(((1.06, 3.0, 0.11), (1.17, 3.09, 0.06), (1.04, 3.14, 0.035)))],
         ph("wooden_bucket_01", [0.62, 0.0, 4.75], 30, 1.0, fit=[0.38, 0.4, 0.38]), ph("jug_01", [1.1, 0.0, 4.65], 0, 1.0, fit=[0.2, 0.3, 0.2]), solid(0.75, 4.75, 1.0, 0.5, 0.4),
-        loose("scherven", [3.35, 0.0, 2.6], [1.2, 0.0, 1.3], 0, count=36, seed=6),
-        loose("flotsam", [3.7, 0.004, 2.2], [1.0, 0.02, 1.8], 0, count=22, planks=0, seed=7),
+        loose("scherven", [3.75, 0.0, 2.7], [1.0, 0.0, 1.3], 0, count=36, seed=6),
+        loose("flotsam", [4.1, 0.004, 3.0], [0.6, 0.02, 1.8], 0, count=22, planks=0, seed=7),
     ]
     aim = [bx + 0.1, 0.62, bz + 0.05]
     s["lights"] = [
         light("spot", light_through(aim), COLD, 30000, 6.0, 14.0, look_at=aim, spot_angle=24, blend=0.2, radius=0.07, stand_in=[3.3, 2.9, 2.6], shadow=3.0, unseen=True, people_power=9000),      # the searchlight over the canal, in at the roof, onto the bath
+        light("spot", light_through([3.1, 0.0, 1.75]), COLD, 17000, 0.0, 14.0, look_at=[3.1, 0.0, 1.75], spot_angle=14, blend=0.3, radius=0.07, unseen=True),                                      # and its edge, down on the tiles where somebody walked
         light("point", [2.02, 1.46, 0.62], FLAME, 26, 0.8, 3.5, radius=0.04, unseen=True),                                                                                            # the geyser's flame
         light("point", [1.09, 0.66, 3.06], CANDLE, 30, 0.8, 3.5, radius=0.03, flicker=True, unseen=True),                                                                               # the candles by the bath
     ]
@@ -65,7 +66,7 @@ def badkamer(s):
     s["fx"] = [{"kind": "flicker", "pos": [1.09, 0.6, 3.06], "amount": 0.16, "radius": 1.6, "seed": 4}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [0.5, 1.5, 0.75], [2.75, 0.85, 4.1], 60, [0.0, 1.6], [W, D]),              # past the towel, over the bath, to the window
+        shot("a", [1.6, 1.5, 0.78], [2.5, 0.62, 3.6], 60, [0.0, 1.6], [W, D]),              # past the towel, over the bath, to the window
         shot("b", [1.0, 1.3, 5.1], [2.55, 1.05, 0.9], 62, [0.0, 0.0], [W, 2.2], 2),             # low over the rim, back to the door
     ]
     interactable(s, "bath", pos=[bx + 0.75, 0.7, bz], radius=1.0)

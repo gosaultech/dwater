@@ -42,7 +42,8 @@ The old ones were dressed, lit and filmed **by rule** (`interiors.py`, `catastro
 10. **Effects in full or not at all** (fire, smoke, water, screens): simulated or filmed, never painted cards.
 
 **Don't repeat a set piece.** Taken: the fallen chandelier (hotel), the glass boat ashore (Thorbeckeplein), the hole in the street (Rembrandtplein), people behind the flood wall (Rokin), the
-burning tour boat (Rokin), the queen and her balloon (Rokin), the museum in the canal (Rokin), the crashed helicopter and the bell (Muntplein), the sheeted dead (Bloemenmarkt), premiere night (Reguliersbreestraat).
+burning tour boat (Rokin), the queen and her balloon (Rokin), the museum in the canal (Rokin), the crashed helicopter and the bell (Muntplein), the sheeted dead (Bloemenmarkt), premiere night (Reguliersbreestraat),
+the searchlight among the cells (police post), the lit water under the escalators (Rokin metro), the shelter in the church (Nieuwe Kerk), the floor of filled glasses (Hotel de IJ), the still bath (attic).
 
 ## The gates (`tools/dev/standard.py`)
 Every approved place passes all of them and none of the 32 old ones does. **Passing is not approval.** It means nothing is plainly wrong; only an eye beside an approved picture sees what is good, and only the user approves.

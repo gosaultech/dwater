@@ -107,6 +107,9 @@ various placements". Every street is held beside the library before it is shown.
 | What | Where |
 | --- | --- |
 | Joinery: mouldings, panelling, sashes, doors, beams, floors, the water film | `tools/blender/manor.py` (`"style": "manor"`) |
+| A plain public room (tiles, plaster, concrete), and what's in the police post and the metro's hall | `tools/blender/zakelijk.py` (`"style": "zakelijk"`), `bureau.py`, `metrohal.py` |
+| A Gothic church: piers, arches, tracery, vaults, its organ and screen, the camp beds | `tools/blender/kerk.py` (`"style": "kerk"`) |
+| The attic bathroom under its timber; a hotel's bar and its glasses | `tools/blender/badhuis.py` (`"style": "zolder"`), `hotelbar.py` |
 | Surfaces that know the waterline | `tools/blender/manor_mats.py` (`{"manor": "paint"}`...) |
 | Furniture, drapes, wreckage | `tools/blender/manor_props.py` |
 | The house's own pictures and tiles | `tools/art/dutch.py make` |

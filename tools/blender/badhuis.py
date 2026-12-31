@@ -157,7 +157,7 @@ def volbad(root, p, w, h, d):
 
 def haar(root, r, hx, level, w, d):
     """Long dark hair on the water: it comes up out of the black at one place and lies out from there in slow curves; a lock has gone over the rim."""
-    m = M({"color": [0.012, 0.007, 0.004], "rough": 0.3, "bevel": 0.0, "noise": 0.0})
+    m = M({"color": [0.075, 0.035, 0.016], "rough": 0.28, "bevel": 0.0, "noise": 0.0})
     V, F = [], []
 
     def strand(pts, half):

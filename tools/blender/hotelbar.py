@@ -38,21 +38,24 @@ GLAS = {
 
 
 def grachtglas(n, out, k):
-    """Glass, or the canal water in it: it bends what's behind it and lights up at its edges. A lamp goes through it (its shadow is a tint
-    with a dark rim, not a black hole)."""
-    nt, c = n.nt, k.get("color", [0.94, 0.96, 0.95])
-    g, tr, mx = n.node("ShaderNodeBsdfGlass"), n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeMixShader")
-    g.inputs["IOR"].default_value, g.inputs["Roughness"].default_value = k.get("ior", 1.45), 0.0
-    g.inputs["Color"].default_value = (*c, 1)
-    lw = n.node("ShaderNodeLayerWeight")
-    lw.inputs["Blend"].default_value = 0.35
-    n.put(n.mix([v * 0.96 for v in c], [v * 0.3 for v in c], n.ss(lw.outputs["Facing"], 0.35, 0.95)), tr.inputs["Color"])
-    path = n.node("ShaderNodeLightPath")
-    nt.links.new(n.math("MAXIMUM", path.outputs["Is Shadow Ray"], path.outputs["Is Diffuse Ray"]), mx.inputs[0])
-    nt.links.new(g.outputs[0], mx.inputs[1])
-    nt.links.new(tr.outputs[0], mx.inputs[2])
-    nt.links.new(mx.outputs[0], out.inputs["Surface"])
-    return mx
+    """Glass, or what's in it. You see through it, its edges dark and its flanks bright; what it holds catches a lamp behind it and glows ("milk":
+    how much). Straight through rather than bent: a thousand of them bend a ray more often than it lives."""
+    nt, c, milk = n.nt, k.get("color", [0.94, 0.96, 0.95]), k.get("milk", 0.0)
+    tr, gl, tl, m0, m1 = n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeBsdfGlossy"), n.node("ShaderNodeBsdfTranslucent"), n.node("ShaderNodeMixShader"), n.node("ShaderNodeMixShader")
+    lw, fr = n.node("ShaderNodeLayerWeight"), n.node("ShaderNodeFresnel")
+    lw.inputs["Blend"].default_value, fr.inputs["IOR"].default_value = 0.4, k.get("ior", 1.45)
+    rim = n.ss(lw.outputs["Facing"], 0.45, 0.98)
+    n.put(n.mix(c, [v * 0.35 for v in c], rim), tr.inputs["Color"])
+    tl.inputs["Color"].default_value = (*[min(1.0, v * 1.15) for v in c], 1)
+    gl.inputs["Roughness"].default_value = 0.03
+    m0.inputs[0].default_value = milk
+    nt.links.new(tr.outputs[0], m0.inputs[1])
+    nt.links.new(tl.outputs[0], m0.inputs[2])
+    n.put(n.math("MINIMUM", n.add(n.mul(fr.outputs[0], 1.2), 0.03), 0.8), m1.inputs[0])
+    nt.links.new(m0.outputs[0], m1.inputs[1])
+    nt.links.new(gl.outputs[0], m1.inputs[2])
+    nt.links.new(m1.outputs[0], out.inputs["Surface"])
+    return m1
 
 
 manor_mats.RECIPES["grachtglas"] = grachtglas
@@ -67,7 +70,7 @@ def kinds():
     """Each kind of glass as two meshes, glass and water, to be stood about a thousand times over."""
     if _KINDS and all(m.name in bpy.data.meshes for pair in _KINDS.values() for m in pair):
         return _KINDS
-    glass, water = M({"manor": "grachtglas"}), M({"manor": "grachtglas", "color": [0.62, 0.7, 0.52], "ior": 1.33})
+    glass, water = M({"manor": "grachtglas"}), M({"manor": "grachtglas", "color": [0.66, 0.76, 0.6], "ior": 1.33, "milk": 0.3})
     for name, (outer, inner, level) in GLAS.items():
         a = kit.lathe(None, "glas", outer + inner, glass, (0, 0, 0), 28)
         r_at = next(r0 + (r1 - r0) * (level - y0) / (y1 - y0) for (r0, y0), (r1, y1) in zip(inner, inner[1:]) if y1 <= level <= y0)
@@ -91,6 +94,8 @@ def zet(root, name, x, y, z, r, empty=False, lean=0.0):
 
 def glazen(root, p, w, h, d):
     """Rings of them round a middle, an arm's length kept open where whoever did it walked out backwards; a few gone over."""
+    s = bpy.context.scene.cycles                             # (a look across them goes through a hundred skins of glass; at the eighth it would turn black)
+    s.transparent_max_bounces = max(s.transparent_max_bounces, 96)
     r, mix = random.Random(p.get("seed", 4)), p.get("mix", ["tumbler", "bier", "wijn", "wijn", "tumbler", "coupe", "borrel"])
     if p.get("count"):                                       # (in rows: a table or a counter covered)
         nx = max(1, int(round(math.sqrt(p["count"] * w / max(d, 0.05)))))
@@ -117,7 +122,7 @@ def glazen(root, p, w, h, d):
 
 def tweeglazen(root, p, w, h, d):
     """Two whisky glasses, half full of whisky, on their mats; a key with a brass pear between them, 214 cut in it."""
-    whisky, mat, brass = M({"manor": "grachtglas", "color": [0.85, 0.42, 0.08], "ior": 1.35}), M({"color": [0.42, 0.36, 0.25], "rough": 0.9, "noise": 0.4, "bevel": 0.0}), M(MESSING)
+    whisky, mat, brass = M({"manor": "grachtglas", "color": [0.85, 0.42, 0.08], "ior": 1.35, "milk": 0.25}), M({"color": [0.42, 0.36, 0.25], "rough": 0.9, "noise": 0.4, "bevel": 0.0}), M(MESSING)
     r = random.Random(1)
     for s in (-1, 1):
         kit.lathe(root, "viltje", [(0.0, 0.0), (0.047, 0.0), (0.047, 0.0015), (0.0, 0.0015)], mat, (s * w / 2, 0, 0.03 * s), 32)
@@ -233,7 +238,7 @@ def toog(root, p, w, h, d):
     for a, b, c, e in ((-0.2, 0.0, 0.012, 0.36), (0.2, 0.0, 0.012, 0.36), (0.0, -0.17, 0.4, 0.012), (0.0, 0.17, 0.4, 0.012)):
         kit.soft(root, "ijsbak", (ix + a, h - 0.32, -d / 2 - 0.2 + b), (c, 0.2, e), steel, 0.003, 2)
     kit.soft(root, "ijsbodem", (ix, h - 0.4, -d / 2 - 0.2), (0.39, 0.012, 0.34), steel, 0.002, 1)
-    rr, ice = random.Random(9), M({"manor": "grachtglas", "color": [0.86, 0.94, 0.97], "ior": 1.31})
+    rr, ice = random.Random(9), M({"manor": "grachtglas", "color": [0.86, 0.94, 0.97], "ior": 1.31, "milk": 0.4})
     for _ in range(46):
         q = kit.soft(root, "ijs", (ix + rr.uniform(-0.16, 0.16), h - 0.375 + rr.uniform(0, 0.08), -d / 2 - 0.2 + rr.uniform(-0.13, 0.13)), (0.034, 0.03, 0.034), ice, 0.006, 2)
         q.rotation_euler = (rr.uniform(0, 3), rr.uniform(0, 3), rr.uniform(0, 3))
