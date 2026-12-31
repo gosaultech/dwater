@@ -713,7 +713,7 @@ _PAARD = {}
 
 
 def _paard_mesh():
-    """Poly Haven's porcelain horse (CC0), off its wooden foot: its mesh, a metre and a half high, its head at +x."""
+    """Poly Haven's porcelain horse (CC0), off its wooden foot: its mesh, a metre and a half high, its head at -x."""
     me = _PAARD.get("mesh")
     try:
         if me is not None and me.users >= 0:
@@ -757,13 +757,13 @@ def paard(root, at, yaw, size, k, brass):
         mine.materials[0] = builders.material({"color": coat, "rough": 0.2, "noise": 0.35, "grime": 0.8, "coat": 1.0, "bevel": 0.0})
     ob = bpy.data.objects.new("draaipaard", mine)
     bpy.context.scene.collection.objects.link(ob)
-    ob.parent, ob.location = e, (-0.2, 0.0, -0.09)           # (the pole goes through its middle)
+    ob.parent, ob.location = e, (0.2, 0.0, -0.09)           # (the pole goes through its middle)
     paint = builders.material({"color": trim, "rough": 0.25, "noise": 0.4, "grime": 0.8, "coat": 1.0, "bevel": 0.0})
-    seat = _at(e, -0.62, 0.71, 0.0)                          # (its back climbs to its neck at half a right angle)
-    seat.rotation_euler[1] = math.radians(36)
+    seat = _at(e, 0.28, 0.7, 0.0)                          # (its back climbs to its neck at half a right angle)
+    seat.rotation_euler[1] = math.radians(30)
     kit.soft(seat, "dek", (0.0, 0.0, 0.0), (0.46, 0.05, 0.4), paint, 0.024, 3)
     kit.soft(seat, "zadel", (0.02, 0.045, 0.0), (0.32, 0.06, 0.26), brass, 0.028, 4)
-    kit.soft(seat, "lepel", (-0.15, 0.1, 0.0), (0.05, 0.13, 0.26), paint, 0.024, 3)
+    kit.soft(seat, "lepel", (0.15, 0.1, 0.0), (0.05, 0.13, 0.26), paint, 0.024, 3)
     e.rotation_euler = (0.0, 0.0, 0.0)
     turn = mathutils.Matrix.Rotation(math.radians(yaw), 4, "Z") @ mathutils.Matrix.Rotation(math.radians(-24 - 5 * math.sin(k * 1.9)), 4, "Y")      # (reared up as it was made: laid forward, it gallops)
     e.rotation_euler = turn.to_euler()

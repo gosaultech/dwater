@@ -92,7 +92,7 @@ def damrak_noord(s):
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.35
     o["ground"], o["facades"] = ground(), fronts(o)
     o["canals"] = [{"axis": "z", "x": W, "side": 1, "width": FAR - W, "water": CANAL, "along": [-24.0, 96.0], "ends": "b", "far_quay": 0.3, "far_furniture": False, "far_houses": False, "fine": True, "solid": True, "surface": {"manor": "gracht"}}]
-    o["tracks"] = [{"from": [x, D + 10.0], "to": [x, -20.0], "y": 0.0} for x in (8.5, 11.5)]
+    o["tracks"] = [{"from": [x, D + 10.0], "to": [x, -20.0], "y": 0.0, "poles": False} for x in (8.5, 11.5)]
     o["rows"] = []
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.2], [W - 0.2, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
@@ -104,7 +104,7 @@ def damrak_noord(s):
     rail = lambda z, w: {"type": "railing", "pos": [W - 0.25, 0.0, z], "yaw": 90, "size": [w, 1.05, 0.1]}
     s["props"] = [
         # ── the water's edge, and what's tied up at it ──
-        rail(19.0, 38.0), rail(68.6, 42.0), {"type": "sandbags", "pos": [19.4, 0, 39.6], "yaw": 90, "size": [3.2, 0.72, 0.45]}, {"type": "sandbags", "pos": [19.4, 0, 43.2], "yaw": 92, "size": [3.4, 0.72, 0.45]},
+        rail(19.0, 38.0), rail(71.0, 37.2), {"type": "sandbags", "pos": [19.4, 0, 39.6], "yaw": 90, "size": [3.2, 0.72, 0.45]}, {"type": "sandbags", "pos": [19.4, 0, 43.2], "yaw": 92, "size": [3.4, 0.72, 0.45]},
         loose("glass_boat", [24.6, CANAL - 0.62, 18.0], [16.0, 2.6, 3.9], 90, name="JACOBA", lamps=0.0), loose("glass_boat", [25.2, CANAL - 1.5, 70.0], [16.0, 2.6, 3.9], 84, name="WILLEMIEN", lamps=0.0, roll=13),
         *[loose("mooring", [19.6, 0.55, z], [0.1, 0.1, 0.1], 0, to=[22.9, 0.9 + CANAL, z + dz], sag=0.35, round=0.12) for z, dz in ((12.0, 1.4), (24.4, -1.6), (64.0, 1.4))],
         *[{"type": "bollard", "pos": [19.55, 0.0, z], "size": [0.2, 0.9, 0.2]} for z in (12.0, 24.4, 40.9, 48.4, 64.0, 76.0)],
@@ -146,7 +146,7 @@ def damrak_noord(s):
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 0.95, "reach": 80.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 26.0, "depth": 200.0, "strength": 0.34}},
-                   "air": 0.0026, "air_box": [[0.2, -0.3, -12.0], [FAR - 0.6, 12.0, D + 6.0]]}
+                   "air": 0.0012, "air_box": [[0.2, -0.3, -12.0], [FAR - 0.6, 12.0, D + 6.0]]}
     s["fx"] = [{"kind": "strobe", "pos": [7.2, 1.6, 30.2], "color": [0.1, 0.3, 1.0], "rate": 1.64, "seed": 11}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}

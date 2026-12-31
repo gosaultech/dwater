@@ -63,20 +63,23 @@ def beurs_zaal(s):
     ]
     for (z0, z1) in FIELDS:
         s["props"] += [solid(x, (z0 + z1) / 2, 6.3, z1 - z0 + 0.1) for x in SIDES]
+    # (and when the hall was full they went on, up to the desk)
+    late = ((14.7, 32.9, 4.2, 5, 2, 210, 43), (7.4, 31.5, 4.2, 3, 2, 230, 44))
+    s["props"] += [{"type": "baren", "pos": [x, 0.0, z], "yaw": 0, "size": [w, 0.4, n * 0.86], "rows": n, "abreast": k, "from": a, "seed": q} for x, z, w, n, k, a, q in late] + [solid(x, z, w + 0.1, n * 0.86) for x, z, w, n, k, a, q in late]
     s["lights"] = [
         # The main one: the army's mast on the roofs across the street, down through the glass. The iron lays its ribs across the rows and up the far arcade.
-        light("spot", [-7.0, 34.0, 15.0], MOON, 300000, 5.0, 60.0, look_at=[13.5, 0.0, 24.0], spot_angle=66, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=26000.0),
+        light("spot", [-7.0, 34.0, 15.0], MOON, 62000, 5.0, 60.0, look_at=[13.5, 0.0, 24.0], spot_angle=66, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=9000.0),
         # The builder's lamp at the far end, on its last petrol: from behind all of them, along the floor.
         light("spot", [11.0, 1.25, 1.7], HALOGEN, 5200, 3.0, 40.0, look_at=[11.0, 0.3, 24.0], spot_angle=104, blend=0.7, radius=0.06, unseen=True, people_power=2200.0),
         # Against them: the lamp on the register.
-        light("point", [3.0, 1.0, 36.35], LAMP, 240, 1.4, 9.0, radius=0.03, unseen=True),
+        light("point", [3.0, 1.0, 36.35], LAMP, 620, 1.4, 11.0, radius=0.03, unseen=True),
         light("spot", [-3.6, 4.6, GATE - 2.0], [0.72, 0.86, 1.0], 9000, 2.0, 18.0, look_at=[8.0, 0.0, GATE - 2.4], spot_angle=60, blend=0.4, radius=0.07, unseen=True),           # the street's, in at the gate
         *[light("point", [x, 0.32, z], WARM, 40, 0.7, 5.0, radius=0.12, unseen=True) for x, z in ((9.9, 26.6), (12.1, 19.8), (9.9, 12.4), (12.1, 5.0), (4.6, 16.4))],
     ]
     for shot, x, y, z, tx, tz, power in (("a", 17.0, 3.6, 41.0, 6.0, 37.0, 300.0), ("b", 12.4, 3.4, 34.0, 10.8, 26.0, 300.0), ("c", 11.0, 4.0, 18.0, 11.0, 8.0, 320.0), ("d", 3.0, 3.0, 20.0, 7.0, 16.0, 220.0), ("e", 18.0, 3.4, 32.0, 19.0, 24.0, 240.0)):
         s["lights"].append(dict(light("area", [x, y, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["world"] = {"color": [0.012, 0.016, 0.024], "strength": 0.7}
-    s["render"] = {"exposure": 1.2, "air": 0.006, "beyond": 0.45, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.55}}
+    s["render"] = {"exposure": 1.2, "air": 0.0045, "beyond": 0.45, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.55}}
     s["fx"] = [{"kind": "flicker", "pos": [11.0, 1.3, 1.7], "amount": 0.12, "radius": 9.0, "seed": 3}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [

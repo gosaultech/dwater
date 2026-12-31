@@ -73,7 +73,7 @@ def damrak_zuid(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.35
     o["ground"], o["facades"] = ground(), fronts(o)
-    o["tracks"] = [{"from": [8.5, D + 10.0], "to": [8.5, -20.0], "y": 0.0}, {"from": [11.5, D + 10.0], "to": [11.5, -20.0], "y": 0.0}]
+    o["tracks"] = [{"from": [8.5, D + 10.0], "to": [8.5, -20.0], "y": 0.0, "poles": False}, {"from": [11.5, D + 10.0], "to": [11.5, -20.0], "y": 0.0, "poles": False}]
     o["rows"] = []
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.2], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
@@ -105,7 +105,7 @@ def damrak_zuid(s):
     s["props"] += [drift(x, z, w, d, 300 + i, yaw) for i, (x, z, w, d, yaw) in enumerate((
         (6.0, 63.6, 5.0, 4.0, 8), (12.4, 62.0, 6.0, 4.0, -6), (13.0, 54.6, 5.0, 3.4, 10), (17.4, 53.4, 3.6, 3.0, 0), (9.0, 52.4, 5.0, 3.4, -10), (4.0, 55.6, 4.0, 3.6, 4), (6.8, 42.4, 5.0, 4.0, 12), (3.4, 34.8, 4.6, 3.6, -8), (6.4, 28.4, 5.0, 4.0, 6),
         (4.6, 19.6, 5.0, 4.0, -10), (7.4, 11.8, 5.0, 4.0, 8), (10.0, 2.8, 6.0, 3.6, 0), (15.6, 3.2, 5.0, 3.2, 10)))]
-    o["lamps"], o["lamp_power"] = [[3.6, 6.0], [3.6, 24.6], [3.6, 41.0], [3.6, 58.0], [17.6, 13.0], [17.6, 27.0]], 130.0
+    o["lamps"], o["lamp_power"] = [[3.6, 6.0], [3.6, 24.6], [3.6, 43.4], [3.6, 64.6], [17.6, 13.0], [17.6, 27.0]], 130.0
 
     s["lights"] = [
         # The main one: the army's mast behind the trailer, low and hard, down the street towards the Dam. It makes a black shape of the trailer and lays it on the water in front of you.
@@ -130,12 +130,12 @@ def damrak_zuid(s):
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.38}}
     s["render"] = {"exposure": 0.95, "reach": 64.0, "beyond": 0.35, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 190.0, "strength": 0.34}},
-                   "air": 0.0034, "air_box": [[0.2, -0.3, -12.0], [W - 0.2, 12.0, D + 6.0]]}
+                   "air": 0.0011, "air_box": [[0.2, -0.3, -12.0], [W - 0.2, 12.0, D + 6.0]]}
     s["fx"] = []
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1, **k: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False, **k}
     s["shots"] = [
-        zoned("a", [4.2, 1.45, 75.6], [11.7, 4.4, 50.0], 46, [0.0, 57.0], [W, D]),                       # out of the store: the barriers, the tower over the gate, the light behind the trailer
+        zoned("a", [4.2, 2.1, 75.6], [11.7, 4.2, 50.0], 46, [0.0, 57.0], [W, D]),                       # out of the store: the barriers, the tower over the gate, the light behind the trailer
         zoned("b", [8.6, 1.3, 60.6], [16.6, 2.3, 48.6], 46, [6.4, 44.0], [W + 0.4, 57.4], 2),            # THE picture: the trailer, open, and the gate
         zoned("c", [1.7, 1.4, 62.4], [7.4, 2.7, 40.0], 46, [0.0, 33.0], [13.4, 57.0]),                   # north, the tram's tail, the shops
         zoned("d", [2.9, 1.4, 40.4], [7.0, 2.4, 18.0], 46, [0.0, 16.0], [10.4, 33.0]),                   # along its open doors: the money changer
