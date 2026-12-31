@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/centraal_hal/p_depth.png"
+source_file="res://assets/rooms/centraal_hal/c_color.jpg"
 
 [params]
 
