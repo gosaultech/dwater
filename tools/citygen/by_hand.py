@@ -10,6 +10,7 @@ import canal_cellars  # noqa: F401  (each adds its rooms to canal_house.MAKERS)
 import canal_house
 import hotel_lobby  # noqa: F401
 import metro_rokin  # noqa: F401
+import nieuwe_kerk  # noqa: F401
 import politiepost  # noqa: F401
 import rembrandtplein  # noqa: F401
 import rokin_noord  # noqa: F401
@@ -17,5 +18,5 @@ import rokin_zuid  # noqa: F401
 import thorbeckeplein  # noqa: F401
 
 ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby",
-         "politiepost", "badkamer", "metro_rokin"]
+         "politiepost", "badkamer", "nieuwe_kerk", "metro_rokin"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"
