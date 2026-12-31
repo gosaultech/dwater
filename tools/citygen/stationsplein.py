@@ -158,7 +158,7 @@ def stationsplein(s):
             if e["id"] == i:
                 e["pos"] = p
                 e.pop("pos0", None)
-    s["dead"] = [{"pos": [36.4, -0.012, 27.4], "yaw": 40, "variant": 1, "prone": True, "blood": 0.4}, {"pos": [31.6, -0.012, 8.4], "yaw": 160, "variant": 0, "prone": True, "blood": 0.5}, {"pos": [47.6, -0.012, 27.0], "yaw": 250, "variant": 2, "prone": True, "blood": 0.3}]
+    s["dead"] = [{"pos": [36.4, -0.012, 27.4], "yaw": 40, "variant": 1, "prone": True, "blood": 0.4}, {"pos": [23.2, -0.012, 12.8], "yaw": 70, "variant": 0, "prone": True, "blood": 0.5}, {"pos": [47.6, -0.012, 27.0], "yaw": 250, "variant": 2, "prone": True, "blood": 0.3}]
     return s
 
 
