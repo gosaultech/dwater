@@ -75,7 +75,7 @@ def beveiliging(s):
     s["fx"] = [{"kind": "flicker", "pos": [bx, by, bz], "amount": 0.1, "radius": 6.0, "seed": 5}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [3.25, 1.3, 6.5], [2.3, 1.3, 0.6], 41, [0.0, 0.0], [W, 4.6]),                     # what the door opens on: the chair against the screens
+        shot("a", [3.25, 1.3, 6.5], [2.3, 1.3, 0.6], 46, [0.0, 0.0], [W, 4.6]),                     # what the door opens on: the chair against the screens
         shot("b", [1.25, 1.5, 0.95], [3.2, 1.1, 7.6], 56, [0.0, 3.6], [W, D], 2),                      # from the screens: whoever comes in
     ]
     interactable(s, "monitors", pos=[2.5, 1.0, 1.5], radius=1.2)
