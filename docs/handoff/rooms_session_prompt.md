@@ -54,7 +54,8 @@ The rooms off a finished street come first: walking from a finished street into 
 | 4 | `nieuwe_kerk`, off the Dam | 8 | nothing new | **The user asked about this one by name.** Four hundred slept here; the register's last page is one word, over and over: WATER. The organ's bellows left running, breathing. It could be the best room in the game: a real Gothic church, its height, its brass screen, light through one tall window. |
 | 5 | `reguliersbreestraat` with `bioscoop` and `apotheek_zwarte_kat` | 8, 4, 2 | layouts and builders (`paleis`, `premiere`, `deco`, `apotheek`) | Premiere night; Zaal 1 chained from the inside, the film still running. The two rooms look out on the street: draw them together. Try it without its light over the roofs first. |
 | 6 | `muntplein`; `bloemenmarkt` with `bloemenkraam` | 12; 11, 2 | layouts and builders (`heli`, `klok`, `bloemen`) | The helicopter in the Munttoren; the sheeted dead among the flowers. The same light over the roofs: try each without it. |
-| 7 | `dam`, `damrak_zuid`, `damrak_noord`, with `beurs_zaal`, `warenhuis`, `beveiliging`, `hotel_bar`, `rondvaartboot` | 26, 9, 15; 10, 5, 1, 2, 2 | nothing new | Body bags in the Beurs, one unzipped from the inside. The department store that smells of roses and canal. |
+| 7 | `dam`, `damrak_zuid`, `damrak_noord`, with `beurs_zaal`, `rondvaartboot` | 13, 5, 5; 6, 4 | rebuilt (2026-12-31), going into the game as their pictures are done; waiting for the user's word | below |
+| 7b | `warenhuis`, `beveiliging`, `hotel_bar` | 5, 1, 2 | nothing new | The department store that smells of roses and canal. |
 | 8 | `kalverstraat`, `kalverstraat_noord`, `kalversteeg`, with `drogist`, `juwelier`, `souvenirwinkel`, `magazijn`, `wapenhandel`, `wisselkantoor` | 16, 8, 2; 1 each | nothing new | Six shops that all look like one shop now. Each needs its trade: the jeweller's open safe, the gunsmith's chained rifles. Give each 2 or 3 views, not one. |
 | 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 17, 16, 8, 16 | nothing new | "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
 | 10 | `badkamer` | 2 | nothing new | The canal house's attic: its one room that isn't done. |
@@ -72,6 +73,23 @@ What it taught:
 - **Settle every view in `lookdev.sh`, look at it full size, and stand him in it, before any final.** Two finals were drawn twice for a stair post with corners and a doorway with no frame round it.
 - The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
 - A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
+
+## The Dam, Damrak, the Beurs and the tour boat (`tools/citygen/dam.py`, `damrak_zuid.py`, `damrak_noord.py`, `beurs_zaal.py`, `rondvaartboot.py`)
+Rebuilt on 2026-12-31 without a stop after the first picture (the user asked for that). One picture carries each place:
+- **the Dam:** a funfair left running with nobody on it, and before it the evacuation queue as a line of suitcases;
+- **the south Damrak:** the Beurs' gate with MORTUARIUM over it and a cold lorry standing open, lit;
+- **the north Damrak:** the houses across the water with somebody standing at every lit window;
+- **the Beurs:** the rows of the dead under the iron roof, numbered, one wrapping empty; hospital screens close by the lens;
+- **the boat:** a lamp on every table and a life vest on every seat; handprints on the outside of the glass.
+
+Still so, honestly:
+- the roundabout's horses are one statue repainted (Sketchfab gave nothing that day), and the evacuation buses are city buses, not coaches;
+- De Zwerm's window has no figures in it; the ambulance is cleaner than the night it had.
+What it taught:
+- **`hidden.py` before any final.** The layout tests know the frame's edges, not what stands in the frame: an ambulance hid him in a quarter of view `i`, a tram in a fifth of `e`.
+- `standard.py --drafts` can't see what is close to the lens (a draft has no depth). Render a small `render_rooms.py` draft and pack it, and it can. The Beurs' finals were drawn twice for it.
+- Glass he should show through: `ob["see_through"] = True` in its builder.
+- Building the Dam with all its neighbours takes more than 16 GB: `DW_SKIP` the ones a view doesn't see.
 
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait
