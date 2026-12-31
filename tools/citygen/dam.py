@@ -114,7 +114,7 @@ def dam(s):
         hek(17.4, 13.0, 0, 10.0), hek(26.2, 13.6, -14, 7.5, down=[1]), hek(WEST, 18.0, 90, 10.0), hek(WEST, 28.0, 88, 10.0), bags(WEST + 0.1, 39.7, 90, 3.8), hek(WEST, 45.2, 91, 7.5), hek(WEST + 0.2, 51.4, 90, 5.0),
         shut(20.4, 22.0, 15.0, 17.0), hek(28.2, 27.2, 90, 2.5), hek(27.6, 35.3, 88, 12.5), hek(31.4, 41.3, 0, 7.5), hek(18.6, 57.6, 0, 7.5), hek(25.0, 57.0, 6, 5.0), hek(33.8, 56.4, -8, 2.5), hek(40.1, 56.4, 1, 10.0), hek(45.4, 54.5, 90, 3.8), hek(36.1, 17.2, 19.5, 17.5),
         # ── the Christmas tree's foot: the water had the tree out of it (it lies in the Kalverstraat) ──
-        {"type": "boomvoet", "pos": [50.8, 0.0, 32.4], "yaw": 20, "size": [2.0, 1.1, 2.0], "seed": 24},
+        {"type": "boomvoet", "pos": [46.4, 0.0, 31.8], "yaw": 20, "size": [2.0, 1.1, 2.0], "seed": 24},
         # ── the queue for the buses: they put their cases down, and that is where the cases are ──
         queue(47.4, 60.4, 82, 13, 21), queue(52.6, 53.0, 86, 12, 22), queue(48.6, 41.0, 88, 9, 24, 5.0), queue(38.0, 30.6, 40, 9, 25, 5.0), queue(33.6, 25.4, 16, 12, 61, 7.0), queue(40.4, 25.6, 100, 12, 62, 7.0), queue(35.2, 35.4, 12, 12, 63, 7.0), queue(31.0, 30.6, 95, 9, 64, 5.0), queue(42.2, 34.0, 76, 9, 65, 5.0), queue(43.4, 66.2, 20, 7, 66, 3.6), queue(67.4, 49.6, 4, 12, 26, 7.0), queue(76.0, 50.4, -3, 11, 27, 6.5), queue(7.6, 50.6, 86, 7, 28, 4.6), queue(23.6, 65.0, 8, 8, 29, 5.0),
         hek(56.0, 45.0, 90, 5.0), hek(46.0, 28.0, 88, 5.0, down=[0]), loose("hero", [48.4, 0.0, 57.6], [0.4, 0.35, 0.4], 30, name="teddybeer"), loose("ballon", [47.3, 0.0, 58.9], [0.3, 1.7, 0.3], 0, high=1.7),
@@ -145,16 +145,17 @@ def dam(s):
         # The main one: the army's mast at the hospital, low and hard across the square. Everything between it and the palace throws a shadow at the palace.
         light("spot", [MAST[0] - 0.5, 6.4, MAST[1] + 0.6], COLD, 60000, 5.0, 60.0, look_at=[30.0, 0.6, 47.0], spot_angle=84, blend=0.4, radius=0.07, unseen=True, people_power=9000.0),
         light("spot", [MAST_2[0] + 0.3, 4.9, MAST_2[1] - 0.5], COLD, 15000, 4.0, 40.0, look_at=[74.0, 5.0, 38.0], spot_angle=88, blend=0.5, radius=0.06, unseen=True, people_power=4000.0),     # the second: the monument, the sides of the buses
+        light("spot", [MAST[0] + 0.4, 6.4, MAST[1] - 0.6], COLD, 17000, 4.0, 40.0, look_at=[70.0, 1.6, -2.0], spot_angle=92, blend=0.4, radius=0.07, unseen=True, people_power=4000.0),      # the same mast's other head, on Damrak's barrier
         light("spot", [66.2, 1.1, 5.4], FLOODS, 3600, 4.0, 26.0, look_at=[50.0, 0.4, 9.6], spot_angle=62, blend=0.6, radius=0.05, unseen=True),                             # the truck by the barrier: its lamps left on
         # Against it: what the fair left burning.
-        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 19500, 3.0, 46.0, look_at=[WHEEL[0] + 13.0, 0.0, WHEEL[1] + 17.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
+        light("spot", [WHEEL[0] + 1.6, 17.0, WHEEL[1] + 2.4], BULBS, 19500, 3.0, 46.0, look_at=[WHEEL[0] + 16.0, 0.0, WHEEL[1] + 10.0], spot_angle=82, blend=0.8, radius=0.12, unseen=True),       # the ring of lamps, on the ground in front of it
         light("spot", [WHEEL[0] - 1.6, 17.0, WHEEL[1] - 2.4], BULBS, 5000, 3.0, 40.0, look_at=[WHEEL[0] - 6.0, 0.0, WHEEL[1] - 16.0], spot_angle=110, blend=0.8, radius=0.12, unseen=True),        # and behind it, by the church
         light("spot", [35.0, 2.4, 3.5], COLD, 2600, 3.0, 12.0, look_at=[37.0, 1.6, -1.0], spot_angle=100, blend=0.6, radius=0.06, unseen=True),                                    # the one at De Zwerm's window
         *[light("point", [x, 2.45, 56.0], [1.0, 0.86, 0.66], 60, 1.5, 7.0, radius=0.3, unseen=True) for x in (66.4, 70.4, 73.2)],                                                 # the first bus: its lights still on
         light("spot", [63.1, 0.95, 55.2], [1.0, 0.92, 0.78], 1500, 3.0, 20.0, look_at=[50.0, 0.0, 50.6], spot_angle=60, blend=0.6, radius=0.06, unseen=True),                  # and its lamps
         light("area", [88.6, 3.2, 40.0], [1.0, 0.8, 0.55], 420, 3.0, 16.0, look_at=[82.0, 0.2, 42.0], size=5.0, unseen=True),                                                 # the hotel's awning
         light("point", [30.4, 2.1, 56.6], WARM, 160, 2.5, 10.0, radius=0.05, unseen=True),                                                                                 # the oliebollen stall
-        light("point", [16.0, 1.9, 1.1], LAMP, 60, 2.5, 8.0, radius=0.04, unseen=True),                                                                                      # the lamp over the church's door
+        light("point", [16.0, 1.9, 1.1], LAMP, 260, 2.5, 11.0, radius=0.04, unseen=True),                                                                                      # the lamp over the church's door
         light("area", [ZWERM, 2.9, 1.0], [1.0, 0.82, 0.58], 260, 2.5, 12.0, look_at=[ZWERM, 0.2, 5.0], size=2.6, unseen=True),                                                # De Zwerm's door
         light("area", [58.6, 2.6, 31.0], [0.86, 0.95, 1.0], 160, 2.0, 10.0, look_at=[62.0, 0.4, 35.0], size=1.6, unseen=True),                                               # the hospital's own
         light("area", [66.4, 1.2, 36.0], [1.0, 0.5, 0.2], 90, 2.0, 9.0, look_at=[72.0, 2.6, 36.0], size=5.0, unseen=True),                                                   # the candles, on the monument's foot

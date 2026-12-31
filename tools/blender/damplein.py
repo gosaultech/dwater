@@ -477,6 +477,7 @@ def nieuwe_kerk(root, p, w, h, d):
                 manor.slab(at, a, b, y, y + 0.17, -0.05, 0.022, dark, "speklaag", root)
     for a, b in ((0.0, du - dw / 2 - 0.6), (du + dw / 2 + 0.6, w)):
         manor.run(at, a, b, 0.0, [(-0.1, 0.0), (0.24, 0.0), (0.24, 0.62), (0.1, 0.78), (-0.1, 0.8)], dark, "plint", root)
+    kit.soft(root, "donker", (du, dh / 2, -3.0), (dw + 3.0, dh + 1.4, 0.05), builders.material({"color": [0.02, 0.013, 0.008], "rough": 0.95, "bevel": 0.0}), 0.002, 1)      # (what the open door shows until the church is drawn behind it)
     # the portal: the game's door under a pointed, moulded arch, saints' niches empty since 1578
     line = [(du - dw / 2, 0.0), (du - dw / 2, dh)] + spire_arch(du, dh, dw / 2, 12)[1:-1] + [(du + dw / 2, dh), (du + dw / 2, 0.0)]
     sweep(root, line, [(0.0, -0.4), (0.0, 0.02), (0.07, 0.07), (0.12, 0.0), (0.2, 0.0), (0.26, 0.12), (0.34, 0.18), (0.42, 0.1), (0.5, 0.1), (0.6, 0.0)], stone, "portaal")
@@ -893,10 +894,10 @@ def boomvoet(root, p, w, h, d):
         e.rotation_euler[2] = a
         kit.soft(e, "ligger", (1.05, 0.1, 0), (1.5, 0.2, 0.2), steel, 0.008, 2)
         kit.prism(e, "schoor", [(0.44, 0.2), (1.5, 0.2), (0.44, 0.85)], 0.03, steel, ((0, 0, -0.015), (1, 0, 0), (0, 1, 0), (0, 0, 1)))
-        kit.soft(e, "betonblok", (1.95, 0.25, 0), (0.8, 0.5, 0.8), builders.material({"color": [0.34, 0.33, 0.3], "rough": 0.85, "noise": 0.7, "grime": 1.0, "bevel": 0.0}), 0.03, 3)
+        kit.soft(e, "betonblok", (1.8, 0.2, 0), (0.62, 0.4, 0.62), builders.material({"color": [0.17, 0.165, 0.15], "rough": 0.85, "grime": 1.0, "bevel": 0.0}), 0.03, 3)
         wedge = kit.soft(e, "wig", (0.33, 1.02 + r.uniform(0, 0.12), 0.0), (0.07, 0.5, 0.16), wood, 0.006, 2)
         wedge.rotation_euler[1] = math.radians(r.uniform(-14, 14))
-        pts, x, y, z, way = [], 1.95, 0.52, 0.0, r.uniform(-0.5, 0.5)                      # a cable, slack, off across the stones
+        pts, x, y, z, way = [], 1.8, 0.42, 0.0, r.uniform(-0.5, 0.5)                      # a cable, slack, off across the stones
         for i in range(40):
             pts.append((x, max(0.012, y), z))
             way += r.gauss(0, 0.16)
