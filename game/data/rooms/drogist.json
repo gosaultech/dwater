@@ -1,608 +1,981 @@
 {
-  "_file": "damned_waters/game/data/rooms/drogist.json \u2014 RoomSpec for Drogisterij van der Linden (the city, district 5: the Kalverstraat): a chemist's: shelves of shampoo and plasters and cough sweets, picked over, the till open, a carved gaper's head over the counter with its tongue out, as the old Dutch chemists had. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "drogist",
-  "display_name": "Drogisterij van der Linden",
-  "storey": 13,
-  "origin": [
-    826.7,
-    -103.69999999999999
+ "_file": "damned_waters/game/data/rooms/drogist.json — RoomSpec for Drogisterij van der Linden (the city, district 5: the Kalverstraat): a chemist's in cream and green; its carved gaper made a saint of, candles under him, the shelves gone over like dominoes. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/drogist.py.",
+ "id": "drogist",
+ "display_name": "Drogisterij van der Linden",
+ "storey": 13,
+ "origin": [
+  826.7,
+  -103.69999999999999
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   9.0,
+   9.0
+  ]
+ },
+ "height": 3.9,
+ "materials": {
+  "floor": {
+   "ph": "large_floor_tiles_02",
+   "tint": [
+    0.8,
+    0.8,
+    0.78
+   ],
+   "rough": 0.35
+  },
+  "wall": {
+   "ph": "plastered_wall",
+   "tint": [
+    1.0,
+    1.047,
+    1.128
+   ],
+   "rough": 0.8
+  },
+  "ceiling": {
+   "ph": "ceiling_interior",
+   "tint": [
+    1.0,
+    1.108,
+    1.218
+   ],
+   "rough": 0.8
+  },
+  "skirting": {
+   "color": [
+    0.15,
+    0.3,
+    0.45
+   ],
+   "rough": 0.4
+  },
+  "skirting_height": 0.1
+ },
+ "footsteps": "marble",
+ "ambience": "amb_cellar",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.012,
+   0.015,
+   0.022
+  ],
+  "strength": 1.0
+ },
+ "render": {
+  "exposure": 1.15,
+  "air": 0.0025,
+  "beyond": 0.45,
+  "bloom": {
+   "threshold": 1.1,
+   "strength": 0.34,
+   "size": 0.55
+  }
+ },
+ "walls": {
+  "east": {
+   "facade": true,
+   "openings": [
+    {
+     "kind": "door",
+     "style": "glass",
+     "center": 6.18,
+     "width": 1.58,
+     "height": 2.25,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "portaal",
+   "pos": [
+    8.9,
+    0.0,
+    6.18
+   ],
+   "size": [
+    1.58,
+    2.27,
+    0.24
+   ],
+   "yaw": -90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "gaper",
+   "pos": [
+    0.95,
+    1.72,
+    3.7
+   ],
+   "size": [
+    1.0,
+    1.36,
+    1.3
+   ],
+   "yaw": 84,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    1.75,
+    0.0,
+    3.7
+   ],
+   "yaw": 90,
+   "size": [
+    3.4,
+    1.0,
+    0.72
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.5,
+     0.33,
+     0.21
+    ],
+    "gloss": 0.6,
+    "scale": 0.9,
+    "bevel": 0.002
+   },
+   "by": "house"
+  },
+  {
+   "type": "altaar",
+   "pos": [
+    1.66,
+    1.002,
+    3.7
+   ],
+   "size": [
+    1.5,
+    0.0,
+    0.42
+   ],
+   "yaw": 90,
+   "collide": false,
+   "count": 26,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "altaar",
+   "pos": [
+    2.45,
+    0.0,
+    3.75
+   ],
+   "size": [
+    1.7,
+    0.0,
+    0.38
+   ],
+   "yaw": 90,
+   "collide": false,
+   "count": 20,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    2.42,
+    0.0,
+    3.75
+   ],
+   "yaw": 0,
+   "size": [
+    0.46,
+    0.3,
+    1.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.95,
+    0.0,
+    2.2
+   ],
+   "yaw": 0,
+   "size": [
+    1.0,
+    1.0,
+    0.3
+   ],
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.95,
+    0.0,
+    5.25
+   ],
+   "yaw": 0,
+   "size": [
+    1.0,
+    1.0,
+    0.3
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "kassa_oud",
+   "pos": [
+    1.72,
+    1.0,
+    5.05
+   ],
+   "yaw": -160,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "noveenkaarsen",
+   "pos": [
+    2.75,
+    0.0,
+    2.35
+   ],
+   "size": [
+    0.6,
+    0.2,
+    0.7
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 6,
+   "seed": 3,
+   "power": 0,
+   "by": "house"
+  },
+  {
+   "type": "drogistkast",
+   "pos": [
+    0.02,
+    0.0,
+    1.35
+   ],
+   "yaw": 90,
+   "size": [
+    2.5,
+    2.9,
+    0.34
+   ],
+   "seed": 1,
+   "paint": {
+    "manor": "paint",
+    "color": [
+     0.3,
+     0.29,
+     0.22
+    ]
+   },
+   "by": "house"
+  },
+  {
+   "type": "drogistkast",
+   "pos": [
+    0.02,
+    0.0,
+    6.1
+   ],
+   "yaw": 90,
+   "size": [
+    2.5,
+    2.9,
+    0.34
+   ],
+   "seed": 2,
+   "paint": {
+    "manor": "paint",
+    "color": [
+     0.3,
+     0.29,
+     0.22
+    ]
+   },
+   "by": "house"
+  },
+  {
+   "type": "drogistkast",
+   "pos": [
+    5.2,
+    0.0,
+    0.02
+   ],
+   "yaw": 0,
+   "size": [
+    3.8,
+    2.9,
+    0.34
+   ],
+   "seed": 3,
+   "paint": {
+    "manor": "paint",
+    "color": [
+     0.3,
+     0.29,
+     0.22
+    ]
+   },
+   "full": 0.35,
+   "by": "house"
+  },
+  {
+   "type": "drogistkast",
+   "pos": [
+    4.6,
+    0.0,
+    8.98
+   ],
+   "yaw": 180,
+   "size": [
+    4.4,
+    2.9,
+    0.34
+   ],
+   "seed": 4,
+   "paint": {
+    "manor": "paint",
+    "color": [
+     0.3,
+     0.29,
+     0.22
+    ]
+   },
+   "full": 0.45,
+   "by": "house"
+  },
+  {
+   "type": "gondel",
+   "pos": [
+    5.0,
+    0.0,
+    1.3
+   ],
+   "yaw": 0,
+   "size": [
+    2.7,
+    1.55,
+    0.66
+   ],
+   "lean": 17,
+   "name": "ZEEP",
+   "seed": 1,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "gondel",
+   "pos": [
+    5.0,
+    0.0,
+    2.3
+   ],
+   "yaw": 0,
+   "size": [
+    2.7,
+    1.55,
+    0.66
+   ],
+   "lean": 31,
+   "name": "HOEST",
+   "seed": 2,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "gondel",
+   "pos": [
+    5.0,
+    0.0,
+    3.3
+   ],
+   "yaw": 0,
+   "size": [
+    2.7,
+    1.55,
+    0.66
+   ],
+   "lean": 46,
+   "name": "VERBAND",
+   "seed": 3,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "gondel",
+   "pos": [
+    5.0,
+    0.0,
+    4.35
+   ],
+   "yaw": 0,
+   "size": [
+    2.7,
+    1.55,
+    0.66
+   ],
+   "lean": 72,
+   "name": "BABY",
+   "seed": 4,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    5.0,
+    0.0,
+    3.35
+   ],
+   "yaw": 0,
+   "size": [
+    2.7,
+    1.5,
+    4.9
+   ],
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    5.0,
+    0.0,
+    6.9
+   ],
+   "size": [
+    3.0,
+    0.0,
+    1.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 110,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    3.2,
+    0.0,
+    5.4
+   ],
+   "size": [
+    1.2,
+    0.0,
+    2.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 70,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    7.1,
+    0.0,
+    3.6
+   ],
+   "size": [
+    1.2,
+    0.0,
+    3.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 80,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    2.9,
+    0.0,
+    1.4
+   ],
+   "size": [
+    1.4,
+    0.0,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "seed": 4,
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    7.2,
+    0.0,
+    6.4
+   ],
+   "size": [
+    1.6,
+    0.0,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "scherven",
+   "pos": [
+    5.2,
+    0.0,
+    6.9
+   ],
+   "size": [
+    3.4,
+    0.0,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 600,
+   "seed": 14,
+   "by": "house"
+  },
+  {
+   "type": "scherven",
+   "pos": [
+    7.9,
+    0.0,
+    2.4
+   ],
+   "size": [
+    1.2,
+    0.0,
+    2.8
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 500,
+   "seed": 15,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    3.4,
+    0.0,
+    7.6
+   ],
+   "size": [
+    2.2,
+    0.02,
+    1.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 8,
+   "seed": 81,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    7.6,
+    0.01,
+    8.0
+   ],
+   "size": [
+    1.8,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 50,
+   "planks": 0,
+   "seed": 82,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    1.4,
+    0.01,
+    7.9
+   ],
+   "size": [
+    1.4,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "planks": 0,
+   "seed": 83,
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    8.35,
+    0.0,
+    2.7
+   ],
+   "yaw": -90,
+   "size": [
+    4.6,
+    0.5,
+    0.85
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.5,
+     0.33,
+     0.21
+    ],
+    "gloss": 0.6,
+    "scale": 0.9,
+    "bevel": 0.002
+   },
+   "by": "house"
+  },
+  {
+   "type": "flesjes",
+   "pos": [
+    8.35,
+    0.5,
+    2.7
+   ],
+   "size": [
+    0.6,
+    0.0,
+    3.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 50,
+   "seed": 5,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    1.62,
+    1.2,
+    3.62
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "blender_power": 900,
+   "godot_energy": 4.2,
+   "range": 9.0,
+   "look_at": [
+    0.0,
+    3.0,
+    3.8
+   ],
+   "spot_angle": 150,
+   "blend": 0.3,
+   "radius": 0.03,
+   "unseen": true,
+   "shadow": 1.2,
+   "people_power": 1400,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    2.6,
+    0.32,
+    3.75
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "blender_power": 170,
+   "godot_energy": 1.6,
+   "range": 7.0,
+   "radius": 0.05,
+   "unseen": true,
+   "people_power": 600,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    14.4,
+    3.5,
+    0.2
+   ],
+   "color": [
+    0.62,
+    0.78,
+    1.0
+   ],
+   "blender_power": 30000,
+   "godot_energy": 5.0,
+   "range": 14.0,
+   "look_at": [
+    4.2,
+    0.4,
+    5.2
+   ],
+   "spot_angle": 40,
+   "radius": 0.08,
+   "stand_in": [
+    9.6,
+    2.5,
+    2.8
+   ],
+   "shadow": 4.0,
+   "unseen": true,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    3.75,
+    1.5,
+    8.15
+   ],
+   "look_at": [
+    2.15,
+    1.52,
+    3.0
+   ],
+   "fov": 58,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     0.0,
+     0.0
     ],
     "max": [
-      9.0,
-      9.0
+     6.7,
+     5.0
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 3.4,
-  "materials": {
-    "floor": {
-      "ph": "large_floor_tiles_02",
-      "tint": [
-        0.8,
-        0.8,
-        0.78
-      ],
-      "rough": 0.35
-    },
-    "wall": {
-      "ph": "plastered_wall",
-      "tint": [
-        1.0,
-        1.047,
-        1.128
-      ],
-      "rough": 0.8
-    },
-    "ceiling": {
-      "ph": "ceiling_interior",
-      "tint": [
-        1.0,
-        1.108,
-        1.218
-      ],
-      "rough": 0.8
-    },
-    "skirting": {
-      "color": [
-        0.15,
-        0.3,
-        0.45
-      ],
-      "rough": 0.4
-    },
-    "skirting_height": 0.1
-  },
-  "footsteps": "marble",
-  "ambience": "amb_cellar",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
-      0.01,
-      0.012,
-      0.016
+  {
+   "id": "b",
+   "pos": [
+    0.95,
+    1.75,
+    1.0
+   ],
+   "look_at": [
+    5.2,
+    1.05,
+    6.8
+   ],
+   "fov": 58,
+   "zone": {
+    "min": [
+     0.0,
+     5.0
     ],
-    "strength": 0.5
+    "max": [
+     9.0,
+     9.0
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "render": {
-    "exposure": 0.697,
-    "bloom": {
-      "threshold": 0.95,
-      "strength": 0.25,
-      "size": 0.5
-    }
+  {
+   "id": "c",
+   "pos": [
+    7.45,
+    1.55,
+    8.4
+   ],
+   "look_at": [
+    6.7,
+    1.05,
+    2.4
+   ],
+   "fov": 56,
+   "zone": {
+    "min": [
+     6.7,
+     0.0
+    ],
+    "max": [
+     9.0,
+     5.0
+    ]
+   },
+   "priority": 3,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_street": {
+   "pos": [
+    8.2,
+    0.0,
+    6.180000000000007
+   ],
+   "yaw": 90
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_street",
+   "kind": "door",
+   "pos": [
+    8.55,
+    1.0,
+    6.180000000000007
+   ],
+   "radius": 1.0
   },
-  "walls": {
-    "east": {
-      "facade": true,
-      "openings": [
-        {
-          "kind": "door",
-          "style": "glass",
-          "center": 6.18,
-          "width": 1.58,
-          "height": 2.25,
-          "hinge": "left"
-        }
-      ]
-    }
+  {
+   "id": "dressing_shelf",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    5.2,
+    0.3,
+    6.6
+   ],
+   "radius": 1.0
   },
-  "props": [
-    {
-      "type": "counter",
-      "pos": [
-        1.6,
-        0.0,
-        4.5
-      ],
-      "size": [
-        4.0,
-        1.0,
-        0.7
-      ],
-      "yaw": 90,
-      "till": true
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        4.6,
-        0.0,
-        2.6
-      ],
-      "size": [
-        5.0,
-        1.7,
-        0.9
-      ],
-      "yaw": 90,
-      "double": true,
-      "palette": "pharmacy",
-      "empty": 0.35,
-      "seed": 31,
-      "shelves": 4,
-      "photo": "health_wall"
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        4.5,
-        0.0,
-        0.3
-      ],
-      "size": [
-        7.0,
-        2.2,
-        0.45
-      ],
-      "yaw": 0,
-      "palette": "pharmacy",
-      "empty": 0.3,
-      "seed": 32,
-      "photo": "health_wall"
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        3.4,
-        0.0,
-        8.7
-      ],
-      "size": [
-        5.6,
-        2.2,
-        0.45
-      ],
-      "yaw": 180,
-      "palette": "pharmacy",
-      "empty": 0.45,
-      "seed": 33,
-      "photo": "health_wall"
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        0.04,
-        2.5,
-        4.5
-      ],
-      "size": [
-        2.4,
-        0.45,
-        0.03
-      ],
-      "yaw": 90,
-      "text": "DROGISTERIJ",
-      "color": [
-        0.9,
-        0.95,
-        1.0
-      ],
-      "glow": 2.0,
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        4.5,
-        3.4,
-        4.5
-      ],
-      "size": [
-        5.0,
-        0.1,
-        0.2
-      ],
-      "yaw": 90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        0.42,
-        0.0,
-        2.02
-      ],
-      "yaw": 90,
-      "scale": 0.94,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        0.42,
-        0.0,
-        0.92
-      ],
-      "yaw": 85,
-      "scale": 0.89,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        7.59,
-        0.0,
-        8.58
-      ],
-      "yaw": 159,
-      "scale": 0.93,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        6.83,
-        0.0,
-        8.58
-      ],
-      "yaw": 169,
-      "scale": 0.85,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        0.42,
-        0.0,
-        7.85
-      ],
-      "yaw": 69,
-      "scale": 0.99,
-      "collide": false
-    },
-    {
-      "type": "drop_ceiling",
-      "pos": [
-        4.5,
-        3.388,
-        4.5
-      ],
-      "size": [
-        9.0,
-        0.02,
-        9.0
-      ],
-      "seed": 414,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        8.92,
-        2.43,
-        6.18
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": -90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:security_camera_01",
-      "pos": [
-        8.8,
-        2.9,
-        8.8
-      ],
-      "yaw": -135,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        5.71,
-        0.0,
-        7.29
-      ],
-      "size": [
-        3.6,
-        0.01,
-        3.0
-      ],
-      "seed": 764,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        4.1,
-        0.0,
-        7.05
-      ],
-      "size": [
-        3.6,
-        0.01,
-        3.0
-      ],
-      "seed": 912,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        7.2,
-        0.0,
-        2.8
-      ],
-      "yaw": 90,
-      "size": [
-        3.6,
-        1.7,
-        0.9
-      ],
-      "double": true,
-      "palette": "pharmacy",
-      "shelves": 4,
-      "photo": "health_wall",
-      "seed": 4,
-      "interior": true
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        0.3,
-        0.0,
-        4.5
-      ],
-      "yaw": 90,
-      "size": [
-        4.0,
-        2.0,
-        0.45
-      ],
-      "palette": "candy",
-      "photo": "candy_jars",
-      "interior": true
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        4.6,
-        0.0,
-        6.8
-      ],
-      "yaw": 90,
-      "size": [
-        1.6,
-        1.5,
-        0.9
-      ],
-      "double": true,
-      "palette": "pharmacy",
-      "shelves": 4,
-      "photo": "health_wall",
-      "seed": 7,
-      "interior": true
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        4.5,
-        2.65,
-        0.05
-      ],
-      "size": [
-        2.6,
-        0.4,
-        0.03
-      ],
-      "yaw": 0,
-      "text": "2E HALVE PRIJS",
-      "panel": {
-        "color": [
-          0.8,
-          0.05,
-          0.05
-        ],
-        "rough": 0.5
-      },
-      "color": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "glow": 1.0,
-      "collide": false,
-      "interior": true
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        3.4,
-        2.65,
-        8.95
-      ],
-      "size": [
-        1.6,
-        0.4,
-        0.03
-      ],
-      "yaw": 180,
-      "text": "ACTIE",
-      "panel": {
-        "color": [
-          0.8,
-          0.05,
-          0.05
-        ],
-        "rough": 0.5
-      },
-      "color": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "glow": 1.0,
-      "collide": false,
-      "interior": true
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        4.5,
-        3.3,
-        4.5
-      ],
-      "look_at": [
-        4.5,
-        0.0,
-        4.5
-      ],
-      "size": 0.88,
-      "color": [
-        0.95,
-        0.98,
-        1.0
-      ],
-      "blender_power": 85,
-      "godot_energy": 0.5,
-      "range": 7.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        8.65,
-        2.28,
-        6.18
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    }
-  ],
-  "shots": [
-    {
-      "id": "a",
-      "pos": [
-        8.4,
-        2.7,
-        8.4
-      ],
-      "look_at": [
-        1.0,
-        1.0,
-        1.5
-      ],
-      "fov": 66,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          9.0,
-          9.0
-        ]
-      },
-      "priority": 1
-    }
-  ],
-  "spawns": {
-    "from_street": {
-      "pos": [
-        8.2,
-        0.0,
-        6.180000000000007
-      ],
-      "yaw": 90
-    }
+  {
+   "id": "dressing_counter",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    1.9,
+    1.02,
+    5.2
+   ],
+   "radius": 1.0
   },
-  "interactables": [
+  {
+   "id": "first_aid_back",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    7.2,
+    0.0,
+    0.9
+   ],
+   "radius": 0.9
+  },
+  {
+   "id": "gaper",
+   "kind": "examine",
+   "pos": [
+    2.6,
+    1.0,
+    3.6
+   ],
+   "radius": 1.3,
+   "text": "The gaper, the chemist's carved fool, tongue out for his pill, eyes rolled up. Someone has hung a rosary on him. Someone else lit the first candle, and then there was a queue."
+  }
+ ],
+ "enemies": [],
+ "style": "manor",
+ "flood": 0.6,
+ "lighting": "physical",
+ "manor": {
+  "wainscot": 1.25,
+  "crown": 3.4,
+  "water": 0.01,
+  "paint": {
+   "manor": "paint",
+   "color": [
+    0.05,
+    0.12,
+    0.085
+   ]
+  },
+  "hanging": null,
+  "plaster": {
+   "manor": "lime"
+  },
+  "beams": {
+   "count": 4,
+   "depth": 0.22,
+   "width": 0.2,
+   "corbels": true
+  },
+  "floor": {
+   "kind": "marble",
+   "slab": 0.42,
+   "materials": [
     {
-      "id": "door_street",
-      "kind": "door",
-      "pos": [
-        8.55,
-        1.0,
-        6.180000000000007
-      ],
-      "radius": 1.0
+     "manor": "marble",
+     "color": [
+      0.46,
+      0.44,
+      0.38
+     ],
+     "vein": [
+      0.22,
+      0.2,
+      0.16
+     ],
+     "rough": 0.12
     },
     {
-      "id": "dressing_shelf",
-      "kind": "pickup",
-      "item": "med_small",
-      "count": 1,
-      "pos": [
-        4.6,
-        0.62,
-        3.6
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "dressing_counter",
-      "kind": "pickup",
-      "item": "med_small",
-      "count": 1,
-      "pos": [
-        1.7,
-        1.02,
-        5.7
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "first_aid_back",
-      "kind": "pickup",
-      "item": "first_aid",
-      "count": 1,
-      "pos": [
-        7.6,
-        0.0,
-        0.8
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "gaper",
-      "kind": "examine",
-      "pos": [
-        1.2,
-        1.0,
-        3.3
-      ],
-      "radius": 1.2,
-      "text": "The gaper, the chemist's carved head, tongue out, eyes rolled up. Someone has hung a rosary on it."
+     "manor": "marble",
+     "color": [
+      0.05,
+      0.08,
+      0.06
+     ],
+     "vein": [
+      0.3,
+      0.32,
+      0.28
+     ],
+     "veins": 0.6,
+     "rough": 0.12
     }
-  ],
-  "enemies": []
+   ]
+  }
+ },
+ "fx": [],
+ "dead": []
 }

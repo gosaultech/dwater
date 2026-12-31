@@ -56,8 +56,8 @@ def drogist(s):
     ]
     x, y, z = FLAME
     s["lights"] = [
-        light("spot", [x, y, z], CANDLE, 900, 4.2, 9.0, look_at=[0.0, 3.0, 3.8], spot_angle=150, blend=0.3, radius=0.03, unseen=True, shadow=2.4),             # the candles on the counter, up under his chin
-        light("point", [2.6, 0.32, 3.75], CANDLE, 170, 1.6, 7.0, radius=0.05, unseen=True),                                                                   # the ones on the floor
+        light("spot", [x, y, z], CANDLE, 900, 4.2, 9.0, look_at=[0.0, 3.0, 3.8], spot_angle=150, blend=0.3, radius=0.03, unseen=True, shadow=1.2, people_power=1400),             # the candles on the counter, up under his chin
+        light("point", [2.6, 0.32, 3.75], CANDLE, 170, 1.6, 7.0, radius=0.05, unseen=True, people_power=600),                                                                   # the ones on the floor
         light("spot", [14.4, 3.5, 0.2], STREET, 30000, 5.0, 14.0, look_at=[4.2, 0.4, 5.2], spot_angle=40, radius=0.08, stand_in=[9.6, 2.5, 2.8], shadow=4.0, unseen=True),       # the army's lamp in the Kalverstraat, along the shelves
     ]
     s["world"] = {"color": [0.012, 0.015, 0.022], "strength": 1.0}
