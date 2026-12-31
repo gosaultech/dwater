@@ -95,7 +95,7 @@ def kassaglas(root, p, w, h, d):
         a, b = -w / 2 + 0.06 + (w - 0.06) * i / n, -w / 2 + (w - 0.06) * (i + 1) / n
         mid = (a + b) / 2
         for z in (-0.014, 0.014):
-            kit.mesh("ruit", [(a, base + 0.035, z), (b, base + 0.035, z), (b, h - 0.06, z), (a, h - 0.06, z)], [(0, 1, 2, 3)], winkels.helder(), root)
+            kit.mesh("ruit", [(a, base + 0.035, z), (b, base + 0.035, z), (b, h - 0.06, z), (a, h - 0.06, z)], [(0, 1, 2, 3)], winkels.helder(calm=True), root)
         kit.soft(root, "schaal", (mid, base + 0.004, 0.0), (0.42, 0.012, 0.3), steel, 0.004, 2)      # the dish under the glass
         for s in (-1, 1):
             kit.soft(root, "schaal", (mid + s * 0.2, base + 0.018, 0.0), (0.014, 0.03, 0.3), steel, 0.004, 2)
