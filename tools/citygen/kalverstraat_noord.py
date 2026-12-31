@@ -89,23 +89,24 @@ def kalverstraat_noord(s):
     s["props"] += [drift(x, z, 5.0, 3.4, 20 + i, yaw) for i, (x, z, yaw) in enumerate(((17.6, 5.6, 8), (9.6, 5.4, -10), (19.0, 11.4, 80), (17.0, 19.6, 6), (10.6, 19.4, -8), (4.2, 18.0, 10), (4.0, 22.6, 80)))]
     s["props"] += [{"type": "garland", "pos": [4.0, 0.0, 23.2], "yaw": 0, "size": [8.0, 6.6, 0.1], "collide": False, "color": [1.0, 0.72, 0.4], "sag": 0.7},
                    {"type": "snoer_af", "pos": [0.0, 0.0, 0.0], "path": [[21.7, 6.2, 17.2], [20.2, 2.2, 17.8], [19.0, 0.06, 18.6], [17.2, 0.05, 19.0], [16.0, 0.05, 20.2]], "seed": 3, "collide": False}]
-    o["lamps"], o["lamp_power"] = [[11.4, 20.6], [1.2, 6.4]], 130.0
+    o["lamps"], o["lamp_power"] = [[8.4, 21.2], [1.2, 6.4]], 170.0
 
     mx, mz = along(0.45)
     s["lights"] = [
         # The Dam: the army's lamp beyond the barrier, over the tree and through it.
-        light("spot", [19.6, 7.4, -13.0], COLD, 52000, 4.6, 44.0, look_at=[10.0, 0.6, 14.0], spot_angle=44, blend=0.5, radius=0.1, stand_in=[18.6, 6.0, -1.0], shadow=6.0, unseen=True),
-        light("spot", [-1.0, 13.0, 27.0], MOON, 9000, 0.8, 34.0, look_at=[14.0, 3.0, 24.0], spot_angle=50, blend=0.5, radius=0.1, unseen=True),       # the moon along the bookshop's front
-        light("area", [mx + 0.6, 2.9, mz + 1.6], LAMP, 90, 2.4, 9.0, look_at=[mx + 1.4, 0.0, mz + 5.0], size=5.0, unseen=True),                       # the tree's own lamps, on the water before it and whoever stands there
-        light("area", [mx - 0.8, 2.9, mz - 1.8], LAMP, 60, 1.8, 9.0, look_at=[mx - 1.6, 0.0, mz - 5.0], size=5.0, unseen=True),
-        light("spot", [4.0, 3.2, 1.2], GOLD, 260, 1.2, 8.0, look_at=[5.0, 0.0, 4.4], spot_angle=120, blend=0.7, radius=0.06, unseen=True),               # the caf\u00e9
+        light("spot", [19.6, 7.4, -13.0], COLD, 90000, 4.6, 44.0, look_at=[10.0, 0.6, 14.0], spot_angle=44, blend=0.5, radius=0.1, stand_in=[18.6, 6.0, -1.0], shadow=6.0, unseen=True),
+        light("spot", [-1.0, 13.0, 27.0], MOON, 26000, 0.8, 34.0, look_at=[14.0, 3.0, 24.0], spot_angle=50, blend=0.5, radius=0.1, unseen=True),       # the moon along the bookshop's front
+        light("area", [mx + 0.6, 2.9, mz + 1.6], LAMP, 280, 2.4, 9.0, look_at=[mx + 1.4, 0.0, mz + 5.0], size=5.0, unseen=True),                       # the tree's own lamps, on the water before it and whoever stands there
+        light("area", [mx - 0.8, 2.9, mz - 1.8], LAMP, 260, 1.8, 9.0, look_at=[mx - 1.6, 0.0, mz - 5.0], size=5.0, unseen=True),
+        light("spot", [21.0, 13.5, 27.0], MOON, 24000, 0.8, 40.0, look_at=[3.0, 3.4, 3.0], spot_angle=40, blend=0.5, radius=0.1, unseen=True),        # and across the square, onto the caf\u00e9
+        light("spot", [4.0, 3.2, 1.2], GOLD, 900, 1.2, 8.0, look_at=[5.0, 0.0, 4.4], spot_angle=120, blend=0.7, radius=0.06, unseen=True),               # the caf\u00e9
         light("spot", [4.6, 5.8, 38.0], GOLD, 3200, 1.2, 30.0, look_at=[4.4, 0.0, 22.0], spot_angle=36, blend=0.6, radius=0.1, unseen=True),                 # the Kalverstraat's garlands, the way on
     ]
     for shot, x, z, tx, tz, power in (("a", 14.0, 9.0, 17.0, 3.0, 300.0), ("b", 20.0, 22.0, 18.0, 12.0, 300.0), ("c", 15.0, 18.6, 6.0, 20.4, 300.0), ("d", 12.0, 7.6, 7.0, 4.0, 260.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[90, 1.0, [0.8, 0.26, 0.08]], [60, 0.4, [0.5, 0.17, 0.06]]], "moon": [100, 0.5], "light": 0.7}}
-    s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 20.0, "depth": 170.0, "strength": 0.34}}, "air": 0.0028, "air_box": [[0.3, 0.05, -10.0], [21.7, 9.6, 36.0]]}
+    s["render"] = {"exposure": 1.3, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 20.0, "depth": 170.0, "strength": 0.34}}, "air": 0.0028, "air_box": [[0.3, 0.05, -10.0], [21.7, 9.6, 36.0]]}
     s["fx"] = [{"kind": "flicker", "pos": [mx, 1.6, mz], "radius": 6.0, "amount": 0.08, "seed": 7}]
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [

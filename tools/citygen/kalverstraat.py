@@ -105,7 +105,7 @@ def kalverstraat(s):
         hek(4.9, 72.6, 10, 5.0, down=[0]), bags(1.0, 71.4, 84, 3.0, 0.9), ph("wooden_crate_01", [1.2, 0.0, 63.8], 24, size=[0.9, 0.5, 0.6]), ph("ammo_box", [1.9, 0.0, 65.2], 60), loose("broken_glass", [1.0, 0.0, 65.0], [1.8, 0.02, 3.0], 0, seed=8),
         jam(6.8, 66.4, 86, 3.2, 1.8, 51, 10), jam(1.4, 76.6, 88, 3.4, 1.9, 52, 11, 3),
         # ── the van that tried ──
-        {"type": "licensed", "model": "van_sprinter", "pos": [VAN[0], -0.05, VAN[1]], "yaw": 78, "size": [5.9, 2.5, 2.0], "color": [0.42, 0.44, 0.44]}, *[loose("bulb", [VAN[0] + dx, 0.72, VAN[1] - 3.02], [0.17, 0.13, 0.1], color=XENON, strength=9.0) for dx in ()],
+        {"type": "licensed", "model": "van_sprinter", "pos": [VAN[0], -0.05, VAN[1]], "yaw": 78, "size": [5.9, 2.5, 2.0], "color": [0.42, 0.44, 0.44]}, loose("bulb", [5.12, 0.8, 87.55], [0.17, 0.13, 0.17], color=XENON, strength=26.0), loose("bulb", [6.38, 0.8, 87.82], [0.17, 0.13, 0.17], color=XENON, strength=26.0),
         pop(1.0, 84.0, "v4", 84), pop(1.5, 84.8, "m6", 110), loose("koffers", [2.4, 0.0, 92.6], [2.2, 0.7, 1.2], 20, count=5, seed=14), ph("cardboard_box_01", [2.0, 0.0, 88.2], 30), ph("cardboard_box_01", [2.6, 0.0, 87.6], 75),
         # ── the druggist's ──
         hek(6.6, 103.6, 86, 5.0), bags(1.0, 98.6, 88, 2.4, 0.9), bags(1.0, 105.4, 92, 2.6, 0.9), loose("koffers", [6.4, 0.0, 99.4], [1.8, 0.7, 1.0], 86, count=4, seed=22), ph("medical_box", [2.0, 0.0, 100.6], 20), bike(7.1, 108.8, 88), bike(7.0, 110.2, 82, 76),
@@ -129,8 +129,8 @@ def kalverstraat(s):
         # Behind everything: the army's lamp on the far quay of the Singel, straight up the street into the lens. The fronts, the wires and whoever stands there are cut out of it.
         light("spot", [5.4, 6.4, 158.0], COLD, 90000, 4.0, 90.0, look_at=[3.4, 1.6, 118.0], spot_angle=20, blend=0.5, radius=0.1, stand_in=[5.2, 5.0, 141.0], shadow=6.0, unseen=True),
         # The van's lamps, up the street at whoever comes.
-        light("spot", [4.75, 0.72, 87.4], XENON, 1500, 4.0, 24.0, look_at=[3.3, 0.4, 74.0], spot_angle=46, blend=0.5, radius=0.05, shadow=3.0, unseen=True),
-        light("spot", [5.95, 0.72, 87.6], XENON, 1500, 0.0, 24.0, look_at=[4.4, 0.4, 74.0], spot_angle=46, blend=0.5, radius=0.05, unseen=True),
+        light("spot", [5.05, 0.86, 87.3], XENON, 2600, 4.0, 24.0, look_at=[3.3, 0.4, 74.0], spot_angle=46, blend=0.5, radius=0.05, shadow=3.0, unseen=True),
+        light("spot", [6.3, 0.86, 87.55], XENON, 2600, 0.0, 24.0, look_at=[4.4, 0.4, 74.0], spot_angle=46, blend=0.5, radius=0.05, unseen=True),
         # The jeweller's alarm: a lamp going round over the door.
         light("spot", [7.4, 3.3, JEWELLER - 0.6], ALARM, 520, 2.4, 12.0, look_at=[3.4, 0.0, 27.0], spot_angle=110, blend=0.7, radius=0.05, unseen=True),
         light("spot", [0.7, 3.5, DRUGGIST - 1.6], GREEN, 420, 2.2, 11.0, look_at=[4.4, 0.0, 97.6], spot_angle=130, blend=0.7, radius=0.08, unseen=True),                 # the druggist's cross

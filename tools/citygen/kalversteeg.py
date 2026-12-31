@@ -43,8 +43,8 @@ def kalversteeg(s):
     box = lambda x, z, w, d, h=1.0, yaw=0: {"type": "collider", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, h, d]}
     s["props"] = [
         # ── the kitchen ──
-        {"type": "achterdeur", "pos": [KITCHEN, 0.0, 0.0], "yaw": 0, "size": [WIDE, 13.0, 3.2], "brick": BRICK, "hang": -1, "open": 122, "stove": 0.25, "collide": False},
-        {"type": "brander", "pos": [KITCHEN + 0.02, 0.925, -2.95], "yaw": 0, "size": [0.3, 0.3, 0.3], "collide": False}, {"type": "afzuigkanaal", "pos": [KITCHEN + 1.2, 0.0, 0.0], "yaw": 0, "size": [0.46, 12.6, 0.4], "from": 2.9, "collide": False},
+        {"type": "achterdeur", "pos": [KITCHEN, 0.0, 0.0], "yaw": 0, "size": [WIDE, 13.0, 3.2], "brick": BRICK, "hang": -1, "open": 122, "stove": -0.25, "collide": False},
+        {"type": "brander", "pos": [KITCHEN - 0.48, 0.925, -2.95], "yaw": 0, "size": [0.3, 0.3, 0.3], "collide": False}, {"type": "afzuigkanaal", "pos": [KITCHEN + 1.2, 0.0, 0.0], "yaw": 0, "size": [0.46, 12.6, 0.4], "from": 2.9, "collide": False},
         box(KITCHEN - 0.95, 0.42, 0.9, 0.8, 1.6), ph("plastic_crate_02", [KITCHEN - 1.0, 0.0, 0.98], 14), ph("plastic_crate_02", [KITCHEN - 1.02, 0.29, 1.0], 22), box(KITCHEN - 1.0, 1.0, 0.6, 0.45, 0.6),
         # ── put out for the van ──
         {"type": "bierfusten", "pos": [10.7, 0.0, 0.55], "yaw": 0, "size": [1.3, 0.6, 0.9], "count": 6, "seed": 3}, hero("wheelie_bin", [3.7, 0.0, 0.5], -90, [0.6, 1.1, 0.7]), hero("wheelie_bin", [2.9, 0.0, 0.55], -78, [0.6, 1.1, 0.7]),
@@ -58,12 +58,12 @@ def kalversteeg(s):
 
     s["lights"] = [
         light("spot", [KITCHEN + 0.1, 2.42, -2.1], WARM, 3400, 6.0, 9.0, look_at=[KITCHEN - 0.05, 0.0, 2.3], spot_angle=100, blend=0.4, radius=0.06, stand_in=[KITCHEN, 2.1, -0.5], shadow=3.0, unseen=True, people_power=900),     # the kitchen's lamp, out through the door and across the stones
-        light("point", [KITCHEN - 0.2, 2.3, -1.6], WARM, 90, 1.0, 6.0, radius=0.05, unseen=True),                           # and what it does to the tiles
-        light("point", [KITCHEN + 0.02, 1.0, -2.9], BLUE, 5, 0.2, 2.0, radius=0.03, unseen=True),                          # the gas
+        light("point", [KITCHEN - 0.2, 2.3, -1.6], WARM, 260, 1.0, 6.0, radius=0.05, unseen=True),                           # and what it does to the tiles
+        light("point", [KITCHEN - 0.48, 1.0, -2.9], BLUE, 5, 0.2, 2.0, radius=0.03, unseen=True),                          # the gas
         light("spot", [27.0, 4.6, 3.0], COLD, 9000, 2.4, 30.0, look_at=[11.0, 0.4, 1.4], spot_angle=34, blend=0.5, radius=0.08, stand_in=[21.6, 3.6, 2.7], shadow=4.0, unseen=True),      # Muntplein, down the lane at him
         light("spot", [-3.6, 5.4, 6.0], COLD, 7000, 1.0, 16.0, look_at=[5.0, 1.8, 0.0], spot_angle=46, blend=0.6, radius=0.08, unseen=True),       # the Singel end, raking the brick
     ]
-    for shot, x, z, tx, tz, power in (("a", 0.4, 2.4, 7.0, 1.6, 220.0), ("k", 9.2, 2.8, 6.6, 1.6, 70.0), ("b", 6.0, 2.6, 12.6, 1.6, 220.0)):
+    for shot, x, z, tx, tz, power in (("a", 0.4, 2.4, 7.0, 1.6, 220.0), ("k", 8.6, 4.6, 6.6, 1.6, 70.0), ("b", 6.0, 2.6, 12.6, 1.6, 220.0)):
         s["lights"].append(dict(light("area", [x, 3.6, z], [0.8, 0.87, 1.0], 0.0, 0.0, 12.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[90, 1.0, [0.8, 0.26, 0.08]], [60, 0.4, [0.5, 0.17, 0.06]]], "moon": [100, 0.5], "light": 0.7}}
@@ -72,7 +72,7 @@ def kalversteeg(s):
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
         zoned("a", [-3.4, 1.35, 2.55], [10.0, 1.6, 1.1], 40, [0.0, 0.0], [5.3, D]),                  # in: drums, bins, and the light across the way
-        zoned("k", [10.8, 1.5, 3.05], [6.2, 1.15, -0.9], 50, [5.3, 0.0], [7.8, D], 2),               # in it; the pan
+        zoned("k", [8.2, 1.55, 5.4], [6.3, 1.2, 0.0], 46, [5.3, 0.0], [7.8, D], 2),               # in it; the pan
         zoned("b", [3.3, 1.4, 2.7], [20.8, 2.0, 1.2], 42, [7.8, 0.0], [W, D]),                      # on, to Muntplein
     ]
     interactable(s, "kitchen", pos=[KITCHEN, 1.0, 1.1], radius=1.2)
