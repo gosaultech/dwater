@@ -28,11 +28,12 @@ def apotheek(s):
     for k in ("ceiling_beams", "exterior"):
         s.pop(k, None)
     s["props"] = [
+        loose("portaal", [5.4625, 0.0, 8.9], [1.405, 2.27, 0.24], 180),                                   # (the game hangs its door in it)
         {"type": "ladenkast", "pos": [4.72, 0.0, 0.3], "size": [5.2, 3.5, 0.55], "name": "ANNO 1784", "open": 12, "gone": 7, "seed": 4},
         {"type": "toonbank", "pos": [4.5, 0.0, 2.65], "size": [4.2, 1.0, 0.7]},
         {"type": "vitrine", "pos": [0.23, 0.0, 4.9], "yaw": 90, "size": [3.7, 2.5, 0.42], "broken": [1, 4], "seed": 1}, {"type": "vitrine", "pos": [9.22, 0.0, 5.6], "yaw": -90, "size": [3.1, 2.5, 0.42], "broken": [3, 4], "seed": 2},
         loose("ehbo_kast", [8.3, 1.25, 0.03], [0.5, 0.6, 0.17], 0, ajar=62),
-        ph("gallinera_chair", [8.95, 0.0, 2.9], -80, 1.0, [0.55, 1.0, 0.55]), ph("gallinera_chair", [7.7, 0.22, 7.2], 200, 1.0, [0.9, 0.6, 0.6], roll=-90),
+        ph("gallinera_chair", [8.95, 0.0, 2.9], -80, 1.0, [0.55, 1.0, 0.55]), ph("gallinera_chair", [6.05, 0.0, 6.55], 150, 1.0, [0.55, 1.0, 0.55]),
         {"type": "sandbags", "pos": [3.0, 0.0, 8.3], "yaw": 4, "size": [2.6, 0.62, 0.45]}, {"type": "sandbags", "pos": [8.0, 0.0, 8.35], "yaw": -3, "size": [2.2, 0.62, 0.45]},
         loose("laatjes", [4.2, 0.0, 4.5], [3.4, 0.2, 1.4], 0, count=5, seed=2), loose("laatjes", [6.9, 0.0, 1.5], [0.9, 0.2, 0.9], 0, count=2, seed=3),
         loose("doosjes", [1.9, 0.0, 5.4], [3.0, 0.0, 3.2], 0, count=48, seed=1), loose("doosjes", [7.2, 0.0, 5.4], [3.2, 0.0, 3.2], 0, count=52, seed=2), loose("doosjes", [4.8, 0.0, 3.9], [3.4, 0.0, 1.6], 0, count=26, seed=3),
@@ -41,20 +42,20 @@ def apotheek(s):
         ph("mantel_clock_01", [6.2, 1.0, 2.5], 172, 1.0),
     ]
     s["lights"] = [
-        light("spot", [3.6, 3.0, 10.9], GOLD, 7000, 22, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.1, shadow=3.0, unseen=True),        # the marquee, in from across the street
-        light("spot", [0.7, 3.5, 10.4], GREEN, 900, 3.5, 11.0, look_at=[5.0, 0.4, 4.4], spot_angle=60, radius=0.1, unseen=True),                   # the shop's own cross
+        light("spot", [3.6, 3.0, 10.9], GOLD, 24000, 22, 14.0, look_at=[4.6, 0.6, 3.4], spot_angle=66, radius=0.1, shadow=3.0, unseen=True, people_power=7000),        # the marquee, in from across the street
+        light("spot", [0.7, 3.5, 10.4], GREEN, 2600, 3.5, 11.0, look_at=[5.0, 0.4, 4.4], spot_angle=60, radius=0.1, unseen=True),                   # the shop's own cross
         light("point", [3.55, 1.32, 2.61], LAMP, 58, 2.0, 6.0, radius=0.05, unseen=True),                                                        # the lamp on the counter
         light("area", [0.7, 2.3, 4.9], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[3.0, 0.6, 4.9], size=2.4, unseen=True),
         light("area", [8.7, 2.3, 5.6], [0.86, 1.0, 0.92], 0, 0.5, 4.0, look_at=[6.4, 0.6, 5.6], size=2.4, unseen=True),
         light("area", [4.7, 3.7, 4.6], [0.62, 0.76, 0.9], 50, 0.9, 9.0, look_at=[4.7, 0.0, 4.0], size=3.6, unseen=True),
-        light("spot", [4.5, 3.4, 1.9], [0.75, 0.9, 1.0], 60, 0.0, 4.0, look_at=[4.72, 2.25, 0.2], spot_angle=34, radius=0.04, unseen=True),       # a cold edge on the cat
+        light("spot", [4.5, 3.4, 1.9], [0.75, 0.9, 1.0], 150, 0.0, 4.0, look_at=[4.72, 2.25, 0.2], spot_angle=34, radius=0.04, unseen=True),       # a cold edge on the cat
     ]
     s["world"] = {"color": [0.014, 0.019, 0.02], "strength": 0.9}
     s["render"] = {"exposure": 1.1, "air": 0.008, "bloom": {"threshold": 1.1, "strength": 0.32, "size": 0.55}}
     s["fx"] = []
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [7.7, 1.65, 8.7], [3.9, 1.6, 1.4], 58, [0.0, 0.0], [W, 6.3]),                # the drawers, the cat in its niche, the lamp
+        shot("a", [7.9, 1.4, 8.25], [5.2, 1.4, 1.0], 58, [0.0, 0.0], [W, 6.3]),                # the drawers, the cat in its niche, the lamp
         shot("b", [1.05, 2.55, 1.5], [5.7, 0.8, 7.9], 60, [0.0, 5.5], [W, D]),                  # in at the door, the street's gold behind him
         shot("c", [1.1, 1.7, 1.75], [8.4, 1.2, 1.35], 52, [3.8, 0.0], [W, 2.2], 2),              # behind the counter
     ]

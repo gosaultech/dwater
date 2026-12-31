@@ -5,7 +5,7 @@
 # ticket booth, a bar with its tower of glasses, the cloakroom, padded doors with a round window each.
 #   the room's "deco": {"moon": [x, z], "water": m, "lamp": power}
 #   {"type": "kassahuisje"} {"type": "bar"} {"type": "garderobe"} {"type": "zaaldeur", "text": "ZAAL 1", "film": 0..1}
-#   {"type": "wandlamp"} {"type": "ezel", "art": "zm_affiche0"}
+#   {"type": "wandlamp"} {"type": "ezel", "art": "zm_affiche0"} {"type": "deurlijst"}: round the street door
 #
 # ELI5: the inside of a music box, with the lid shut and the lamp still on.
 import math
@@ -99,6 +99,30 @@ manor_mats.WEAR["terrazzo"] = manor_mats.WEAR["melkglas"] = manor_mats.WEAR["ste
 manor_mats.WEAR["capitonne"] = {"bevel": 0.0, "grime": 0.6, "silt": 0.6}
 
 
+def kristal():
+    """Thin blown glass: clear in the middle, bright at its rim, the same from inside as from outside (a pane's fresnel turns
+    a cup's far wall into a black mirror)."""
+    m = bpy.data.materials.get("deco_coupeglas")
+    if m:
+        return m
+    m = bpy.data.materials.new("deco_coupeglas")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    new, link = nt.nodes.new, nt.links.new
+    out, clear, shine, edge, rim, mix = (new(f"ShaderNode{k}") for k in ("OutputMaterial", "BsdfTransparent", "BsdfGlossy", "LayerWeight", "Math", "MixShader"))
+    clear.inputs["Color"].default_value, shine.inputs["Roughness"].default_value, edge.inputs["Blend"].default_value = (0.93, 0.95, 0.94, 1), 0.05, 0.5
+    rim.operation, rim.inputs[1].default_value, rim.inputs[2].default_value = "MULTIPLY_ADD", 0.85, 0.09
+    cube = new("ShaderNodeMath")
+    cube.operation, cube.inputs[1].default_value = "POWER", 1.8
+    link(edge.outputs["Facing"], cube.inputs[0])
+    link(cube.outputs[0], rim.inputs[0])
+    for a, b in ((rim, 0), (clear, 1), (shine, 2)):
+        link(a.outputs[0], mix.inputs[b])
+    link(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
 def stuff():
     m = builders.material
     return {
@@ -110,7 +134,7 @@ def stuff():
         "scales": m({"manor": "faience", "scale": 0.72, "tint": [1.5, 1.2, 0.7]}), "plaster": m({"color": [0.2, 0.155, 0.095], "color2": [0.15, 0.115, 0.07], "rough": 0.62, "noise": 0.5, "grime": 0.6, "streaks": 0.4, "bevel": 0.0}),
         "night": m({"manor": "sterrenhemel"}),
         "strip": m({"manor": "melkglas", "color": [1.0, 0.58, 0.25], "strength": 2.6}), "milk": m({"manor": "melkglas", "color": [1.0, 0.72, 0.44], "strength": 1.7}), "moon": m({"manor": "melkglas", "color": [0.8, 0.88, 1.0], "strength": 3.0}),
-        "leather": m({"manor": "capitonne"}), "glass": combino._glass("deco_glas", (0.88, 0.92, 0.9), 0.06), "silver": m({"color": [0.62, 0.65, 0.68], "rough": 0.16, "metal": 1.0, "noise": 0.3, "bevel": 0.0}),
+        "leather": m({"manor": "capitonne"}), "glass": combino._glass("deco_glas", (0.88, 0.92, 0.9), 0.06), "crystal": kristal(), "silver": m({"color": [0.62, 0.65, 0.68], "rough": 0.16, "metal": 1.0, "noise": 0.3, "bevel": 0.0}),
     }
 
 
@@ -282,18 +306,19 @@ def bar(root, p, w, h, d):
     # the tower
     cx, cz, R, H = p.get("tower_at", 0.0), 0.06, 0.05, 0.118
     prof, levels = coupe(), p.get("levels", 6)
-    fizz = builders.material({"color": [0.66, 0.42, 0.12], "rough": 0.06, "noise": 0.2, "bevel": 0.0, "grime": 0.0})
+    bpy.context.scene.cycles.transparent_max_bounces = 40      # (you look through a dozen glasses at once: any fewer and the tower is black)
+    fizz = builders.material({"color": [0.5, 0.3, 0.085], "rough": 0.1, "noise": 0.2, "bevel": 0.0, "grime": 0.0})
     for k in range(levels):
         q = levels - k
         for i in range(q):
             for j in range(q):
                 x, z = cx + (i - (q - 1) / 2) * 0.0985, cz + (j - (q - 1) / 2) * 0.0985
                 y = top + k * H
-                kit.lathe(root, "coupe", prof, m["glass"], (x, y, z), 20)
+                kit.lathe(root, "coupe", prof, m["crystal"], (x, y, z), 20)
                 kit.lathe(root, "champagne", [(0.0, 0.0895), (0.0335, 0.0985), (0.0445, 0.1095), (0.0, 0.1098)], fizz, (x, y, z), 18)
     for _ in range(9):                                       # the ones people had in their hands
         x, z = r.choice((-1, 1)) * r.uniform(0.42, w / 2 - 0.15), r.uniform(-0.12, 0.24)
-        kit.lathe(root, "coupe", prof, m["glass"], (x, top, z), 20)
+        kit.lathe(root, "coupe", prof, m["crystal"], (x, top, z), 20)
     bucket = [(0.0, 0.0), (0.075, 0.0), (0.085, 0.02), (0.105, 0.2), (0.118, 0.21), (0.112, 0.216), (0.1, 0.2), (0.0, 0.03)]
     for x in (cx - 0.62, cx + 0.72):
         kit.lathe(root, "koeler", bucket, m["silver"], (x, top, -0.08), 36)
@@ -517,6 +542,20 @@ def wandlamp(root, p, w, h, d):
     ob.parent, ob.location = root, builders.g2b((0, 0.3, 0.12))
 
 
+def deurlijst(root, p, w, h, d):
+    """The surround of the street door: fluted bronze to either side, a stepped head with a gilt line. `w` x `h` is the opening it
+    leaves (the game hangs its door there), `d` how deep it stands."""
+    m, P = stuff(), 0.13
+    for s in (-1, 1):
+        x = s * (w / 2 + P / 2 + 0.01)
+        kit.soft(root, "voet", (x, 0.1, 0), (P + 0.04, 0.2, d + 0.04), m["marble"], 0.01, 3)
+        kit.soft(root, "stijl", (x, (h + 0.2) / 2, 0), (P, h - 0.2, d), m["bronze"], 0.006, 3)
+        for k in (-0.035, 0.0, 0.035):
+            kit.soft(root, "riet", (x + k, h * 0.54, d / 2 + 0.004), (0.02, h * 0.78, 0.016), m["gilt"], 0.007, 3)
+    for i in range(3):
+        kit.soft(root, "latei", (0, h + 0.05 + 0.075 * i, 0), (w + 2 * P + 0.02 - 0.16 * i, 0.07, d - 0.03 * i), m["bronze"] if i != 1 else m["gilt"], 0.008, 3)
+
+
 def ezel(root, p, w, h, d):
     """The film's poster on a brass easel."""
     m = stuff()
@@ -532,4 +571,4 @@ def ezel(root, p, w, h, d):
     manor.tube([(-q - 0.06, 0.6, 0.14), (q + 0.06, 0.6, 0.14)], 0.016, m["gilt"], 10, "richel").parent = root
 
 
-kit.PROPS.update({"bar": bar, "kassahuisje": kassahuisje, "zaaldeur": zaaldeur, "garderobe": garderobe, "wandlamp": wandlamp, "ezel": ezel})
+kit.PROPS.update({"bar": bar, "kassahuisje": kassahuisje, "zaaldeur": zaaldeur, "garderobe": garderobe, "wandlamp": wandlamp, "ezel": ezel, "deurlijst": deurlijst})

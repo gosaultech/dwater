@@ -13,7 +13,8 @@ ROOM=$1; SHOTS=$2; RES=${3:-768x432}; SAMPLES=${4:-10}; shift $(( $# < 4 ? $# : 
 D=$PWD/pipeline_out/drafts; BLEND=$D/$ROOM.blend; LOG=$D/$ROOM.lookdev.log; mkdir -p "$D/$ROOM"
 exec 9> "$D/lock"; flock -n 9 || { echo "another draft is running"; exit 1; }
 export DW_ASSET_RES=${DW_ASSET_RES:-1k}
-DW_ROOMS=$D/specs/ python3 "tools/citygen/$ROOM.py" > /dev/null || { echo "layout of $ROOM failed"; exit 1; }
+GEN=tools/citygen/$ROOM.py; [ -f "$GEN" ] || GEN=$(ls tools/citygen/"$ROOM"_*.py | head -1)          # (apotheek is laid out by apotheek_zwarte_kat.py)
+DW_ROOMS=$D/specs/ python3 "$GEN" > /dev/null || { echo "layout of $ROOM failed"; exit 1; }
 run() { blender -b --python-exit-code 1 "$@" >> "$LOG" 2>&1 || { echo "failed: $LOG"; grep -aE "Error|line [0-9]+, in" "$LOG" | tail -6; exit 1; }; }
 : > "$LOG"
 [ -n "$DW_FRESH" ] && rm -f "$BLEND"

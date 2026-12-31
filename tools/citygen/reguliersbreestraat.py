@@ -85,7 +85,7 @@ def reguliersbreestraat(s):
     s["lighting"] = "physical"
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["facades"] = ground(), fronts(o)
-    o["tracks"] = [{"from": [-4.0, 6.6], "to": [W + 4.0, 6.6], "y": 0.0}]
+    o["tracks"] = [{"from": [-4.0, 6.6], "to": [W + 4.0, 6.6], "y": -0.018}]
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
