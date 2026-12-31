@@ -110,7 +110,7 @@ def jambs(stone, a, b, y0, y1, z, wide, proud=0.07):
             stone.box((x0, y0 + h * i + g, z - 0.3), (x1, y0 + h * (i + 1) - g, z + proud * (1.0 if i % 2 else 0.8)))
 
 
-def raam(root, a, b, c, d, z, r, lit=None, bars=3, rows=0.95, arched=True, broken=0.1):
+def raam(root, a, b, c, d, z, r, lit=None, bars=3, rows=0.95, arched=True, broken=0.1, back=1.3):
     """An iron window in its reveal: frame, bars, a fan in the arch, every pane at its own angle; behind it a room or the dark."""
     R, cx = (b - a) / 2, (a + b) / 2
     ys = d - R if arched else d
@@ -148,7 +148,7 @@ def raam(root, a, b, c, d, z, r, lit=None, bars=3, rows=0.95, arched=True, broke
     if lit:
         street.room_card(root, a - 0.3, b + 0.3, c - 0.2, d + 0.2, z - 1.6, lit[0], lit[1], r, shell=z - 0.12)
     else:
-        lbox(root, "station_donker", (a - 0.4, c - 0.3, z - 1.4), (b + 0.4, d + 0.3, z - 1.3), M({"color": [0.012, 0.011, 0.012], "rough": 0.9}))
+        lbox(root, "station_donker", (a - 0.4, c - 0.3, z - back - 0.1), (b + 0.4, d + 0.3, z - back), M({"color": [0.012, 0.011, 0.012], "rough": 0.9}))
 
 
 LIJST = [(-0.3, 0.0), (0.1, 0.0), (0.12, 0.08), (0.18, 0.12), (0.18, 0.3), (0.26, 0.36), (0.3, 0.46), (0.3, 0.54), (-0.3, 0.6)]       # a string course: (out, up)
@@ -494,6 +494,7 @@ def fietsen():
             me.shade_smooth()
             me.set_sharp_from_angle(angle=math.radians(40))
             me.use_fake_user = True
+            me["veel"] = {None: 0.4, 0.02: 6.0, 0.045: 1.5, 0.13: 0.6, 0.1: 1.2}[t and t[0]] if t != (0.02, 0.035, 0.075) else 0.4      # (how many of it: Amsterdam's bicycles are black)
             bpy.data.batch_remove([hold, *hold.children_recursive])
             _FIETS.append(me)
     return _FIETS
@@ -526,7 +527,7 @@ def fietsgolf(root, p, w, h, d):
         return q
 
     silt(root, w, d, lambda x, z: high(x, z) * 0.6 - 0.25 - 1.2 * max(0.0, 0.16 - (z + d / 2) / d))    # (what holds it up: mud and weed, so nobody sees through the heap to the water)
-    heavy = ([0.0, 6, 1.4, 6, 0.0, 0.35, 0.9] + [1] * len(src))[:len(src)]      # (Amsterdam's bicycles are black)
+    heavy = [q["veel"] for q in src]
     n = 0
     for _ in range(p.get("count", 260) * 40):
         if n >= p.get("count", 260):

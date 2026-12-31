@@ -45,7 +45,7 @@ def centraal_hal(s):
         # ── the walls: north (the platforms, the metro), south (the square), west and east (the shops) ──
         wall([W / 2, 0.0, 0.0], 0, W, 4, [{"x": HOLE - W / 2, "w": 4.8, "sill": 2.9, "top": 8.9, "kind": "gat"}, {"x": 0.0, "w": 4.4, "top": 5.2, "kind": "open"}, shop(8.0, "PERRONS 8 - 15"), *pair(8.0)],
              words=[{"text": "PERRONS 1 - 7", "x": HOLE - W / 2, "y": 2.15, "tall": 0.4}]),
-        wall([W / 2, 0.0, D - 0.65], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}]),
+        wall([W / 2, 0.0, D - 0.65], 180, W, 5, [{"x": 0.0, "w": 5.2, "top": 8.5, "kind": "open"}, {"x": -7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}, {"x": 7.5, "w": 3.0, "sill": 2.6, "top": 8.2, "kind": "raam"}], back=0.25),
         wall([0.0, 0.0, D / 2], 90, D, 6, [shop(bays[0], "LOKETTEN"), shop(bays[1], "BAGAGE"), shop(bays[2], "BLOEMEN"), shop(bays[3], "KOFFIE \u00b7 BROOD"), shop(bays[4], "KRANTEN"), shop(bays[5], "SIGAREN"), *[q for x in bays for q in pair(x)]]),
         wall([W, 0.0, D / 2], -90, D, 7, [shop(bays[0], "BOEKEN"), shop(bays[1], "STROOPWAFELS"), shop(bays[2], "DROGIST", up=1.1), shop(bays[3], "WISSELKANTOOR"), shop(bays[4], "KAARTEN", up=0.5), shop(bays[5], "WACHTKAMER"), *[q for x in bays for q in pair(x)]]),
         # ── the train ──

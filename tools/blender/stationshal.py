@@ -72,7 +72,8 @@ def winkel(root, a, b, y1, z, r, q):
 
 def halwand(root, p, w, h, d):
     """One wall, along local x, facing +z. "holes": [{"x": its middle, "w", "sill", "top", "kind"}]; kinds: "winkel" (a shut shop: "name", "up", "sign"),
-    "raam" (a dark window; "lit": [room, how bright]), "open" (a way through), "gat" (a window that something came in by)."""
+    "raam" (a dark window; "lit": [room, how bright]), "open" (a way through), "gat" (a window that something came in by).
+    "back": how far behind the glass the dark is (little, where the same wall is a house front on its other side)."""
     r = random.Random(p.get("seed", 3))
     st, br, holes, seed = Acc(), Acc(), p.get("holes", []), p.get("seed", 3)
     cut = [(q["x"] - q["w"] / 2, q["x"] + q["w"] / 2, q.get("sill", 0.0), q["top"], True) for q in holes]
@@ -84,7 +85,7 @@ def halwand(root, p, w, h, d):
         if y0 > 0.5:
             band(root, a - 0.35, b + 0.35, y0 - 0.26, 0.0, [(-0.3, 0.0), (0.14, 0.02), (0.2, 0.2), (-0.3, 0.27)])
         if kind == "raam":
-            raam(root, a, b, y0, y1, -0.5, r, q.get("lit"), bars=3 if big else 2, rows=1.0, broken=q.get("broken", 0.2))
+            raam(root, a, b, y0, y1, -0.5, r, q.get("lit"), bars=3 if big else 2, rows=1.0, broken=q.get("broken", 0.2), back=p.get("back", 1.3))
         elif kind == "winkel":
             raam(root, a, b, ys, y1, -0.4, r, q.get("lit"), bars=4, rows=1.0, broken=0.1) if y1 - ys > 0.4 else None
             winkel(root, a, b, ys + 0.05, -0.36, r, q)
