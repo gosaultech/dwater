@@ -61,6 +61,15 @@ The rooms off a finished street come first: walking from a finished street into 
 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
 
+## The six small shops (`tools/citygen/{juwelier,wapenhandel,drogist,souvenirwinkel,magazijn,wisselkantoor}.py`)
+Rebuilt on 2026-12-31. The user has not judged them yet, so they are not in `APPROVED`. Each is one idea and one hard lamp:
+`juwelier` its open strongroom; `wapenhandel` a stag before a lantern, and the receipts of the guns he lent; `drogist` a gaper over candles;
+`souvenirwinkel` clogs over a lamp that fell; `magazijn` a bed up on a shelf; `wisselkantoor` hands on the cashiers' glass. Shared parts: `tools/blender/winkels.py`.
+- **Draw again when the streets change**: `juwelier/b`, `wapenhandel/b`, `drogist/b` and `c`, `souvenirwinkel/b`, `wisselkantoor/b` look out on one (the others only at an edge).
+- Leave a room's own street out of `DW_SKIP` when you draw its finals: `kalverstraat` for the first three, the Damrak for `souvenirwinkel` and `wisselkantoor`.
+- A wall of glass (`winkels.helder(wall=True)`) stays out of the depth plate, so people show behind it. A showcase's lid stays in, or he seems to stand on the case.
+- A draft has no light grid, so his shadow comes out pitch black in it. The final has one.
+
 ## The hotel lobby (`tools/citygen/hotel_lobby.py`)
 Rebuilt on 2026-12-30, four views, passing every gate and playtest. The user approved view `a` before the others were made. The idea held: the chandelier has come down and burns on in the water, so the light in
 a grand hotel comes from the floor. `a` past the desk to the lift, `b` the way in, `c` the lift over the sofa, `d` the stairs shut with beds (added: `b` only saw the beds edge-on).
