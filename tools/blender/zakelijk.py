@@ -107,7 +107,9 @@ def shell(spec):
             manor.run(at, 0, length, crown, manor.CORNICE, trim, "lijst")
     ceiling(spec, cfg)
     if not cfg.get("own_floor"):
-        manor.marble_floor(spec, dict(cfg, floor=cfg.get("floor", {"slab": 0.3, "materials": [{"manor": "terrazzo"}, {"manor": "terrazzo", "color": [0.16, 0.155, 0.14]}]})))
+        laid = dict(cfg, floor=cfg.get("floor", {"slab": 0.3, "materials": [{"manor": "terrazzo"}, {"manor": "terrazzo", "color": [0.16, 0.155, 0.14]}]}))
+        for x0, z0, x1, z1 in cfg.get("floor_rects", [[*spec["bounds"]["min"], *spec["bounds"]["max"]]]):      # (more than one: a floor with a well in it)
+            manor.marble_floor(dict(spec, bounds={"min": [x0, z0], "max": [x1, z1]}), laid)
 
 
 def ceiling(spec, cfg):

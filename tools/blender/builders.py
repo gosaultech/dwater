@@ -750,6 +750,7 @@ def build_prop(p, room_h):
     import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
     import zakelijk  # noqa: F401  (a plain public room's dead tube lights)
     import bureau  # noqa: F401  (the police post: its counter, the barred gate and the cells, the armoury cage)
+    import metrohal  # noqa: F401  (the metro's ticket hall: escalators into lit water, its gates and machines)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)
