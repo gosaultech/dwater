@@ -13,7 +13,8 @@ import magazijn  # noqa: F401
 import rembrandtplein  # noqa: F401
 import rokin_noord  # noqa: F401
 import rokin_zuid  # noqa: F401
+import souvenirwinkel  # noqa: F401
 import thorbeckeplein  # noqa: F401
 
-ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby", "juwelier", "magazijn"]
+ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby", "juwelier", "souvenirwinkel", "magazijn"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"
