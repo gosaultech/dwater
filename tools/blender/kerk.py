@@ -708,8 +708,8 @@ def bed(kind, seed):
         q.rotation_euler[2] = r.uniform(-0.25, 0.25)
         obs.append(q)
     if kind == "stil":                                       # a sheet that really fell over somebody, up on the bed
-        vs, fs, uv = bloemen.under("baar0")
-        ob = manor.fab("laken", [(float(q[0]) * 0.95, float(q[1]) + (0.215 if q[1] > 0.1 else 0.215 * max(0.0, float(q[1])) / 0.1 + 0.06), float(q[2]) - 0.98) for q in vs], fs, M({"manor": "doek"}), None, 180)
+        vs, fs, uv = bloemen.under("bed0")                    # (tools/blender/deken_sim.py: over this very bed, so its rails stay under it)
+        ob = manor.fab("laken", [tuple(map(float, q)) for q in vs], fs, M({"manor": "doek"}), None, 180)
         for q in ob.data.loops:
             ob.data.uv_layers[0].data[q.index].uv = uv[q.vertex_index]
         obs.append(ob)

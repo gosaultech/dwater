@@ -56,7 +56,7 @@ def nieuwe_kerk(s):
         solid(2.6, 22.2, 5.4, 6.4, 0.8), solid(4.9, 9.0, 0.8, 5.4, 1.0), solid(4.9, 15.0, 0.8, 5.4, 1.0), solid(4.9, 3.2, 1.0, 6.0, 3.0), solid(15.1, 3.2, 1.0, 6.0, 3.0), solid(0.5, 27.6, 1.0, 5.2, 0.9),
         solid(16.5, 33.0, 7.6, 3.6, 0.8), solid(13.7, 28.4, 1.8, 1.8, 0.8), solid(17.5, 1.3, 5.0, 2.6, 0.9),
         # ── the pews, shoved out of the way between the piers to make room for the beds ──
-        *[loose("kerkbank", [x, 0.0, z], [n, 0.98, 0.5], yaw, seed=i) for i, (x, z, n, yaw) in enumerate(((15.05, 15.0, 4.4, 90), (15.0, 9.9, 1.9, 92), (15.0, 25.9, 1.9, 88), (4.95, 9.0, 4.4, -90), (4.95, 15.0, 4.4, -88), (13.7, 3.9, 2.4, -96), (12.9, 6.35, 2.6, 176), (17.3, 0.9, 3.6, 4), (17.6, 1.9, 3.6, -7)))],
+        *[loose("kerkbank", [x, 0.0, z], [n, 0.98, 0.5], yaw, seed=i) for i, (x, z, n, yaw) in enumerate(((15.05, 15.0, 4.4, 90), (15.0, 9.9, 1.9, 92), (15.0, 25.9, 1.9, 88), (4.95, 9.0, 4.4, -90), (4.95, 15.0, 4.4, -88), (13.7, 3.9, 2.4, -96), (12.9, 6.35, 2.6, 176), (17.3, 0.9, 3.6, 4), (17.6, 1.9, 3.6, -7), (7.5, 26.75, 2.4, 85)))], solid(7.5, 26.75, 0.7, 2.45, 0.9),
         solid(12.75, 4.9, 3.3, 3.6, 0.9),
         # ── the end wall, either side of the way in ──
         solid((DOOR - 0.95) / 2, (SOUTH + D) / 2, DOOR - 0.95, D - SOUTH, 6.0), solid((W + DOOR + 0.95) / 2, (SOUTH + D) / 2, W - DOOR - 0.95, D - SOUTH, 6.0),
@@ -91,7 +91,7 @@ def nieuwe_kerk(s):
         beam([8.0, 34.0, 56.0], [10.0, 5.0, 30.6], 520000, 14, blend=0.2),                                                                # the one on the Dam, down through the great window over the door
         beam([42.0, 27.0, 24.2], [5.4, 9.6, 19.6], 420000, 9, blend=0.2),                                                                 # and one high up, in at a window under the vault and across the nave
         light("spot", [10.4, 6.25, 2.7], [1.0, 0.72, 0.42], 5200, 1.6, 14.0, look_at=[9.9, 10.6, 0.9], spot_angle=132, blend=0.7, radius=0.05, unseen=True),   # the lamp on the organ's gallery
-        light("point", [DESK[0] - 0.62, 1.06, DESK[1] - 0.18], WARM, 150, 1.6, 6.0, radius=0.035, unseen=True),                             # the lamp by the register
+        light("point", [DESK[0] - 0.62, 1.06, DESK[1] - 0.18], WARM, 150, 1.6, 6.0, radius=0.035, unseen=True, people_power=45),                             # the lamp by the register
         light("point", [8.7, 0.74, 3.3], WARM, 210, 1.2, 6.0, radius=0.035, unseen=True),                                                    # the lamp on the organist's stool
         light("point", [11.0, 0.27, 2.45], WARM, 190, 1.2, 6.0, radius=0.035, unseen=True),                                                  # and one stood on the floor in front of the bellows
         light("point", [10.2, 0.32, 7.7], FLAME, 34, 0.8, 5.0, radius=0.09, flicker=True, unseen=True),                                    # the candles at the screen
@@ -101,13 +101,13 @@ def nieuwe_kerk(s):
     s["fx"] = [{"kind": "flicker", "pos": [10.2, 0.3, 7.7], "amount": 0.16, "radius": 3.0, "seed": 4}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [8.6, 1.25, 28.4], [10.1, 3.7, 9.0], 50, [5.4, 10.4], [15.3, 25.0]),                # up the nave, over the beds, to the organ
+        shot("a", [8.5, 1.1, 28.3], [10.1, 3.2, 9.0], 52, [5.4, 10.4], [15.3, 25.0]),                # up the nave, over the beds, to the organ
         shot("b", [14.6, 1.55, 22.6], [7.2, 2.35, 31.6], 50, [5.4, 25.0], [15.2, D]),                 # the way in, the great window over it
         shot("c", [0.9, 1.5, 24.0], [3.5, 1.1, 29.4], 52, [0.0, 25.0], [5.4, SOUTH]),               # the register, the first aid post
-        shot("d", [14.15, 1.45, 5.95], [8.6, 1.7, 2.3], 58, [5.4, 2.0], [13.0, SCREEN], 2),          # under the organ, behind the screen
-        shot("e", [6.0, 1.45, 12.6], [11.4, 1.7, 6.2], 52, [5.4, 6.4], [15.3, 10.4], 2),          # the screen, its candles
+        shot("d", [14.15, 1.3, 6.3], [8.6, 1.6, 2.3], 58, [5.4, 2.0], [13.0, SCREEN], 2),          # under the organ, behind the screen
+        shot("e", [6.6, 1.25, 13.5], [11.2, 1.4, 6.2], 55, [5.4, 6.4], [15.3, 10.4], 2),          # the screen, its candles
         shot("f", [16.5, 1.6, 21.4], [18.3, 2.3, 8.5], 46, [15.0, 2.0], [W, 17.6]),                 # the east aisle, up
-        shot("g", [15.85, 1.6, 13.2], [18.3, 2.2, 25.5], 50, [15.0, 17.6], [W, 32.0]),                  # the east aisle, down
+        shot("g", [15.8, 1.3, 12.8], [17.9, 1.7, 25.5], 52, [15.0, 17.6], [W, 32.0]),                  # the east aisle, down
     ]
     interactable(s, "first_aid_post", pos=[3.5, 0.92, 30.6], radius=1.0)
     interactable(s, "dressing_bed", pos=[17.7, 0.48, 16.5], radius=0.9)

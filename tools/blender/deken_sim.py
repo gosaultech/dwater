@@ -1,8 +1,9 @@
 # damned_waters/tools/blender/deken_sim.py
 # Purpose: wool blankets thrown back on a camp bed, really: gathered up, let go over the foot of the bed and left to slide off its
-# side. For tools/blender/kerk.py's shelter ("veldbedden"). The cloth is set up as laken_sim.py's sheets are.
+# side; and the sheet over somebody lying on one ("laken"). For tools/blender/kerk.py's shelter ("veldbedden"). The cloth is set
+# up as laken_sim.py's sheets are.
 #
-#   blender -b --factory-startup -P tools/blender/deken_sim.py [-- 0 1 2]        into pipeline_out/assets/dutch/deken<n>.npz
+#   blender -b --factory-startup -P tools/blender/deken_sim.py [-- 0 1 2 laken]  into pipeline_out/assets/dutch/deken<n>.npz and doek_bed0.npz
 #
 # Each file: v (points, metres: x across the bed, y up from the floor, z along it, its head at -z), nx, nz (the grid).
 #
@@ -65,6 +66,35 @@ def drop(seed, frames=60):
     print(f"[deken] {seed}: {v.min(0).round(2).tolist()} {v.max(0).round(2).tolist()}")
 
 
+def cover(frames=95):
+    """A sheet let fall over somebody on a camp bed: over its own two rails, so that it hangs from them and not through them."""
+    laken_sim.BED = HIGH + 0.035                                                   # (the body and the sheet start from here)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.frame_start, sc.frame_end = 1, frames
+    bpy.ops.mesh.primitive_plane_add(size=8)
+    laken_sim.solid(bpy.context.object, 0.004, 30.0)
+    them = laken_sim.body(5)
+    them.location.z = laken_sim.BED
+    laken_sim.solid(them, 0.008)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.98, HIGH + 0.018))
+    bpy.context.object.scale = (0.7, 1.93, 0.045)                                  # (canvas and rails in one, a hair bigger than drawn)
+    e = bpy.context.object.modifiers.new("round", "BEVEL")
+    e.width, e.segments = 0.018, 4
+    laken_sim.solid(bpy.context.object, 0.008)
+    ob, uv = laken_sim.sheet("baar", 5)
+    ob.modifiers["cloth"].point_cache.frame_end = frames
+    for f in range(1, frames + 1):
+        sc.frame_set(f)
+    me = ob.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    v = np.empty(len(me.vertices) * 3)
+    me.vertices.foreach_get("co", v)
+    v = v.reshape(-1, 3)
+    v = np.stack([v[:, 0], np.maximum(v[:, 2], 0.004), -v[:, 1] - 0.98], -1)
+    np.savez_compressed(laken_sim.ART / "doek_bed0.npz", v=v.astype(np.float32), uv=uv.astype(np.float32), nx=laken_sim.NX, nz=laken_sim.NZ)
+    print(f"[deken] laken: {v.min(0).round(2).tolist()} {v.max(0).round(2).tolist()}")
+
+
 if __name__ == "__main__":
-    for n in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else (0, 1, 2):
-        drop(int(n))
+    for n in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else (0, 1, 2, "laken"):
+        cover() if n == "laken" else drop(int(n))
