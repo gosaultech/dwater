@@ -9,9 +9,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import by_hand  # noqa: E402
 import interiors  # noqa: E402
 
 ROOMS = Path(__file__).resolve().parents[3] / "game" / "data" / "rooms"
+DRESSED = [r for r in interiors.ROOMS if r not in by_hand.ROOMS]     # (the rooms laid out by hand have their own tests)
 
 
 def room(rid):
@@ -20,7 +22,7 @@ def room(rid):
 
 class InteriorPassTests(unittest.TestCase):
     def test_runs_twice_to_the_same_room(self):
-        for rid in interiors.ROOMS:
+        for rid in DRESSED:
             a = room(rid)
             interiors.apply(a)
             b = copy.deepcopy(a)
@@ -28,7 +30,7 @@ class InteriorPassTests(unittest.TestCase):
             self.assertEqual(a, b, rid)
 
     def test_every_shelf_is_stocked_from_a_photo(self):
-        for rid in interiors.ROOMS:
+        for rid in DRESSED:
             s = room(rid)
             interiors.apply(s)
             for p in s["props"]:
@@ -36,7 +38,7 @@ class InteriorPassTests(unittest.TestCase):
                     self.assertIsInstance(p.get("photo"), str, rid)
 
     def test_new_fixtures_keep_clear_of_doors_and_spawns(self):
-        for rid in interiors.ROOMS:
+        for rid in DRESSED:
             s = room(rid)
             interiors.apply(s)
             W, D = s["bounds"]["max"]
