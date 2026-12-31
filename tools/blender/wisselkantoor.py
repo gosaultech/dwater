@@ -11,6 +11,10 @@
 import math
 import random
 
+import bpy
+import numpy as np
+
+import afdruk
 import builders
 import kit
 import manor
@@ -54,30 +58,44 @@ def ster(root, u, v, R, z, m, r):
     kit.mesh("ster", V, F, m, root)
 
 
-def hand(root, u, v, z, turn, m, r, drag=0.0):
-    """A palm and five fingers in silt, some of them dragged down the glass."""
-    c, s = math.cos(turn), math.sin(turn)
+def silt_print(seed, drag):
+    """The silt of one hand: a picture (afdruk.py) that lets light through where it is thin. Its name keeps it out of the depth plate, with the glass it is on."""
+    name = f"doorzicht_hand_{seed}"
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    a = afdruk.afdruk(seed, drag)[::-1]
+    img = bpy.data.images.new(name, a.shape[1], a.shape[0], float_buffer=True, is_data=True)
+    img.pixels.foreach_set(np.repeat(a[:, :, None], 4, 2).ravel())
+    img.pack()
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    tex, clear, silt, mix, out = (nt.nodes.new("ShaderNode" + k) for k in ("TexImage", "BsdfTransparent", "BsdfDiffuse", "MixShader", "OutputMaterial"))
+    tex.image, tex.extension = img, "CLIP"
+    silt.inputs["Color"].default_value = (0.15, 0.115, 0.075, 1)
+    nt.links.new(tex.outputs["Color"], mix.inputs[0])
+    nt.links.new(clear.outputs[0], mix.inputs[1])
+    nt.links.new(silt.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def hand(root, u, v, z, turn, seed, drag=0.0):
+    """One print on the glass, some of them dragged down it."""
+    c, s, a = math.cos(turn), math.sin(turn), afdruk.WIDE / 2
     at = lambda x, y: (u + x * c - y * s, v + x * s + y * c, z)
-
-    def vlek(x, y, a, b, t=0.0):
-        n = 18
-        kit.mesh("hand", [at(x + a * math.cos(q) * math.cos(t) - b * math.sin(q) * math.sin(t), y + a * math.cos(q) * math.sin(t) + b * math.sin(q) * math.cos(t)) for q in (6.2832 * i / n for i in range(n))], [tuple(range(n))], m, root)
-
-    vlek(0, 0, 0.038, 0.042)
-    for i, (x, long) in enumerate(((-0.03, 0.03), (-0.01, 0.036), (0.012, 0.034), (0.032, 0.026))):
-        vlek(x * 1.15, 0.062 + long * 0.9, 0.0085, long, -x * 4)
-        vlek(x * 1.2, 0.066 + long * 2.1, 0.009, 0.011)
-    vlek(-0.055, 0.012, 0.01, 0.03, 0.75)
-    if drag:
-        for x in (-0.03, -0.008, 0.014, 0.034):
-            kit.mesh("veeg", [at(x - 0.006, 0.0), at(x + 0.006, 0.0), at(x + 0.004 + r.uniform(-0.01, 0.01), -drag * r.uniform(0.6, 1.0)), at(x - 0.002, -drag)], [(0, 1, 2, 3)], m, root)
+    ob = kit.mesh("hand", [at(-a, -afdruk.DOWN), at(a, -afdruk.DOWN), at(a, afdruk.UP), at(-a, afdruk.UP)], [(0, 1, 2, 3)], silt_print(seed, drag), root)
+    uv = ob.data.uv_layers.new(name="print") if not ob.data.uv_layers else ob.data.uv_layers[0]
+    for k, q in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+        uv.data[k].uv = q
 
 
 def kassaglas(root, p, w, h, d):
     r = random.Random("%s glas" % p.get("seed", 1))
     steel, wood, dark = builders.material(dict(STAAL, rough=0.32)), builders.material(dict(EIKEN, tint=[0.5, 0.3, 0.19])), builders.material(ZWART)
     crack = builders.material({"color": [0.62, 0.66, 0.66], "rough": 0.5, "bevel": 0.0, "grime": 0.0, "silt": 0.0})
-    mud = builders.material({"color": [0.075, 0.058, 0.04], "rough": 0.8, "bevel": 0.0, "grime": 0.0})
     base, n = 1.02, p.get("slots", 3)
     street.lbox(root, "onder", (-w / 2, 0, -0.1), (w / 2, base - 0.04, 0.06), wood)
     F = lambda u, v, q: (u, v, 0.06 + q)
@@ -110,7 +128,7 @@ def kassaglas(root, p, w, h, d):
     u0, u1, v0, v1 = p.get("reach", (-0.47, 0.47, 1.25, 1.9))      # (where they reached for: most of them where the lamp throws them on a wall)
     for i in range(p.get("hands", 12)):
         most = i % 4
-        hand(root, (r.uniform(u0, u1) if most else r.uniform(-0.47, 0.47)) * w, r.uniform(v0, v1) if most else r.uniform(1.25, 1.9), 0.0162, r.gauss(0, 0.35), mud, r, r.choice((0, 0, 0.12, 0.3)))
+        hand(root, (r.uniform(u0, u1) if most else r.uniform(-0.47, 0.47)) * w, r.uniform(v0, v1) if most else r.uniform(1.25, 1.9), 0.0162, r.gauss(0, 0.35), i, r.choice((0, 0, 0.12, 0.3)))
 
 
 def koersbord(root, p, w, h, d):
