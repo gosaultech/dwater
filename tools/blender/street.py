@@ -1331,8 +1331,8 @@ def outdoor(spec):
             builders.box_aabb("kerb", (gx0, y - 0.4, gz1 - 0.18), (gx1, y + 0.03, gz1), M(STONE))
     for c in ([o["canal"]] if o.get("canal") else []) + o.get("canals", []):
         canal(c, rng)
-    for f in o.get("facades", []):
-        facade(f, random.Random(f.get("seed", 1)))
+    for f in o.get("facades", []):   # ("far_solid" on the room being drawn: the next street's houses get their side walls, where it looks at them end on)
+        facade(dict(f, sides=True) if spec.get("_far_solid") else f, random.Random(f.get("seed", 1)))
     for i, row in enumerate(o.get("rows", [])):   # streets running on out of the set: rows of houses (some shops)
         facade_row(row["from"], row["to"], row["line"], row["facing"], random.Random(f"{spec['id']}{i}"), row)
     for b in o.get("bends", []):

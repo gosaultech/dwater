@@ -743,7 +743,7 @@ def build_house(specs, room_id):
     for rid in house.neighbour_streets(specs, room_id):
         if rid in skip:
             continue
-        _place(dict(house.beyond(specs[rid], specs[room_id]), _far=True), "far_" + rid, outside=False, rendering=room_id)
+        _place(dict(house.beyond(specs[rid], specs[room_id]), _far=True, _far_solid=specs[room_id]["outdoor"].get("far_solid", False)), "far_" + rid, outside=False, rendering=room_id)
 
 
 def cross_borders():
