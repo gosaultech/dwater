@@ -82,15 +82,16 @@ def bloemenmarkt(s):
         {"type": "bloemenkas", "pos": [30.5, 0.0, 0.0], "yaw": 0, "size": [7.0, 3.6, 4.8], "name": "KRAAM 4 \u00b7 BLOEMEN", "shut": 0.96, "enter": [-0.9, 0.9], "power": 60.0, "broken": 0.05, "seed": 30, "collide": False},
         loose("bloemenkas", [SUNK, -1.55, -0.6], [7.0, 3.6, 4.6], 4, roll=13, pitch=9, name="CACTUSSEN", stock=["wit"], power=130.0, broken=0.4, seed=31),
         # ── the dead, heads to the houses ──
-        row(17.6, 6, 2, [1, 4]), row(26.4, 6, 3, [0, 2, 3, 5]), row(40.4, 7, 4, [2, 5]), row(50.4, 6, 5, [0, 1, 3, 4, 5]), row(60.6, 5, 6, [2]),
-        candles(17.6, 8.35, 6.6, 9, 1), candles(26.4, 8.3, 6.6, 7, 2, out=0.6), candles(40.4, 8.35, 7.8, 11, 3), candles(50.4, 8.3, 6.6, 7, 4, out=0.55), candles(60.6, 8.35, 5.6, 9, 5), candles(31.4, 9.5, 1.5, 12, 6, 1.4, 0.2),
+        row(17.6, 6, 2, [1, 4]), row(26.4, 6, 3, [0, 2, 3, 5]), row(40.4, 7, 4, [2, 5]), row(50.4, 6, 5, [0, 1, 3, 4, 5]), row(64.6, 5, 6, [2]),
+        candles(17.6, 8.35, 6.6, 9, 1), candles(26.4, 8.3, 6.6, 7, 2, out=0.6), candles(40.4, 8.35, 7.8, 11, 3), candles(50.4, 8.3, 6.6, 7, 4, out=0.55), candles(64.6, 8.35, 5.6, 11, 5), candles(31.4, 9.5, 1.5, 12, 6, 1.4, 0.2),
         # ── what they were brought here on, and what was going to come next ──
         hero("wreck_wagon", [7.6, -0.05, 8.9], 8, [4.2, 1.5, 1.8]), loose("hero", [10.9, 0.0, 9.9], [1.9, 0.3, 0.6], 84, name="corpse_bag"), loose("hero", [11.9, 0.0, 9.8], [1.9, 0.3, 0.6], 95, name="corpse_bag"),
         loose("hero", [12.9, 0.0, 9.9], [1.9, 0.3, 0.6], 88, name="corpse_bag"), {"type": "collider", "pos": [11.9, 0.0, 9.9], "size": [3.0, 0.5, 2.1]},
         # ── the Koningsplein end: shut, and leaned on from the other side ──
         hek(3.6, 7.0, 78), hek(67.3, 2.7, 1), hek(3.0, 2.9, 96, 5.0, down=[1]), {"type": "sandbags", "pos": [4.4, 0, 9.2], "yaw": 84, "size": [5.0, 0.95, 0.45]}, {"type": "sandbags", "pos": [2.3, 0, 5.4], "yaw": 88, "size": [4.6, 0.72, 0.45]},
+        hero("truck_cargo", [-5.6, 0.0, 3.6], 96, [7.6, 3.0, 2.6], collide=False), hero("light_tower_site", [-4.4, 0.0, 8.6], 160, [1.6, 5.0, 1.6], collide=False), hero("wreck_blue", [-9.0, 0.0, 9.6], 60, [4.2, 1.5, 1.8], collide=False),      # the army's lorry across it
         {"type": "jam", "pos": [34.0, 0.0, 10.7], "yaw": 8, "size": [3.4, 1.15, 2.0], "seed": 12, "chairs": 11, "tables": 3},
-        {"type": "bike", "pos": [66.4, -0.02, 11.2], "yaw": 4, "size": [1.8, 1.1, 0.5]}, {"type": "bike", "pos": [68.2, -0.02, 11.1], "yaw": -7, "size": [1.8, 1.1, 0.5]}, loose("bike", [64.9, 0.04, 10.6], [1.8, 1.1, 0.5], 24, roll=78),
+        {"type": "bike", "pos": [69.0, -0.02, 11.2], "yaw": -7, "size": [1.8, 1.1, 0.5]}, loose("bike", [60.0, 0.04, 10.8], [1.8, 1.1, 0.5], 24, roll=78),
         {"type": "railing", "pos": [66.9, 0.0, 0.25], "yaw": 0, "size": [5.8, 1.05, 0.1]}, {"type": "railing", "pos": [24.7, 0.0, 0.25], "yaw": 0, "size": [4.2, 1.05, 0.1]}, {"type": "railing", "pos": [53.0, 0.0, 0.3], "yaw": 2, "size": [7.2, 1.05, 0.1]},
         {"type": "sandbags", "pos": [64.2, 0, 1.9], "yaw": 88, "size": [1.9, 0.72, 0.45]}, {"type": "bench", "pos": [24.6, 0.0, 1.1], "yaw": 0, "size": [1.8, 0.85, 0.5]},
     ]
@@ -105,24 +106,27 @@ def bloemenmarkt(s):
         light("area", [30.5, 1.6, 0.4], WARM, 110, 1.6, 6.0, look_at=[30.5, 0.2, 4.0], size=1.4),
         light("point", [SUNK, -0.5, -2.2], [0.5, 1.0, 0.75], 300, 1.2, 8.0, radius=0.6, unseen=True),                                      # under water, still lit
         light("area", [38.0, 1.8, 11.6], LAMP, 90, 1.0, 7.0, look_at=[38.0, 0.4, 7.0], size=3.0), light("area", [64.0, 1.9, 11.6], LAMP, 110, 1.0, 8.0, look_at=[64.0, 0.4, 7.0], size=4.0),
-        light("spot", [66.0, 7.0, 2.0], COLD, 2600, 0.0, 26.0, look_at=[52.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True), light("spot", [30.0, 7.0, 2.0], COLD, 2400, 0.0, 26.0, look_at=[16.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True),      # raking along the houses
+        light("spot", [71.6, 2.5, 2.6], COLD, 9000, 3.0, 30.0, look_at=[50.0, 0.2, 8.8], spot_angle=44, radius=0.08, shadow=3.0, unseen=True),      # a searchlight on the Muntplein, stood on the ground: in at the end of the market and low over the sheets
+        light("spot", [-4.2, 5.0, 8.2], COLD, 5200, 3.5, 20.0, look_at=[9.0, 0.2, 6.0], spot_angle=64, radius=0.1, shadow=3.0, unseen=True),      # its lamps, in his face
+        light("spot", [66.0, 9.8, 0.6], COLD, 1800, 0.0, 26.0, look_at=[52.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True), light("spot", [30.0, 9.8, 0.6], COLD, 1800, 0.0, 26.0, look_at=[16.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True),      # raking along the houses
+        light("area", [-9.0, 3.0, 2.0], [0.08, 0.28, 1.0], 420, 1.0, 16.0, look_at=[2.0, 1.0, 5.0], size=2.0, unseen=True),
         light("point", [71.5, 3.0, 4.0], [1.0, 0.4, 0.1], 300, 1.4, 14.0, radius=0.5, flicker=True, unseen=True),                              # the wreck burning on the Muntplein
     ]
-    s["lights"] += [light("point", [x, 0.3, z], CANDLE, 14, 0.9, 4.0, radius=0.12, flicker=True, unseen=True) for x, z in ((15.4, 8.3), (19.6, 8.3), (27.0, 8.2), (31.4, 9.4), (38.2, 8.3), (42.6, 8.3), (50.6, 8.2), (59.2, 8.3), (62.2, 8.3))]
+    s["lights"] += [light("point", [x, 0.3, z], CANDLE, 14, 0.9, 4.0, radius=0.12, flicker=True, unseen=True) for x, z in ((15.4, 8.3), (19.6, 8.3), (27.0, 8.2), (31.4, 9.4), (38.2, 8.3), (42.6, 8.3), (50.6, 8.2), (63.0, 8.3), (66.2, 8.3))]
     for x, z, tx, tz, power in ((72.0, 8.6, 63.0, 5.0, 380.0), (50.0, 9.6, 58.0, 5.0, 380.0), (54.0, 7.0, 46.0, 5.0, 380.0), (28.0, 7.6, 37.0, 5.0, 380.0), (36.0, 7.2, 27.0, 5.0, 380.0), (10.0, 7.6, 18.0, 5.0, 380.0), (18.0, 7.0, 9.0, 5.0, 380.0)):
         s["lights"].append(dict(light("area", [x, 4.2, z], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 44, "cloud": [[0.005, 0.0095, 0.0165], [0.024, 0.036, 0.052]], "glow": [[270, 0.8, [0.5, 0.17, 0.05]], [90, 0.4, [0.3, 0.06, 0.14]]], "moon": [100, 0.42], "light": 0.95}}
     s["render"] = {"exposure": 1.05, "reach": 64.0, "bloom": {"threshold": 0.9, "strength": 0.4, "size": 0.6, "haze": {"color": [0.03, 0.036, 0.05], "start": 22.0, "depth": 170.0, "strength": 0.34}},
-                   "air": 0.0026, "air_box": [[0.4, 0.05, 0.4], [69.5, 8.6, 11.6]]}
-    s["fx"] = []
+                   "air": 0.002, "air_box": [[0.4, 0.05, 0.4], [69.5, 8.6, 11.6]]}
+    s["fx"] = [{"kind": "strobe", "pos": [-5.6, 3.1, 1.6], "color": [0.1, 0.3, 1.0], "rate": 1.55, "seed": 71}]
 
     zoned = lambda i, pos, look, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": look, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [76.0, 2.1, 9.4], [54.0, 1.6, 4.4], 42, [56.6, 0.0], [W, D]),              # in: the aisle, all its candles
+        zoned("a", [74.4, 1.5, 9.7], [54.0, 1.5, 4.4], 46, [56.6, 0.0], [W, D]),              # in: the aisle, all its candles
         zoned("b", [66.6, 1.3, 7.0], [50.0, 1.5, 3.2], 46, [44.4, 0.0], [58.0, D]),            # the stall that went down, its lamps on
-        zoned("c", [28.6, 1.2, 8.4], [44.0, 1.4, 4.0], 48, [34.6, 0.0], [45.8, D]),           # back the way he came: the wreck burning at the end of it
+        zoned("c", [28.6, 1.2, 6.2], [44.0, 1.5, 4.2], 48, [34.6, 0.0], [45.8, D]),           # back the way he came: the wreck burning at the end of it
         zoned("d", [44.6, 2.2, 6.9], [28.0, 0.9, 4.4], 46, [24.6, 0.0], [36.0, D]),           # stall four, and the flat sheets
         zoned("e", [8.4, 1.3, 3.4], [24.0, 1.0, 7.0], 48, [14.6, 0.0], [26.0, D]),            # over the bags: the row that got up
         zoned("f", [22.4, 2.3, 6.9], [4.0, 1.2, 4.6], 46, [0.0, 0.0], [16.0, D]),             # the end of it

@@ -87,6 +87,7 @@ def muntplein(s):
     o["tide"], s["flood"], o["ruin"] = house.FLOOD, house.FLOOD, 0.4
     o["ground"], o["parks"], o["rows"] = ground(), [], []
     o["facades"] = fronts(o)
+    o["tracks"] = [dict(t, y=-0.018, poles=False) for t in o["tracks"]]          # let into the bricks; the wire hangs from the fronts
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=7.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
@@ -125,7 +126,7 @@ def muntplein(s):
     s["props"] += [drift(35.6, 21.4, 5.0, 3.0, 1), drift(27.4, 17.2, 5.2, 3.0, 2, 10), drift(19.6, 20.4, 5.0, 3.4, 3), drift(11.0, 27.6, 5.0, 3.0, 4, -8), drift(4.0, 30.4, 5.0, 3.0, 5), drift(14.0, 12.6, 4.6, 3.4, 6, 20), drift(5.6, 6.0, 5.4, 3.4, 7),
                    drift(37.6, 6.6, 4.6, 3.4, 8), drift(28.6, 3.0, 5.0, 2.4, 9), drift(25.4, 31.6, 5.0, 2.6, 10), drift(36.0, 29.6, 5.0, 2.8, 11)]
     s["props"] += [{"type": "bollard", "pos": [x, 0.0, z], "size": [0.2, 0.9, 0.2]} for x, z in ((1.1, 24.9), (2.7, 25.0), (18.4, 1.0), (18.4, 2.8))]
-    o["lamps"], o["lamp_power"] = [[12.4, 8.4], [18.2, 33.0], [39.4, 14.6], [27.6, 25.2]], 150.0
+    o["lamps"], o["lamp_power"] = [[12.4, 8.4], [18.2, 33.0], [39.4, 14.6], [27.6, 25.2], [31.0, 31.9], [2.4, 6.6]], 150.0
 
     nose, engine, tail = at(6.4, 1.0, 0.45), at(1.4, 3.6, -0.1), at(-9.4, 3.2, 0.0)
     s["lights"] = [
@@ -138,9 +139,10 @@ def muntplein(s):
         light("area", [41.6, 1.7, 7.0], LAMP, 260, 1.8, 9.0, look_at=[36.0, 0.5, 8.0], size=3.0),                                          # the caf\u00e9
         light("area", [15.6, 1.9, 34.6], LAMP, 70, 0.8, 7.0, look_at=[15.6, 0.4, 30.0], size=2.4),
         light("spot", [9.4, 0.5, 26.4], [1.0, 0.82, 0.6], 2600, 1.6, 24.0, look_at=[5.0, 11.0, 20.5], spot_angle=60, radius=0.12, unseen=True),       # up the front of the tower: the sheet, the door
+        light("spot", [49.6, 3.9, 19.4], [1.0, 0.86, 0.68], 420, 0.0, 9.0, look_at=[45.9, 0.9, 22.2], spot_angle=50, radius=0.12, unseen=True),      # the cinema's canopy, behind the lens, on the board in the street
         light("spot", [30.0, 7.4, 33.4], COLD, 2600, 0.0, 24.0, look_at=[14.0, 4.6, 36.0], spot_angle=54, radius=0.08, unseen=True),       # raking along the south row
     ]
-    for x, z, tx, tz, power in ((47.0, 23.0, 37.0, 18.0, 420.0), (41.6, -3.0, 34.0, 5.0, 420.0), (9.6, 29.0, 20.0, 20.0, 560.0), (19.0, 27.0, 12.0, 18.0, 420.0), (0.0, -1.0, 9.0, 7.0, 420.0), (-3.0, 33.0, 6.0, 29.0, 420.0), (42.0, 34.6, 28.0, 29.0, 560.0)):
+    for x, z, tx, tz, power in ((47.0, 23.0, 37.0, 18.0, 420.0), (41.6, -3.0, 34.0, 5.0, 420.0), (9.6, 29.0, 20.0, 20.0, 560.0), (19.0, 27.0, 12.0, 18.0, 420.0), (0.0, -1.0, 9.0, 7.0, 760.0), (-3.0, 33.0, 6.0, 29.0, 420.0), (42.0, 34.6, 28.0, 29.0, 1000.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
