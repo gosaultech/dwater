@@ -107,7 +107,6 @@ def bloemenmarkt(s):
         light("area", [38.0, 1.8, 11.6], LAMP, 90, 1.0, 7.0, look_at=[38.0, 0.4, 7.0], size=3.0), light("area", [64.0, 1.9, 11.6], LAMP, 110, 1.0, 8.0, look_at=[64.0, 0.4, 7.0], size=4.0),
         light("spot", [66.0, 7.0, 2.0], COLD, 2600, 0.0, 26.0, look_at=[52.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True), light("spot", [30.0, 7.0, 2.0], COLD, 2400, 0.0, 26.0, look_at=[16.0, 4.6, 12.0], spot_angle=56, radius=0.08, unseen=True),      # raking along the houses
         light("point", [71.5, 3.0, 4.0], [1.0, 0.4, 0.1], 300, 1.4, 14.0, radius=0.5, flicker=True, unseen=True),                              # the wreck burning on the Muntplein
-        light("area", [35.0, 17.0, 2.0], [0.62, 0.74, 1.0], 1400, 0.5, 60.0, look_at=[35.0, 0.0, 6.0], size=22.0),
     ]
     s["lights"] += [light("point", [x, 0.3, z], CANDLE, 14, 0.9, 4.0, radius=0.12, flicker=True, unseen=True) for x, z in ((15.4, 8.3), (19.6, 8.3), (27.0, 8.2), (31.4, 9.4), (38.2, 8.3), (42.6, 8.3), (50.6, 8.2), (59.2, 8.3), (62.2, 8.3))]
     for x, z, tx, tz, power in ((72.0, 8.6, 63.0, 5.0, 380.0), (50.0, 9.6, 58.0, 5.0, 380.0), (54.0, 7.0, 46.0, 5.0, 380.0), (28.0, 7.6, 37.0, 5.0, 380.0), (36.0, 7.2, 27.0, 5.0, 380.0), (10.0, 7.6, 18.0, 5.0, 380.0), (18.0, 7.0, 9.0, 5.0, 380.0)):

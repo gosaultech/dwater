@@ -57,7 +57,7 @@ def fronts(o):
     right(52)["shop"].update(glow=0.75, power=45.0, sign_strength=1.8)
     right(34)["shop"].update(awning=green, awning_fallen=1.3, smashed=[0, 2])
     right(26)["shop"].update(awning=None, smashed=[2])
-    right(17)["shop"].update(glow=0.35, power=26.0, sign_strength=1.4, cross=True, frame=[0.012, 0.05, 0.03], name="APOTHEEK DE ZWARTE KAT")
+    right(17)["shop"].update(glow=0.6, power=60.0, sign_strength=1.4, cross=True, frame=[0.012, 0.05, 0.03], name="APOTHEEK DE ZWARTE KAT")
     right(9)["shop"].update(awning=blue, awning_fallen=1.0, smashed=[1])
     right(0)["shop"].update(glow=0.2, power=10.0)
     left(63)["shop"].update(neon=True, sign=GREEN, sign_strength=5.0, awning=green, awning_fallen=0.5)
@@ -94,8 +94,9 @@ def reguliersbreestraat(s):
     drift = lambda x, z, w, d, seed, yaw=0: loose("flotsam", [x, WATER, z], [w, 0, d], yaw, seed=seed)
     s["props"] = [
         # ── in from the square: a car the river parked, and what it packed in behind it ──
-        hero("wreck_wagon", [61.6, -0.05, 2.7], 164, [4.2, 1.45, 1.8]), {"type": "jam", "pos": [58.2, 0.0, 1.5], "yaw": 8, "size": [2.8, 1.1, 2.0], "seed": 41, "chairs": 10, "tables": 2},
+        hero("wreck_wagon", [61.6, -0.05, 2.7], 164, [4.2, 1.45, 1.8]), {"type": "jam", "pos": [57.4, 0.0, 1.3], "yaw": 8, "size": [2.6, 1.1, 1.9], "seed": 41, "chairs": 11, "tables": 2, "boards": 3},
         bike(64.5, 9.2, 4), bike(66.4, 9.3, -6), bike(64.0, 1.2, 40, 78),
+        hek(69.3, 8.75, 62), bike(68.3, 9.3, 12, 74),                       # (what shut the street to cars: pushed aside, a bike under it)
         # ── the hotel: they were told to wait in the lobby ──
         bags(56.8, 0.55, 2, 2.4), loose("koffers", [53.2, 0.0, 1.0], [2.8, 0.7, 1.0], 4, count=7, seed=6),
         # ── the club: twelve steps down, the water starts at the third ──
@@ -138,11 +139,10 @@ def reguliersbreestraat(s):
         light("spot", [70.5, 6.6, 8.6], CYAN, 1500, 0.8, 30.0, look_at=[58.0, 3.2, 0.2], spot_angle=60, radius=0.2, unseen=True),             # the square's tubes, round the corner
         light("spot", [50.0, 7.6, 9.2], [0.82, 0.92, 1.0], 2200, 0.0, 26.0, look_at=[36.0, 5.0, 0.0], spot_angle=54, radius=0.1, unseen=True),  # raking along the right-hand fronts
         light("spot", [12.0, 7.6, 8.9], [0.82, 0.92, 1.0], 1700, 0.0, 22.0, look_at=[2.0, 5.0, 0.0], spot_angle=54, radius=0.1, unseen=True),
-        light("spot", [-4.0, 9.0, 3.0], [1.0, 0.62, 0.34], 4200, 1.0, 40.0, look_at=[14.0, 0.0, 6.6], spot_angle=50, radius=0.3, unseen=True),     # what burns behind the Munt, down the street
-        light("area", [35.0, 17.0, 5.0], [0.62, 0.74, 1.0], 1000, 0.5, 60.0, look_at=[35.0, 0.0, 5.0], size=16.0),
+        light("spot", [-4.0, 9.0, 3.0], [1.0, 0.62, 0.34], 4200, 1.0, 40.0, look_at=[14.0, 0.0, 6.6], spot_angle=50, radius=0.1, unseen=True),     # what burns behind the Munt, down the street
     ]
     # What a film crew would do: a soft light on him from over each lens, which the set never sees.
-    for x, z, tx, tz, power in ((67.6, 6.4, 60.0, 5.4, 380.0), (56.0, 3.4, 48.0, 5.4, 380.0), (43.4, 6.6, 35.0, 5.4, 380.0), (32.4, 5.0, 25.0, 7.0, 360.0), (23.6, 4.6, 15.0, 4.8, 360.0), (12.4, 5.6, 4.0, 5.0, 380.0)):
+    for x, z, tx, tz, power in ((67.6, 6.4, 60.0, 5.4, 260.0), (56.0, 3.4, 48.0, 5.4, 260.0), (43.4, 6.6, 35.0, 5.4, 260.0), (32.4, 5.0, 25.0, 7.0, 260.0), (23.6, 4.6, 15.0, 4.8, 260.0), (12.4, 5.6, 4.0, 5.0, 260.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 14.0, look_at=[tx, 1.0, tz]), people_power=power))
 
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
@@ -153,7 +153,7 @@ def reguliersbreestraat(s):
 
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [78.4, 2.0, 6.7], [50.0, 5.2, 4.9], 40, [54.6, 0.0], [W, D]),             # in: the whole street, the marquee and its beams, the tower at the end of it
+        zoned("a", [76.0, 1.5, 8.6], [60.0, 4.2, 3.9], 46, [54.6, 0.0], [W, D]),             # in: the whole street, the marquee and its beams, the tower at the end of it
         zoned("b", [60.4, 1.5, 2.9], [44.0, 2.3, 6.4], 46, [42.8, 0.0], [56.0, D]),            # by the hotel, the club's pink in the water
         zoned("c", [48.2, 1.25, 7.0], [29.0, 2.5, 4.9], 42, [29.4, 0.0], [44.0, D]),           # her car, looking at him; the carpet between them
         zoned("d", [35.6, 1.55, 4.1], [22.4, 4.0, 9.2], 60, [22.2, 0.0], [30.6, D]),          # the front of the theatre, all of it

@@ -132,14 +132,13 @@ def muntplein(s):
         light("spot", nose, COLD, 5200, 14, 26.0, look_at=[43.0, 0.3, 17.4], spot_angle=40, radius=0.06, shadow=3.0),                    # its landing light, along the water to the street
         light("point", [engine[0], engine[1] + 0.5, engine[2]], FLAME, 520, 3.4, 13.0, radius=0.35, flicker=True, unseen=True),            # what still burns in its engines
         light("point", at(0.6, 2.4, 1.9), AMBER, 90, 1.2, 7.0, radius=0.3, unseen=True),                                                   # its cabin lamp, out through the door
-        light("spot", [38.2, 5.2, -1.2], COLD, 9000, 3.0, 26.0, look_at=[27.0, 0.6, 9.0], spot_angle=58, radius=0.15, shadow=3.0, unseen=True),      # the army's lamps, still on the line
+        light("spot", [38.2, 5.2, -1.2], COLD, 9000, 3.0, 26.0, look_at=[27.0, 0.6, 9.0], spot_angle=58, radius=0.1, shadow=3.0, unseen=True),      # the army's lamps, still on the line
         light("area", [33.0, 3.4, -9.0], BLUE, 520, 1.0, 18.0, look_at=[32.0, 1.0, 6.0], size=2.0, unseen=True),
         light("spot", [14.6, 0.5, 24.8], [1.0, 0.8, 0.56], 700, 0.0, 9.0, look_at=[13.2, 0.9, 22.4], spot_angle=70, radius=0.12, unseen=True),        # one of the tower's floodlights, knocked round to the bell
         light("area", [41.6, 1.7, 7.0], LAMP, 260, 1.8, 9.0, look_at=[36.0, 0.5, 8.0], size=3.0),                                          # the caf\u00e9
         light("area", [15.6, 1.9, 34.6], LAMP, 70, 0.8, 7.0, look_at=[15.6, 0.4, 30.0], size=2.4),
         light("spot", [9.4, 0.5, 26.4], [1.0, 0.82, 0.6], 2600, 1.6, 24.0, look_at=[5.0, 11.0, 20.5], spot_angle=60, radius=0.12, unseen=True),       # up the front of the tower: the sheet, the door
         light("spot", [30.0, 7.4, 33.4], COLD, 2600, 0.0, 24.0, look_at=[14.0, 4.6, 36.0], spot_angle=54, radius=0.08, unseen=True),       # raking along the south row
-        light("area", [22.0, 18.0, 16.0], [0.62, 0.74, 1.0], 1300, 0.5, 60.0, look_at=[22.0, 0.0, 18.0], size=16.0),                       # the flare, over the roofs
     ]
     for x, z, tx, tz, power in ((47.0, 23.0, 37.0, 18.0, 420.0), (41.6, -3.0, 34.0, 5.0, 420.0), (9.6, 29.0, 20.0, 20.0, 560.0), (19.0, 27.0, 12.0, 18.0, 420.0), (0.0, -1.0, 9.0, 7.0, 420.0), (-3.0, 33.0, 6.0, 29.0, 420.0), (42.0, 34.6, 28.0, 29.0, 560.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power))

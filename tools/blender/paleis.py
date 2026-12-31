@@ -70,8 +70,8 @@ def tegels(n, out, k):
     col = n.mix(n.mix(col, (0.018, 0.017, 0.016), joint), (0.2, 0.15, 0.105), chip)
     wavy = n.add(n.mul(n.noise(16.0, 3.0), 0.3), n.mul(one, 0.35))
     nor = n.bump(n.sub(n.sub(wavy, n.mul(joint, 1.0)), n.mul(chip, 0.4)), 0.75, 0.006)
-    b = n.shader(out, col, n.add(0.13, n.mul(n.math("MAXIMUM", joint, chip), 0.6)), nor)
-    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.7, 0.05
+    b = n.shader(out, col, n.add(0.2 if "matt" in k else 0.13, n.mul(n.math("MAXIMUM", joint, chip), 0.6)), nor)
+    b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = (0.45, k["matt"]) if "matt" in k else (0.7, 0.05)
     return b
 
 
@@ -409,7 +409,7 @@ def front(root, f, W, s0, rng):
     r = random.Random(f"{f.get('seed', 1)} paleis")
     mat = builders.material
     m = {
-        "slab": mat({"manor": "tegels", "color": [0.016, 0.062, 0.062]}), "scales": mat({"manor": "faience", "scale": 0.92}), "scales2": mat({"manor": "faience", "scale": 1.36, "tint": [0.5, 0.52, 0.52]}),
+        "slab": mat({"manor": "tegels", "color": [0.016, 0.062, 0.062], "matt": 0.24}), "scales": mat({"manor": "faience", "scale": 0.92}), "scales2": mat({"manor": "faience", "scale": 1.36, "tint": [0.5, 0.52, 0.52]}),
         "black": mat({"color": [0.008, 0.009, 0.01], "color2": [0.014, 0.015, 0.016], "rough": 0.12, "noise": 0.4, "grime": 0.6, "streaks": 0.5, "silt": 0.6, "bevel": 0.0}),
         "bronze": mat({"color": [0.21, 0.125, 0.045], "color2": [0.1, 0.075, 0.04], "rough": 0.34, "metal": 0.95, "noise": 0.8, "noise_scale": 9.0, "grime": 0.9, "streaks": 0.8, "bevel": 0.0}),
         "gilt": mat({"color": [0.62, 0.4, 0.13], "rough": 0.26, "metal": 1.0, "noise": 0.5, "grime": 0.6, "bevel": 0.0}), "brass": mat({"color": [0.48, 0.31, 0.1], "rough": 0.28, "metal": 1.0, "noise": 0.5, "grime": 0.8, "silt": 0.7, "bevel": 0.0}),

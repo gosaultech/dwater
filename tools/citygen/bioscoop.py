@@ -43,11 +43,11 @@ def bioscoop(s):
     ]
     s["lights"] = [
         light("point", [7.98, 4.35, 7.0], MOON, 420, 3.0, 14.0, radius=0.9, shadow=2.0, unseen=True),                                      # the moon
-        light("area", [7.98, 5.0, 7.0], GOLD, 230, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0, unseen=True),                            # the rings and the coves round it
-        light("area", [14.0, 1.9, 6.4], GOLD, 60, 1.6, 7.0, look_at=[10.0, 0.7, 6.4], size=2.6, unseen=True),                              # the bar
-        light("spot", [4.55, 1.55, 13.8], FILM, 520, 2.6, 13.0, look_at=[4.0, 0.0, 7.2], spot_angle=46, radius=0.05, flicker=True, unseen=True),       # Zaal 1, out through its two round windows
-        light("spot", [5.45, 1.55, 13.8], FILM, 520, 0.0, 13.0, look_at=[6.8, 0.0, 7.4], spot_angle=46, radius=0.05, flicker=True, unseen=True),
-        light("area", [7.4, 2.5, 0.25], [1.0, 0.76, 0.46], 200, 1.6, 8.0, look_at=[7.4, 0.2, 4.0], size=5.0, unseen=True),                  # the marquee's bulbs, in through the doors
+        light("area", [7.98, 5.0, 7.0], GOLD, 90, 1.2, 14.0, look_at=[7.98, 0.0, 7.0], size=7.0, unseen=True),                            # the rings and the coves round it
+        light("area", [14.0, 1.9, 6.4], GOLD, 45, 1.6, 7.0, look_at=[10.0, 0.7, 6.4], size=2.6, unseen=True),                              # the bar
+        light("spot", [4.55, 1.55, 13.8], FILM, 1500, 2.6, 13.0, look_at=[4.0, 0.0, 7.2], spot_angle=46, radius=0.05, flicker=True, unseen=True),       # Zaal 1, out through its two round windows
+        light("spot", [5.45, 1.55, 13.8], FILM, 1500, 0.0, 13.0, look_at=[6.8, 0.0, 7.4], spot_angle=46, radius=0.05, flicker=True, unseen=True),
+        light("area", [7.4, 2.5, 0.25], [1.0, 0.76, 0.46], 95, 1.6, 8.0, look_at=[7.4, 0.2, 4.0], size=5.0, unseen=True),                  # the marquee's bulbs, in through the doors
         light("point", [8.42, 1.35, 11.16], GOLD, 0, 1.0, 5.0, radius=0.1, unseen=True),                                      # the ticket girl's lamp
         light("point", [13.5, 2.5, 7.0], [1.0, 0.86, 0.62], 26, 0.0, 4.0, radius=0.1, unseen=True),                                      # and one for the tower
     ]

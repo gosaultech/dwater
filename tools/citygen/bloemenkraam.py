@@ -44,7 +44,7 @@ def bloemenkraam(s):
     s["lights"] = [
         light("point", [5.8, 1.45, 2.1], WARM, 0, 2.0, 6.0, radius=0.06),                                                              # (the clamp lamp: the plate's is in the prop)
         light("area", [3.3, 2.45, 2.7], WARM, 34, 1.2, 6.0, look_at=[3.0, 0.0, 2.2], size=1.6, unseen=True),
-        light("spot", [1.0, 5.4, -3.6], MOON, 1600, 0.6, 12.0, look_at=[3.2, 0.4, 2.4], spot_angle=52, radius=0.2, unseen=True),        # the moon, through the roof
+        light("spot", [1.0, 5.4, -3.6], MOON, 1600, 0.6, 12.0, look_at=[3.2, 0.4, 2.4], spot_angle=52, radius=0.08, unseen=True),        # the moon, through the roof
         light("point", [1.7, 0.35, 3.8], [1.0, 0.16, 0.05], 8, 0.8, 3.0, radius=0.1, flicker=True, unseen=True),
     ]
     s["world"] = {"color": [0.014, 0.019, 0.03], "strength": 0.9}
