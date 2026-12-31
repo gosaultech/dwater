@@ -71,6 +71,8 @@ def fronts(o):
     east(63)["fine"].update(ivy=[0.3, 2.8, 9.5])
     west(105)["fine"].update(lit={"4": ["fireplace", 0.35]})
     east(39)["fine"].update(lit={"5": ["warm_bar", 0.35]}, sheets=[{"u": 3.4, "v": 7.3, "text": "HOOR JE HET|OOK?"}])
+    for f in (west(124), west(133)):          # (the end of the row: the flower market sees round it, so walls go up under the roofs)
+        f["sides"] = True
     return o["facades"]
 
 
