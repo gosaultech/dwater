@@ -100,7 +100,7 @@ def tracks(lines):
             rails.rod((x0 + nx * off, y + 0.005, z0 + nz * off), (x1 + nx * off, y + 0.005, z1 + nz * off), 0.035, 0.035, 4)
         wires.rod((x0, y + 5.8, z0), (x1, y + 5.8, z1), 0.008, 0.008, 4)
         n = max(1, int(L / 24.0))
-        for i in range(n + 1):
+        for i in range(n + 1 if ln.get("poles", True) else 0):      # "poles": False, a wire hung from the fronts
             t = i / n
             px, pz = x0 + (x1 - x0) * t + nx * 4.2, z0 + (z1 - z0) * t + nz * 4.2
             poles.rod((px, y, pz), (px, y + 6.6, pz), 0.11, 0.08, 10)
