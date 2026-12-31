@@ -47,6 +47,8 @@ def beurs_zaal(s):
             s["props"] += [{"type": "baren", "pos": [x, 0.0, (z0 + z1) / 2], "yaw": 0, "size": [6.2, 0.4, z1 - z0], "rows": n, "abreast": 3, "gone": gone, "from": first, "seed": 20 + 2 * k + j}]
             first += n * 3
     s["props"] += [
+        # (screens out of the first-aid post, pulled round the ones who still had family with them: something close by the lens in a, b and c)
+        *[loose("scherm", [x, 0.0, z], [w, 1.85, 0.5], yaw, leaves=k, seed=q) for x, z, w, yaw, k, q in ((18.62, 40.66, 1.5, 62, 2, 3), (11.8, 38.3, 1.6, 104, 2, 5), (9.5, 20.1, 1.7, 86, 2, 8))],
         loose("leeg", [OPENED[0], 0.012, OPENED[1]], [2.0, 0.3, 0.95], 8),
         candles(9.75, 26.6, 4.4, 13, 1, 90), candles(12.25, 26.2, 4.0, 10, 2, 90), candles(9.75, 19.4, 3.8, 9, 3, 90), candles(12.25, 19.8, 4.2, 12, 4, 90), candles(9.8, 12.4, 3.6, 7, 5, 90), candles(12.2, 12.6, 3.6, 8, 6, 90), candles(12.3, 5.0, 3.6, 7, 7, 90),
         candles(4.4, 16.4, 2.0, 6, 8), candles(15.4, 23.6, 3.0, 8, 9),

@@ -294,4 +294,72 @@ def leeg(root, p, w, h, d):
             manor.tube(pts, 0.007, rope, 6, "touw").parent = root
 
 
-kit.PROPS.update({"beurshal": beurshal, "baren": baren, "leeg": leeg})
+def _doek():
+    """A sheet that light comes through: white once, a brown tide line along its hem."""
+    import bpy
+    m = bpy.data.materials.get("schermdoek")
+    if m:
+        return m
+    m = bpy.data.materials.new("schermdoek")
+    m.use_nodes = True
+    n, link = m.node_tree.nodes, m.node_tree.links.new
+    n.clear()
+    out, both = n.new("ShaderNodeOutputMaterial"), n.new("ShaderNodeMixShader")
+    front, through = n.new("ShaderNodeBsdfDiffuse"), n.new("ShaderNodeBsdfTranslucent")
+    at, xyz, wave = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeSeparateXYZ"), n.new("ShaderNodeTexNoise")
+    wave.inputs["Scale"].default_value, wave.inputs["Detail"].default_value = 3.5, 6.0
+    add, ramp = n.new("ShaderNodeMath"), n.new("ShaderNodeValToRGB")
+    add.operation, add.use_clamp = "MULTIPLY_ADD", True
+    add.inputs[1].default_value = 0.45
+    link(at.outputs["Generated"], xyz.inputs[0])
+    link(at.outputs["Object"], wave.inputs["Vector"])
+    link(wave.outputs[0], add.inputs[0])
+    up = n.new("ShaderNodeMath")
+    up.operation = "SUBTRACT"
+    link(xyz.outputs["Z"], up.inputs[0])
+    up.inputs[1].default_value = 0.2
+    link(up.outputs[0], add.inputs[2])
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = 0.08, (0.05, 0.034, 0.02, 1)
+    e[1].position, e[1].color = 0.62, (0.52, 0.52, 0.49, 1)
+    for x, c in ((0.27, (0.2, 0.15, 0.09, 1)), (0.3, (0.1, 0.062, 0.03, 1)), (0.33, (0.38, 0.35, 0.29, 1))):
+        e.new(x).color = c
+    link(add.outputs[0], ramp.inputs[0])
+    for b in (front, through):
+        link(ramp.outputs[0], b.inputs["Color"])
+    both.inputs[0].default_value = 0.42
+    link(front.outputs[0], both.inputs[1])
+    link(through.outputs[0], both.inputs[2])
+    link(both.outputs[0], out.inputs["Surface"])
+    return m
+
+
+def scherm(root, p, w, h, d):
+    """A hospital screen: a sheet laced in a steel frame, on feet with wheels. "wide" leaves of w/leaves each, folded like a letter Z."""
+    from mathutils import noise
+    steel = builders.material({"color": [0.42, 0.43, 0.42], "rough": 0.3, "metal": 0.9, "noise": 0.5, "grime": 0.6, "silt": 0.5, "bevel": 0.0})
+    tyre = builders.material({"color": [0.03, 0.03, 0.03], "rough": 0.7, "bevel": 0.0})
+    n, seed, x, z = p.get("leaves", 2), p.get("seed", 1), -w / 2 * 0.94, 0.0
+    for k in range(n):
+        a = math.radians(p.get("fold", 18)) * (1 if k % 2 else -1)
+        long = w / n
+        x1, z1 = x + long * math.cos(a), z + long * math.sin(a)
+        at = lambda u, y, q=0.0: (x + (x1 - x) * u - math.sin(a) * q, y, z + (z1 - z) * u + math.cos(a) * q)
+        manor.tube([at(0, 0.09), at(0, h - 0.06), at(0.04, h), at(0.96, h), at(1, h - 0.06), at(1, 0.09)], 0.012, steel, 8, "raam").parent = root
+        manor.tube([at(0, 0.3), at(1, 0.3)], 0.009, steel, 8, "raam").parent = root
+        for u in (0.0, 1.0):
+            manor.tube([at(u, 0.09, -0.2), at(u, 0.11, 0.0), at(u, 0.09, 0.2)], 0.011, steel, 8, "poot").parent = root
+            for q in (-0.2, 0.2):
+                kit.soft(root, "wiel", at(u, 0.035, q), (0.05, 0.066, 0.05), tyre, 0.02, 3)
+        nu, nv, V = 46, 40, []
+        for j in range(nv + 1):
+            for i in range(nu + 1):
+                u, v = i / nu, j / nv
+                slack = math.sin(math.pi * v) ** 0.6
+                q = slack * (0.022 * math.sin(u * 40 + 3 * noise.noise((u * 3, v * 2, seed + k))) + 0.045 * noise.noise((u * 2.2, v * 1.7, seed + 5.0 * k)))
+                V.append(at(0.03 + 0.94 * u, 0.33 + (h - 0.37) * v - 0.012 * abs(math.sin(u * math.pi * 7)) * (v > 0.99), q))
+        manor.fab("doek", V, [(j * (nu + 1) + i, j * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i + 1, (j + 1) * (nu + 1) + i) for j in range(nv) for i in range(nu)], _doek(), root, 60)
+        x, z = x1, z1
+
+
+kit.PROPS.update({"beurshal": beurshal, "baren": baren, "leeg": leeg, "scherm": scherm})
