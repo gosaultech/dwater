@@ -923,7 +923,8 @@ def main():
                 continue
             if not a.depth_only:
                 render_beauty(s, q, out_dir / f"{shot['id']}_color.png", spec.get("render", {}).get("exposure", 0.6), glow)
-            render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, [haze] if haze else [])
+            panes = [o for o in bpy.data.objects if o.get("see_through") and not o.hide_render]   # (somebody behind a window is seen through it)
+            render_depth(s, out_dir / f"{shot['id']}_depth16.png", dmat, wworld, ([haze] if haze else []) + panes)
             if spec.get("manor", {}).get("water") is not None and not a.depth_only:
                 render_depth(s, out_dir / f"{shot['id']}_wet.png", wet_material(), white_world(0.0), [haze] if haze else [], "8")
             if real and spec.get("outdoor") and haze and not a.depth_only:
