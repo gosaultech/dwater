@@ -85,6 +85,7 @@ Rebuilt on 2026-12-31 without a stop after the first picture (the user asked for
 Still so, honestly:
 - the roundabout's horses are one statue repainted (Sketchfab gave nothing that day), and the evacuation buses are city buses, not coaches;
 - De Zwerm's window has no figures in it; the ambulance is cleaner than the night it had.
+- The ambulance scan had a car maker's star on its hubcaps and a name on its tyres: `hero_slim.py` takes them off now. An older cached `ambulance.blend` still has them (rerun `hero_slim.py -- ambulance`); the Herengracht's pictures were drawn with it.
 What it taught:
 - **`hidden.py` before any final.** The layout tests know the frame's edges, not what stands in the frame: an ambulance hid him in a quarter of view `i`, a tram in a fifth of `e`.
 - `standard.py --drafts` can't see what is close to the lens (a draft has no depth). Render a small `render_rooms.py` draft and pack it, and it can. The Beurs' finals were drawn twice for it.
