@@ -21,6 +21,8 @@ replaced.
   `--again metromond` (that prop's builder changed). `DW_FRESH=1` when the ground or a canal changed. ELI5: the set stays standing between takes.
 - `beside.py <picture> <out.jpg> [--still] [--with voorkamer/a]`: a picture under an approved one (the Herengracht's view b if you don't say), and a few numbers on how the two differ.
 - `standard.py <place> [--drafts]`: does it meet `docs/room_standard.md`? Every gate, what it got and what it wants. `--all --board out.jpg`: every place in the game, and a picture of each.
+- `nearby.py <room> [a,b | cam:x,y,z,lx,ly,lz,fov ...]` (run inside Blender on the draft's scene, see its header): how much of a view stands within 3 m
+  of the lens, and how much of its edges. `--drafts` can't measure these two gates, so run it before the finals. ELI5: feeling for the furniture before the photograph.
 - `cameras.py <room> <door> [--nudge a,b]`: does each camera have him at every spot of its zone, and how far off does it stand? A check, not a composer.
 - `still.sh <room> <shot> <x> <z> <yaw> <cast> <out.png>`: a frame out of the game, in the room's own metres.
 - `playtests.sh <built game> [room ...]`: every test the game plays by itself, side by side. Run before anything goes to the playtest branch.
