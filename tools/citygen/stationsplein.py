@@ -53,6 +53,7 @@ def stationsplein(s):
     o["tracks"] = [{"from": a, "to": b, "y": 0.0, "head": 0.019, **k} for a, b, k in (([34.6, LIP], [34.6, 32.0], {"poles": False}), ([34.6, 32.0], [25.0, 24.6], {"poles": False}), ([25.0, 24.6], [-30.0, 24.6], {}), ([26.0, 19.0], [-30.0, 19.0], {}))]
     for r in o["rows"]:
         r.update(lit=0.07, shops=0.0)
+    o["far_solid"] = True                     # (Damrak's houses are seen end on from the station's door)
     s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, LIP]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.36], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}

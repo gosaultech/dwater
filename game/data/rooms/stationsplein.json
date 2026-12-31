@@ -343,7 +343,8 @@
    ]
   ],
   "tide": 0.6,
-  "ruin": 0.4
+  "ruin": 0.4,
+  "far_solid": true
  },
  "props": [
   {
