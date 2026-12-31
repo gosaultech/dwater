@@ -98,14 +98,11 @@ def metrotrein(root, p, w, h, d):
         e = builders.empty_at("rijtuig", (w / 2 - NOSE - 2 * TAIL * i, 0, 0), 180 * i)
         e.parent = root
         for part, me in parts().items():
-            if part == "tubes":
+            if part in ("tubes", "lamps"):
+                colour, power = (c.get("color", (0.93, 0.97, 1.0)), c.get("tubes", 9.0)) if part == "tubes" else (c.get("head_color", (1.0, 0.93, 0.8)), max(c.get("head", 0.0), 0.02))
                 me = me.copy()
                 me.materials.clear()
-                me.materials.append(builders.emissive("metro_tl%.1f" % c.get("tubes", 9.0), tuple(c.get("color", (0.93, 0.97, 1.0))), c.get("tubes", 9.0)))
-            elif part == "lamps":
-                me = me.copy()
-                me.materials.clear()
-                me.materials.append(builders.emissive("metro_kop%.1f" % c.get("head", 0.0), tuple(c.get("head_color", (1.0, 0.93, 0.8))), max(c.get("head", 0.0), 0.02)))
+                me.materials.append(builders.emissive("metro_%s_%.2f_%.2f_%.2f" % (part, power, colour[1], colour[2]), tuple(colour), power))
             ob = bpy.data.objects.new("metro_" + part, me)
             bpy.context.scene.collection.objects.link(ob)
             ob.parent = e

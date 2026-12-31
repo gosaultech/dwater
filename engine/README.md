@@ -580,6 +580,15 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   bulb (`losse_lamp`) is the hard light: near the floor, so a chair's shadow stands three times its height on
   the wall. Like a torch under your chin at a campfire: the same face, lit from the wrong side.
   Tested (`tools/citygen/tests/test_hotel_lobby.py`).
+- **Centraal Station, square to last stop** (`tools/blender/centraal.py`, `stationshal.py`, `lijn52.py`,
+  `noord.py`; layouts in `tools/citygen/` under each room's name). `stationsgevel` is the front with its two
+  towers, one of them a clock. `fietsgolf` stacks a wave of bicycles (`"count"`, a `"gap"` cut through it) over a bank of silt,
+  so no daylight shows between them. `halwand` is a wall of the hall by its list of holes: a shop, a window, a
+  way through, a broken one. `metrotrein` is one carriage used twice, tail to tail, each door open or shut
+  (`"open"`); `treinstel` is the same body in the railway's yellow, nose down (`"dip"`). `veldbedden` makes up beds by the hundred
+  from seven, one of them slept in. Like a stage crew with few flats and many lamps: turn one round, relight it, and
+  it is another place.
+  Tested (`tools/citygen/tests/test_stationsplein.py` and one for each of the other three).
 - **The vehicles** (`tools/blender/vehicles.py`; look-development in `tools/blender/vehicle_studio.py`).
   Cars, vans, the bus, the army truck and the trams are modelled the way a car designer's clay is:
   cross-sections along the body (sill, shoulder, window line, roof), lofted and smoothed with the

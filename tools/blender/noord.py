@@ -1,6 +1,6 @@
 # damned_waters/tools/blender/noord.py
 # Purpose: Station Noord, the end of the line: "veldbedden" (camp beds made up in rows by the hundred, their blankets just over the water) and
-# "waterspiegel" (a flood standing still: one black sheet of water, at any height).
+# "waterspiegel" (a flood standing still: one black sheet of water, at any height), and "perronkap" (the ribbed roof over its platform).
 #
 # ELI5: a dormitory laid for a school that never came, on a mirror.
 import math
@@ -11,7 +11,7 @@ from mathutils import Matrix, noise
 
 import builders
 import kit
-from street import Acc
+from street import Acc, M, lbox
 
 WOL = {"ph": "rough_linen", "mono": 1.0, "rough": 0.95, "grime": 0.5, "bevel": 0.0}
 _bedden = []
@@ -128,4 +128,47 @@ def waterspiegel(root, p, w, h, d):
     kit.mesh("waterspiegel", P, F, m, root)
 
 
-kit.PROPS.update({"veldbedden": veldbedden, "waterspiegel": waterspiegel})
+def perronkap(root, p, w, h, d):
+    """The roof over an outdoor platform, along local x: a ribbed steel deck on two long beams, arms out from a middle row of posts, a gutter
+    each side, tubes in pairs under it. "on": the share of the tubes that still burn (the army's generator feeds a few)."""
+    r = random.Random(p.get("seed", 3))
+    steel = M({"color": [0.07, 0.085, 0.1], "rough": 0.42, "metal": 0.4, "noise": 0.4, "grime": 1.2, "rust": 0.35, "silt": 0.9})
+    deck = M({"color": [0.2, 0.205, 0.2], "rough": 0.55, "metal": 0.3, "noise": 0.4, "grime": 1.6, "streaks": 1.0, "rust": 0.2})
+    step, P, F = 0.15, [], []
+    for i in range(int(w / step) + 1):                       # the deck: a ribbed sheet, seen from below
+        x, y = -w / 2 + i * step, h + (0.055 if i % 4 in (1, 2) else 0.0)
+        P += [(x, y, -d / 2), (x, y, d / 2)]
+        if i:
+            F.append((2 * i - 2, 2 * i - 1, 2 * i + 1, 2 * i))
+    kit.mesh("kap_dek", P, F, deck, root)
+    lbox(root, "kap_top", (-w / 2, h + 0.08, -d / 2), (w / 2, h + 0.2, d / 2), deck)
+    a = Acc()
+    for z in (-d / 2, d / 2):                                # the edges: a fascia with its gutter
+        a.box((-w / 2, h - 0.1, z - 0.06), (w / 2, h + 0.26, z + 0.06))
+    for z in (-d * 0.3, d * 0.3):                            # two long beams, with flanges
+        a.box((-w / 2, h - 0.3, z - 0.02), (w / 2, h, z + 0.02))
+        a.box((-w / 2, h - 0.33, z - 0.1), (w / 2, h - 0.3, z + 0.1))
+    n = max(2, int(w / 9.0))
+    for k in range(n + 1):
+        x = -w / 2 + 1.0 + (w - 2.0) * k / n
+        a.box((x - 0.13, 0.0, -0.13), (x + 0.13, h - 0.2, 0.13))
+        a.box((x - 0.24, 0.0, -0.24), (x + 0.24, 0.05, 0.24))
+        for s in (-1, 1):                                    # an arm each way, deep at the post and thin at the gutter
+            a.rod((x, h - 1.05, 0.0), (x, h - 0.36, s * d * 0.3), 0.06, 0.05, 8)
+            a.box((x - 0.05, h - 0.62, min(0, s * d * 0.3)), (x + 0.05, h - 0.33, max(0, s * d * 0.3)))
+            a.box((x - 0.05, h - 0.3, min(s * d * 0.3, s * d / 2)), (x + 0.05, h - 0.06, max(s * d * 0.3, s * d / 2)))
+    a.build("kap_staal", steel, root, smooth=False)
+    on, off, case = builders.emissive("kap_buis", (0.86, 0.94, 1.0), p.get("glow", 7.0)), M({"color": [0.4, 0.4, 0.39], "rough": 0.3}), M({"color": [0.3, 0.31, 0.31], "rough": 0.4, "grime": 1.4})
+    for k in range(int(w / 3.0)):
+        x = -w / 2 + 1.5 + k * 3.0
+        for z in (-d * 0.17, d * 0.17):
+            if r.random() < 0.08:                            # (one that fell)
+                continue
+            lbox(root, "kap_bak", (x - 0.78, h - 0.3, z - 0.09), (x + 0.78, h - 0.22, z + 0.09), case)
+            for q in (-0.045, 0.045):
+                lbox(root, "kap_buis", (x - 0.74, h - 0.325, z + q - 0.014), (x + 0.74, h - 0.297, z + q + 0.014), on if r.random() < p.get("on", 0.4) else off)
+            for q in (-0.6, 0.6):
+                lbox(root, "kap_beugel", (x + q - 0.01, h - 0.22, z - 0.01), (x + q + 0.01, h, z + 0.01), case)
+
+
+kit.PROPS.update({"perronkap": perronkap, "veldbedden": veldbedden, "waterspiegel": waterspiegel})
