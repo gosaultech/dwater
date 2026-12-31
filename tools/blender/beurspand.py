@@ -14,7 +14,6 @@ import kit
 import manor
 import museum
 import street
-import vehicles
 from damplein import _at, peer, stamped, sweep
 from museum import ZAND, at
 from street import Acc
@@ -201,6 +200,24 @@ def _laid(root, name, prof, m, where):
 
 
 # ── The cold truck ───────────────────────────────────────────────────────────────
+def wiel(root, x, z, s):
+    """A trailer's wheel: a wide black tyre with its ribs, a steel rim, the hub and its ring of nuts."""
+    tyre = builders.material({"color": [0.013, 0.013, 0.013], "rough": 0.55, "bevel": 0.002})
+    steel = builders.material({"color": [0.3, 0.3, 0.29], "rough": 0.45, "metal": 0.8, "noise": 0.6, "grime": 0.9, "rust": 0.4, "silt": 0.0, "bevel": 0.0})
+    e = _at(root, x, 0.5, z)
+    e.rotation_euler[0] = math.radians(-90 if s < 0 else 90)        # (its axle along z, its face outward)
+    ribs = [(0.29, -0.19), (0.44, -0.2), (0.485, -0.175)]
+    for k in range(5):
+        a = -0.165 + 0.068 * k
+        ribs += [(0.5, a), (0.5, a + 0.05), (0.488, a + 0.053), (0.488, a + 0.065)]
+    kit.lathe(e, "band", ribs + [(0.485, 0.175), (0.44, 0.2), (0.33, 0.195), (0.29, 0.17)], tyre, (0, 0, 0), 64, caps=False)
+    kit.lathe(e, "velg", [(0.0, 0.03), (0.13, 0.03), (0.15, 0.05), (0.2, 0.06), (0.24, 0.02), (0.27, 0.1), (0.285, 0.17), (0.3, 0.178), (0.3, 0.16)], steel, (0, 0, 0), 48, caps=False)
+    kit.lathe(e, "naaf", [(0.095, 0.03), (0.095, 0.14), (0.07, 0.165), (0.0, 0.17)], steel, (0, 0, 0), 32)
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        kit.lathe(e, "moer", [(0.016, 0.0), (0.016, 0.03), (0.0, 0.034)], steel, (0.17 * math.cos(a), 0.052, 0.17 * math.sin(a)), 6)
+
+
 def koelwagen(root, p, w, h, d):
     """A refrigerated trailer standing on its legs, w long, its doors at the +x end folded right back: panels of white glass fibre
     in aluminium rails, a ribbed floor awash, racks welded in on both sides and on every one of them somebody in plastic; the fan
@@ -277,7 +294,7 @@ def koelwagen(root, p, w, h, d):
     for x in (x1 - 1.1, x1 - 2.35):
         kit.soft(root, "as", (x, 0.5, 0), (0.13, 0.13, d - 0.5), dark, 0.02, 3)
         for s in (-1, 1):
-            vehicles._wheel(root, (x, 0.5, s * (half - 0.16)), 0.5, s, False)
+            wiel(root, x, s * (half - 0.2), s)
     # the racks, and who's on them
     frame = Acc()
     levels = [y0 + 0.1, y0 + 0.86, y0 + 1.62]

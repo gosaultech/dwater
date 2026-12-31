@@ -33,3 +33,18 @@ def kijker(root, x, y, z, which, turn=0.0):
         bpy.context.scene.collection.objects.link(ob)
         ob.parent, ob.location = root, g2b((x, y, z))
         ob.rotation_euler[2] = math.radians(turn)
+
+
+def brandmuur(root, p, w, h, d):
+    """The dark between two houses that lean apart: a wall of old brick, set back, so nobody's lamplight shows down the gap."""
+    import builders
+    import kit
+    kit.soft(root, "brandmuur", (0, h / 2, 0), (w, h, d), builders.material({"ph": "dark_brick_wall", "tint": [0.3, 0.27, 0.25], "scale": 1.0, "bevel": 0.0}), 0.004, 1)
+
+
+def _props():
+    import kit
+    kit.PROPS.update({"brandmuur": brandmuur})
+
+
+_props()
