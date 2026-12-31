@@ -83,13 +83,19 @@ Rebuilt on 2026-12-31, all four, without a stop for approval (the user: "Just go
 Still so, honestly:
 - no photographs were looked at (Wikimedia refused every search): the station's front is from knowledge of the building, simplified, and the hall's arches are freer than the real ones;
 - the trains are a scanned London carriage repainted: a Dutch eye will see it isn't an M5 or a Sprinter;
-- the bins close to the lens are clean and plain;
+- the bins, ticket machines and lockers are clean and plain; the evacuation boards' posts cover the ends of the words in the hall;
+- Noord's water is so still that it reads as a dark floor in view d;
+- the square's great window shows a café's panorama, not the station's own room;
 - `damrak_noord` looks onto the square and still shows the old station: draw its views again once both are approved.
 What it taught:
 - A room's wall is also the back of its neighbour's front: the hall's dark window backs stood out through the station's doors. Look at a shared wall from both sides.
 - Weigh a list of scans by what they are, not by their place in it: one was missing, everything shifted by three, and the wave came out blue.
 - `render_rooms.py --depth-only` answers "is there enough close to the lens" in a minute, without drawing.
 - A street's draft must be a multiple of 256 wide (768x432): the mist refuses anything else.
+- Small drafts hide some faults, and four came out only at full size: look at the first final of a place before queueing the rest. Rails as thin rods are pipes from two metres (`"head"` on a track gives them a
+  flat top and a groove). A row of houses has no side walls: where it is seen end on, a tall one's roof hangs in the air (`"solid"` on a row, `"far_solid"` on the room for the next street's houses). Water that stops at 150 m has
+  an edge, and the sky smears under it: run it on for 700 m.
+- The shooting test hits nothing in a room without a Drowned (`station_noord`): it has nobody to aim at. With one added, 153 of 153.
 
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait
