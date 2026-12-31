@@ -77,7 +77,7 @@ def rondvaartboot(s):
         # Against it: the lamps on the tables.
         *[light("point", [round(MID + side * 1.32, 2), 0.98, z], WARM, 7.0, 0.7, 3.0, radius=0.05, unseen=True) for z, side in tables() if round(z * 10) % 2 == 0 or z > 12],
     ]
-    for shot, x, y, z, tx, tz, power in (("p", 0.0, 2.6, 13.6, 1.2, 10.0, 90.0), ("a", 3.9, 1.85, 12.2, 4.0, 6.0, 60.0), ("f", 3.9, 1.85, 6.6, 4.0, 13.0, 60.0), ("w", 6.6, 2.4, 12.4, 3.6, 15.2, 90.0)):
+    for shot, x, y, z, tx, tz, power in (("p", 0.0, 2.6, 13.6, 1.2, 10.0, 90.0), ("a", 3.9, 1.85, 12.2, 4.0, 6.0, 140.0), ("f", 3.9, 1.85, 6.6, 4.0, 13.0, 140.0), ("w", 6.6, 2.4, 12.4, 3.6, 15.2, 160.0)):
         s["lights"].append(dict(light("area", [x, y, z], [1.0, 0.8, 0.62], 0.0, 0.0, 9.0, look_at=[tx, 0.9, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.012, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120, "storm": {"seed": 9, "glow": [[256, 1.0], [318, 0.4]], "moon": [290, 0.42], "light": 0.3}}
     s["render"] = {"exposure": 1.15, "reach": 60.0, "beyond": 0.35, "bloom": {"threshold": 1.0, "strength": 0.34, "size": 0.5, "haze": {"color": [0.03, 0.036, 0.05], "start": 16.0, "depth": 160.0, "strength": 0.4}}}

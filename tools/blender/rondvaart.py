@@ -31,6 +31,9 @@ def salonboot(root, p, w, h, d):
             for k in range(5):
                 z = -half + 2 * half * (k + 0.5) / 5
                 kit.soft(root, "paneel", (x, (SOLE + top) / 2, z), (0.05, top - SOLE, 2 * half / 5 - 0.012), wood, 0.012, 2)
+        for ob in root.children:                 # (he shows through its windows, and the hands on them show in front of him)
+            if ob.type == "MESH" and any(m and m.name.startswith("boat_glass") for m in ob.data.materials):
+                ob["see_through"] = True
         handen(root, random.Random(p.get("seed", 4) + 90), p.get("hands", 7))
     finally:
         for k, v in was.items():
