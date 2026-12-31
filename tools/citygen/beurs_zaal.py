@@ -68,7 +68,7 @@ def beurs_zaal(s):
     s["props"] += [{"type": "baren", "pos": [x, 0.0, z], "yaw": 0, "size": [w, 0.4, n * 0.86], "rows": n, "abreast": k, "from": a, "seed": q} for x, z, w, n, k, a, q in late] + [solid(x, z, w + 0.1, n * 0.86) for x, z, w, n, k, a, q in late]
     s["lights"] = [
         # The main one: the army's mast on the roofs across the street, down through the glass. The iron lays its ribs across the rows and up the far arcade.
-        light("spot", [-7.0, 34.0, 15.0], MOON, 62000, 5.0, 60.0, look_at=[13.5, 0.0, 24.0], spot_angle=66, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=9000.0),
+        light("spot", [-7.0, 34.0, 15.0], MOON, 62000, 5.0, 60.0, look_at=[13.5, 0.0, 24.0], spot_angle=66, blend=0.15, radius=0.1, shadow=3.0, unseen=True, people_power=5500.0),
         # The builder's lamp at the far end, on its last petrol: from behind all of them, along the floor.
         light("spot", [11.0, 1.25, 1.7], HALOGEN, 5200, 3.0, 40.0, look_at=[11.0, 0.3, 24.0], spot_angle=104, blend=0.7, radius=0.06, unseen=True, people_power=2200.0),
         # Against them: the lamp on the register.

@@ -93,11 +93,12 @@ def damrak_zuid(s):
         hek(5.0, 69.2, 0, 10.0), hek(15.0, 69.3, 1, 10.0), {"type": "jerseyblok", "pos": [6.2, 0.0, 67.6], "yaw": 3, "size": [3.0, 0.85, 0.6]}, {"type": "jerseyblok", "pos": [9.8, 0.0, 67.9], "yaw": -4, "size": [3.0, 0.85, 0.6], "text": "DICHT"},
         {"type": "jerseyblok", "pos": [12.9, 0.0, 67.3], "yaw": 2, "size": [3.0, 0.85, 0.6]}, bags(17.2, 65.7, 25, 6.2), hek(2.4, 66.4, -4, 5.0), {"type": "rubble", "pos": [18.2, 0, 61.6], "yaw": 88, "size": [4.6, 0.7, 2.4], "seed": 44, "beams": 4},
         # ── the tram to Centraal ──
+        {"type": "hek", "pos": [11.5, 0.0, 1.6], "yaw": 90, "size": [3.1, 1.1, 0.5]}, {"type": "hek", "pos": [11.9, 0.0, 4.6], "yaw": 97, "size": [2.8, 1.1, 0.5]},      # (behind the tram nobody could see him)
         {"type": "city_tram", "pos": [TRAM[0], 0.0, TRAM[1]], "yaw": -90, "size": [30.0, 3.4, 2.5], "board": "24  CENTRAAL", "number": "2068", "open": [0, 1, 3], "jammed": [2], "dark": [4], "gone": [[4, 1, 2]], "power": 420.0, "seed": 11},
         queue(8.4, 34.8, 82, 9, 41, 5.0), queue(8.9, 26.6, 88, 8, 42, 4.6), queue(8.8, 13.4, 90, 7, 43, 4.6), queue(5.4, 59.8, 70, 8, 44, 5.0), loose("hero", [9.6, 0.02, 22.6], [0.4, 0.3, 0.2], 40, name="herenschoen"), loose("hero", [7.6, 0.0, 31.2], [0.4, 0.35, 0.4], 100, name="teddybeer"),
         # ── what stands about on the west side ──
         hero("wreck_blue", [6.4, -0.05, 48.6], 82, [3.75, 1.45, 1.7]), {"type": "jam", "pos": [1.7, 0.0, 29.6], "yaw": 86, "size": [4.4, 1.15, 2.4], "seed": 81, "chairs": 16, "tables": 4}, {"type": "rubble", "pos": [1.4, 0, 46.0], "yaw": 88, "size": [4.4, 0.7, 2.2], "seed": 45, "beams": 4},
-        loose("bike", [1.3, 0.03, 37.6], [1.8, 1.1, 0.5], 20, roll=78), loose("bike", [2.1, 0.03, 38.9], [1.8, 1.1, 0.5], 120, roll=82), {"type": "evac_board", "pos": [1.15, 0.0, 53.6], "yaw": 24, "size": [1.4, 2.1, 0.3], "to": "CENTRAAL", "arrow": "up"},
+        loose("bike", [1.3, 0.03, 37.6], [1.8, 1.1, 0.5], 20, roll=78), loose("bike", [2.1, 0.03, 38.9], [1.8, 1.1, 0.5], 120, roll=82),
         {"type": "bank", "pos": [2.9, 0.0, 9.0], "yaw": 90, "size": [1.8, 0.85, 0.5]}, {"type": "jam", "pos": [1.8, 0.0, 4.6], "yaw": 80, "size": [3.4, 1.15, 2.4], "seed": 82, "chairs": 10, "tables": 2},
         # ── the north end: by the tram's nose, the pavement along the Beurs is fenced ──
         hek(16.4, 7.0, 0, 7.4), bags(16.4, 5.8, 2, 5.0),
