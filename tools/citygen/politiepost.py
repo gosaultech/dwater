@@ -51,7 +51,7 @@ def politiepost(s):
         loose("tralies", [W + 0.06, 0.0, GATE], [WIDE, 2.5, 0.1], -90), loose("cellengang", [W + 0.12, 0.0, GATE], [WIDE, 2.75, 5.6], -90, stand=[LAMP[2] - GATE, LAMP[1], W - LAMP[0]], aim=[0.62, -0.1, 1.0]),
         loose("emaille", [W - 0.02, 2.72, GATE], [0.62, 0.19, 0.02], -90, text="CELLEN"),
         # ── the office: two desks, one shoved out of line; the files gone through ──
-        made("werkplek", 5.95, 6.6, 1.6, 0.76, 0.8, 160, seed=4, turn=34, screen_x=0.42, tray=-0.5, phone=-0.12, drawers=[0, 0, 0, 0, 0.26, 0]), hero("bankers_lamp", 6.1, 6.55, 60, 0.76), made("werkplek", 6.95, 3.5, 1.6, 0.76, 0.8, -74, seed=8, turn=16, drawers=[0, 0.3, 0, 0, 0, 0]),
+        made("werkplek", 5.95, 6.6, 1.6, 0.76, 0.8, 160, seed=4, turn=34, screen_x=0.42, tray=-0.5, phone=-0.12, drawers=[0, 0, 0, 0, 0.26, 0]), hero("bankers_lamp", 5.915, 6.375, 60, 0.76), made("werkplek", 6.95, 3.5, 1.6, 0.76, 0.8, -74, seed=8, turn=16, drawers=[0, 0.3, 0, 0, 0, 0]),
         ph("dining_chair_02", [7.55, 0.0, 5.35], 160, 1.0, roll=88), solid(7.6, 5.4, 0.8, 0.6, 0.5),
         *[lade(5.4 + 0.49 * i, 0.68, 0.47, 1.35, 0.62, 0, seed=i + 1, out=o) for i, (o, _) in enumerate(files)], solid(6.1, 0.8, 2.0, 1.1, 1.3),
         *[lade(4.9 + 0.49 * i, D - 0.66, 0.47, 1.35, 0.62, 180, seed=11 + i, out=[0, 0, 0, 0]) for i in range(4)], solid(5.9, 8.85, 2.8, 2.2, 1.3),      # (behind the camera: nobody walks there)
@@ -75,7 +75,7 @@ def politiepost(s):
         light("spot", [-7.0, 3.4, 7.4], STREET, 42000, 6.0, 14.0, look_at=[3.4, 0.5, 2.6], spot_angle=36, radius=0.1, stand_in=[-1.2, 2.7, 5.2], shadow=5.0, unseen=True, people_power=16000),      # the army's lamp on the Rokin
         light("spot", [2.98, 0.13, 5.98], [1.0, 0.7, 0.4], 1500, 0.8, 6.0, look_at=[1.5, 0.45, 8.3], spot_angle=112, blend=0.7, radius=0.03, unseen=True),              # a torch on the floor, on the benches
         light("point", [8.55, 2.32, 8.4], BULB, 190, 1.8, 5.0, radius=0.035, unseen=True),                                                           # the bulb over the empty racks
-        light("point", [6.1, 1.06, 6.55], [1.0, 0.72, 0.4], 14, 0.6, 3.0, radius=0.04, unseen=True),                                                 # the lamp somebody left on
+        light("point", [5.915, 1.06, 6.375], [1.0, 0.72, 0.4], 14, 0.6, 3.0, radius=0.04, unseen=True),                                                 # the lamp somebody left on
     ]
     s["world"] = {"color": [0.012, 0.014, 0.019], "strength": 0.6}
     s["render"] = {"exposure": 1.1, "air": 0.004, "beyond": 0.45, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
