@@ -72,11 +72,12 @@ def beest(root, p, w, h, d):
     getint(root, p["name"], tuple(p.get("tint", (1.0, 1.0, 1.0))), scale=p.get("scale", 1.0))
 
 
-def helder(calm=False):
-    """A shop's clear glass ("winkel_glas...": the depth plate leaves it out, so he is seen behind it); calm: it mirrors less."""
-    if not calm:
+def helder(wall=False):
+    """A shop's clear glass. wall: a wall of it, that mirrors less and that he is seen behind (the depth plate leaves "doorzicht" out;
+    a showcase stays in it, or he seems to stand on top of the case he is behind)."""
+    if not wall:
         return combino._glass("winkel_glas", (0.86, 0.9, 0.89), 0.18)
-    m = combino._glass("winkel_glas_kalm", (0.88, 0.92, 0.91), 0.14)
+    m = combino._glass("doorzicht", (0.88, 0.92, 0.91), 0.14)
     next(n for n in m.node_tree.nodes if n.type == "FRESNEL").inputs["IOR"].default_value = 1.18
     return m
 
