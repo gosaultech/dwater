@@ -787,6 +787,9 @@ def front(root, f, W, storeys, wins, door, holes, rng):
         rise = bricks_on_edge(root, a - 0.03, b + 0.03, d, kind, seed + i, brick, seed0=seed)
         sill(root, a, b, c, stone)
         window(root, a, b, c, d, r, white, glass, r.choice((0.0, 0.0, dark, dark * 5)), tuple(lit[str(i)]) if str(i) in lit else None, k.get("drawn", 0.6), k.get("cols", 2 if b - a < 1.15 else 3), k.get("bars", (2, 2)), r.choice((0, 0, 0, 0.35)) if d - c > 1.4 else 0.0)
+        if str(i) in k.get("who", {}):  # (somebody at it, looking out)
+            import waterkant
+            waterkant.kijker(root, (a + b) / 2 + r.uniform(-0.1, 0.1), c - r.uniform(0.35, 0.55), BACK - 0.42, k["who"][str(i)], r.uniform(-14, 14))
         if rise:                       # wood fills the low arch over the frame
             n = 16
             V = [(a + (b - a) * q / n, d + (rise * (1 - (2 * q / n - 1) ** 2) if top else -0.01), SET + 0.02) for top in (0, 1) for q in range(n + 1)]

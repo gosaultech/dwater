@@ -746,6 +746,7 @@ def build_prop(p, room_h):
     import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
     import damplein  # noqa: F401  (the Dam: the palace, the Nieuwe Kerk's front, the National Monument)
     import beurspand  # noqa: F401  (Damrak: the exchange and its tower, the cold truck)
+    import beurszaal  # noqa: F401  (the exchange's hall, its dead)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)
