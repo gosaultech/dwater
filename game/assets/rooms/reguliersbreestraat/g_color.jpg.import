@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/reguliersbreestraat/c_color.png"
+source_file="res://assets/rooms/reguliersbreestraat/g_color.jpg"
 
 [params]
 
