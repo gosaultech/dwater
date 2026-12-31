@@ -158,7 +158,7 @@ def kalverstraat(s):
         zoned("d", [1.25, 1.4, 47.0], [5.0, 1.7, 64.0], 50, [0.0, 50.0], [W, 63.4]),                # past its end; its music going on without it
         zoned("e", [6.6, 1.45, 56.6], [2.6, 2.1, 74.0], 46, [0.0, 63.4], [W, 76.6]),               # the gun shop
         zoned("f", [2.2, 1.3, 71.4], [4.4, 2.0, 90.0], 46, [0.0, 76.6], [W, 91.4]),                # the van, looking at him
-        zoned("g", [6.2, 1.45, 87.0 - 0.6], [2.6, 2.3, 105.0], 46, [0.0, 91.4], [W, 106.6]),       # the cross
+        zoned("g", [2.2, 1.5, 86.9], [4.1, 2.1, 105.0], 48, [0.0, 91.4], [W, 106.6]),       # the cross
         zoned("h", [2.0, 1.4, 101.6], [4.9, 2.3, 122.0], 46, [0.0, 106.6], [W, 121.0]),            # on, into the light
         zoned("i", [2.4, 1.45, 115.6], [4.8, 1.9, 139.0], 46, [0.0, 121.0], [W, D]),               # the Singel; the alley, lit, on the left
     ]
@@ -176,7 +176,7 @@ def kalverstraat(s):
         for e in s["enemies"]:
             if e["id"] == i:
                 e["pos"] = at
-    s["dead"] = [{"pos": [3.9, -0.012, 69.6], "yaw": 256, "variant": 1, "prone": True, "blood": 0.5}, {"pos": [0.45, -0.012, 62.4], "yaw": 90.0, "variant": 0, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [5.2, -0.012, 118.8], "yaw": 40, "variant": 2, "prone": True, "blood": 0.4}]
+    s["dead"] = [{"pos": [3.9, -0.012, 69.6], "yaw": 256, "variant": 1, "prone": True, "blood": 0.5}, {"pos": [0.45, -0.012, 62.4], "yaw": 90.0, "variant": 0, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [5.5, -0.012, 122.2], "yaw": 40, "variant": 2, "prone": True, "blood": 0.4}]
     return s
 
 

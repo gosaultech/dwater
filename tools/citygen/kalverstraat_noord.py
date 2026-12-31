@@ -66,7 +66,7 @@ def kalverstraat_noord(s):
                    {"name": "side_n", "min": [1.6, 0.0], "max": [20.4, 1.6], "y": -0.012, "swell": 0.02, "material": slabs}, {"name": "gutter", "min": [1.5, 1.5], "max": [1.72, D], "y": -0.008, "material": kerb}, {"name": "gutter", "min": [20.28, 1.5], "max": [20.5, D], "y": -0.008, "material": kerb},
                    {"name": "gutter", "min": [1.72, 1.5], "max": [20.28, 1.72], "y": -0.008, "material": kerb}, {"name": "under_w", "min": [-12.0, 0.0], "max": [0.0, D], "y": -0.07, "material": slabs}, {"name": "under_e", "min": [W, 0.0], "max": [W + 12.0, D], "y": -0.07, "material": slabs}]
     o["facades"] = fronts(o)
-    s["manor"] = {"water": WATER, "water_box": [[0.0, 0.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
+    s["manor"] = {"water": WATER, "water_box": [[0.0, -4.0], [W, D]], "film": {"manor": "film", "tint": [0.4, 0.4, 0.37], "ripple": 0.09, "rain": 1.6, "rough": 0.02, "mud": 0.018}}
 
     hek = lambda x, z, yaw=0, w=2.5, **k: {"type": "hek", "pos": [x, 0.0, z], "yaw": yaw, "size": [w, 1.1, 0.5], **k}
     bags = lambda x, z, yaw, w, h=0.72: {"type": "sandbags", "pos": [x, 0, z], "yaw": yaw, "size": [w, h, 0.45]}
@@ -99,10 +99,11 @@ def kalverstraat_noord(s):
         light("area", [mx + 0.6, 2.9, mz + 1.6], LAMP, 280, 2.4, 9.0, look_at=[mx + 1.4, 0.0, mz + 5.0], size=5.0, unseen=True),                       # the tree's own lamps, on the water before it and whoever stands there
         light("area", [mx - 0.8, 2.9, mz - 1.8], LAMP, 260, 1.8, 9.0, look_at=[mx - 1.6, 0.0, mz - 5.0], size=5.0, unseen=True),
         light("spot", [21.0, 13.5, 27.0], MOON, 24000, 0.8, 40.0, look_at=[3.0, 3.4, 3.0], spot_angle=40, blend=0.5, radius=0.1, unseen=True),        # and across the square, onto the caf\u00e9
+        light("spot", [16.4, 1.4, 8.4], LAMP, 420, 1.0, 9.0, look_at=[13.6, 1.0, 4.4], spot_angle=52, blend=0.7, radius=0.1, unseen=True),                  # and on the board nobody followed
         light("spot", [4.0, 3.2, 1.2], GOLD, 900, 1.2, 8.0, look_at=[5.0, 0.0, 4.4], spot_angle=120, blend=0.7, radius=0.06, unseen=True),               # the caf\u00e9
         light("spot", [4.6, 5.8, 38.0], GOLD, 3200, 1.2, 30.0, look_at=[4.4, 0.0, 22.0], spot_angle=36, blend=0.6, radius=0.1, unseen=True),                 # the Kalverstraat's garlands, the way on
     ]
-    for shot, x, z, tx, tz, power in (("a", 14.0, 9.0, 17.0, 3.0, 300.0), ("b", 20.0, 22.0, 18.0, 12.0, 300.0), ("c", 15.0, 18.6, 6.0, 20.4, 300.0), ("d", 12.0, 7.6, 7.0, 4.0, 260.0)):
+    for shot, x, z, tx, tz, power in (("a", 20.4, -0.4, 16.6, 5.0, 220.0), ("b", 20.0, 22.0, 18.0, 12.0, 300.0), ("c", 15.0, 18.6, 6.0, 20.4, 300.0), ("d", 12.0, 7.6, 7.0, 4.0, 260.0)):
         s["lights"].append(dict(light("area", [x, 4.4, z], [0.8, 0.87, 1.0], 0.0, 0.0, 15.0, look_at=[tx, 1.0, tz]), people_power=power, for_shot=shot))
     s["sky"] = {"hdri": "kloofendal_overcast_puresky", "strength": 0.015, "camera": 0.05, "tint": [0.55, 0.68, 0.95], "rotation": 120,
                 "storm": {"seed": 31, "cloud": [[0.006, 0.0095, 0.016], [0.028, 0.035, 0.05]], "glow": [[90, 1.0, [0.8, 0.26, 0.08]], [60, 0.4, [0.5, 0.17, 0.06]]], "moon": [100, 0.5], "light": 0.7}}
@@ -110,7 +111,7 @@ def kalverstraat_noord(s):
     s["fx"] = [{"kind": "flicker", "pos": [mx, 1.6, mz], "radius": 6.0, "amount": 0.08, "seed": 7}]
     zoned = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        zoned("a", [11.4, 1.45, 21.6], [15.6, 2.7, 2.0], 46, [12.0, 0.0], [W, 11.0]),               # over the tree: the Dam, the wheel, whoever comes from there
+        zoned("a", [21.0, 1.5, -1.3], [10.8, 2.3, 13.2], 52, [12.0, 0.0], [W, 11.0]),               # in from the Dam: all of the tree, and whoever walks up to it
         zoned("b", [21.0, 1.4, 4.6], [15.4, 1.7, 22.0], 50, [14.4, 11.0], [W, D], 2),                  # round its foot
         zoned("c", [20.8, 1.4, 15.4], [3.6, 2.4, 22.6], 46, [0.0, 11.0], [17.0, D]),                # past it, to the Kalverstraat
         zoned("d", [19.4, 1.5, 7.4], [4.0, 2.3, 3.6], 46, [0.0, 0.0], [12.0, 11.0]),                # the caf\u00e9; its star
