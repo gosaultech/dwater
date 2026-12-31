@@ -580,6 +580,14 @@ every shot of every room and packs the plates into `game/assets/rooms/<room>/`.
   bulb (`losse_lamp`) is the hard light: near the floor, so a chair's shadow stands three times its height on
   the wall. Like a torch under your chin at a campfire: the same face, lit from the wrong side.
   Tested (`tools/citygen/tests/test_hotel_lobby.py`).
+- **The six small shops** (layouts `tools/citygen/{juwelier,wapenhandel,drogist,souvenirwinkel,magazijn,wisselkantoor}.py`; the parts
+  they share in `tools/blender/winkels.py`, each trade's own in a file beside it). Every shop is one idea and one hard lamp: a strongroom's
+  light over smashed cases; a stag's head with a lantern before it, its antlers thrown over the empty gun rack; a carved gaper lit from under
+  the chin by candles; clogs on strings over a lamp that fell; a torch shining down through a mesh shelf; a cashier's lamp behind glass full
+  of handprints. Shadow puppets, in short: the thing you see on the wall is bigger than the thing that makes it, and how much bigger is a
+  division (lamp to wall over lamp to thing), so the tests check it. The gaper (`gaper.py`) is carved in code: balls melted together, holes
+  scooped out of them, then paint; Blender's OpenVDB turns that block of numbers into a surface. `winkels.getint` repaints a scan (one clog,
+  six colours) without a second copy of its shape. What every shop's test asks is one list: `tools/citygen/tests/shop_checks.py`.
 - **The vehicles** (`tools/blender/vehicles.py`; look-development in `tools/blender/vehicle_studio.py`).
   Cars, vans, the bus, the army truck and the trams are modelled the way a car designer's clay is:
   cross-sections along the body (sill, shoulder, window line, roof), lofted and smoothed with the
