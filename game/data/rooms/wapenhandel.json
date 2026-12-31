@@ -1,745 +1,1150 @@
 {
-  "_file": "damned_waters/game/data/rooms/wapenhandel.json \u2014 RoomSpec for Wapenhandel de Jager (the city, district 5: the Kalverstraat): a sport-shooting and hunting shop: the gun racks behind the counter mostly empty, the glass cases of rifles chained shut, targets on the walls, boxes torn open on the floor. Whoever got here first knew what they wanted. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "wapenhandel",
-  "display_name": "Wapenhandel de Jager",
-  "storey": 13,
-  "origin": [
-    826.7,
-    -139.7
+ "_file": "damned_waters/game/data/rooms/wapenhandel.json — RoomSpec for Wapenhandel de Jager (the city, district 5: the Kalverstraat): a hunting shop in oak and green, twenty-two of its twenty-four guns given away and a receipt written for each; the stag stood on the counter with a lantern before it. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/wapenhandel.py.",
+ "id": "wapenhandel",
+ "display_name": "Wapenhandel de Jager",
+ "storey": 13,
+ "origin": [
+  826.7,
+  -139.7
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   9.0,
+   9.599999999999994
+  ]
+ },
+ "height": 3.9,
+ "materials": {
+  "floor": {
+   "ph": "wood_floor_worn",
+   "tint": [
+    0.5,
+    0.42,
+    0.34
+   ],
+   "rough": 0.6
+  },
+  "wall": {
+   "ph": "plastered_wall",
+   "tint": [
+    0.385,
+    0.456,
+    0.405
+   ],
+   "rough": 0.7
+  },
+  "ceiling": {
+   "ph": "ceiling_interior",
+   "tint": [
+    0.769,
+    0.852,
+    0.906
+   ],
+   "rough": 0.8
+  },
+  "wainscot": {
+   "ph": "dark_wood",
+   "tint": [
+    0.5,
+    0.38,
+    0.28
+   ],
+   "scale": 0.5
+  },
+  "wainscot_height": 1.0,
+  "skirting": null
+ },
+ "footsteps": "wood",
+ "ambience": "amb_cellar",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.012,
+   0.015,
+   0.022
+  ],
+  "strength": 1.4
+ },
+ "render": {
+  "exposure": 1.15,
+  "air": 0.0025,
+  "beyond": 0.45,
+  "bloom": {
+   "threshold": 1.1,
+   "strength": 0.34,
+   "size": 0.55
+  }
+ },
+ "walls": {
+  "east": {
+   "facade": true,
+   "openings": [
+    {
+     "kind": "door",
+     "style": "glass",
+     "center": 7.05,
+     "width": 1.4,
+     "height": 2.25,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "portaal",
+   "pos": [
+    8.9,
+    0.0,
+    7.05
+   ],
+   "size": [
+    1.4,
+    2.27,
+    0.24
+   ],
+   "yaw": -90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "geweerrek",
+   "pos": [
+    0.02,
+    0.0,
+    3.7
+   ],
+   "yaw": 90,
+   "size": [
+    4.5,
+    2.5,
+    0.45
+   ],
+   "left": [
+    15,
+    16
+   ],
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.27,
+    0.0,
+    3.7
+   ],
+   "yaw": 0,
+   "size": [
+    0.54,
+    2.5,
+    4.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    2.72,
+    0.0,
+    3.7
+   ],
+   "yaw": 90,
+   "size": [
+    4.6,
+    1.02,
+    0.72
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "by": "house"
+  },
+  {
+   "type": "beest",
+   "pos": [
+    2.62,
+    1.02,
+    4.2
+   ],
+   "size": [
+    1.0,
+    1.1,
+    1.0
+   ],
+   "yaw": 90,
+   "collide": false,
+   "name": "hertenkop",
+   "tint": [
+    0.5,
+    0.36,
+    0.25
+   ],
+   "scale": 0.86,
+   "by": "house"
+  },
+  {
+   "type": "bonnen",
+   "pos": [
+    2.75,
+    1.022,
+    2.6
+   ],
+   "size": [
+    1.5,
+    0.0,
+    0.62
+   ],
+   "yaw": 90,
+   "collide": false,
+   "count": 22,
+   "across": 8,
+   "by": "house"
+  },
+  {
+   "type": "toonkast",
+   "pos": [
+    4.2,
+    0.0,
+    3.1
+   ],
+   "yaw": 90,
+   "size": [
+    2.6,
+    0.92,
+    0.62
+   ],
+   "glass": 0.24,
+   "smashed": [
+    "front"
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "cloth": [
+    0.03,
+    0.075,
+    0.042
+   ],
+   "seed": 21,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "hurricane_lamp",
+   "pos": [
+    4.0,
+    0.925,
+    3.72
+   ],
+   "yaw": 40,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    4.25,
+    0.925,
+    2.5
+   ],
+   "size": [
+    0.8,
+    0.0,
+    0.5
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 34,
+   "boxes": 4,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "patroonwand",
+   "pos": [
+    5.6,
+    1.02,
+    0.03
+   ],
+   "yaw": 0,
+   "size": [
+    3.6,
+    1.9,
+    0.34
+   ],
+   "seed": 5,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    5.6,
+    0.0,
+    0.32
+   ],
+   "yaw": 0,
+   "size": [
+    3.7,
+    1.0,
+    0.55
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    5.4,
+    1.0,
+    0.42
+   ],
+   "size": [
+    2.4,
+    0.0,
+    0.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "boxes": 7,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "bosuil",
+   "pos": [
+    7.75,
+    1.0,
+    0.5
+   ],
+   "yaw": -20,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    7.85,
+    0.0,
+    0.42
+   ],
+   "yaw": 0,
+   "size": [
+    0.7,
+    1.0,
+    0.6
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    8.3,
+    0.0,
+    3.0
+   ],
+   "yaw": -90,
+   "size": [
+    4.4,
+    0.55,
+    0.9
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "by": "house"
+  },
+  {
+   "type": "koffers",
+   "pos": [
+    8.3,
+    0.55,
+    3.6
+   ],
+   "size": [
+    0.6,
+    0.4,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 2,
+   "seed": 8,
+   "by": "house"
+  },
+  {
+   "type": "winkelbank",
+   "pos": [
+    4.85,
+    0.0,
+    7.95
+   ],
+   "yaw": 20,
+   "size": [
+    2.1,
+    0.62,
+    0.62
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "vos",
+   "pos": [
+    5.4,
+    0.535,
+    7.75
+   ],
+   "yaw": 150,
+   "collide": false,
+   "scale": 0.62,
+   "by": "house"
+  },
+  {
+   "type": "schietschijf",
+   "pos": [
+    3.9,
+    1.35,
+    9.57
+   ],
+   "size": [
+    0.52,
+    0.52,
+    0.01
+   ],
+   "yaw": 180,
+   "collide": false,
+   "holes": 9,
+   "seed": 0,
+   "by": "house"
+  },
+  {
+   "type": "schietschijf",
+   "pos": [
+    4.55,
+    1.42,
+    9.57
+   ],
+   "size": [
+    0.52,
+    0.52,
+    0.01
+   ],
+   "yaw": 180,
+   "collide": false,
+   "holes": 14,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "schietschijf",
+   "pos": [
+    5.2,
+    1.33,
+    9.57
+   ],
+   "size": [
+    0.52,
+    0.52,
+    0.01
+   ],
+   "yaw": 180,
+   "collide": false,
+   "holes": 6,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "schietschijf",
+   "pos": [
+    4.2,
+    1.98,
+    9.57
+   ],
+   "size": [
+    0.52,
+    0.52,
+    0.01
+   ],
+   "yaw": 180,
+   "collide": false,
+   "holes": 11,
+   "seed": 3,
+   "by": "house"
+  },
+  {
+   "type": "schietschijf",
+   "pos": [
+    4.88,
+    2.02,
+    9.57
+   ],
+   "size": [
+    0.52,
+    0.52,
+    0.01
+   ],
+   "yaw": 180,
+   "collide": false,
+   "holes": 7,
+   "seed": 4,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "zwijnskop",
+   "pos": [
+    6.3,
+    1.95,
+    9.2
+   ],
+   "yaw": 180,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "toonkast",
+   "pos": [
+    4.4,
+    0.0,
+    9.18
+   ],
+   "yaw": 180,
+   "size": [
+    2.8,
+    0.92,
+    0.6
+   ],
+   "glass": 0.24,
+   "smashed": [
+    "front",
+    "top"
+   ],
+   "wood": {
+    "manor": "wood",
+    "ph": "dark_wood",
+    "tint": [
+     0.56,
+     0.42,
+     0.3
+    ],
+    "gloss": 0.55,
+    "bloom": 0.4,
+    "scale": 0.9,
+    "rot": 0.0,
+    "bevel": 0.003
+   },
+   "cloth": [
+    0.03,
+    0.075,
+    0.042
+   ],
+   "seed": 22,
+   "by": "house"
+  },
+  {
+   "type": "patroonwand",
+   "pos": [
+    1.5,
+    0.0,
+    9.58
+   ],
+   "yaw": 180,
+   "size": [
+    2.6,
+    2.7,
+    0.4
+   ],
+   "seed": 9,
+   "bare": 0.35,
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    5.2,
+    0.0,
+    7.9
+   ],
+   "size": [
+    2.0,
+    0.0,
+    1.2
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 170,
+   "boxes": 12,
+   "seed": 11,
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    3.7,
+    0.0,
+    5.4
+   ],
+   "size": [
+    0.9,
+    0.0,
+    1.8
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 90,
+   "boxes": 5,
+   "seed": 12,
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    1.5,
+    0.0,
+    5.9
+   ],
+   "size": [
+    1.0,
+    0.0,
+    1.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 70,
+   "boxes": 5,
+   "seed": 13,
+   "by": "house"
+  },
+  {
+   "type": "patronen",
+   "pos": [
+    6.6,
+    0.0,
+    4.3
+   ],
+   "size": [
+    1.8,
+    0.0,
+    2.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 120,
+   "boxes": 6,
+   "seed": 14,
+   "by": "house"
+  },
+  {
+   "type": "scherven",
+   "pos": [
+    5.4,
+    0.0,
+    3.9
+   ],
+   "size": [
+    1.0,
+    0.0,
+    2.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 600,
+   "seed": 5,
+   "by": "house"
+  },
+  {
+   "type": "scherven",
+   "pos": [
+    8.0,
+    0.0,
+    4.9
+   ],
+   "size": [
+    1.2,
+    0.0,
+    1.8
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 600,
+   "seed": 6,
+   "by": "house"
+  },
+  {
+   "type": "scherven",
+   "pos": [
+    4.4,
+    0.0,
+    8.6
+   ],
+   "size": [
+    2.4,
+    0.0,
+    0.7
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 500,
+   "seed": 7,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    6.4,
+    0.0,
+    6.4
+   ],
+   "size": [
+    2.6,
+    0.02,
+    1.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 7,
+   "seed": 41,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    1.5,
+    0.0,
+    3.0
+   ],
+   "size": [
+    1.0,
+    0.02,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 7,
+   "seed": 42,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    7.2,
+    0.01,
+    8.8
+   ],
+   "size": [
+    2.6,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 60,
+   "planks": 1,
+   "seed": 43,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    6.9,
+    0.01,
+    1.3
+   ],
+   "size": [
+    2.0,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 50,
+   "planks": 0,
+   "seed": 44,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    4.0,
+    1.12,
+    3.72
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "blender_power": 3000,
+   "godot_energy": 5.0,
+   "range": 11.0,
+   "look_at": [
+    0.0,
+    2.1,
+    4.8
+   ],
+   "spot_angle": 150,
+   "blend": 0.25,
+   "radius": 0.012,
+   "unseen": true,
+   "shadow": 0.9,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    4.05,
+    1.1400000000000001,
+    3.72
+   ],
+   "color": [
+    1.0,
+    0.56,
+    0.24
+   ],
+   "blender_power": 300,
+   "godot_energy": 1.6,
+   "range": 7.0,
+   "radius": 0.02,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    14.0,
+    3.5,
+    0.4
+   ],
+   "color": [
+    0.62,
+    0.78,
+    1.0
+   ],
+   "blender_power": 30000,
+   "godot_energy": 5.0,
+   "range": 14.0,
+   "look_at": [
+    4.6,
+    0.3,
+    5.6
+   ],
+   "spot_angle": 40,
+   "radius": 0.08,
+   "stand_in": [
+    9.6,
+    2.5,
+    2.9
+   ],
+   "shadow": 4.0,
+   "unseen": true,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    7.2,
+    1.4,
+    8.3
+   ],
+   "look_at": [
+    2.2,
+    1.6,
+    3.1
+   ],
+   "fov": 57,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     2.3,
+     0.0
     ],
     "max": [
-      9.0,
-      9.599999999999994
+     9.0,
+     4.7
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 3.6,
-  "materials": {
-    "floor": {
-      "ph": "wood_floor_worn",
-      "tint": [
-        0.5,
-        0.42,
-        0.34
-      ],
-      "rough": 0.6
-    },
-    "wall": {
-      "ph": "plastered_wall",
-      "tint": [
-        0.385,
-        0.456,
-        0.405
-      ],
-      "rough": 0.7
-    },
-    "ceiling": {
-      "ph": "ceiling_interior",
-      "tint": [
-        0.769,
-        0.852,
-        0.906
-      ],
-      "rough": 0.8
-    },
-    "wainscot": {
-      "ph": "dark_wood",
-      "tint": [
-        0.5,
-        0.38,
-        0.28
-      ],
-      "scale": 0.5
-    },
-    "wainscot_height": 1.0,
-    "skirting": null
-  },
-  "footsteps": "marble",
-  "ambience": "amb_cellar",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
-      0.01,
-      0.012,
-      0.016
+  {
+   "id": "b",
+   "pos": [
+    1.0,
+    1.75,
+    0.8
+   ],
+   "look_at": [
+    4.35,
+    1.05,
+    6.7
+   ],
+   "fov": 58,
+   "zone": {
+    "min": [
+     0.0,
+     4.7
     ],
-    "strength": 0.5
+    "max": [
+     9.0,
+     9.6
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "render": {
-    "exposure": 0.697,
-    "bloom": {
-      "threshold": 0.95,
-      "strength": 0.25,
-      "size": 0.5
-    }
+  {
+   "id": "c",
+   "pos": [
+    1.35,
+    1.8,
+    8.75
+   ],
+   "look_at": [
+    1.6,
+    1.15,
+    2.6
+   ],
+   "fov": 56,
+   "zone": {
+    "min": [
+     0.0,
+     0.0
+    ],
+    "max": [
+     2.3,
+     5.2
+    ]
+   },
+   "priority": 3,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_street": {
+   "pos": [
+    8.2,
+    0.0,
+    7.049999999999997
+   ],
+   "yaw": 90
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_street",
+   "kind": "door",
+   "pos": [
+    8.55,
+    1.0,
+    7.049999999999997
+   ],
+   "radius": 1.0
   },
-  "walls": {
-    "east": {
-      "facade": true,
-      "openings": [
-        {
-          "kind": "door",
-          "style": "glass",
-          "center": 7.05,
-          "width": 1.4,
-          "height": 2.25,
-          "hinge": "left"
-        }
-      ]
-    }
+  {
+   "id": "racks",
+   "kind": "examine",
+   "pos": [
+    1.1,
+    1.0,
+    3.6
+   ],
+   "radius": 1.2,
+   "text": "Twenty-four places, and the baize has kept the shape of every gun. Two are still here, chained through the guards. No key. No use to you anyway."
   },
-  "props": [
-    {
-      "type": "gun_rack",
-      "pos": [
-        0.25,
-        0.0,
-        4.799999999999997
-      ],
-      "size": [
-        5.6,
-        2.5,
-        0.42
-      ],
-      "yaw": 90,
-      "slots": 24,
-      "chained": 2,
-      "left": 1,
-      "seed": 20
-    },
-    {
-      "type": "counter",
-      "pos": [
-        2.4,
-        0.0,
-        6.399999999999997
-      ],
-      "size": [
-        3.6,
-        1.0,
-        0.7
-      ],
-      "yaw": 90,
-      "till": true
-    },
-    {
-      "type": "display_case",
-      "pos": [
-        2.4,
-        0.0,
-        2.8999999999999972
-      ],
-      "size": [
-        3.0,
-        1.0,
-        0.7
-      ],
-      "yaw": 90,
-      "palette": "guns",
-      "empty": 0.85,
-      "seed": 21
-    },
-    {
-      "type": "broken_glass",
-      "pos": [
-        3.0,
-        0.0,
-        2.8999999999999972
-      ],
-      "yaw": 90,
-      "size": [
-        3.0,
-        0.0,
-        1.2
-      ],
-      "seed": 23,
-      "collide": false
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        4.9,
-        0.0,
-        9.299999999999994
-      ],
-      "size": [
-        6.0,
-        2.2,
-        0.45
-      ],
-      "yaw": 180,
-      "palette": "ammo",
-      "empty": 0.7,
-      "seed": 22,
-      "fallen": 14
-    },
-    {
-      "type": "coat_rack",
-      "pos": [
-        6.0,
-        0.0,
-        5.6
-      ],
-      "size": [
-        2.2,
-        1.7,
-        0.6
-      ],
-      "yaw": 0,
-      "seed": 24,
-      "collide": true,
-      "colors": [
-        [
-          0.2,
-          0.24,
-          0.13
-        ],
-        [
-          0.3,
-          0.22,
-          0.12
-        ],
-        [
-          0.85,
-          0.3,
-          0.04
-        ],
-        [
-          0.14,
-          0.16,
-          0.1
-        ],
-        [
-          0.36,
-          0.32,
-          0.22
-        ]
-      ]
-    },
-    {
-      "type": "wall_sign",
-      "pos": [
-        0.04,
-        2.95,
-        4.799999999999997
-      ],
-      "size": [
-        2.2,
-        0.42,
-        0.03
-      ],
-      "yaw": 90,
-      "text": "SCHIETSPORT \u00b7 JACHT",
-      "color": [
-        1.0,
-        0.85,
-        0.6
-      ],
-      "glow": 2.0,
-      "collide": false
-    },
-    {
-      "type": "poster",
-      "pos": [
-        2.6,
-        2.75,
-        9.569999999999995
-      ],
-      "size": [
-        0.6,
-        0.8,
-        0.05
-      ],
-      "yaw": 180,
-      "title": "10 \u00b7 9 \u00b7 8",
-      "color": [
-        0.85,
-        0.83,
-        0.75
-      ],
-      "glow": 0.2,
-      "collide": false
-    },
-    {
-      "type": "poster",
-      "pos": [
-        4.6,
-        2.75,
-        9.569999999999995
-      ],
-      "size": [
-        0.6,
-        0.8,
-        0.05
-      ],
-      "yaw": 180,
-      "title": "10 \u00b7 9 \u00b7 8",
-      "color": [
-        0.85,
-        0.83,
-        0.75
-      ],
-      "glow": 0.2,
-      "collide": false
-    },
-    {
-      "type": "poster",
-      "pos": [
-        6.6,
-        2.75,
-        9.569999999999995
-      ],
-      "size": [
-        0.6,
-        0.8,
-        0.05
-      ],
-      "yaw": 180,
-      "title": "10 \u00b7 9 \u00b7 8",
-      "color": [
-        0.85,
-        0.83,
-        0.75
-      ],
-      "glow": 0.2,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:ammo_box",
-      "pos": [
-        4.6,
-        0.0,
-        8.199999999999994
-      ],
-      "yaw": 40,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:ammo_box",
-      "pos": [
-        5.3,
-        0.0,
-        8.499999999999995
-      ],
-      "yaw": 110,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        5.2,
-        0.0,
-        4.2
-      ],
-      "yaw": 70,
-      "scale": 0.8,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        6.0,
-        0.0,
-        7.999999999999995
-      ],
-      "yaw": 15,
-      "scale": 0.6,
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        3.0,
-        3.6,
-        4.799999999999997
-      ],
-      "size": [
-        5.0,
-        0.1,
-        0.2
-      ],
-      "yaw": 90,
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        6.4,
-        3.6,
-        4.799999999999997
-      ],
-      "size": [
-        5.0,
-        0.1,
-        0.2
-      ],
-      "yaw": 90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        3.57,
-        0.0,
-        0.42
-      ],
-      "yaw": 15,
-      "scale": 0.89,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        0.42,
-        0.0,
-        1.4
-      ],
-      "yaw": 113,
-      "scale": 0.91,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        7.45,
-        0.0,
-        0.42
-      ],
-      "yaw": -18,
-      "scale": 0.81,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        2.52,
-        0.0,
-        0.42
-      ],
-      "yaw": 5,
-      "scale": 0.93,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        5.09,
-        0.0,
-        0.42
-      ],
-      "yaw": 3,
-      "scale": 0.87,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_03",
-      "pos": [
-        6.0,
-        0.0,
-        0.42
-      ],
-      "yaw": -12,
-      "scale": 0.92,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        1.6,
-        0.0,
-        0.42
-      ],
-      "yaw": -14,
-      "scale": 0.85,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        1.04,
-        0.0,
-        9.18
-      ],
-      "yaw": 179,
-      "scale": 0.9,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        4.3,
-        0.0,
-        0.42
-      ],
-      "yaw": 8,
-      "scale": 0.82,
-      "collide": false
-    },
-    {
-      "type": "drop_ceiling",
-      "pos": [
-        4.5,
-        3.588,
-        4.8
-      ],
-      "size": [
-        9.0,
-        0.02,
-        9.6
-      ],
-      "seed": 47,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        8.92,
-        2.43,
-        7.05
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": -90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:security_camera_01",
-      "pos": [
-        8.8,
-        3.1,
-        0.2
-      ],
-      "yaw": -45,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        6.53,
-        0.0,
-        2.21
-      ],
-      "size": [
-        3.6,
-        0.01,
-        3.0
-      ],
-      "seed": 342,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        4.96,
-        0.0,
-        2.54
-      ],
-      "size": [
-        3.6,
-        0.01,
-        3.0
-      ],
-      "seed": 911,
-      "count": 5,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        3.0,
-        3.5,
-        4.799999999999997
-      ],
-      "look_at": [
-        3.0,
-        0.0,
-        4.799999999999997
-      ],
-      "size": 0.88,
-      "color": [
-        1.0,
-        0.95,
-        0.85
-      ],
-      "blender_power": 90,
-      "godot_energy": 0.5,
-      "range": 7.0
-    },
-    {
-      "kind": "area",
-      "pos": [
-        6.4,
-        3.5,
-        4.799999999999997
-      ],
-      "look_at": [
-        6.4,
-        0.0,
-        4.799999999999997
-      ],
-      "size": 0.88,
-      "color": [
-        1.0,
-        0.95,
-        0.85
-      ],
-      "blender_power": 60,
-      "godot_energy": 0.4,
-      "range": 7.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        8.65,
-        2.28,
-        7.05
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    }
-  ],
-  "shots": [
-    {
-      "id": "a",
-      "pos": [
-        8.5,
-        2.9,
-        0.5
-      ],
-      "look_at": [
-        0.6,
-        1.1,
-        5.999999999999997
-      ],
-      "fov": 66,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          9.0,
-          9.599999999999994
-        ]
-      },
-      "priority": 1
-    }
-  ],
-  "spawns": {
-    "from_street": {
-      "pos": [
-        8.2,
-        0.0,
-        7.049999999999997
-      ],
-      "yaw": 90
-    }
+  {
+   "id": "shells_counter",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    2.75,
+    1.04,
+    5.7
+   ],
+   "radius": 1.1
   },
-  "interactables": [
-    {
-      "id": "door_street",
-      "kind": "door",
-      "pos": [
-        8.55,
-        1.0,
-        7.049999999999997
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "racks",
-      "kind": "examine",
-      "pos": [
-        1.4,
-        1.0,
-        2.799999999999997
-      ],
-      "radius": 1.4,
-      "text": "The racks are empty but for two hunting rifles chained through their trigger guards. No key. No use to you anyway."
-    },
-    {
-      "id": "shells_counter",
-      "kind": "pickup",
-      "item": "shotgun_shells",
-      "count": 10,
-      "pos": [
-        2.4,
-        1.02,
-        7.399999999999997
-      ],
-      "radius": 0.9
-    },
-    {
-      "id": "ammo_case",
-      "kind": "pickup",
-      "item": "handgun_ammo",
-      "count": 15,
-      "pos": [
-        4.9,
-        0.0,
-        8.399999999999995
-      ],
-      "radius": 0.9
-    }
-  ],
-  "enemies": [
-    {
-      "id": "de_wapenhandelaar",
-      "kind": "verdronkene",
-      "pos": [
-        1.3,
-        0.0,
-        4.299999999999997
-      ],
-      "yaw": 90
-    }
-  ]
+  {
+   "id": "ammo_case",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 15,
+   "pos": [
+    4.7,
+    0.0,
+    7.4
+   ],
+   "radius": 1.0
+  },
+  {
+   "id": "bonnen",
+   "kind": "examine",
+   "pos": [
+    3.0,
+    1.0,
+    2.6
+   ],
+   "radius": 1.2,
+   "text": "Twenty-two receipts, laid out in rows. A number, a name, his stamp. Where the price should be he has written the same word every time: geleend. Lent."
+  },
+  {
+   "id": "hert",
+   "kind": "examine",
+   "pos": [
+    3.2,
+    1.0,
+    4.3
+   ],
+   "radius": 1.0,
+   "text": "He took the stag down off the wall, stood it on the counter and put a lantern in front of it. From the street it must have looked as if something was still in here, and big."
+  }
+ ],
+ "enemies": [
+  {
+   "id": "de_wapenhandelaar",
+   "kind": "verdronkene",
+   "pos": [
+    1.3,
+    0.0,
+    4.299999999999997
+   ],
+   "yaw": 90
+  }
+ ],
+ "style": "manor",
+ "flood": 0.6,
+ "lighting": "physical",
+ "manor": {
+  "wainscot": 1.0,
+  "crown": 3.36,
+  "water": 0.01,
+  "paint": {
+   "manor": "wood",
+   "ph": "dark_wood",
+   "tint": [
+    0.56,
+    0.42,
+    0.3
+   ],
+   "gloss": 0.55,
+   "bloom": 0.4,
+   "scale": 0.9,
+   "rot": 1.5708,
+   "bevel": 0.003
+  },
+  "hanging": {
+   "manor": "damask",
+   "color": [
+    0.026,
+    0.05,
+    0.03
+   ],
+   "figure": [
+    0.06,
+    0.09,
+    0.05
+   ]
+  },
+  "plaster": {
+   "manor": "lime"
+  },
+  "beams": {
+   "count": 6,
+   "depth": 0.24,
+   "width": 0.2,
+   "corbels": true
+  },
+  "floor": {
+   "kind": "planks"
+  }
+ },
+ "fx": [],
+ "dead": []
 }
