@@ -12,11 +12,13 @@
 import math
 import random
 
+import numpy as np
 from mathutils import Matrix, noise
 
 import builders
 import kit
 import manor
+import manor_mats
 import zakelijk  # noqa: F401  (its tiles)
 
 M = builders.material
@@ -236,10 +238,26 @@ def wastafel(root, p, w, h, d):
     manor.tube([(0, h - 0.16, d / 2 + 0.03), (0, h - 0.3, d / 2 + 0.03), (0, h - 0.36, d / 2), (0, h - 0.34, d / 2 - 0.06), (0, h - 0.33, 0.0)], 0.017, brass, 12, "zwanenhals").parent = root
 
 
+def voetnat(n, out, k):
+    """What a wet dirty foot leaves on a tile: the tile itself seen through a dark stain, with the wet's shine on it."""
+    tr, gl, m, fr = n.node("ShaderNodeBsdfTransparent"), n.node("ShaderNodeBsdfGlossy"), n.node("ShaderNodeMixShader"), n.node("ShaderNodeFresnel")
+    tr.inputs["Color"].default_value = (*k.get("stain", [0.2, 0.17, 0.12]), 1)
+    gl.inputs["Roughness"].default_value, fr.inputs["IOR"].default_value = 0.16, 1.33
+    n.put(fr.outputs[0], m.inputs[0])
+    n.nt.links.new(tr.outputs[0], m.inputs[1])
+    n.nt.links.new(gl.outputs[0], m.inputs[2])
+    n.nt.links.new(m.outputs[0], out.inputs["Surface"])
+    return m
+
+
+manor_mats.RECIPES["voetnat"] = voetnat
+manor_mats.WEAR["voetnat"] = {"bevel": 0.0, "grime": 0.0, "silt": 0.0}
+
+
 def voetsporen(root, p, w, h, d):
     """Prints of wet bare feet along a path, left and right, each a heel, an edge, a ball and five toes."""
-    m = M({"color": [0.02, 0.017, 0.013], "rough": 0.03, "bevel": 0.0, "noise": 0.0})
-    r, path, y = random.Random(p.get("seed", 3)), p["path"], p.get("y", 0.009)
+    m = M({"manor": "voetnat"})
+    r, path, y = random.Random(p.get("seed", 3)), p["path"], p.get("y", 0.0052)
     left, step, walked = 1, p.get("step", 0.42), 0.0
     for (ax, az), (bx, bz) in zip(path, path[1:]):
         L = math.hypot(bx - ax, bz - az)
@@ -285,16 +303,14 @@ def handdoekrek(root, p, w, h, d):
 
 
 def hemd(root, p, w, h, d):
-    """A nightdress stepped out of: a ring of cloth where it dropped, wet through."""
-    m = M({"color": [0.5, 0.48, 0.43], "color2": [0.36, 0.33, 0.27], "rough": 0.7, "noise": 0.6, "noise_scale": 8.0, "bevel": 0.0})
-
-    def at(u, v):
-        q = 2 * math.pi * u
-        R = 0.07 + (0.5 + 0.12 * noise.noise((math.cos(q) * 1.6, math.sin(q) * 1.6, 4.0))) * v
-        e = math.sin(math.pi * v) ** 0.7
-        y = 0.008 + e * (0.05 + 0.055 * noise.noise((math.cos(q) * 3.2 + v * 2, math.sin(q) * 3.2, v * 5)) + 0.03 * math.sin(v * 17 + 3 * math.sin(q * 2)) + 0.022 * noise.noise((math.cos(q) * 9, math.sin(q) * 9, v * 9)))
-        return (R * math.cos(q) * w / 1.1, max(0.007, y), R * math.sin(q) * d / 1.1)
-    cloth("nachthemd", at, 120, 46, m, root)
+    """A nightdress stepped out of, wet through, as it fell (tools/blender/hemd_sim.py)."""
+    f = manor_mats.ART / "hemd.npz"
+    if not f.exists():
+        raise FileNotFoundError(f"{f}: drop it first (blender -b --factory-startup -P tools/blender/hemd_sim.py)")
+    q = np.load(f)
+    nu, nv, V = int(q["nu"]), int(q["nv"]), q["v"] - [q["v"][:, 0].mean(), 0.0, q["v"][:, 2].mean()]
+    m = M({"color": [0.42, 0.4, 0.35], "color2": [0.3, 0.28, 0.22], "rough": 0.75, "noise": 0.6, "noise_scale": 8.0, "bevel": 0.0})
+    manor.fab("nachthemd", [tuple(v) for v in V], [(j * nu + i, (j + 1) * nu + i, (j + 1) * nu + (i + 1) % nu, j * nu + (i + 1) % nu) for j in range(nv - 1) for i in range(nu)], m, root, 180)
 
 
 def scherven(root, p, w, h, d):

@@ -49,7 +49,7 @@ def badkamer(s):
         loose("wastafel", [1.05, 0.0, 0.02], [0.62, 0.86, 0.5], 0), solid(1.05, 0.3, 0.7, 0.6), ph("ornate_mirror_01", [1.05, 1.12, 0.05], 0, 0.9, fit=[0.62, 0.86, 0.08]),
         loose("geiser", [2.02, 1.32, 0.02], [0.34, 0.95, 0.34], 0), solid(2.02, 0.2, 0.4, 0.4, 0.3),
         loose("handdoekrek", [0.6, 0.0, 2.3], [0.72, 0.95, 0.35], 76), solid(0.6, 2.3, 0.45, 0.8),
-        ph("wooden_stool_01", [1.1, 0.0, 3.05], 20, 1.0, fit=[0.36, 0.46, 0.36]), solid(1.1, 3.05, 0.4, 0.4, 0.4), *[loose("stompkaars", [x, 0.46, z], [0.06, h, 0.06], 0, seed=i) for i, (x, z, h) in enumerate(((1.06, 3.0, 0.11), (1.17, 3.09, 0.06), (1.04, 3.14, 0.035)))],
+        ph("wooden_stool_01", [1.1, 0.0, 3.05], 20, 1.0, fit=[0.36, 0.36, 0.36]), solid(1.1, 3.05, 0.4, 0.4, 0.4), *[loose("stompkaars", [x, 0.352, z], [0.06, h, 0.06], 0, seed=i) for i, (x, z, h) in enumerate(((1.06, 3.0, 0.11), (1.17, 3.09, 0.06), (1.04, 3.14, 0.035)))],
         ph("wooden_bucket_01", [0.62, 0.0, 4.75], 30, 1.0, fit=[0.38, 0.4, 0.38]), ph("jug_01", [1.1, 0.0, 4.65], 0, 1.0, fit=[0.2, 0.3, 0.2]), solid(0.75, 4.75, 1.0, 0.5, 0.4),
         loose("scherven", [3.75, 0.0, 2.7], [1.0, 0.0, 1.3], 0, count=36, seed=6),
         loose("flotsam", [4.1, 0.004, 3.0], [0.6, 0.02, 1.8], 0, count=22, planks=0, seed=7),
@@ -59,7 +59,7 @@ def badkamer(s):
         light("spot", light_through(aim), COLD, 30000, 6.0, 14.0, look_at=aim, spot_angle=24, blend=0.2, radius=0.07, stand_in=[3.3, 2.9, 2.6], shadow=3.0, unseen=True, people_power=9000),      # the searchlight over the canal, in at the roof, onto the bath
         light("spot", light_through([3.1, 0.0, 1.75]), COLD, 17000, 0.0, 14.0, look_at=[3.1, 0.0, 1.75], spot_angle=14, blend=0.3, radius=0.07, unseen=True),                                      # and its edge, down on the tiles where somebody walked
         light("point", [2.02, 1.46, 0.62], FLAME, 26, 0.8, 3.5, radius=0.04, unseen=True),                                                                                            # the geyser's flame
-        light("point", [1.09, 0.66, 3.06], CANDLE, 30, 0.8, 3.5, radius=0.03, flicker=True, unseen=True),                                                                               # the candles by the bath
+        light("point", [1.09, 0.55, 3.06], CANDLE, 30, 0.8, 3.5, radius=0.03, flicker=True, unseen=True),                                                                               # the candles by the bath
     ]
     s["world"] = {"color": [0.012, 0.016, 0.026], "strength": 0.8}
     s["render"] = {"exposure": 1.1, "air": 0.006, "bloom": {"threshold": 1.1, "strength": 0.34, "size": 0.55}}
