@@ -31,7 +31,7 @@ COLD, WARM, EXIT = [0.62, 0.8, 1.0], [1.0, 0.66, 0.36], [0.3, 1.0, 0.55]
 RANKS = [(1.5, 18.5, "m1", 4), (2.5, 18.35, "v2", -8), (3.4, 18.6, "m5", 2), (4.4, 18.4, "m6", 10), (5.3, 18.55, "v1", -4), (6.3, 18.4, "m3", 3), (7.2, 18.6, "v4", 8), (8.2, 18.4, "m3", -6), (2.1, 17.2, "v5", 5), (3.9, 17.3, "m7", -3), (5.8, 17.15, "v3", 9),
          (13.4, 18.5, "v1", -6), (14.4, 18.35, "m4", 5), (15.3, 18.6, "v5", 3), (16.3, 18.4, "m1", -9), (17.2, 18.55, "m7", 4), (18.2, 18.4, "v2", 6), (19.1, 18.6, "m3", -4), (20.2, 18.4, "v4", 2), (15.0, 17.2, "m5", 12), (19.7, 17.25, "m3", -8)]
 # And those who don't stand where they were put: they have come away from the glass, and look at the stairs.
-STRAYS = [(13.0, 14.0, "v3", 168), (14.3, 12.6, "m6", 200), (6.9, 14.2, "v2", 150), (15.9, 10.6, "v1", 176), (17.5, 13.2, "m4", 215)]
+STRAYS = [(13.0, 14.0, "v3", 168), (14.3, 12.6, "m6", 200), (5.42, 12.4, "v2", 150), (15.9, 10.6, "v1", 176), (17.5, 13.2, "m4", 215)]
 DOWN = [(8.0, 15.9, "m3", 70), (16.4, 7.3, "v4", 205)]          # (two went over)
 
 
@@ -93,11 +93,11 @@ def warenhuis(s):
     s["fx"] = [{"kind": "flicker", "pos": [17.4, 2.4, 0.3], "amount": 0.2, "radius": 5.0, "seed": 3}]
     shot = lambda i, pos, at, fov, lo, hi, pr=1: {"id": i, "pos": pos, "look_at": at, "fov": fov, "zone": {"min": lo, "max": hi}, "priority": pr, "zoom": 1.0, "film_fills": False}
     s["shots"] = [
-        shot("a", [17.0, 1.45, 16.7], [8.6, 1.85, 4.6], 52, [6.9, 5.6], [18.0, 13.6]),               # through them, over the lamp, to the stairs and the water
+        shot("a", [17.0, 1.45, 16.7], [9.9, 1.85, 3.8], 52, [6.9, 5.6], [18.0, 13.6]),               # through them, over the lamp, to the stairs and the water
         shot("b", [13.2, 1.35, 6.4], [10.3, 1.75, 19.0], 52, [0.0, 13.0], [18.0, D], 0),              # the way in: all of them against the light
-        shot("c", [21.9, 1.5, 4.0], [11.6, 1.95, 2.8], 46, [6.9, 0.0], [18.0, 5.6], 2),                # the foot of the stairs, and what comes down them
+        shot("c", [21.55, 1.42, 3.93], [11.4, 1.95, 1.8], 46, [6.9, 0.0], [18.0, 5.6], 2),                # the foot of the stairs, and what comes down them
         shot("d", [7.5, 1.4, 16.5], [2.5, 1.5, 4.6], 52, [0.0, 0.0], [6.9, 13.4], 2),                # behind the counter, the stairs from under
-        shot("e", [14.1, 1.6, 6.75], [20.9, 1.35, 1.0], 44, [18.0, 0.0], [W, 6.4], 3),                  # the staff's doors, their shadows over them
+        shot("e", [14.4, 1.3, 6.5], [20.9, 0.85, 1.0], 47, [18.0, 0.0], [W, 6.4], 3),                  # the staff's doors, their shadows over them
         shot("f", [21.6, 1.5, 3.2], [19.4, 1.4, 17.0], 52, [17.4, 5.6], [W, D], 2),                   # the east aisle, the glass at its end
     ]
     interactable(s, "escalators", pos=[16.0, 1.0, 2.8], radius=1.6)
