@@ -740,7 +740,6 @@ void Game::fire() {
         // (Impact, core.hpp): a pistol round 1 (at the head 1.4), each pellet 0.35.
         const float force = shotgun ? 0.35f * float(t.pellets) : (t.head_pellets > 0 ? 1.4f : 1.0f);
         const bool driven = hit != EHit::Died && hit != EHit::Floored && e.impact.hit(kind.tough ? force * 0.3f : force);
-        const float side = std::clamp((aim.x * std::cos(e.a.yaw) - aim.z * std::sin(e.a.yaw)) * 2.0f, -1.0f, 1.0f);
         float push = 0.9f;   // every hit: the round's shove
         if (hit == EHit::Died) { if (shotgun && dl < 4) stop_t_ = 0.05f; kill_enemy(e); push = shotgun ? 2.5f : 1.2f; }
         else if (hit == EHit::Floored) push = 3.0f;
@@ -749,7 +748,9 @@ void Game::fire() {
             push = (shotgun ? 4.0f : 3.4f) * (kind.tough ? 0.5f : 1.0f);   // about a metre back
         } else if (hit == EHit::Staggered) push = 1.4f;
         say(e, snd::Cue::Hurt);
-        e.body.flinch(driven ? 1.6f : shotgun ? 1.3f : 0.8f, side);
+        int worst = R_BODY;                // where most of it went in: that part goes first
+        for (int r = 0; r < R_COUNT; ++r) if (t.dmg[r] > t.dmg[worst]) worst = r;
+        e.body.struck(worst, aim, (driven ? 1.7f : shotgun ? 1.5f : 1.0f) * (kind.tough ? 0.45f : 1.0f));
         e.push_x = dx / dl * push;
         e.push_z = dz / dl * push;
         if (!e.brain.dead() && !e.crawling && e.damage.lost_leg()) become_crawler(e);
@@ -1071,6 +1072,13 @@ void Game::update_enemies(float dt) {
         }
         e.last_x = a.x;
         e.last_z = a.z;
+        {   // what it wants shows: nothing; then it goes still, and its head comes round; then, close, the arms
+            const EState st = e.brain.state;
+            e.body.prey.hunger = !player_alive ? 0.25f : st == EState::Idle ? 0.0f : st == EState::Alert ? 0.45f : st == EState::Attack ? 1.0f : std::clamp(0.45f + 0.55f * (3.2f - dist) / 1.7f, 0.45f, 1.0f);
+            e.body.prey.yaw = wrap_pi(want - a.yaw);
+            e.body.prey.still = st == EState::Alert;
+        }
+        if (v > 0 && e.brain.state != EState::Attack) v *= e.body.heave();
         const V2 fw = forward_from_yaw(a.yaw);
         a.x += fw.x * v * dt;
         a.z += fw.z * v * dt;

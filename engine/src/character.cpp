@@ -60,8 +60,9 @@ Character Character::make(Kind k, int variant) {
     if (k == Kind::Survivor) return build_survivor();
     static const char* const CITIZENS[] = {"office_worker", "woman_dress", "pieter"};
     const std::string id = CITIZENS[((variant % 3) + 3) % 3];
-    if (FileExists((repo_root() + "/engine/assets/characters/" + id + ".dwc").c_str())) return build_citizen(id, variant);
-    return build_drowned(variant);
+    Character c = FileExists((repo_root() + "/engine/assets/characters/" + id + ".dwc").c_str()) ? build_citizen(id, variant) : build_drowned(variant);
+    c.set_manner(unsigned(variant) + 1);
+    return c;
 }
 
 // Procedural detail is sampled in each part's own space; without an offset every part (both
@@ -848,7 +849,7 @@ void Character::leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across) 
 // he has gone too far past it or round on it: then it steps after him. In the frame of his middle, so his going along isn't a jump.
 void Character::feet(Pose pose, float dt) {
     const bool keyed = pose == Pose::Kick || pose == Pose::Dodge;
-    const bool stands = keyed || pose == Pose::Grapple || pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Aim || pose == Pose::Reload || pose == Pose::Hurt;
+    const bool stands = keyed || pose == Pose::Grapple || pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Aim || pose == Pose::Reload || pose == Pose::Hurt || pose == Pose::Shamble || pose == Pose::Stagger;
     if (!stands || pitch_ != 0 || root_k_ < 1) {
         for (Foot& f : foot_) f = Foot{};
         return;
@@ -856,6 +857,7 @@ void Character::feet(Pose pose, float dt) {
     const Matrix R = MatrixMultiply(MatrixRotateY(yaw_), MatrixTranslate(pos_.x, pos_.y, pos_.z)), Ri = MatrixInvert(R);
     const Quaternion about = QuaternionFromMatrix(MatrixRotateY(yaw_)), unabout = QuaternionInvert(about);
     const bool goes = gait_now_.sneak + gait_now_.walk + gait_now_.run > 0.25f;
+    const bool drags = kind == Kind::Drowned && goes;                // (a foot it drags never leaves the floor: it is let go as it is pulled along)
     constexpr float STEP = 0.20f;                                     // s a step to catch up takes
     // On the ground: this near it and this slow over it. (Running he lands on the ball of his foot, his ankle higher, and quicker.)
     const float low = Lerp(0.030f, 0.058f, gait_now_.run), slow = Lerp(1.8f, 4.6f, std::sqrt(gait_now_.run)), reach = Lerp(0.16f, 0.27f, gait_now_.run);
@@ -887,11 +889,11 @@ void Character::feet(Pose pose, float dt) {
             const float away = std::hypot(f.held.x - goal.x, f.held.z - goal.z), round = std::fabs(std::remainder(f.held_yaw - yaw, 2 * PI));
             if (kicks) f.down = false, f.catches_up = true, f.step = STEP;
             else if (f.down) {
-                const bool lifted = goes && over > low + 0.018f, left = away > (goes ? reach : 0.11f) || round > 0.45f;
+                const bool lifted = goes && (over > low + 0.018f || (drags && away > 0.05f && slip > 0.25f + 0.7f * goes_at_)), left = away > (goes ? reach : 0.11f) || round > 0.45f;
                 const bool now = other.down || away > reach + 0.10f || round > 1.1f;         // (one at a time, unless it can't wait)
                 if (away > 0.7f) f = Foot{}, f.was = goal;                             // (he's somewhere else altogether)
                 else if (lifted || (left && now)) f.down = false, f.step = 0, f.catches_up = !lifted;
-            } else if (f.step >= (goes && !f.catches_up ? 0.08f : STEP) && (over < low || f.touches) && (!goes || ((slip < slow || f.touches) && v.y < 0.5f))) {
+            } else if (f.step >= (goes && !f.catches_up ? 0.08f : STEP) && (over < low || f.touches) && (!goes || (drags ? slip < 0.20f + 0.5f * goes_at_ : (slip < slow || f.touches) && v.y < 0.5f))) {
                 const Vector3 at = f.at.started ? Vector3Transform(Vector3Add(f.at.want, f.at.off), R) : goal;      // where it is, not where it would be
                 f.down = true, f.held = at, f.held_yaw = yaw;
                 if (dt > 1e-5f) {                                      // (the ground stops it, but for a little give)
@@ -1083,17 +1085,7 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     // Twitches: the Drowned's nerves still fire. A joint snaps, then drifts back.
     const float decay = std::exp(-dt * 6.0f);
     for (auto& tw : twitch_) tw = Vector3Scale(tw, decay);
-    if (kind == Kind::Drowned && pose != Pose::Dead) {
-        twitch_in_ -= dt;
-        if (twitch_in_ <= 0) {
-            twitch_in_ = 1.2f + frand(rng_) * 3.0f;
-            const float sgn = frand(rng_) < 0.5f ? -1.0f : 1.0f, r = frand(rng_);
-            if (r < 0.55f) twitch_[J_HEAD] = Vector3Add(twitch_[J_HEAD], {0.25f * (frand(rng_) - 0.3f), 0.3f * sgn, 0.55f * sgn});
-            else if (r < 0.8f) twitch_[J_NECK] = Vector3Add(twitch_[J_NECK], {-0.3f, 0.0f, 0.3f * sgn});
-            else twitch_[sgn < 0 ? J_SHO_L : J_SHO_R] = Vector3Add(twitch_[sgn < 0 ? J_SHO_L : J_SHO_R], {0.5f, 0, 0.3f * sgn});
-            twitch_[J_JAW].x -= 0.25f * frand(rng_);
-        }
-    }
+    if (kind == Kind::Drowned) nerves(pose, dt);
 
     // Root: stand, lie on the back (knocked down / dead) or go prone (crawling).
     const bool prone_pose = pose == Pose::Crawl || pose == Pose::CrawlWindup || pose == Pose::CrawlStrike;
@@ -1119,7 +1111,10 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     lift_ = Lerp(from_lift_, tl, e);
 
     fk();
-    if (kind == Kind::Survivor || pose == Pose::Grapple) feet(pose, dt);
+    const bool walks = kind == Kind::Drowned && (pose == Pose::Idle || pose == Pose::Shamble || pose == Pose::Stagger);
+    goes_at_ = speed;
+    if (kind == Kind::Drowned) gait_now_ = {pose == Pose::Shamble ? std::clamp(speed / 0.3f, 0.0f, 1.0f) * (1 - std::clamp(speed - 1.4f, 0.0f, 1.0f)) : 0.0f, 0, pose == Pose::Shamble ? std::clamp(speed - 1.4f, 0.0f, 1.0f) : 0.0f};
+    if (kind == Kind::Survivor || pose == Pose::Grapple || walks) feet(pose, dt);
     hands(dt);
     for (int j = 0; j < J_COUNT; ++j)   // skinning: rest-pose vertex -> joint space -> where the joint is now
         bones_[j] = MatrixMultiply(MatrixTranslate(-rest_[j].x, -rest_[j].y, -rest_[j].z), W_[j]);
@@ -1320,6 +1315,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         phase_ = loco_ * 2 * kPi;   // (the limp keys off his step)
         mocap_feet_ = true;
     }
+    if (drowned && (pose == Pose::Idle || pose == Pose::Shamble || pose == Pose::Stagger)) { shamble(pose, speed, dt, T, bob); return; }
     switch (driving_out ? Pose::Aim : pose) {
         case Pose::Walk:
         case Pose::Run: {
@@ -1344,45 +1340,6 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
             T[J_PELVIS] = {0, -s * 0.08f, 0};
             T[J_NECK].x += 0.1f * sn;
             bob = -std::fabs(s) * (run ? 0.045f : 0.022f - 0.01f * sn) - 0.013f * sn;
-            break;
-        }
-        case Pose::Shamble: {   // the reach: both arms up at you, one leg dragging, the head rolling
-            phase_ += dt * std::max(speed, 0.3f) / 0.95f * 2 * kPi;
-            float s = std::sin(phase_), c = std::cos(phase_);
-            T[J_HIP_L] = {s * 0.26f, 0, -0.03f};
-            T[J_KNE_L] = {-0.1f - std::max(0.0f, c) * 0.55f, 0, 0};
-            T[J_HIP_R] = {-s * 0.3f, 0, 0.05f};
-            T[J_KNE_R] = {-0.12f - std::max(0.0f, -c) * 0.25f, 0, 0};   // the stiff, dragged leg
-            T[J_SHO_R] = {1.3f + std::sin(t_ * 1.3f) * 0.12f, 0, -0.12f};
-            T[J_ELB_R] = {0.3f, 0, 0};
-            T[J_SHO_L] = {1.05f + s * 0.15f, 0, 0.16f};
-            T[J_ELB_L] = {0.45f, 0, 0};
-            T[J_SPINE] = {-0.34f + s * 0.05f, s * 0.12f, 0.1f};
-            T[J_CHEST] = {-0.08f, -s * 0.08f, 0};
-            T[J_HEAD] = {0.34f + c * 0.06f, 0.1f - s * 0.1f, 0.38f + s * 0.1f};
-            T[J_PELVIS] = {0, 0, s * 0.06f};   // lurching from hip to hip
-            bob = -std::fabs(s) * 0.035f;
-            {   // its legs, hips and spine: a real person's dragging, staggering or lurching walk (mocap.hpp);
-                // the reaching arms, the lolling head and the jaw stay as above
-                static const mocap::Clip* const GAITS[3] = {&mocap::DRAG, &mocap::DRUNK, &mocap::LURCH};
-                const mocap::Clip& g = *GAITS[((gait_ % 3) + 3) % 3];
-                const float scale = pelvis_h_ / g.hip_height;
-                const mocap::Pace p = mocap::pace(g, speed, scale);
-                loco_ += dt * std::max(speed, 0.1f) / std::max(p.stride, 0.2f);
-                loco_ -= std::floor(loco_);
-                const mocap::Frame f = mocap::at(p, loco_, 0, 0);
-                for (int j : {J_PELVIS, J_SPINE, J_CHEST}) T[j] = f.ang[j == J_PELVIS ? mocap::PELVIS : j == J_SPINE ? mocap::SPINE : mocap::CHEST];
-                T[J_HIP_L] = f.ang[mocap::HIP_L];
-                T[J_KNE_L] = f.ang[mocap::KNE_L];
-                T[J_ANK_L] = f.ang[mocap::ANK_L];
-                T[J_HIP_R] = f.ang[mocap::HIP_R];
-                T[J_KNE_R] = f.ang[mocap::KNE_R];
-                T[J_ANK_R] = f.ang[mocap::ANK_R];
-                bob = f.off.y * scale - pelvis_h_;
-                sway_t_ = {f.off.x * scale, f.off.z * scale};
-                phase_ = loco_ * 2 * kPi;
-                mocap_feet_ = true;
-            }
             break;
         }
         case Pose::Aim: {   // both hands on the gun, elbows down: the pistol in the modern isosceles, or the shotgun shouldered

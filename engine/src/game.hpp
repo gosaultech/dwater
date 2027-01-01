@@ -117,6 +117,7 @@ public:
     // The walk-through (game_walk.cpp): the stick held through every doorway and staircase, both
     // ways, walking and running; a line per try in `report`. Returns how many went wrong.
     int walkthrough(const std::string& report);
+    int shambletest(const std::string& report);  // (game_shamble.cpp) a row of them put through their paces
     int grabtest(const std::string& report);     // (game_grab.cpp) the hands on him, the bodies out of each other, the feet down
     int shoottest(const std::string& report, const std::string& room);   // (game_shoot.cpp) shots that miss a Drowned in plain sight
     int wandertest(const std::string& report, const std::string& room);  // (game_shoot.cpp) the Drowned on their own for half a minute

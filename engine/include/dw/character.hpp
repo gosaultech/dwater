@@ -28,6 +28,7 @@
 #include "dw/clearance.hpp"
 #include "dw/combat.hpp"
 #include "dw/mesh_builder.hpp"
+#include "dw/manner.hpp"
 #include "dw/mocap.hpp"
 #include "dw/moves.hpp"
 #include "dw/reload.hpp"
@@ -116,6 +117,11 @@ public:
     void sever(int root, MeshData& piece, Vector3& centre);
     bool severed(int region) const { return (hidden_ >> region) & 1u; }
     void recoil(float kick);                  // the gun bucks: arms, shoulders and head jolt
+    void struck(int region, Vector3 way, float force);      // one of the Drowned: a round going `way` into that part of it (dw/manner.hpp)
+    void set_manner(unsigned seed);           // the way this one carries itself
+    float heave() const { return manner::heave(manner_, loco_); }      // it goes in heaves: its speed, times this
+    // What it wants, as the game tells it: 0..1 how badly, which way it is (rad from where it faces, + left), and whether it has just gone still.
+    struct Prey { float hunger = 0, yaw = 0; bool still = false; } prey;
     void flinch(float k, float side);         // a round goes in: it jerks back (k: how hard; side -1..1: which shoulder took it)
     void set_weapon(int w);                   // the survivor's gun in hand: 0 = M92FS, 1 = Remington 870, -1 = none, his hands empty
     // The same, done by him: the hand goes to where the one is kept (the pistol under his coat behind his hip, the shotgun over his
@@ -252,6 +258,7 @@ public:
     Vector3 coat_at(float x, float y) const;
     float arm_length() const { return size * (Vector3Length(off_[J_ELB_R]) + Vector3Length(off_[J_WRI_R])); }
     Vector3 palm_point(bool right) const;      // the middle of a palm (world)
+    bool foot_down(int side) const { return foot_[side].down; }
     Vector3 mouth() const { return Vector3Add(head_point(), Vector3Add(Vector3Scale(face_dir(), 0.085f), Vector3Scale(head_up(), -0.065f))); }
     Vector3 brow() const { return Vector3Add(head_point(), Vector3Add(Vector3Scale(face_dir(), 0.085f), Vector3Scale(head_up(), 0.045f))); }
     float body_depth(Vector3 p, float r) const { return torso_in(p, r); }      // a ball into the torso (m; <= 0: clear)
@@ -471,6 +478,14 @@ private:
     float from_pitch_ = 0, from_pivot_ = 0, from_lift_ = 0, root_k_ = 1;
     int root_mode_ = 0;                                             // 0 standing, 1 on its back, 2 prone
     float thickness_ = 0.14f;                                       // lying down: how far the back sits above the floor
+    void shamble(Pose pose, float speed, float dt, Vector3* T, float& bob);      // the Drowned on its feet: standing, coming on, reeling
+    void nerves(Pose pose, float dt);                               // ... and what its joints do by themselves, or because of a round
+    manner::Manner manner_;
+    manner::Dice dice_{1};
+    manner::Fit fit_;
+    manner::Spring loose_[J_COUNT], gives_;                         // joints thrown out of place; the knees giving (x left, y right)
+    manner::Hang hang_[2];
+    float goes_at_ = 0, hunger_ = 0, hush_ = 0, reels_ = 0, up_[2]{}, prey_yaw_ = 0, sway_c_ = 0;
     float twitch_in_ = 2.0f;                                        // seconds to the next twitch (Drowned)
     float bow_ = 0.0f;                                              // 0..1: the head hangs forward instead of lolling back (Drowned)
     unsigned rng_ = 1, parts_ = 0;

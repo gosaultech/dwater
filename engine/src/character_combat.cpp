@@ -250,6 +250,7 @@ void Character::recoil(float k) {   // added to the twitch offsets, which ease b
 }
 
 void Character::flinch(float k, float side) {   // added to the twitch offsets, which ease back by themselves
+    if (kind == Kind::Drowned) { struck(R_BODY, {std::sin(yaw_), 0, std::cos(yaw_)}, 1.4f * k); return; }
     twitch_[J_SPINE].x += 0.16f * k;
     twitch_[J_CHEST].x += 0.2f * k;
     twitch_[J_CHEST].y += 0.22f * k * side;   // turned by the side it took it on

@@ -236,7 +236,7 @@ inline Shape victim(const Grab& g, float side) {
     s.body.hips = {-0.030f * wrench + 0.020f * thrash, -0.060f - 0.065f * calm - 0.03f * n - 0.03f * j, 0.015f + 0.03f * n + 0.050f * p - 0.04f * j};
     s.body.pelvis = {-0.06f - 0.06f * calm + 0.06f * n, 0.12f * wrench + 0.07f * thrash, 0.04f * wrench};
     s.body.spine = {0.02f + 0.05f * calm + 0.16f * n + 0.20f * caught - 0.24f * j, 0.20f * wrench + 0.09f * thrash, -0.10f * wrench};
-    s.body.chest = {0.02f + 0.035f * calm + 0.11f * n + 0.14f * caught - 0.14f * j - 0.025f * p + 0.03f * pant, 0.15f * wrench - 0.05f * side + 0.09f * thrash, -0.05f * side * n};
+    s.body.chest = {0.02f + 0.035f * calm + 0.09f * n + 0.14f * caught - 0.14f * j - 0.025f * p + 0.03f * pant, 0.15f * wrench - 0.05f * side + 0.09f * thrash, -0.05f * side * n};
     s.body.sho_l = {1.2f, 0, 0.10f}, s.body.sho_r = {0.9f, 0, -0.05f};
     s.body.elb_l = 1.2f, s.body.elb_r = 1.9f;
     // Frightened, his face goes anywhere but to it, and his eyes look for the way out; over it, his chin goes down and he looks at it.

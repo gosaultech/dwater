@@ -63,6 +63,7 @@
 
 int main(int argc, char** argv) {
     std::string doors, route, grab, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion, film;
+    bool shamble = false;
     long max_frames = -1;
     int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
@@ -75,6 +76,7 @@ int main(int argc, char** argv) {
         else if (a == "--doortest") doors = argv[++i];
         else if (a == "--routetest") route = argv[++i];
         else if (a == "--grabtest") grab = argv[++i];
+        else if (a == "--shambletest") grab = argv[++i], shamble = true;
         else if (a == "--peopletest") people = argv[++i];
         else if (a == "--sheet") sheet = argv[++i];
         else if (a == "--film") film = argv[++i];       // a tool: the same routine filmed (tools/dev/film_him.sh)
@@ -120,7 +122,7 @@ int main(int argc, char** argv) {
     if (!doors.empty()) {   // walk up to every door and press the button: non-zero if one didn't answer
         status = game.doortest(doors) > 0 ? 5 : 0;
     } else if (!grab.empty()) {   // a Drowned takes hold of him: both bodies measured through it
-        status = game.grabtest(grab) > 0 ? 7 : 0;
+        status = (shamble ? game.shambletest(grab) : game.grabtest(grab)) > 0 ? 7 : 0;
     } else if (!route.empty()) {   // play it from the first room to the last: non-zero if he never got there
         status = game.routetest(route) > 0 ? 6 : 0;
     } else if (!people.empty()) {

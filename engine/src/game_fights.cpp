@@ -71,6 +71,9 @@ void Game::dress_enemy(Enemy& e, int k) {
     e.brain.recovery = b.recovery;
     e.brain.alert_time = b.alert_time;
     e.body.size = b.size;
+    unsigned h = 2166136261u;                       // (its own way of going, the same every time he comes back)
+    for (char c : e.key) h = (h ^ unsigned(static_cast<unsigned char>(c))) * 16777619u;
+    e.body.set_manner(h + unsigned(e.variant) + 31u * unsigned(enemies_.size()));
 }
 
 void Game::build_fights(int storey) {
