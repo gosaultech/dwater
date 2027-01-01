@@ -21,6 +21,13 @@
 #include <rlgl.h>
 
 #include "game.hpp"
+#ifdef _WIN32
+#define popen _popen
+#define pclose _pclose
+static constexpr const char* PIPE = "wb";
+#else
+static constexpr const char* PIPE = "w";
+#endif
 
 namespace dw {
 namespace {
@@ -70,7 +77,7 @@ int Game::routetest(const std::string& report) {
     if (const char* p = std::getenv("DW_REEL")) {
         char path[400] = "";
         if (std::sscanf(p, "%f,%f,%399s", &film_from, &film_to, path) == 3)
-            film = popen(TextFormat("ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r 30 -i - -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p '%s'", GetScreenWidth(), GetScreenHeight(), path), "w");
+            film = popen(TextFormat("ffmpeg -v error -y -f rawvideo -pix_fmt rgba -s %dx%d -r 30 -i - -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p '%s'", GetScreenWidth(), GetScreenHeight(), path), PIPE);
     }
 
     const auto tick = [&] {
@@ -203,11 +210,11 @@ int Game::routetest(const std::string& report) {
         float bd = 7;
         const status::Dropped* b = nullptr;
         for (const auto& d : world_.dropped)
-            if (d.spoils && d.count > 0 && std::hypot(d.x - player_.x, d.z - player_.z) < bd && inv_.count_of(d.item) < item_spec(d.item).max_stack &&
+            if (d.spoils && d.count > 0 && std::hypot(d.x - player_.x, d.z - player_.z) < bd && sweeps(inv_, d.item, d.count) > 0 &&
                 sight_clear(player_.x, player_.z, d.x, d.z)) { bd = std::hypot(d.x - player_.x, d.z - player_.z); b = &d; }
         status::Dropped lies;   // (and what lies about)
         for (const Loot& o : loot_)
-            if (o.dropped < 0 && (o.item == I_HANDGUN_AMMO || o.item == I_SHELLS || (is_medicine(o.item) && o.pos.y < 0.3f)) && inv_.count_of(o.item) < 100 &&
+            if (o.dropped < 0 && (o.item == I_HANDGUN_AMMO || o.item == I_SHELLS || (is_medicine(o.item) && o.pos.y < 0.3f)) && sweeps(inv_, o.item, o.count) > 0 &&
                 std::hypot(o.pos.x - player_.x, o.pos.z - player_.z) < bd && sight_clear(player_.x, player_.z, o.pos.x, o.pos.z)) {
                 bd = std::hypot(o.pos.x - player_.x, o.pos.z - player_.z);
                 lies = {"", o.item, o.count, o.pos.x, o.pos.z};

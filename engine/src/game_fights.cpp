@@ -268,8 +268,9 @@ void Game::take_spoils() {
         if (!d.spoils || d.count <= 0 || std::hypot(d.x - player_.x, d.z - player_.z) > SPOILS) continue;
         const int r = room_index(d.room);
         if (r < 0 || rooms_[size_t(r)].floor != storey_) continue;
-        const int left = inv_.add(d.item, d.count);
-        if (left == d.count) continue;   // (no room in the case)
+        const int some = sweeps(inv_, d.item, d.count);
+        if (some == 0) continue;   // (enough of it)
+        const int left = d.count - some + inv_.add(d.item, some);
         taken_ = TextFormat("+%d  %s", d.count - left, item_spec(d.item).name);
         taken_t_ = 1.8f;
         d.count = left;
@@ -279,8 +280,9 @@ void Game::take_spoils() {
     for (const Loot& o : loot_) {
         if (o.dropped >= 0 || std::hypot(o.pos.x - player_.x, o.pos.z - player_.z) > SPOILS) continue;
         if (o.item != I_HANDGUN_AMMO && o.item != I_SHELLS && !(is_medicine(o.item) && o.pos.y < 0.3f)) continue;
-        const int left = inv_.add(o.item, o.count);
-        if (left == o.count) continue;
+        const int some = sweeps(inv_, o.item, o.count);
+        if (some == 0) continue;
+        const int left = o.count - some + inv_.add(o.item, some);
         taken_ = TextFormat("+%d  %s", o.count - left, item_spec(o.item).name);
         taken_t_ = 1.8f;
         world_.set_remaining(o.key, left);

@@ -106,6 +106,14 @@ struct Droppings {
     }
 };
 
+// How many of these he sweeps up as he passes: one stack of each kind of ammunition and no more, and a dressing only while
+// two places in the case stay free, so there is always room for a key. ELI5: a shopper who keeps one hand empty for the door.
+inline int sweeps(const Inventory& inv, int item, int count) {
+    if (is_medicine(item)) return inv.free_slots() >= 3 ? count : 0;
+    const int room = item_spec(item).max_stack - inv.count_of(item);
+    return inv.count_of(item) == 0 && inv.free_slots() < 1 ? 0 : std::clamp(room, 0, count);
+}
+
 // ── A gas bottle going up ──────────────────────────────────────────────────────────
 namespace blast {
 constexpr float RADIUS = 4.2f;          // m: nobody past it feels more than the noise

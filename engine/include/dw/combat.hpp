@@ -36,7 +36,7 @@ inline const ItemSpec& item_spec(int i) {
         {"shotgun", "Halvorsen 79", 1, 0,
          "An old Halvorsen Model 79 police gun, walnut and blued steel: pump action, six in the tube and one in the chamber. "
          "From the rack of a police van nose-down in the Prinsengracht."},
-        {"shotgun_shells", "Shotgun Shells", 50, 0, "12-gauge buckshot. At close range it puts anything down."},
+        {"shotgun_shells", "Shotgun Shells", 60, 0, "12-gauge buckshot. At close range it puts anything down."},
         // Med kits: one to a slot, used from the case (time stands still). Nothing else heals.
         {"med_small", "Field Dressing", 1, 30, "A pressure bandage in a paper wrapper. Stops the worst of it. Restores some health."},
         {"first_aid", "EHBO Kit", 1, 60, "A Dutch first aid kit: bandages, antiseptic, a foil blanket. Restores a lot of health."},

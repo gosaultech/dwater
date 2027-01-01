@@ -118,3 +118,19 @@ TEST(Fights, HoldsHimOnlyWhileItLastsAndNeverForGood) {
     f.update(0.1f, s, true, 0);
     EXPECT_EQ(f.phase, Fight::Phase::Won);
 }
+
+TEST(Fights, SweepingUpAlwaysLeavesRoomForAKey) {
+    Inventory inv;
+    inv.add(I_HANDGUN, 1);
+    inv.add(I_SHOTGUN, 1);
+    for (int k = 0; k < 40; ++k)
+        for (const int item : {int(I_HANDGUN_AMMO), int(I_SHELLS), int(I_MED_M), int(I_MED_S)}) {
+            const int some = sweeps(inv, item, item == I_HANDGUN_AMMO ? 15 : item == I_SHELLS ? 6 : 1);
+            EXPECT_EQ(inv.add(item, some), 0);
+        }
+    EXPECT_EQ(inv.count_of(I_HANDGUN_AMMO), item_spec(I_HANDGUN_AMMO).max_stack);   // one full stack of each
+    EXPECT_EQ(inv.count_of(I_SHELLS), item_spec(I_SHELLS).max_stack);
+    EXPECT_GE(inv.count_of(I_MED_M) + inv.count_of(I_MED_S), 2);
+    EXPECT_GE(inv.free_slots(), 2);
+    EXPECT_EQ(inv.add(I_STAFF_PASS, 1), 0);
+}
