@@ -31,7 +31,8 @@ import filmlook  # noqa: E402
 
 ROOMS, PLATES, DRAFTS = REPO / "game/data/rooms", REPO / "game/assets/rooms", REPO / "pipeline_out/drafts"
 # What the user has approved, or said to keep and go on from: the yardstick. A place joins when they approve it.
-APPROVED = ["voorkamer", "gang", "bibliotheek", "souterrain", "kelder", "waterpoort", "herengracht", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby"]
+APPROVED = ["voorkamer", "gang", "bibliotheek", "souterrain", "kelder", "waterpoort", "herengracht", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby",
+            "dam", "damrak_zuid", "damrak_noord", "beurs_zaal", "rondvaartboot"]
 OUTDOORS = {"herengracht", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "muntplein", "reguliersbreestraat", "bloemenmarkt", "kalverstraat",
             "kalverstraat_noord", "kalversteeg", "dam", "damrak_noord", "damrak_zuid", "stationsplein"}
 
