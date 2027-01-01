@@ -5,6 +5,7 @@
 // cost him and what he had left, so "can it be finished", "does he run dry" and "is there enough to do" are numbers.
 //   DW_ROUTE=all     looks into every room on the way, and takes what lies there (else the story's road only)
 //   DW_ROUTE_FROM=<room>   starts at the first step in that room, both guns on him
+//   DW_ROUTE_TRACE=1       writes where he is once a second, to see why he got stuck
 //   DW_ROUTE_PEACE=1       nobody about: the doors, the keys and the way only
 //   DW_ROUTE_LET=<n>       lets a Drowned take hold of him n times before he fights back; DW_ROUTE_STAGE="x,z x,z ..." puts him, then the
 //                          room's Drowned, there to start with; DW_ROUTE_HOW=0|1|2[b] is how he ends it, b: bitten first (all for filming a grab)
@@ -147,6 +148,7 @@ int Game::routetest(const std::string& report) {
     };
 
     int astray = 0;
+    float quiet = 0;   // s since he last saw one of them
     float spent[6] = {};   // s: walking, backing off, aiming, reloading, hurt, dead
     float run_t = 0, ease = 0, flee_x = 0, flee_z = 0, fire_gap = 0, side = 1;
     // One frame of looking after himself. True: he was busy with that.
@@ -332,10 +334,14 @@ int Game::routetest(const std::string& report) {
                 tick();
                 continue;
             }
-            if (!calm && fight()) { tick(); stuck = std::max(0.0f, stuck - DT); continue; }
+            if (std::getenv("DW_ROUTE_TRACE") && f % 60 == 0)      // (where he is, once a second: to see why he got stuck)
+                out << TextFormat("   %3d s  %6.2f,%6.2f  %4d steps off (best %.0f) stuck %.1f, %d rounds, hp %.0f\n", f / 60, player_.x - rooms_[size_t(room_)].bounds.x0, player_.z - rooms_[size_t(room_)].bounds.z0,
+                                  go.steps(player_.x, player_.z), double(best), double(stuck), guns_[gun_].mag, double(health_));
+            if (!calm && fight()) { quiet = 0; tick(); stuck = std::max(0.0f, stuck - DT); continue; }
+            quiet += DT;
             if (!calm && loot()) { tick(); continue; }
-            if (const int o = 1 - gun_; !guns_[gun_].is_reloading() && !hero_.changing() && guns_[gun_].mag >= guns_[gun_].spec().mag / 2 && (o == 0 || inv_.has(I_SHOTGUN)) &&
-                                        guns_[o].mag < guns_[o].spec().mag / 2 && inv_.count_of(guns_[o].spec().ammo) > 0) press(o ? ACT_WEAPON_2 : ACT_WEAPON_1);   // (fills the other one too, in the quiet)
+            if (const int o = 1 - gun_; quiet > 1.5f && !guns_[gun_].is_reloading() && !hero_.changing() && guns_[gun_].mag >= guns_[gun_].spec().mag / 2 && (o == 0 || inv_.has(I_SHOTGUN)) &&
+                                        guns_[o].mag < guns_[o].spec().mag / 2 && inv_.count_of(guns_[o].spec().ammo) > 0) press(o ? ACT_WEAPON_2 : ACT_WEAPON_1);   // (fills the other one too, in the quiet: not in the blink one of them is behind a pillar, or he swaps guns on the spot for good)
             if (guns_[gun_].mag < guns_[gun_].spec().mag / 2 && !guns_[gun_].is_reloading() && inv_.count_of(guns_[gun_].spec().ammo) > 0) press(ACT_RELOAD);
             const float d = std::hypot(x - player_.x, z - player_.z);
             const bool there = thing && d < std::min(0.85f, thing->radius * 0.8f);
