@@ -30,6 +30,7 @@
 #include "dw/room_spec.hpp"
 #include "dw/settings.hpp"
 #include "dw/status.hpp"
+#include "dw/holds.hpp"
 #include "dw/way.hpp"
 #include "dw/streaming.hpp"
 #include "dw/title.hpp"
@@ -64,6 +65,7 @@ struct Enemy {
     snd::Reach reach_out[2];
     float muffle = 0, since_step = 1;
     grab::Counter thrown_by = grab::Counter::Headbutt;
+    bool takes_hold = false;      // this time it comes to take hold of him, not to hit him
     float thrown = -1;            // s since he threw it off him (-1: he hasn't; dw/grab.hpp)
     float stumble = 0;            // overbalanced by a perfect dodge: its lunge still carrying it on
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
@@ -190,6 +192,7 @@ private:
     bool grab_him(int i);                        // it lands its hands on him (false: it can't, now)
     void update_grabbed(float dt);               // ... and he fights it off (PMode::Grabbed)
     void let_go();
+    bool will_hold(const Enemy& e);              // as it starts at him: to take hold of him, or (the big ones, a crawler) to hit him
     bool grabs(const Enemy& e) const;            // this kind takes hold, rather than bite and back off
     void shape_grab(Enemy* e, float dt);                   // before a body is animated: what shape it is in, where its palms go (nullptr: his)
     void draw_struggle() const;
@@ -200,6 +203,9 @@ private:
     float grab_breath_ = 0, grab_grunt_ = 0;     // s to his next breath, and until he may grunt again
     bool grab_in_ = false;
     int grab_foe_ = -1;
+    grab::Snug snug_;
+    Vector3 hurl_{};                             // m/s, over the floor: thrown by the Canal Prince
+    bool grab_landed_ = false;
     float grab_rest_ = 0, grab_side_ = 1, grab_push_ = 0, grab_zoom_ = 1.22f, push_was_ = 1;
     void update_enemies(float dt);
     void enter_aim();

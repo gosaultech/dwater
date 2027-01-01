@@ -482,7 +482,7 @@ void Game::collide(float& x, float& z, float r) const {
 }
 
 void Game::animate(float dt) {
-    hero_.place({player_.x, 0, player_.z}, player_.yaw);
+    hero_.place({player_.x, pmode_ == PMode::Grabbed ? grab::air(grab_) : 0.0f, player_.z}, player_.yaw);
     hero_.weight = mover_.body;
     hero_.express(dt, face_cue());
     shape_grab(nullptr, dt);
@@ -497,7 +497,7 @@ void Game::animate(float dt) {
         // Nobody sees the ones out of the picture: they move on in bigger steps, 15 a second, and cost a quarter.
         e.owed += dt;
         if (e.owed < 1.0f / 15 && !e.brain.dead() && !in_frame(e.a.x, e.a.z)) continue;
-        if (e.a.pose == Pose::Grapple) shape_grab(&e, e.owed);
+        if (e.a.pose == Pose::Grapple || e.crawling) shape_grab(&e, e.owed);
         e.body.animate(e.a.pose, e.a.speed, e.owed);
         e.owed = 0;
     }

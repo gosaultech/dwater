@@ -25,7 +25,10 @@ enum class Phase { None, Clutch, Struggle, Bitten, Free };
 // Kick: it goes down on its back.
 enum class Counter { Headbutt, Shove, Kick };
 constexpr int COUNTERS = 3;
-enum class Event { None, Bite, Shove, Over };
+enum class Event { None, Bite, Shove, Hurl, Over };
+// What it has him by, each kind its own (dw/holds.hpp): his coat; round the waist; up off his feet, to bite or to throw him; the ankle.
+enum class Hold { Coat, Tackle, Lift, Hurl, Ankle };
+constexpr float kHalfTurn = 3.14159265f;
 
 constexpr float CLUTCH = 0.32f;                     // s from its hands landing until he can push back (taps in it count)
 constexpr float LIMIT = 2.4f;                       // s of struggle before it gets to his neck
@@ -34,6 +37,7 @@ constexpr float FULL_TAP = 0.27f;                   // s between taps for each t
 constexpr float HOLD_RATE = 3.6f;                   // holding the button instead (an option): worth this many taps a second
 constexpr float BITE_AT = 0.22f, BITTEN = 1.05f;    // s into the bite its teeth close; s until he tears loose
 constexpr float SHOVE_AT = 0.30f, FREE = 0.78f;     // s into the break his forehead meets its face, and it is off him; s until he has his footing again
+constexpr float HURL_AT = 0.55f, HURLED = 1.95f;     // the Canal Prince, instead of a bite: s until it lets go of him in the air; s until he is up again
 constexpr float NURSE = 0.34f;                      // ... and this much longer after a bite, his hand going to his neck
 constexpr float CATCH_DAMAGE = 4.0f;                // on every grab
 constexpr float REELS = 1.5f;                       // s it is open afterwards (to a kick, a shot)
@@ -53,6 +57,8 @@ struct Grab {
     float since = 1;        // s since the last tap
     float grip = 1;         // how strong its hold is (one hand left: weaker)
     Counter counter = Counter::Headbutt;
+    Hold hold = Hold::Coat;
+    float high = 0;         // m: how far up it lifts him
     float panic = 0;        // 0..1: how frightened he is. All of it when it takes hold; less as he gets the better of it; gone when he strikes
     bool bitten = false;    // it got its teeth in him
     bool struck = false;    // this phase's moment has happened
@@ -62,7 +68,8 @@ struct Grab {
     bool hurting() const { return phase == Phase::Bitten && t >= BITE_AT; }
     float left() const { return phase == Phase::Struggle ? std::max(0.0f, 1 - t / LIMIT) : phase == Phase::Clutch ? 1.0f : 0.0f; }
     void go(Phase p) { phase = p, t = 0, struck = false; }
-    void begin(int hands, Counter c = Counter::Headbutt) { *this = {}; counter = c; grip = hands >= 2 ? 1.0f : 0.6f; lean = 0.25f; go(Phase::Clutch); }
+    bool hurled() const { return hold == Hold::Hurl && phase == Phase::Bitten && t >= HURL_AT; }
+    void begin(int hands, Counter c = Counter::Headbutt, Hold h = Hold::Coat, float lift = 0) { *this = {}; counter = c, hold = h, high = lift; grip = hands >= 2 ? 1.0f : 0.6f; lean = 0.25f; go(Phase::Clutch); }
     void end() { *this = {}; }
 
     Event update(float dt, bool tapped, bool held = false) {
@@ -95,6 +102,11 @@ struct Grab {
                 else if (t >= LIMIT) go(Phase::Bitten);
                 break;
             case Phase::Bitten:
+                if (hold == Hold::Hurl) {
+                    if (!struck && t >= HURL_AT) { struck = true; return Event::Hurl; }
+                    if (t >= HURLED) { end(); return Event::Over; }
+                    break;
+                }
                 if (!struck && t >= BITE_AT) { struck = bitten = true; return Event::Bite; }
                 if (t >= BITTEN) go(Phase::Free);
                 break;
@@ -143,6 +155,8 @@ struct Shape {
     float split = 0.25f;            // rad: how far fore and aft the feet stand (+ the left ahead)
     float hands = 0;                // 0..1: how much of its hold the hands have
     float fist = 0;                 // 0..1: the fingers closed
+    float dangle = 0;               // 0..1: off the floor: his legs hang, and go as these say (0 left, 1 right; rad)
+    float thigh[2]{}, shin[2]{};
     float knee = 0, leg = 0;        // a kick: 0..1 the back foot up in front of him, and then out into it
 };
 

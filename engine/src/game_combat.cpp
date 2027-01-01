@@ -46,8 +46,8 @@ Pose pose_for(const Enemy& e) {
         case EState::Pursuit:
         case EState::Retreat: return Pose::Shamble;
         case EState::Idle: return e.a.speed > 0.05f ? Pose::Shamble : Pose::Idle;   // shuffling about on its own
-        case EState::Attack: if (e.breed == 0 && e.damage.hands() > 0) return Pose::Grapple; return b.t >= b.windup ? Pose::Strike : Pose::Windup;
-        case EState::Recovery: return e.breed == 0 && b.t < 0.25f && e.damage.hands() > 0 ? Pose::Grapple : Pose::Idle;      // (its hands closed on nothing)
+        case EState::Attack: return Pose::Grapple;      // (dw/grab.hpp, dw/holds.hpp: the lunge, the dive, the reach, the swing)
+        case EState::Recovery: return b.t < (e.takes_hold || e.breed == 0 ? 0.25f : 0.45f) ? Pose::Grapple : Pose::Idle;      // (its hands closed on nothing)
         case EState::Stagger: return e.stumble > 0 ? Pose::Strike : Pose::Stagger;   // overbalanced: carried on by its lunge
         case EState::Floored: return Pose::Floored;
         default: return Pose::Idle;
@@ -1010,13 +1010,13 @@ void Game::update_enemies(float dt) {
         e.stumble = std::max(0.0f, e.stumble - dt);
         switch (ev) {
             case EEvent::Alerted: say(e, snd::Cue::Alert); break;
-            case EEvent::Windup: say(e, snd::Cue::Windup); break;
+            case EEvent::Windup: say(e, snd::Cue::Windup); e.takes_hold = will_hold(e); break;
             case EEvent::Strike:
                 say(e, snd::Cue::Attack);
                 if (player_alive && pmode_ == PMode::Dodge && perfect_dodge(pmode_t_) && dist <= e.reach + 1.2f)
                     perfect_dodge_on(e);   // it bites the air
                 else if (grabs(e)) {
-                    if (player_alive && clear && dist <= grab::REACH && ang <= STRIKE_HALF) grab_him(int(&e - enemies_.data()));
+                    if (player_alive && clear && dist <= grab::reaches(grab::hold_of(e.breed, e.crawling)) && ang <= STRIKE_HALF) grab_him(int(&e - enemies_.data()));
                 } else if (player_alive && clear && dist <= e.reach && ang <= STRIKE_HALF)
                     hurt_player(strike_damage(e), a.x, a.z);
                 break;
@@ -1042,9 +1042,9 @@ void Game::update_enemies(float dt) {
                 const bool striking = e.brain.t >= e.brain.windup;
                 if (!striking) a.yaw = step_yaw(a.yaw, want, e.turn * 0.6f * dt);
                 v = striking ? (e.crawling ? 1.6f : 2.2f) : 0.0f;   // the lunge
-                if (grabs(e)) {   // it falls forward onto him: still, then all at once, so that its hands are there as it lands
+                if (grabs(e) && !e.crawling) {   // it falls forward onto him: still, then all at once, so that its hands are there as it lands
                     const float left = e.brain.windup - e.brain.t;
-                    v = striking ? 0.9f * std::max(0.0f, 1 + left / 0.25f) : e.brain.t < 0.42f * e.brain.windup ? 0.0f : std::clamp((dist - 0.62f) / std::max(left, 0.08f), 0.0f, 2.6f);
+                    v = striking ? 0.9f * std::max(0.0f, 1 + left / 0.25f) : e.brain.t < 0.42f * e.brain.windup ? 0.0f : std::clamp((dist - (e.breed >= 2 ? 0.80f : 0.62f)) / std::max(left, 0.08f), 0.0f, e.breed == 1 ? 4.5f : 2.6f);
                 }
                 break;
             }

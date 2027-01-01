@@ -517,11 +517,14 @@ void Character::fk() {
 //     can to where the pose had it (so the elbow stays down and out, the way the pose was made);
 //  3. the wrist turns the hand onto the place, and the fingers ride along.
 // `w` blends it in from where the pose put the hand (the goal slides from there to the place).
+// A joint's turn alone: the big ones' matrices carry their size as well.
+static Matrix unsized(const Matrix& m, float size) { return size == 1 ? m : MatrixMultiply(MatrixScale(1 / size, 1 / size, 1 / size), m); }
+
 Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free, float* swivel) {
     const int sho = right ? J_SHO_R : J_SHO_L, elb = right ? J_ELB_R : J_ELB_L, wri = right ? J_WRI_R : J_WRI_L;
     const Matrix now = W_[wri];
     const Vector3 goal = Vector3Lerp({now.m12, now.m13, now.m14}, {want.m12, want.m13, want.m14}, w);
-    const Quaternion turn = QuaternionSlerp(QuaternionFromMatrix(now), QuaternionFromMatrix(want), w);
+    const Quaternion turn = QuaternionSlerp(QuaternionFromMatrix(unsized(now, size)), QuaternionFromMatrix(want), w);
     // 1 and 2: the elbow and the upper arm.
     const Vector3 oe = off_[elb], ow = off_[wri];
     const Vector3 os = seat(sho);
@@ -555,7 +558,7 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free, fl
             Matrix X = MatrixMultiply(MatrixTranslate(ow.x, ow.y, ow.z), MatrixMultiply(W_[elb], about(a)));
             X.m12 = X.m13 = X.m14 = 0;
             float sw = 0, tw = 0;
-            swing_twist(QuaternionFromMatrix(MatrixMultiply(T, MatrixInvert(X))), ow, sw, tw);
+            swing_twist(QuaternionFromMatrix(MatrixMultiply(T, MatrixInvert(unsized(X, size)))), ow, sw, tw);
             return std::max(sw - 40.0f * DEG2RAD, 0.0f) + 0.6f * std::max(std::fabs(tw) - 75.0f * DEG2RAD, 0.0f);
         };
         // The cost of a swivel: being in the body above all, then a strained wrist, then lifting
@@ -591,7 +594,7 @@ Vector3 Character::arm_to(bool right, const Matrix& want, float w, bool free, fl
     const Matrix X = MatrixMultiply(MatrixTranslate(ow.x, ow.y, ow.z), W_[elb]);
     Matrix Xr = X;
     Xr.m12 = Xr.m13 = Xr.m14 = 0;
-    const Matrix bend = MatrixMultiply(QuaternionToMatrix(turn), MatrixInvert(Xr));   // the wrist's own turn
+    const Matrix bend = MatrixMultiply(MatrixMultiply(QuaternionToMatrix(turn), MatrixScale(size, size, size)), MatrixInvert(Xr));   // the wrist's own turn
     W_[wri] = MatrixMultiply(bend, X);
     const int f0 = right ? J_THUMB1_R : J_THUMB1_L;
     for (int j = f0; j < f0 + 15; ++j) {   // the fingers ride the wrist
@@ -648,7 +651,7 @@ Matrix Character::palm_to(bool right, const Palm& p) const {
         return Matrix{a.x, b.x, c.x, 0, a.y, b.y, c.y, 0, a.z, b.z, c.z, 0, 0, 0, 0, 1};
     };
     Matrix R = MatrixMultiply(MatrixTranspose(frame(f, n)), frame(along, into));
-    const Vector3 palm = Vector3Transform(Vector3Add(Vector3Scale(mid, 0.75f), Vector3Scale(n, 0.016f)), R);
+    const Vector3 palm = Vector3Transform(Vector3Scale(Vector3Add(Vector3Scale(mid, 0.75f), Vector3Scale(n, 0.016f)), size), R);
     R.m12 = p.at.x - palm.x, R.m13 = p.at.y - palm.y, R.m14 = p.at.z - palm.z;
     return R;
 }
@@ -723,7 +726,7 @@ Matrix Character::load_frame() const { return W_[J_WRI_R]; }
 //    over from where it was (lh_fade_), held on the gun meanwhile (support_w_ eases it on and off).
 void Character::hands(float dt) {
     ik_[0] = ik_[1] = false;
-    const bool grapples = pose_was_ == Pose::Grapple;
+    const bool grapples = pose_was_ == Pose::Grapple || (pose_was_ == Pose::Crawl && held.palm[0].w + held.palm[1].w > 0);
     bar_ += ((grapples && weapon_ == 1 && kind == Kind::Survivor ? 1.0f : 0.0f) - bar_) * smoothing(13.0f, dt);
     // What's in the gun, what's in the hand.
     reload::Step st[reload::MAX_STEPS];
@@ -841,7 +844,7 @@ void Character::leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across) 
     W_[hip] = MatrixMultiply(b.turn, P);
     W_[knee] = MatrixMultiply(MatrixMultiply(MatrixRotateX(-b.elbow), MatrixTranslate(thigh.x, thigh.y, thigh.z)), W_[hip]);
     const Vector3 a = Vector3Transform(shin, W_[knee]);
-    W_[ankle] = QuaternionToMatrix(foot);
+    W_[ankle] = MatrixMultiply(QuaternionToMatrix(foot), MatrixScale(size, size, size));
     W_[ankle].m12 = a.x, W_[ankle].m13 = a.y, W_[ankle].m14 = a.z;
 }
 
@@ -866,6 +869,7 @@ void Character::feet(Pose pose, float dt) {
         Foot& other = foot_[1 - side];
         const int ankle = side ? J_ANK_R : J_ANK_L, hip = side ? J_HIP_R : J_HIP_L;
         Vector3 goal, across;
+        const float stand = rest_[ankle].y * size;      // how high its ankle is, its foot flat
         Quaternion turn;
         if (keyed) {
             goal = Vector3Transform(step_to_[side], R);
@@ -874,7 +878,7 @@ void Character::feet(Pose pose, float dt) {
             f.down = false, f.step = STEP;
         } else {
             const Matrix& A = W_[ankle];
-            goal = {A.m12, std::max(A.m13, pos_.y + rest_[ankle].y), A.m14}, turn = QuaternionFromMatrix(A), across = {W_[hip].m0, W_[hip].m1, W_[hip].m2};
+            goal = {A.m12, std::max(A.m13, pos_.y + stand), A.m14}, turn = QuaternionFromMatrix(unsized(A, size)), across = {W_[hip].m0, W_[hip].m1, W_[hip].m2};
             const grab::Shape& g = held.shape;
             const bool kicks = pose == Pose::Grapple && side == held.kicks && g.knee > 1e-3f;      // (up in front of him, and out into it)
             if (kicks) {
@@ -884,10 +888,10 @@ void Character::feet(Pose pose, float dt) {
             }
             const Vector3 v = dt > 1e-5f ? Vector3Scale(Vector3Subtract(goal, f.was), 1 / dt) : Vector3{};
             const Vector3 toe = Vector3Subtract(Vector3Transform({0, 0, -1}, A), goal);
-            const float over = goal.y - pos_.y - rest_[ankle].y, slip = std::hypot(v.x, v.z), yaw = std::atan2(-toe.x, -toe.z);
+            const float over = goal.y - pos_.y - stand, slip = std::hypot(v.x, v.z), yaw = std::atan2(-toe.x, -toe.z);
             f.was = goal, f.step += dt;
             const float away = std::hypot(f.held.x - goal.x, f.held.z - goal.z), round = std::fabs(std::remainder(f.held_yaw - yaw, 2 * PI));
-            if (kicks) f.down = false, f.catches_up = true, f.step = STEP;
+            if (kicks || (pose == Pose::Grapple && g.dangle > 0)) f.down = false, f.catches_up = true, f.step = STEP;
             else if (f.down) {
                 const bool lifted = goes && (over > low + 0.018f || (drags && away > 0.05f && slip > 0.25f + 0.7f * goes_at_)), left = away > (goes ? reach : 0.11f) || round > 0.45f;
                 const bool now = other.down || away > reach + 0.10f || round > 1.1f;         // (one at a time, unless it can't wait)
@@ -910,8 +914,8 @@ void Character::feet(Pose pose, float dt) {
         }
         Vector3 to = Vector3Transform(f.at.step(Vector3Transform(goal, Ri), dt, keyed ? 0.030f : f.down ? 0.020f : 0.055f, 0.022f), R);
         const Quaternion q = QuaternionMultiply(about, f.turn.step(QuaternionMultiply(unabout, turn), dt, keyed ? 0.030f : 0.050f, 0.08f));
-        to.y = std::max(to.y, pos_.y + rest_[ankle].y - 0.002f);
-        f.touches = !f.down && to.y < pos_.y + rest_[ankle].y + 0.002f;
+        to.y = std::max(to.y, pos_.y + stand - 0.002f);
+        f.touches = !f.down && to.y < pos_.y + stand + 0.002f;
         leg_to(side, to, q, across);
     }
     root_was_ = Ri;
@@ -1436,6 +1440,12 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
                 T[side ? J_KNE_R : J_KNE_L] = {-2 * fold - 0.25f * std::max(0.0f, -ahead), 0, 0};
                 T[side ? J_ANK_R : J_ANK_L] = {fold - ahead + 0.25f * std::max(0.0f, -ahead), 0, side ? -0.09f : 0.09f};
             }
+            if (g.dangle > 0)
+                for (int side = 0; side < 2; ++side) {
+                    T[side ? J_HIP_R : J_HIP_L] = {g.thigh[side], 0, side ? 0.07f : -0.07f};
+                    T[side ? J_KNE_R : J_KNE_L] = {-g.shin[side], 0, 0};
+                    T[side ? J_ANK_R : J_ANK_L] = {-0.45f, 0, 0};
+                }
             for (int side = 0; side < 2; ++side)
                 if (kind == Kind::Drowned || (weapon_ != 1 && (side == 0 || weapon_ < 0)))
                     for (int f = F_THUMB; f <= F_LITTLE; ++f) {
@@ -1628,7 +1638,7 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
         T[J_SPINE] = Vector3Add(T[J_SPINE], {-0.07f * limp, 0, 0.05f * limp * std::max(0.0f, -s) * moving});
     }
     for (float s : {-1.0f, 1.0f}) {   // keep the soles flat (the motion capture's feet roll heel to toe on their own)
-        if (mocap_feet_) break;
+        if (mocap_feet_ || (pose == Pose::Grapple && held.shape.dangle > 0)) break;
         int hp = s < 0 ? J_HIP_L : J_HIP_R, kn = s < 0 ? J_KNE_L : J_KNE_R;
         T[s < 0 ? J_ANK_L : J_ANK_R] = {-(T[hp].x + T[kn].x) * 0.9f, 0, 0};
     }

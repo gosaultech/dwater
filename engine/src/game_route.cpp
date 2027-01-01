@@ -279,9 +279,10 @@ int Game::routetest(const std::string& report) {
                 char comma;
                 where >> player_.x >> comma >> player_.z;
                 player_.x += r.bounds.x0, player_.z += r.bounds.z0;      // (as the room file has them)
+                const char* kinds = std::getenv("DW_ROUTE_KINDS");        // (and what each of them is, "124": dw/fights.hpp's number, 4 a crawler)
                 for (auto& e : enemies_)
                     if (float ex, ez; e.active && e.room == first && !e.lying && where >> ex >> comma >> ez)
-                        e.a.x = ex + r.bounds.x0, e.a.z = ez + r.bounds.z0, e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z), e.hunts = true, e.brain.go(EState::Pursuit);
+                        e.a.x = ex + r.bounds.x0, e.a.z = ez + r.bounds.z0, e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z), e.hunts = true, e.brain.go(EState::Pursuit), kinds = kinds && *kinds ? (*kinds == '4' ? cut_off(e, R_SHIN_L, {0, 0, 1}), e.damage.off[R_SHIN_L] = true, become_crawler(e) : dress_enemy(e, *kinds - '0'), kinds + 1) : kinds;
             }
         }
         const RoomSpec& room = rooms_[size_t(to)];
