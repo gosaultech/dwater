@@ -197,6 +197,17 @@
   "uid": "0dbacde745794d2e9fe0c7a4d856f478",
   "url": "https://sketchfab.com/3d-models/cat-decor-statue-0dbacde745794d2e9fe0c7a4d856f478"
  },
+ "cctv_monitor": {
+  "author": "Simon_M2099",
+  "author_url": "https://sketchfab.com/Simon_M2099",
+  "faces": 13190,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a guard's monitor, department store de Zwerm",
+  "title": "TV CCTV Monitor",
+  "uid": "2273be0837bc453b982dfb19d82c9cc0",
+  "url": "https://sketchfab.com/3d-models/tv-cctv-monitor-2273be0837bc453b982dfb19d82c9cc0"
+ },
  "chesterfield": {
   "author": "League Studio",
   "author_url": "https://sketchfab.com/leaguestudio",
@@ -340,6 +351,28 @@
   "uid": "05b4af2706c743399a6b60989273768a",
   "url": "https://sketchfab.com/3d-models/jackets-8k-05b4af2706c743399a6b60989273768a"
  },
+ "kassa_oud": {
+  "author": "Virtual Museums of Małopolska",
+  "author_url": "https://sketchfab.com/WirtualneMuzeaMalopolski",
+  "faces": 104587,
+  "full": true,
+  "licence": "CC0 1.0",
+  "role": "the old till, department store de Zwerm",
+  "title": "Cash register with a counting machine",
+  "uid": "6b6ecc33993d49939bd4c7633c795577",
+  "url": "https://sketchfab.com/3d-models/cash-register-with-a-counting-machine-6b6ecc33993d49939bd4c7633c795577"
+ },
+ "keuken": {
+  "author": "Evan Petrov",
+  "author_url": "https://sketchfab.com/EvanPetrov",
+  "faces": 102189,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "a restaurant's kitchen, Kalversteeg",
+  "title": "Kitchen - Assets",
+  "uid": "1bf20d2de7f749d889d69c42207ca669",
+  "url": "https://sketchfab.com/3d-models/kitchen-assets-1bf20d2de7f749d889d69c42207ca669"
+ },
  "koffer_leer": {
   "author": "chrissayer",
   "author_url": "https://sketchfab.com/chrissayer",
@@ -394,6 +427,17 @@
   "title": "2014 Volvo 7900A Hybrid",
   "uid": "a2b47c32fc024f5ebca70f43306f6d04",
   "url": "https://sketchfab.com/3d-models/2014-volvo-7900a-hybrid-a2b47c32fc024f5ebca70f43306f6d04"
+ },
+ "mannequins": {
+  "author": "Zohan.Abrar",
+  "author_url": "https://sketchfab.com/Zohan.Abrar",
+  "faces": 986950,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "shop mannequins, department store de Zwerm",
+  "title": "Clothes And Mannequins Collection",
+  "uid": "827430226a2c4639ada91c29f1279e87",
+  "url": "https://sketchfab.com/3d-models/clothes-and-mannequins-collection-827430226a2c4639ada91c29f1279e87"
  },
  "marble_lion": {
   "author": "cachgill",

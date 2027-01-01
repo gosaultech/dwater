@@ -136,6 +136,15 @@ Rebuilt on 2026-12-31 without a stop after the first picture (the user asked for
 - Glass he should show through: `ob["see_through"] = True` in its builder.
 - Building the Dam with all its neighbours takes more than 16 GB: `DW_SKIP` the ones a view doesn't see.
 
+## The Kalverstraat, its lane and the department store (approved by the user for now, 2027-01-01)
+Five places, 24 views (the old ones had 32), each laid out by `tools/citygen/<place>.py`. The user asked for all of them to be taken through without stopping, and will say what to adjust per room.
+- `warenhuis`: the window's mannequins on the wrong side of the glass, the army's lamp on the Dam throwing them life size over the walls; the escalators still running. Its list says 28, "There are 29".
+- `beveiliging`: fifteen screens, five alive. They show the store in real frames (`tools/art/camera.py` puts a drawing through a guard's camera), and camera 5 shows this room with somebody at the desk.
+- `kalverstraat`: a street organ playing with nobody at the wheel, its book run out down the street; every shutter down; Christmas lamps all the way to the army's light on the Singel.
+- `kalverstraat_noord`: the Dam's Christmas tree, lamps on, lying across the square.
+- `kalversteeg`: a kitchen's back door standing open, the only warm light in the lane.
+- **Draw again once the other branches are merged:** `warenhuis` `b` and `f` (the Dam through the glass), `kalverstraat` `c` (into the jeweller's), `e` (into the gun shop), `g` (the druggist's) and `i` (the flower market at its end), `kalversteeg` `a` and `b` (the Muntplein at its end). The army's lamp must reach the store's window: keep the Dam clear for x 33 to 56 in front of it.
+
 ## How the work goes
 - **The machine:** 4 cores, 16 GB, wiped now and then, so push every piece that stands up. One Blender at a time, and nothing beside a street (it needs 14 GB free). Queue renders in the background and wait
   for the notification; don't poll.

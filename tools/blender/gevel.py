@@ -628,6 +628,9 @@ def pui(root, f, W, s0, r, stone, glass):
             manor.tube([(c, y + 0.24, 0.64 + s * 0.24), (c, y + 0.36, 0.64 + s * 0.24)], 0.004, iron, 5, "ketting").parent = root
     if sh.get("cross"):
         kruis(root, W - 0.55, top_v + fh + 0.95, r)
+    if sh.get("shutter"):                              # its roller shutter, down over the glass
+        import rolluik
+        rolluik.hang(root, u0 + 0.2, u1 - 0.2, top_v, sh["shutter"], r)
     street.awning(root, sh, u0, u1, top_v, r)
     if not sh.get("enter"):
         inside(root, u0, u1, top_v, r, sh, n)

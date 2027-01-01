@@ -34,7 +34,8 @@ ROOMS, PLATES, DRAFTS = REPO / "game/data/rooms", REPO / "game/assets/rooms", RE
 APPROVED = ["voorkamer", "gang", "bibliotheek", "souterrain", "kelder", "waterpoort", "herengracht", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby",
             "reguliersbreestraat", "bioscoop", "apotheek", "muntplein", "bloemenmarkt", "bloemenkraam",
             "stationsplein", "centraal_hal", "metro_centraal", "station_noord",
-            "dam", "damrak_zuid", "damrak_noord", "beurs_zaal", "rondvaartboot"]
+            "dam", "damrak_zuid", "damrak_noord", "beurs_zaal", "rondvaartboot",
+            "warenhuis", "beveiliging", "kalverstraat", "kalverstraat_noord", "kalversteeg"]
 OUTDOORS = {"herengracht", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "muntplein", "reguliersbreestraat", "bloemenmarkt", "kalverstraat",
             "kalverstraat_noord", "kalversteeg", "dam", "damrak_noord", "damrak_zuid", "stationsplein"}
 

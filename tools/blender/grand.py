@@ -2,7 +2,7 @@
 # Purpose: the bones of a grand hotel of 1900, for a room in the "manor" style: a plaster ceiling in deep gilded coffers, one of them torn
 # open where a chandelier hung; an entablature with its teeth; fluted columns with gilt capitals, whole or half sunk in a wall; and
 # what came down with the rose.
-#   the room's "manor": {"ceiling": {"kind": "coffers", "grid": [3, 5], "drop": 0.34, "torn": [1, 2]}}      (which coffer is torn: across, along)
+#   the room's "manor": {"ceiling": {"kind": "coffers", "grid": [3, 5], "drop": 0.34, "torn": [1, 2]}}      (which coffer is torn: across, along; "open": [[1, 0]]: a hole up through it, for stairs)
 #   {"type": "zuil", "size": [0.44, 4.26, 0.44], "half": true}      {"type": "stucwerk", "size": [2.6, 0.2, 2.2], "seed"}
 #
 # ELI5: the iced lid of a wedding cake, with the slice missing where the candle stood.
@@ -45,7 +45,11 @@ def ceiling(spec, cfg):
     lime, gilt = builders.material(PLEISTER), builders.material(VERGULD)
     y0, bx, bz, half, torn = h - drop, (x1 - x0) / nx, (z1 - z0) / nz, 0.19, tuple(c["torn"]) if c.get("torn") else None
     at = lambda u, v, w: (u, y0 - w, v)
-    builders.box_aabb("ceiling", (x0 - 0.3, h + 0.5, z0 - 0.3), (x1 + 0.3, h + 0.6, z1 + 0.3), builders.material({"color": [0.02, 0.018, 0.015], "rough": 0.95}))
+    dark, holes = builders.material({"color": [0.02, 0.018, 0.015], "rough": 0.95}), {tuple(q) for q in c.get("open", ())}
+    if not holes:
+        builders.box_aabb("ceiling", (x0 - 0.3, h + 0.5, z0 - 0.3), (x1 + 0.3, h + 0.6, z1 + 0.3), dark)
+    for i, j in ((i, j) for i in range(nx) for j in range(nz) if holes and (i, j) not in holes):
+        builders.box_aabb("ceiling", (x0 + bx * i - 0.3 * (i == 0), h + 0.5, z0 + bz * j - 0.3 * (j == 0)), (x0 + bx * (i + 1) + 0.3 * (i == nx - 1), h + 0.6, z0 + bz * (j + 1) + 0.3 * (j == nz - 1)), dark)
     steps = [(0.0, 0.0), (0.0, 0.02), (0.02, 0.03), (0.045, 0.022), (0.06, -0.01), (0.075, -0.06), (0.1, -0.1), (0.1, -0.13), (0.14, -0.15), (0.17, -0.2), (0.17, -0.24), (0.23, -0.27), (0.26, -0.31), (0.32, -0.315)]
     pearls = []
     for i in range(nx + 1):                                   # the soffits of the beams, along and across
@@ -59,7 +63,7 @@ def ceiling(spec, cfg):
     for i in range(nx):
         for j in range(nz):
             a0, a1, b0, b1 = x0 + bx * i + half, x0 + bx * (i + 1) - half, z0 + bz * j + half, z0 + bz * (j + 1) - half
-            manor.rings(at, a0, a1, b0, b1, steps, lime, "cassette", cap=(i, j) != torn)
+            manor.rings(at, a0, a1, b0, b1, steps, lime, "cassette", cap=(i, j) != torn and (i, j) not in holes)
             manor.rings(at, a0 + 0.16, a1 - 0.16, b0 + 0.16, b1 - 0.16, [(0.0, -0.17), (0.0, -0.155), (0.018, -0.15), (0.03, -0.19)], gilt, "lijstje", cap=False)
             q = 0.085
             for (ua, va), (ub, vb) in (((a0 + q, b0 + q), (a1 - q, b0 + q)), ((a1 - q, b0 + q), (a1 - q, b1 - q)), ((a1 - q, b1 - q), (a0 + q, b1 - q)), ((a0 + q, b1 - q), (a0 + q, b0 + q))):
@@ -68,7 +72,7 @@ def ceiling(spec, cfg):
             cx, cz = (a0 + a1) / 2, (b0 + b1) / 2
             if (i, j) == torn:
                 wound(cx, cz, a0 + 0.32, a1 - 0.32, b0 + 0.32, b1 - 0.32, y0 + 0.315, h, lime, gilt)
-            else:                                             # a small rose in each of the others
+            elif (i, j) not in holes:                         # a small rose in each of the others
                 kit.lathe(None, "roosje", [(0.0, y0 + 0.235), (0.05, y0 + 0.245), (0.09, y0 + 0.28), (0.16, y0 + 0.27), (0.24, y0 + 0.29), (0.27, y0 + 0.316)], gilt, (cx, 0, cz), 24)
     beads(pearls, 0.021, gilt, "parels")
     for side, wall in builders.wall_segments(spec).items():   # the entablature the beams sit on: frieze, teeth, a gilt edge
