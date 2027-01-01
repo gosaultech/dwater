@@ -139,7 +139,7 @@ void Game::update_view(float dt) {
     }
     if (view_cut_) {
         // (held upright it shows a strip a third as wide: from further back, so who he fights is in it too)
-        const float upright = framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), 0.5f).from.width < 0.55f ? 0.64f : 1.0f;
+        const float upright = framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), 0.5f).from.width < 0.55f ? 0.78f : 1.0f;
         view_.cut(s, also, std::max(1.0f, shot_zoom(shot_) * upright), view_establish_, shot_least(shot_) * upright);
         view_cut_ = view_establish_ = false;
         win_ = view_.update(s, also, push, 0);

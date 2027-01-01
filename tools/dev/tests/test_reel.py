@@ -9,13 +9,13 @@ import reel  # noqa: E402
 
 
 def run(kills, hp=None, blown=None):
-    return [{"t": t, "room": "dam", "kills": k, "hp": (hp or {}).get(t, 80), "near": 1, "blown": sum(t >= b for b in blown or [])} for t, k in enumerate(kills)]
+    return [{"t": t, "room": "dam", "kills": k, "hp": (hp or {}).get(t, 80), "shown": 1, "blown": sum(t >= b for b in blown or [])} for t, k in enumerate(kills)]
 
 
 class Reel(unittest.TestCase):
     def test_reads_a_line_a_second_and_skips_the_rest(self):
-        got = reel.read_marks("12 dam b kills 3 hp 80 near 4 closest 1.2 mode 1 gun 0:12 bottles 2 at 3,4\nnonsense\n")
-        self.assertEqual(got, [{"t": 12, "room": "dam", "kills": 3, "hp": 80, "near": 4, "blown": 2}])
+        got = reel.read_marks("12 dam b kills 3 hp 80 near 4 closest 1.2 mode 1 gun 0:12 shown 3 bottles 2 at 3,4\nnonsense\n")
+        self.assertEqual(got, [{"t": 12, "room": "dam", "kills": 3, "hp": 80, "shown": 3, "blown": 2}])
 
     def test_goes_where_the_killing_is(self):
         at = reel.best(run([0] * 20 + [1, 2, 3, 4, 5] + [5] * 20), 10)
@@ -28,6 +28,12 @@ class Reel(unittest.TestCase):
     def test_not_where_he_dies(self):
         at = reel.best(run([0] * 5 + [1, 2, 3, 4] + [4] * 20 + [5, 6, 7] + [7] * 5, hp={8: 0, 7: 0, 6: 0, 5: 0}), 6)
         self.assertGreater(at, 20)
+
+    def test_a_kill_nobody_sees_is_no_kill(self):
+        marks = run([0] * 5 + [1, 2, 3, 4, 5] + [5] * 20 + [6, 7] + [7] * 5)
+        for m in marks[:20]:
+            m["shown"] = 0
+        self.assertGreater(reel.best(marks, 8), 18)
 
     def test_a_short_run_is_taken_from_its_start(self):
         self.assertEqual(reel.best(run([0, 1, 2]), 10), 0)

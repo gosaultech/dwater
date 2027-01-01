@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # damned_waters/tools/dev/reel.py
 """Purpose: short films for phones, out of the game itself, with its own sound. The bot that tests the route plays; the best
-seconds are found by what happened in them (kills, blasts, how many were round him), and played again with the camera running.
+seconds are found by what could be seen to happen in them (kills, blasts, how many were in the picture with him), and played again with the camera running.
 
     python3 tools/dev/reel.py station_noord boss.mp4 --spawn from_metro --secs 18            the best 18 seconds from there on
     python3 tools/dev/reel.py metro_centraal boss.mp4 --at 12 --secs 20 --size 1920x1080     those seconds, wide
@@ -26,9 +26,9 @@ def read_marks(text):
     """A dict a second of the bot's run, from what DW_ROUTE_MARKS wrote."""
     out = []
     for line in text.splitlines():
-        m = re.match(r"(\d+) (\S+) (\S+) kills (\d+) hp (-?\d+) near (\d+) .*bottles (\d+)", line)
+        m = re.match(r"(\d+) (\S+) (\S+) kills (\d+) hp (-?\d+) near (\d+) .*shown (\d+) bottles (\d+)", line)
         if m:
-            out.append({"t": int(m[1]), "room": m[2], "kills": int(m[4]), "hp": int(m[5]), "near": int(m[6]), "blown": int(m[7])})
+            out.append({"t": int(m[1]), "room": m[2], "kills": int(m[4]), "hp": int(m[5]), "shown": int(m[7]), "blown": int(m[8])})
     return out
 
 
@@ -36,9 +36,10 @@ def best(marks, secs):
     """The second to start at: the window with the most in it. Dying ends a clip, so a window he dies in counts for little."""
     def worth(i):
         w = marks[i:i + secs]
-        kills, blown = w[-1]["kills"] - w[0]["kills"], max(0, w[-1]["blown"] - w[0]["blown"])
+        kills = sum(max(0, b["kills"] - a["kills"]) for a, b in zip(w, w[1:]) if a["shown"] or b["shown"])      # (one that nobody sees is no kill)
+        blown = max(0, w[-1]["blown"] - w[0]["blown"])
         late = sum(b["kills"] > a["kills"] for a, b in zip(w[-4:], w[-3:]))         # (it should end on something)
-        return (kills * 2 + blown * 5 + sum(m["near"] for m in w) / secs + late) * (0.2 if min(m["hp"] for m in w) <= 0 else 1)
+        return (kills * 2 + blown * 5 + 4 * sum(m["shown"] > 0 for m in w) / secs + sum(m["shown"] for m in w) / secs + late) * (0.2 if min(m["hp"] for m in w) <= 0 else 1)
     return marks[max(range(max(1, len(marks) - secs + 1)), key=worth)]["t"]
 
 

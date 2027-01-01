@@ -82,11 +82,14 @@ int Game::routetest(const std::string& report) {
         if (marks && frames % 60 == 0) {
             int near = 0;
             float closest = 99;
+            int shown = 0;   // in the picture with him
+            if (in_picture(player_.x, player_.z))
+                for (const auto& e : enemies_) shown += e.active && !e.brain.dead() && std::hypot(e.a.x - player_.x, e.a.z - player_.z) < 10 && in_picture(e.a.x, e.a.z);
             for (const auto& e : enemies_)
                 if (const float d = std::hypot(e.a.x - player_.x, e.a.z - player_.z); e.active && !e.brain.dead()) near += d < 9, closest = std::min(closest, d);
             int blown = 0;
             for (const auto& b : bottles_) blown += b.gone;
-            marks << int(clock + 0.5f) << " " << rooms_[size_t(room_)].id << " " << shot_ << " kills " << stats_.kills << " hp " << int(health_) << " near " << near << " closest " << closest << " mode " << int(pmode_) << " gun " << gun_ << ":" << guns_[gun_].mag << " bottles " << blown
+            marks << int(clock + 0.5f) << " " << rooms_[size_t(room_)].id << " " << shot_ << " kills " << stats_.kills << " hp " << int(health_) << " near " << near << " closest " << closest << " mode " << int(pmode_) << " gun " << gun_ << ":" << guns_[gun_].mag << " shown " << shown << " bottles " << blown
                   << " at " << player_.x - rooms_[size_t(room_)].bounds.x0 << "," << player_.z - rooms_[size_t(room_)].bounds.z0 << std::endl;
         }
         if (film && clock >= film_from && frames % 2 == 0) {
@@ -179,7 +182,8 @@ int Game::routetest(const std::string& report) {
             if (best > 1.5f) { run_t = breed(e.breed).tough ? 1.5f : 0.8f; push(flee_x, flee_z, 1); return true; }
         }
         const int shells = guns_[1].mag + inv_.count_of(I_SHELLS), rounds = guns_[0].mag + inv_.count_of(I_HANDGUN_AMMO);
-        const int want = inv_.has(I_SHOTGUN) && shells > 0 && (rounds == 0 || (near < (breed(e.breed).tough ? 7.0f : 4.5f) && (guns_[1].mag > 0 || guns_[0].mag == 0))) ? 1 : rounds > 0 ? 0 : gun_;
+        const bool shotgun = inv_.has(I_SHOTGUN) && shells > 0 && (rounds == 0 || (near < (breed(e.breed).tough ? 7.0f : 4.5f) && guns_[1].mag > 0));
+        const int want = shotgun ? 1 : rounds > 0 ? 0 : gun_;   // (the empty one is for later: the other is quicker than filling it)
         if (want != gun_ && !hero_.changing()) { press(want ? ACT_WEAPON_2 : ACT_WEAPON_1); return true; }
         if (dry && near < 2.5f) { press(ACT_KICK); return true; }
         if (dry) return false;   // (nothing to shoot with: on with the road)
@@ -294,6 +298,8 @@ int Game::routetest(const std::string& report) {
             }
             if (!calm && fight()) { tick(); stuck = std::max(0.0f, stuck - DT); continue; }
             if (!calm && loot()) { tick(); continue; }
+            if (const int o = 1 - gun_; !guns_[gun_].is_reloading() && !hero_.changing() && guns_[gun_].mag >= guns_[gun_].spec().mag / 2 && (o == 0 || inv_.has(I_SHOTGUN)) &&
+                                        guns_[o].mag < guns_[o].spec().mag / 2 && inv_.count_of(guns_[o].spec().ammo) > 0) press(o ? ACT_WEAPON_2 : ACT_WEAPON_1);   // (fills the other one too, in the quiet)
             if (guns_[gun_].mag < guns_[gun_].spec().mag / 2 && !guns_[gun_].is_reloading() && inv_.count_of(guns_[gun_].spec().ammo) > 0) press(ACT_RELOAD);
             const float d = std::hypot(x - player_.x, z - player_.z);
             const bool there = thing && d < std::min(0.85f, thing->radius * 0.8f);
