@@ -508,6 +508,18 @@ def build_shell(spec):
         import deco
         deco.shell(spec)
         return
+    if spec.get("style") == "zakelijk":   # a plain public room: tiles, plaster, concrete (zakelijk.py)
+        import zakelijk
+        zakelijk.shell(spec)
+        return
+    if spec.get("style") == "zolder":   # the bathroom under the roof: tiles, gables, timber (badhuis.py)
+        import badhuis
+        badhuis.shell(spec)
+        return
+    if spec.get("style") == "kerk":   # a Gothic church: piers, pointed arches, vaults (kerk.py)
+        import kerk
+        kerk.shell(spec)
+        return
     if spec.get("style") == "cellar":   # under it: brick vaults, piers, standing water (cellar.py)
         import cellar
         cellar.shell(spec)
@@ -752,6 +764,12 @@ def build_prop(p, room_h):
     import lijn52  # noqa: F401  (metro line 52: its trains)
     import stationshal  # noqa: F401  (the hall's walls)
     import noord  # noqa: F401  (Station Noord: the made-up beds, the still water)
+    import zakelijk  # noqa: F401  (a plain public room's dead tube lights)
+    import bureau  # noqa: F401  (the police post: its counter, the barred gate and the cells, the armoury cage)
+    import badhuis  # noqa: F401  (the bathroom under the roof: the full bath, the geyser, wet feet)
+    import hotelbar  # noqa: F401  (the Hotel de IJ's bar: its counter and bottles, the floor of filled glasses)
+    import kerk  # noqa: F401  (the church: its screen, organ and pulpit, the camp beds)
+    import metrohal  # noqa: F401  (the metro's ticket hall: escalators into lit water, its gates and machines)
     import photos  # noqa: F401  (photographs on cards: the stock on shelves, walls of bottles, tulips)
     import wrack  # noqa: F401  (what floats)
     kit.PROPS.update(wrack.PROPS)

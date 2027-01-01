@@ -188,6 +188,31 @@ def beyond(spec: dict, here: dict, near: float = NEAR) -> dict:
     return out
 
 
+def dug(spec: dict, rooms: list[dict]) -> dict:
+    """A street with its paving cut away where a room beside it goes down into the ground ("pits": [[x0, z0, x1, z1], ..], in that
+    room's metres). A street lays a slab under every house along it; without this the slab lies across the stairs down.
+
+    ELI5: cutting the carpet round the trapdoor."""
+    ox, oz = origin(spec)
+    pits = [(x0 + rx - ox, z0 + rz - oz, x1 + rx - ox, z1 + rz - oz) for r in rooms for rx, rz in [origin(r)] for x0, z0, x1, z1 in r.get("pits", [])]
+    ground = (spec.get("outdoor") or {}).get("ground", [])
+    if not pits or not ground:
+        return spec
+    for px0, pz0, px1, pz1 in pits:
+        left = []
+        for g in ground:
+            (x0, z0), (x1, z1) = g["min"], g["max"]
+            if px0 >= x1 or px1 <= x0 or pz0 >= z1 or pz1 <= z0:
+                left.append(g)
+                continue
+            a, b = max(x0, px0), min(x1, px1)
+            for u0, v0, u1, v1 in ((x0, z0, a, z1), (b, z0, x1, z1), (a, z0, b, max(z0, pz0)), (a, min(z1, pz1), b, z1)):
+                if u1 - u0 > 1e-6 and v1 - v0 > 1e-6:
+                    left.append(dict(g, min=[u0, v0], max=[u1, v1]))
+        ground = left
+    return dict(spec, outdoor=dict(spec["outdoor"], ground=ground))
+
+
 def peek_shots(spec: dict) -> list[dict]:
     """The doors' views through the crack, as shots to render ("peek_<door id>")."""
     out = []

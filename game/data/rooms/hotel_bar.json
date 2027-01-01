@@ -1,967 +1,1295 @@
 {
-  "_file": "damned_waters/game/data/rooms/hotel_bar.json \u2014 RoomSpec for Hotel de IJ \u00b7 Bar (the city, district 6: Damrak): the bar of a hotel on Damrak: the long counter, the bottles lit along the back, stools, the booths by the window, a chandelier; glasses still on the tables. The night porter kept a gun behind the bar. It's gone. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "hotel_bar",
-  "display_name": "Hotel de IJ \u00b7 Bar",
-  "storey": 15,
-  "origin": [
-    899.7,
-    -429.45
+ "_file": "damned_waters/game/data/rooms/hotel_bar.json — RoomSpec for Hotel de IJ, the bar (the city, district 5: Damrak): a hotel's bar in mahogany and green, one lamp still on over the counter; every glass in the house stands on the floor in rings, on the tables and along the bar, filled to the brim with canal water. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Laid out by tools/citygen/hotel_bar.py.",
+ "id": "hotel_bar",
+ "display_name": "Hotel de IJ · Bar",
+ "storey": 15,
+ "origin": [
+  899.7,
+  -429.45
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   12.0,
+   9.95
+  ]
+ },
+ "height": 3.6,
+ "footsteps": "wood",
+ "ambience": "amb_cellar",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.012,
+   0.014,
+   0.019
+  ],
+  "strength": 0.6
+ },
+ "render": {
+  "exposure": 1.3,
+  "air": 0.0011,
+  "beyond": 0.45,
+  "bloom": {
+   "threshold": 1.1,
+   "strength": 0.34,
+   "size": 0.55
+  }
+ },
+ "walls": {
+  "east": {
+   "facade": true,
+   "openings": [
+    {
+     "kind": "door",
+     "style": "glass",
+     "center": 5.7542,
+     "width": 1.4583,
+     "height": 2.25,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "glazen",
+   "pos": [
+    5.7,
+    0.0,
+    5.65
+   ],
+   "size": [
+    5.0,
+    0.0,
+    3.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "rings": 11,
+   "gap": [
+    -9,
+    9
+   ],
+   "step": 0.15,
+   "seed": 4,
+   "by": "house"
+  },
+  {
+   "type": "stompkaars",
+   "pos": [
+    5.7,
+    0.0,
+    5.65
+   ],
+   "size": [
+    0.07,
+    0.17,
+    0.07
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 0,
+   "by": "house"
+  },
+  {
+   "type": "stompkaars",
+   "pos": [
+    5.785,
+    0.0,
+    5.680000000000001
+   ],
+   "size": [
+    0.06,
+    0.1,
+    0.06
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    5.7,
+    0.0,
+    5.65
+   ],
+   "yaw": 0,
+   "size": [
+    5.1,
+    0.2,
+    3.1
+   ],
+   "by": "house"
+  },
+  {
+   "type": "glazen",
+   "pos": [
+    2.5,
+    1.12,
+    2.09
+   ],
+   "size": [
+    3.0,
+    0.0,
+    0.5
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 74,
+   "seed": 11,
+   "by": "house"
+  },
+  {
+   "type": "glazen",
+   "pos": [
+    5.7,
+    1.12,
+    2.13
+   ],
+   "size": [
+    0.7,
+    0.0,
+    0.34
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 12,
+   "seed": 12,
+   "mix": [
+    "borrel",
+    "coupe"
+   ],
+   "by": "house"
+  },
+  {
+   "type": "glazen",
+   "pos": [
+    8.2,
+    1.12,
+    2.09
+   ],
+   "size": [
+    1.2,
+    0.0,
+    0.46
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 26,
+   "seed": 13,
+   "by": "house"
+  },
+  {
+   "type": "buffet",
+   "pos": [
+    4.7,
+    0.0,
+    0.03
+   ],
+   "size": [
+    8.4,
+    3.15,
+    0.42
+   ],
+   "yaw": 0,
+   "collide": false,
+   "seed": 6,
+   "bays": 6,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    4.7,
+    0.0,
+    0.24
+   ],
+   "yaw": 0,
+   "size": [
+    8.4,
+    2.0,
+    0.5
+   ],
+   "by": "house"
+  },
+  {
+   "type": "toog",
+   "pos": [
+    4.7,
+    0.0,
+    2.05
+   ],
+   "yaw": 0,
+   "size": [
+    8.4,
+    1.12,
+    0.7
+   ],
+   "tap": 0.55,
+   "ice": 2.9,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:plastic_crate_02",
+   "pos": [
+    1.7,
+    0.0,
+    1.1
+   ],
+   "yaw": 4,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:plastic_crate_02",
+   "pos": [
+    2.35,
+    0.0,
+    1.2
+   ],
+   "yaw": -12,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:plastic_crate_02",
+   "pos": [
+    1.72,
+    0.3,
+    1.12
+   ],
+   "yaw": 12,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:cardboard_box_01",
+   "pos": [
+    3.0,
+    0.0,
+    1.05
+   ],
+   "yaw": 30,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    1.75,
+    0.0,
+    1.1
+   ],
+   "yaw": 0,
+   "size": [
+    3.5,
+    0.7,
+    1.2
+   ],
+   "by": "house"
+  },
+  {
+   "type": "barkruk",
+   "pos": [
+    2.2,
+    0.0,
+    2.78
+   ],
+   "yaw": 0,
+   "size": [
+    0.4,
+    0.78,
+    0.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "barkruk",
+   "pos": [
+    3.35,
+    0.0,
+    2.74
+   ],
+   "yaw": 0,
+   "size": [
+    0.4,
+    0.78,
+    0.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "barkruk",
+   "pos": [
+    6.0,
+    0.0,
+    2.8
+   ],
+   "yaw": 0,
+   "size": [
+    0.4,
+    0.78,
+    0.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "barkruk",
+   "pos": [
+    7.9,
+    0.0,
+    2.76
+   ],
+   "yaw": 0,
+   "size": [
+    0.4,
+    0.78,
+    0.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "barkruk",
+   "pos": [
+    0.75,
+    0.2,
+    3.7
+   ],
+   "size": [
+    0.4,
+    0.78,
+    0.4
+   ],
+   "yaw": 64,
+   "collide": false,
+   "roll": 90,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.6,
+    0.0,
+    3.7
+   ],
+   "yaw": 0,
+   "size": [
+    0.9,
+    0.4,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hanglamp",
+   "pos": [
+    2.3,
+    1.96,
+    2.0
+   ],
+   "size": [
+    0.42,
+    0.26,
+    0.42
+   ],
+   "yaw": 0,
+   "collide": false,
+   "drop": 1.3800000000000001,
+   "on": false,
+   "by": "house"
+  },
+  {
+   "type": "hanglamp",
+   "pos": [
+    4.4,
+    1.96,
+    2.0
+   ],
+   "size": [
+    0.42,
+    0.26,
+    0.42
+   ],
+   "yaw": 0,
+   "collide": false,
+   "drop": 1.3800000000000001,
+   "on": false,
+   "by": "house"
+  },
+  {
+   "type": "hanglamp",
+   "pos": [
+    6.5,
+    1.96,
+    2.0
+   ],
+   "size": [
+    0.42,
+    0.26,
+    0.42
+   ],
+   "yaw": 0,
+   "collide": false,
+   "drop": 1.3800000000000001,
+   "on": true,
+   "by": "house"
+  },
+  {
+   "type": "hanglamp",
+   "pos": [
+    8.4,
+    1.96,
+    2.0
+   ],
+   "size": [
+    0.42,
+    0.26,
+    0.42
+   ],
+   "yaw": 0,
+   "collide": false,
+   "drop": 1.3800000000000001,
+   "on": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:round_wooden_table_01",
+   "pos": [
+    2.0,
+    0.0,
+    7.75
+   ],
+   "yaw": 0,
+   "scale": 1.0,
+   "weather": {},
+   "fit": [
+    1.02,
+    0.67,
+    1.02
+   ],
+   "size": [
+    1.0,
+    0.7,
+    1.0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "tweeglazen",
+   "pos": [
+    2.0,
+    0.672,
+    7.75
+   ],
+   "size": [
+    0.36,
+    0.1,
+    0.3
+   ],
+   "yaw": -30,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "clubstoel",
+   "pos": [
+    0.95,
+    0.0,
+    7.1
+   ],
+   "yaw": 60,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.95,
+    0.0,
+    7.1
+   ],
+   "yaw": 0,
+   "size": [
+    0.9,
+    1.0,
+    0.9
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "clubstoel",
+   "pos": [
+    1.55,
+    0.0,
+    8.95
+   ],
+   "yaw": 172,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    1.55,
+    0.0,
+    8.95
+   ],
+   "yaw": 0,
+   "size": [
+    0.95,
+    1.0,
+    0.95
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:round_wooden_table_01",
+   "pos": [
+    8.45,
+    0.0,
+    7.85
+   ],
+   "yaw": 20,
+   "scale": 1.0,
+   "weather": {},
+   "fit": [
+    1.02,
+    0.67,
+    1.02
+   ],
+   "size": [
+    1.0,
+    0.7,
+    1.0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "glazen",
+   "pos": [
+    8.45,
+    0.672,
+    7.85
+   ],
+   "size": [
+    0.9,
+    0.0,
+    0.9
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 56,
+   "seed": 21,
+   "round": true,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "fauteuil",
+   "pos": [
+    10.55,
+    0.0,
+    9.2
+   ],
+   "yaw": 215,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    10.55,
+    0.0,
+    9.2
+   ],
+   "yaw": 0,
+   "size": [
+    0.7,
+    1.0,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "fauteuil",
+   "pos": [
+    8.75,
+    0.0,
+    9.0
+   ],
+   "yaw": 130,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    8.75,
+    0.0,
+    9.0
+   ],
+   "yaw": 0,
+   "size": [
+    0.7,
+    1.0,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "chesterfield",
+   "pos": [
+    5.2,
+    0.0,
+    8.85
+   ],
+   "yaw": 176,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "clubstoel",
+   "pos": [
+    3.35,
+    0.0,
+    8.75
+   ],
+   "yaw": 158,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "clubstoel",
+   "pos": [
+    7.2,
+    0.0,
+    8.6
+   ],
+   "yaw": 212,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    5.35,
+    0.0,
+    8.85
+   ],
+   "yaw": 0,
+   "size": [
+    5.6,
+    1.0,
+    2.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:round_wooden_table_01",
+   "pos": [
+    11.1,
+    0.0,
+    2.7
+   ],
+   "yaw": 50,
+   "scale": 1.0,
+   "weather": {},
+   "fit": [
+    1.02,
+    0.67,
+    1.02
+   ],
+   "size": [
+    1.0,
+    0.7,
+    1.0
+   ],
+   "by": "house"
+  },
+  {
+   "type": "glazen",
+   "pos": [
+    11.1,
+    0.672,
+    2.7
+   ],
+   "size": [
+    0.9,
+    0.0,
+    0.9
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 56,
+   "seed": 22,
+   "round": true,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "fauteuil",
+   "pos": [
+    11.3,
+    0.0,
+    1.6
+   ],
+   "yaw": 10,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    11.3,
+    0.0,
+    1.6
+   ],
+   "yaw": 0,
+   "size": [
+    0.7,
+    1.0,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:ornate_mirror_01",
+   "pos": [
+    0.05,
+    1.5,
+    5.3
+   ],
+   "yaw": 90,
+   "scale": 1.4,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:fancy_picture_frame_02",
+   "pos": [
+    5.2,
+    2.3,
+    9.92
+   ],
+   "yaw": 180,
+   "scale": 1.5,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:hanging_picture_frame_02",
+   "pos": [
+    2.2,
+    2.2,
+    9.92
+   ],
+   "yaw": 180,
+   "scale": 1.3,
+   "weather": {},
+   "roll": 5,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:hanging_picture_frame_02",
+   "pos": [
+    8.2,
+    2.2,
+    9.92
+   ],
+   "yaw": 180,
+   "scale": 1.3,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "wandlamp",
+   "pos": [
+    3.6,
+    2.2,
+    9.92
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.25
+   ],
+   "yaw": 180,
+   "collide": false,
+   "power": 0,
+   "by": "house"
+  },
+  {
+   "type": "wandlamp",
+   "pos": [
+    6.8,
+    2.2,
+    9.92
+   ],
+   "size": [
+    0.5,
+    0.3,
+    0.25
+   ],
+   "yaw": 180,
+   "collide": false,
+   "power": 0,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:potted_plant_04",
+   "pos": [
+    0.5,
+    0.0,
+    9.5
+   ],
+   "yaw": 40,
+   "scale": 1.0,
+   "weather": {},
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "model",
+   "model": "ph:vintage_grandfather_clock_01",
+   "pos": [
+    0.28,
+    0.0,
+    6.2
+   ],
+   "yaw": 90,
+   "scale": 1.0,
+   "weather": {},
+   "size": [
+    0.5,
+    2.3,
+    0.4
+   ],
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    9.6,
+    0.0,
+    5.4
+   ],
+   "size": [
+    2.0,
+    0.02,
+    2.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 9,
+   "seed": 31,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    4.6,
+    0.0,
+    7.9
+   ],
+   "size": [
+    3.4,
+    0.02,
+    0.7
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 8,
+   "seed": 32,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    10.0,
+    0.006,
+    4.4
+   ],
+   "size": [
+    2.4,
+    0.02,
+    2.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 56,
+   "planks": 0,
+   "seed": 33,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    2.0,
+    0.006,
+    5.0
+   ],
+   "size": [
+    1.6,
+    0.02,
+    2.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 46,
+   "planks": 0,
+   "seed": 34,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    19.5,
+    3.1,
+    8.4
+   ],
+   "color": [
+    0.62,
+    0.78,
+    1.0
+   ],
+   "blender_power": 80000,
+   "godot_energy": 6.0,
+   "range": 15.0,
+   "look_at": [
+    5.2,
+    0.25,
+    4.7
+   ],
+   "spot_angle": 34,
+   "radius": 0.09,
+   "stand_in": [
+    13.1,
+    2.3,
+    6.5
+   ],
+   "shadow": 5.0,
+   "unseen": true,
+   "people_power": 16000,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    6.5,
+    1.98,
+    2.0
+   ],
+   "color": [
+    1.0,
+    0.66,
+    0.34
+   ],
+   "blender_power": 620,
+   "godot_energy": 1.8,
+   "range": 7.0,
+   "look_at": [
+    6.5,
+    0.0,
+    2.12
+   ],
+   "spot_angle": 128,
+   "blend": 0.35,
+   "radius": 0.035,
+   "shadow": 2.0,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    19.5,
+    3.1,
+    1.6
+   ],
+   "color": [
+    0.62,
+    0.78,
+    1.0
+   ],
+   "blender_power": 42000,
+   "godot_energy": 0.0,
+   "range": 15.0,
+   "look_at": [
+    7.0,
+    0.9,
+    1.4
+   ],
+   "spot_angle": 18,
+   "radius": 0.09,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    5.7,
+    0.24,
+    5.65
+   ],
+   "color": [
+    1.0,
+    0.6,
+    0.28
+   ],
+   "blender_power": 260,
+   "godot_energy": 1.4,
+   "range": 5.0,
+   "radius": 0.02,
+   "flicker": true,
+   "unseen": true,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    10.5,
+    1.1,
+    7.9
+   ],
+   "look_at": [
+    4.5,
+    1.05,
+    3.3
+   ],
+   "fov": 47,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     0.0,
+     2.4
     ],
     "max": [
-      12.0,
-      9.95
+     8.8,
+     9.95
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 3.6,
-  "materials": {
-    "floor": {
-      "ph": "wood_floor_worn",
-      "tint": [
-        0.42,
-        0.3,
-        0.22
-      ],
-      "rough": 0.5
-    },
-    "wall": {
-      "ph": "plastered_wall",
-      "tint": [
-        0.577,
-        0.107,
-        0.087
-      ],
-      "rough": 0.8
-    },
-    "ceiling": {
-      "ph": "ceiling_interior",
-      "tint": [
-        0.641,
-        0.597,
-        0.531
-      ],
-      "rough": 0.7
-    },
-    "wainscot": {
-      "ph": "dark_wood",
-      "tint": [
-        0.5,
-        0.36,
-        0.26
-      ],
-      "scale": 0.5
-    },
-    "wainscot_height": 1.1,
-    "skirting": null
-  },
-  "footsteps": "wood",
-  "ambience": "amb_cellar",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
-      0.01,
-      0.012,
-      0.016
+  {
+   "id": "b",
+   "pos": [
+    0.8,
+    1.15,
+    8.1
+   ],
+   "look_at": [
+    8.8,
+    0.9,
+    4.8
+   ],
+   "fov": 47,
+   "zone": {
+    "min": [
+     8.5,
+     0.0
     ],
-    "strength": 0.5
+    "max": [
+     12.0,
+     9.95
+    ]
+   },
+   "priority": 0,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "render": {
-    "exposure": 0.779,
-    "bloom": {
-      "threshold": 0.95,
-      "strength": 0.25,
-      "size": 0.5
-    }
+  {
+   "id": "c",
+   "pos": [
+    0.8,
+    1.6,
+    0.95
+   ],
+   "look_at": [
+    6.8,
+    1.0,
+    1.35
+   ],
+   "fov": 48,
+   "zone": {
+    "min": [
+     0.0,
+     0.0
+    ],
+    "max": [
+     9.3,
+     1.75
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_street": {
+   "pos": [
+    11.2,
+    0.0,
+    5.754166666666666
+   ],
+   "yaw": 90
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_street",
+   "kind": "door",
+   "pos": [
+    11.55,
+    1.0,
+    5.754166666666666
+   ],
+   "radius": 1.0
   },
-  "walls": {
-    "east": {
-      "facade": true,
-      "openings": [
-        {
-          "kind": "door",
-          "style": "glass",
-          "center": 5.7542,
-          "width": 1.4583,
-          "height": 2.25,
-          "hinge": "left"
-        }
-      ]
-    }
+  {
+   "id": "glasses",
+   "kind": "examine",
+   "pos": [
+    2.3,
+    1.0,
+    7.2
+   ],
+   "radius": 1.2,
+   "text": "Two glasses, half full. A room key between them: 214."
   },
-  "props": [
-    {
-      "type": "counter",
-      "pos": [
-        5.5,
-        0.0,
-        1.5
-      ],
-      "yaw": 0,
-      "size": [
-        7.0,
-        1.1,
-        0.7
-      ],
-      "till": true,
-      "material": {
-        "ph": "dark_wood",
-        "tint": [
-          0.45,
-          0.3,
-          0.2
-        ],
-        "scale": 0.5
-      },
-      "top": {
-        "color": [
-          0.12,
-          0.08,
-          0.06
-        ],
-        "rough": 0.25
-      }
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        5.5,
-        0.0,
-        0.3
-      ],
-      "yaw": 0,
-      "size": [
-        7.0,
-        2.4,
-        0.4
-      ],
-      "palette": "bar",
-      "bottles": 0.95,
-      "empty": 0.3,
-      "seed": 81,
-      "fallen": 2,
-      "frame": {
-        "ph": "dark_wood",
-        "tint": [
-          0.4,
-          0.28,
-          0.2
-        ],
-        "scale": 0.5
-      },
-      "photo": "wine_shelf"
-    },
-    {
-      "type": "model",
-      "model": "ph:Chandelier_03",
-      "pos": [
-        6.0,
-        2.8,
-        5.0
-      ],
-      "yaw": 0,
-      "fit": [
-        1.2,
-        0.8,
-        1.2
-      ],
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:sofa_02",
-      "pos": [
-        3.0,
-        0.0,
-        9.45
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "size": [
-        1.8,
-        0.8,
-        0.7
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:Sofa_01",
-      "pos": [
-        7.0,
-        0.0,
-        9.45
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "size": [
-        1.6,
-        0.8,
-        0.7
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:CoffeeTable_01",
-      "pos": [
-        3.0,
-        0.0,
-        8.35
-      ],
-      "yaw": 4,
-      "scale": 0.8,
-      "size": [
-        1.25,
-        0.45,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:coffee_table_round_01",
-      "pos": [
-        7.0,
-        0.0,
-        8.35
-      ],
-      "yaw": 0,
-      "scale": 0.7,
-      "size": [
-        0.9,
-        0.35,
-        0.9
-      ]
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        5.5,
-        2.5,
-        0.5
-      ],
-      "size": [
-        6.8,
-        0.06,
-        0.1
-      ],
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        3.0,
-        0.0,
-        2.4
-      ],
-      "yaw": 0,
-      "tip": 0,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        4.2,
-        0.0,
-        2.4
-      ],
-      "yaw": 15,
-      "tip": 0,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        5.4,
-        0.0,
-        2.4
-      ],
-      "yaw": 30,
-      "tip": 0,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        6.6,
-        0.0,
-        2.6999999999999997
-      ],
-      "yaw": 45,
-      "tip": 90,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        7.8,
-        0.0,
-        2.4
-      ],
-      "yaw": 60,
-      "tip": 0,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:round_wooden_table_01",
-      "pos": [
-        2.6,
-        0.0,
-        5.2
-      ],
-      "yaw": 0,
-      "fit": [
-        1.05,
-        0.75,
-        1.05
-      ],
-      "size": [
-        1.05,
-        0.75,
-        1.05
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        2.6,
-        0.0,
-        4.35
-      ],
-      "yaw": -12,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        2.6,
-        0.0,
-        6.05
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:round_wooden_table_01",
-      "pos": [
-        5.8,
-        0.0,
-        6.1
-      ],
-      "yaw": 20,
-      "fit": [
-        1.05,
-        0.75,
-        1.05
-      ],
-      "size": [
-        1.05,
-        0.75,
-        1.05
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        5.8,
-        0.0,
-        5.25
-      ],
-      "yaw": -12,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        5.8,
-        0.0,
-        6.95
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        6.65,
-        0.0,
-        6.1
-      ],
-      "yaw": -78,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:round_wooden_table_01",
-      "pos": [
-        8.6,
-        0.0,
-        4.9
-      ],
-      "yaw": 40,
-      "fit": [
-        1.05,
-        0.75,
-        1.05
-      ],
-      "size": [
-        1.05,
-        0.75,
-        1.05
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        8.6,
-        0.0,
-        4.05
-      ],
-      "yaw": -12,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        8.6,
-        0.0,
-        6.1
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "size": [
-        0.45,
-        0.9,
-        0.5
-      ],
-      "tip": 90
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        0.42,
-        0.0,
-        1.97
-      ],
-      "yaw": 73,
-      "scale": 0.95,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        10.63,
-        0.0,
-        0.42
-      ],
-      "yaw": -15,
-      "scale": 0.83,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        10.92,
-        0.0,
-        9.53
-      ],
-      "yaw": 191,
-      "scale": 0.98,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        0.42,
-        0.0,
-        8.22
-      ],
-      "yaw": 110,
-      "scale": 0.99,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        4.43,
-        0.0,
-        9.53
-      ],
-      "yaw": 157,
-      "scale": 0.94,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        5.55,
-        0.0,
-        9.53
-      ],
-      "yaw": 181,
-      "scale": 0.9,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        9.29,
-        0.0,
-        9.53
-      ],
-      "yaw": 190,
-      "scale": 0.88,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        0.42,
-        0.0,
-        4.08
-      ],
-      "yaw": 105,
-      "scale": 0.92,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        0.42,
-        0.0,
-        2.76
-      ],
-      "yaw": 84,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        0.42,
-        0.0,
-        6.07
-      ],
-      "yaw": 82,
-      "scale": 0.88,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        0.73,
-        0.0,
-        0.42
-      ],
-      "yaw": 19,
-      "scale": 0.99,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        0.42,
-        0.0,
-        1.18
-      ],
-      "yaw": 75,
-      "scale": 0.87,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        0.42,
-        0.0,
-        4.83
-      ],
-      "yaw": 65,
-      "scale": 0.99,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wall_clock",
-      "pos": [
-        1.28,
-        2.15,
-        9.92
-      ],
-      "yaw": 180,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:hanging_picture_frame_02",
-      "pos": [
-        0.03,
-        1.75,
-        7.1
-      ],
-      "yaw": 90,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        11.92,
-        2.43,
-        5.754
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": -90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:security_camera_01",
-      "pos": [
-        11.8,
-        3.1,
-        9.75
-      ],
-      "yaw": -135,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        1.63,
-        0.0,
-        5.19
-      ],
-      "size": [
-        4.0,
-        0.01,
-        3.0
-      ],
-      "seed": 410,
-      "count": 6,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        2.49,
-        0.0,
-        4.28
-      ],
-      "size": [
-        4.0,
-        0.01,
-        3.0
-      ],
-      "seed": 884,
-      "count": 6,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:dining_chair_02",
-      "pos": [
-        10.47,
-        0.0,
-        7.47
-      ],
-      "yaw": 19,
-      "tip": 90,
-      "scale": 1.0,
-      "size": [
-        0.9,
-        0.5,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:wooden_stool_01",
-      "pos": [
-        9.43,
-        0.0,
-        1.13
-      ],
-      "yaw": 237.6,
-      "collide": false,
-      "tip": 90,
-      "catastrophe": true,
-      "catastrophe_drift": true
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        6.0,
-        3.5,
-        5.0
-      ],
-      "look_at": [
-        6.0,
-        0.0,
-        5.0
-      ],
-      "size": 1.1,
-      "color": [
-        1.0,
-        0.8,
-        0.55
-      ],
-      "blender_power": 110,
-      "godot_energy": 0.5,
-      "range": 8.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        5.5,
-        1.8,
-        0.7
-      ],
-      "color": [
-        1.0,
-        0.7,
-        0.4
-      ],
-      "blender_power": 30,
-      "godot_energy": 0.3,
-      "range": 4.0,
-      "radius": 0.3
-    },
-    {
-      "kind": "point",
-      "pos": [
-        11.65,
-        2.28,
-        5.754
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    }
-  ],
-  "shots": [
-    {
-      "pos": [
-        10.4,
-        2.7,
-        8.84
-      ],
-      "look_at": [
-        5.13,
-        1.3,
-        6.33
-      ],
-      "fov": 46.0,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          6.75,
-          9.95
-        ]
-      },
-      "priority": 1,
-      "id": "a"
-    },
-    {
-      "pos": [
-        1.17,
-        2.7,
-        1.38
-      ],
-      "look_at": [
-        6.38,
-        1.63,
-        4.15
-      ],
-      "fov": 46.8,
-      "zone": {
-        "min": [
-          5.25,
-          0.0
-        ],
-        "max": [
-          12.0,
-          9.95
-        ]
-      },
-      "priority": 1,
-      "id": "b"
-    }
-  ],
-  "spawns": {
-    "from_street": {
-      "pos": [
-        11.2,
-        0.0,
-        5.754166666666666
-      ],
-      "yaw": 90
-    }
+  {
+   "id": "porter",
+   "kind": "examine",
+   "pos": [
+    7.6,
+    1.0,
+    1.1
+   ],
+   "radius": 1.0,
+   "text": "Under the bar, a holster screwed to the woodwork. The night porter's gun is gone. Its rounds are still in the ice bin, of all places."
   },
-  "interactables": [
-    {
-      "id": "door_street",
-      "kind": "door",
-      "pos": [
-        11.55,
-        1.0,
-        5.754166666666666
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "glasses",
-      "kind": "examine",
-      "pos": [
-        3.0,
-        1.0,
-        7.549999999999999
-      ],
-      "radius": 1.2,
-      "text": "Two glasses, half full. A room key between them: 214."
-    },
-    {
-      "id": "porter",
-      "kind": "examine",
-      "pos": [
-        8.6,
-        1.0,
-        0.9
-      ],
-      "radius": 1.0,
-      "text": "Under the bar, a holster screwed to the woodwork. The night porter's gun is gone. Its rounds are still in the ice bin, of all places."
-    },
-    {
-      "id": "rounds_ice_bin",
-      "kind": "pickup",
-      "item": "handgun_ammo",
-      "count": 10,
-      "pos": [
-        8.6,
-        0.9,
-        1.0
-      ],
-      "radius": 0.9
-    }
-  ],
-  "enemies": [
-    {
-      "id": "de_barman",
-      "kind": "verdronkene",
-      "pos": [
-        4.2,
-        0.0,
-        0.9
-      ],
-      "yaw": 180
-    }
-  ],
-  "fx": [],
-  "dead": [
-    {
-      "pos": [
-        6.88,
-        0.0,
-        4.62
-      ],
-      "yaw": 123,
-      "variant": 1,
-      "prone": false,
-      "blood": 0.46,
-      "catastrophe": true
-    }
-  ]
+  {
+   "id": "rounds_ice_bin",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 10,
+   "pos": [
+    7.6,
+    0.9,
+    1.3
+   ],
+   "radius": 0.9
+  },
+  {
+   "id": "ringen",
+   "kind": "examine",
+   "pos": [
+    8.6,
+    0.4,
+    5.6
+   ],
+   "radius": 1.1,
+   "text": "Every glass in the hotel, filled to the brim and set down in rings. Hundreds. You hold your breath without knowing why. The water in all of them is trembling, very slightly, in time."
+  }
+ ],
+ "enemies": [
+  {
+   "id": "de_barman",
+   "kind": "verdronkene",
+   "pos": [
+    4.2,
+    0.0,
+    1.0
+   ],
+   "yaw": 180
+  }
+ ],
+ "style": "manor",
+ "flood": 0.6,
+ "lighting": "physical",
+ "manor": {
+  "wainscot": 1.15,
+  "water": 0.006,
+  "paint": {
+   "manor": "wood",
+   "ph": "dark_wood",
+   "tint": [
+    0.62,
+    0.33,
+    0.2
+   ],
+   "gloss": 0.6,
+   "scale": 0.9,
+   "rot": 1.5708,
+   "bevel": 0.003
+  },
+  "hanging": {
+   "manor": "damask",
+   "color": [
+    0.018,
+    0.055,
+    0.04
+   ],
+   "figure": [
+    0.05,
+    0.12,
+    0.075
+   ]
+  }
+ },
+ "fx": [
+  {
+   "kind": "flicker",
+   "pos": [
+    6.5,
+    1.98,
+    2.0
+   ],
+   "amount": 0.1,
+   "radius": 2.5,
+   "seed": 5
+  }
+ ],
+ "dead": []
 }

@@ -42,7 +42,8 @@ The old ones were dressed, lit and filmed **by rule** (`interiors.py`, `catastro
 10. **Effects in full or not at all** (fire, smoke, water, screens): simulated or filmed, never painted cards.
 
 **Don't repeat a set piece.** Taken: the fallen chandelier (hotel), the glass boat ashore (Thorbeckeplein), the hole in the street (Rembrandtplein), people behind the flood wall (Rokin), the
-burning tour boat (Rokin), the queen and her balloon (Rokin), the museum in the canal (Rokin), the crashed helicopter and the bell (Muntplein), the sheeted dead (Bloemenmarkt), premiere night (Reguliersbreestraat).
+burning tour boat (Rokin), the queen and her balloon (Rokin), the museum in the canal (Rokin), the crashed helicopter and the bell (Muntplein), the sheeted dead (Bloemenmarkt), premiere night (Reguliersbreestraat),
+the searchlight among the cells (police post), the lit water under the escalators (Rokin metro), the shelter in the church (Nieuwe Kerk), the floor of filled glasses (Hotel de IJ), the still bath (attic).
 
 ## The gates (`tools/dev/standard.py`)
 Every approved place passes all of them and none of the 32 old ones does. **Passing is not approval.** It means nothing is plainly wrong; only an eye beside an approved picture sees what is good, and only the user approves.
@@ -88,7 +89,7 @@ Never skip a step, and never build the next view before the last step it depends
    5. Is anything floating, clipping, repeated, clean, or there for no reason?
    6. Where does he walk, and can I see the floor there?
 4. **Show the user that one picture beside the approved one** (`draft.sh ... 1536x864 32`, then `beside.py`). **Stop. Build nothing else of it until they approve.**
-5. **The other views**, by the same rules, judged small on one sheet, then one by one. `standard.py <place> --drafts` passes every gate.
+5. **The other views**, by the same rules, judged small on one sheet, then one by one. `standard.py <place> --drafts` passes every gate, and `tools/dev/nearby.py` the two it can't measure on a draft (what stands near the lens).
 6. **Finals** at 2048x1152 (24 samples in a street, 44 in a room), queued, one Blender at a time, nothing beside a street. Look at every one at full size before packing it. A street's neighbours see it: draw their views of it again.
 7. **Into the game:** the generator without `DW_ROOMS`; `depth_pack.py --prune`; its name in `tools/citygen/by_hand.py`; `build_city.py` on a copy changes nothing.
 8. **He stands in every view** (`still.sh`, two or three spots each). This has found a fault in every place so far: he was black, blood was like paper, mist was grainy.

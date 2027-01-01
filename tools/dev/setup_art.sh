@@ -11,7 +11,7 @@ step() { local t=$SECONDS log; log=$(mktemp); local name=$1; shift
 B="blender -b --factory-startup -P"
 export DW_ROOMS=${DW_ROOMS:-$PWD/pipeline_out/drafts/specs/}          # the layouts not in the game yet: the painters read what these ask for
 mkdir -p "$DW_ROOMS"; cp game/data/rooms/*.json "$DW_ROOMS"
-for r in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby; do step "layout $r" python3 tools/citygen/$r.py; done
+for r in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby politiepost metro_rokin nieuwe_kerk hotel_bar badkamer; do step "layout $r" python3 tools/citygen/$r.py; done
 # (what waits on the network, all at once)
 step "textures and models (Poly Haven)" python3 tools/assets/polyhaven.py fetch --res 2k --specs "$DW_ROOMS" &
 step "photographs" python3 tools/assets/photos.py fetch &
@@ -26,6 +26,8 @@ for a in apotheek vermist muur; do step "painted: $a" python3 tools/art/$a.py & 
 step "scans unpacked" $B tools/blender/hero_slim.py &
 wait
 step "the great screen's tulips" $B tools/blender/beeld.py; step "painted: plein" python3 tools/art/plein.py
+[ -s pipeline_out/assets/dutch/hemd.npz ] || step "a nightdress falling" $B tools/blender/hemd_sim.py
+[ -s pipeline_out/assets/dutch/doek_bed0.npz ] || step "blankets falling" $B tools/blender/deken_sim.py
 step "the museum's portrait" $B tools/art/allard.py -- portret; step "painted: allard" python3 tools/art/allard.py
 [ -s pipeline_out/assets/dutch/doek_baar0.npz ] || for n in op0+op1 op2+plat0 plat1+plat2+baar0; do step "sheets falling: $n (the slowest)" $B tools/blender/laken_sim.py -- ${n//+/ } & done; wait
 echo "SETUP FINISHED (any step that failed says SETUP BAD above)"

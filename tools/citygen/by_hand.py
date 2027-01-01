@@ -16,6 +16,11 @@ import hotel_lobby  # noqa: F401
 import muntplein  # noqa: F401
 import reguliersbreestraat  # noqa: F401
 import metro_centraal  # noqa: F401
+import badkamer  # noqa: F401
+import hotel_bar  # noqa: F401
+import metro_rokin  # noqa: F401
+import nieuwe_kerk  # noqa: F401
+import politiepost  # noqa: F401
 import rembrandtplein  # noqa: F401
 import rokin_noord  # noqa: F401
 import rokin_zuid  # noqa: F401
@@ -25,5 +30,6 @@ import thorbeckeplein  # noqa: F401
 
 ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby",
          "reguliersbreestraat", "bioscoop", "apotheek", "bloemenmarkt", "bloemenkraam", "muntplein",
-         "stationsplein", "centraal_hal", "metro_centraal", "station_noord"]
+         "stationsplein", "centraal_hal", "metro_centraal", "station_noord",
+         "politiepost", "badkamer", "nieuwe_kerk", "metro_rokin", "hotel_bar"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"

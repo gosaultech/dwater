@@ -169,7 +169,12 @@ TEST(RoomSpec, EveryViewHasItsOwnLampOnHim) {   // (on the Rokin the station's l
     EXPECT_EQ(lamps_on(lamps, him, "a", 6, out), 3u);
 }
 TEST(RoomSpec, ADryRoomHasNoWaterToMirror) {
-    const RoomSpec r = RoomSpec::load(repo_root() + "/game/data/rooms/nieuwe_kerk.json");
+    const std::filesystem::path f = std::filesystem::temp_directory_path() / "dw_dry_room.json";   // (its own: every real room may flood)
+    std::ofstream(f) << R"({"id": "t", "display_name": "T", "bounds": {"min": [0, 0], "max": [4, 4]}, "height": 3, "spawns": {},
+        "shots": [{"id": "a", "pos": [2, 2, 2], "look_at": [2, 1, 0], "fov": 50, "zone": {"min": [0, 0], "max": [4, 4]}}]})";
+    const RoomSpec r = RoomSpec::load(f.string());
+    ASSERT_TRUE(r.errors.empty());
+    ASSERT_EQ(r.shots.size(), 1u);
     EXPECT_LT(r.film, -0.5f);
     for (const auto& s : r.shots) EXPECT_FLOAT_EQ(s.zoom, 0.0f);   // framed by rule
 }
