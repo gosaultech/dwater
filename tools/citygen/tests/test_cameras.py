@@ -93,7 +93,7 @@ class CameraPassTests(unittest.TestCase):
                     self.assertLess(y, spec.get("height", 3.0))
 
     def test_the_same_room_gets_the_same_shots(self):
-        for rid in ("damrak_noord", "apotheek"):
+        for rid in [r for r in cameras.ROOMS if r not in by_hand.ROOMS][:2]:          # (those laid out by hand keep the shots they were given)
             spec = room(rid)
             before = json.dumps(spec["shots"])
             cameras.apply(spec)
