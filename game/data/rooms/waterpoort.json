@@ -417,6 +417,19 @@
     1.9
    ],
    "radius": 0.9
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 4,
+   "pos": [
+    0.75,
+    0.06,
+    0.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [

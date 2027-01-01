@@ -2696,6 +2696,45 @@
    ],
    "radius": 1.8,
    "text": "KOEL · VERS. It carried vegetables until Tuesday. They are three high on both sides, all the way to the fan, and someone has written a number on each. One of the racks is empty. Nothing was carried out of it."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    12.5,
+    0.06,
+    37.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    6.0,
+    0.06,
+    45.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    2.75,
+    0.06,
+    62.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2718,6 +2757,40 @@
     61.0
    ],
    "yaw": 10
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    3.5,
+    0.0,
+    0.75
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    13.25,
+    0.0,
+    45.25
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    0.75,
+    0.0,
+    51.25
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -2771,5 +2844,50 @@
    "prone": true,
    "blood": 0.45
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    33.0,
+    13.4,
+    57.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   10.75,
+   53.0
+  ],
+  [
+   1.5,
+   40.75
+  ],
+  [
+   8.0,
+   16.75
+  ]
  ]
 }

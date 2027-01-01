@@ -677,6 +677,19 @@
    ],
    "radius": 0.9,
    "text": "A child's clogs, painted with windmills, set side by side at the foot of the stair. The pair missing from the shop. You take your shoes off when you're home."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    2.75,
+    0.06,
+    6.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [],

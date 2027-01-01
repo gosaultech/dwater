@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+import action
+
 REPO = Path(__file__).resolve().parents[2]
 ROOMS = REPO / "game" / "data" / "rooms"
 OUT = Path(os.environ.get("DW_ROOMS", str(ROOMS)))
@@ -425,7 +427,7 @@ def make(spec):
         for x in spec[k]:
             if id(x) not in had:
                 x["by"] = "house"
-    return spec
+    return action.apply(spec)   # (who attacks him there, and what he finds)
 
 
 def write(spec, out=None):

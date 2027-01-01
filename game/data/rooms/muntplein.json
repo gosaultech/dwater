@@ -2712,6 +2712,58 @@
    ],
    "radius": 1.9,
    "text": "The great bell. VIVOS VOCO, MORTVOS PLANGO: I call the living, I mourn the dead. They rang it all night. The dead came too."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    18.0,
+    0.06,
+    24.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    24.25,
+    0.06,
+    10.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    1.25,
+    0.06,
+    35.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    43.25,
+    0.06,
+    15.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2734,6 +2786,40 @@
     26.6
    ],
    "yaw": 60
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    31.5,
+    0.0,
+    34.0
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    39.25,
+    0.0,
+    6.5
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    10.25,
+    0.0,
+    1.25
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -2849,5 +2935,58 @@
    "prone": true,
    "blood": 0.6
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    15.0,
+    6.6,
+    28.8,
+    26.4
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.2,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.5,
+     "who": [
+      "reus",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   35.75,
+   19.0
+  ],
+  [
+   26.75,
+   24.75
+  ],
+  [
+   17.5,
+   8.5
+  ]
  ]
 }

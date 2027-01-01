@@ -4430,6 +4430,84 @@
    "radius": 1.6,
    "target_room": "reguliersbreestraat",
    "target_spawn": "from_rembrandtplein"
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    32.25,
+    0.06,
+    19.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    36.5,
+    0.06,
+    28.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    9.0,
+    0.06,
+    14.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    0.5,
+    0.06,
+    11.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    35.5,
+    0.06,
+    49.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_5",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    40.5,
+    0.06,
+    24.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -4472,6 +4550,62 @@
     5.2
    ],
    "yaw": -90
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    26.75,
+    0.0,
+    41.0
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    41.5,
+    0.0,
+    36.75
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    19.75,
+    0.0,
+    13.25
+   ],
+   "yaw": 274,
+   "by": "action"
+  },
+  {
+   "id": "meer_3",
+   "kind": "loper",
+   "pos": [
+    23.75,
+    0.0,
+    30.5
+   ],
+   "yaw": 51,
+   "by": "action"
+  },
+  {
+   "id": "meer_4",
+   "kind": "verdronkene",
+   "pos": [
+    21.0,
+    0.0,
+    2.5
+   ],
+   "yaw": 188,
+   "lying": true,
+   "by": "action"
   }
  ],
  "fx": [
@@ -4567,5 +4701,68 @@
    "rough": 0.02,
    "mud": 0.018
   }
- }
+ },
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    22.0,
+    14.6,
+    37.2,
+    29.8
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.2,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.5,
+     "who": [
+      "reus",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   33.0,
+   33.25
+  ],
+  [
+   40.0,
+   17.75
+  ],
+  [
+   25.75,
+   20.0
+  ],
+  [
+   27.0,
+   26.0
+  ],
+  [
+   26.0,
+   12.5
+  ]
+ ]
 }

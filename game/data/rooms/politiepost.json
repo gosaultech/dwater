@@ -1383,5 +1383,26 @@
    "seed": 4
   }
  ],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    10.0,
+    9.95
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 2.0,
+     "who": [
+      "verdronkene",
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ]
 }

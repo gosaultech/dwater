@@ -62,7 +62,7 @@
 #include "game.hpp"
 
 int main(int argc, char** argv) {
-    std::string doors, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion, film;
+    std::string doors, route, people, capture, sheet, only, view, view_png, room = "gang", still, still_png, cast, script, shot, walk, clip, clip_out, shoot, wander, motion, film;
     long max_frames = -1;
     int win_w = dw::Game::W, win_h = dw::Game::H;
     bool chose_room = false;
@@ -73,6 +73,7 @@ int main(int argc, char** argv) {
         else if (a == "--shoottest") shoot = argv[++i];
         else if (a == "--wandertest") wander = argv[++i];
         else if (a == "--doortest") doors = argv[++i];
+        else if (a == "--routetest") route = argv[++i];
         else if (a == "--peopletest") people = argv[++i];
         else if (a == "--sheet") sheet = argv[++i];
         else if (a == "--film") film = argv[++i];       // a tool: the same routine filmed (tools/dev/film_him.sh)
@@ -103,7 +104,7 @@ int main(int argc, char** argv) {
     SetExitKey(KEY_NULL);   // Esc pauses (the menu has Quit)
     SetTargetFPS(60);
     dw::Telemetry tel(std::string(GetApplicationDirectory()) + "damned_waters.db");
-    tel.begin(!view.empty() ? "view" : !sheet.empty() ? "sheet" : !walk.empty() ? "walkthrough" : capture.empty() ? "play" : "capture", room);
+    tel.begin(!view.empty() ? "view" : !sheet.empty() ? "sheet" : !route.empty() ? "route" : !walk.empty() ? "walkthrough" : capture.empty() ? "play" : "capture", room);
     dw::Game game;
     game.flashlight = flashlight;
     game.settings_path = std::string(GetApplicationDirectory()) + "damned_waters.db";   // the options live next to the telemetry
@@ -117,6 +118,8 @@ int main(int argc, char** argv) {
     int status = 0;
     if (!doors.empty()) {   // walk up to every door and press the button: non-zero if one didn't answer
         status = game.doortest(doors) > 0 ? 5 : 0;
+    } else if (!route.empty()) {   // play it from the first room to the last: non-zero if he never got there
+        status = game.routetest(route) > 0 ? 6 : 0;
     } else if (!people.empty()) {
         status = game.people_test(people) > 0 ? 6 : 0;
     } else if (!wander.empty()) {

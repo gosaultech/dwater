@@ -4442,6 +4442,58 @@
    ],
    "radius": 1.9,
    "text": "Missing. Missing. Missing. The rain has washed the faces off, all of them, and left the names. The candles are the kind that burn nine days."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    21.5,
+    0.06,
+    53.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    24.5,
+    0.06,
+    19.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    11.5,
+    0.06,
+    31.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    24.5,
+    0.06,
+    35.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -4464,6 +4516,52 @@
     22.0
    ],
    "yaw": 20
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    6.5,
+    0.0,
+    73.0
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    24.75,
+    0.0,
+    68.25
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    2.25,
+    0.0,
+    33.25
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_3",
+   "kind": "verdronkene",
+   "pos": [
+    1.5,
+    0.0,
+    12.25
+   ],
+   "yaw": 51,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -4569,5 +4667,69 @@
    "prone": true,
    "blood": 0.5
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    52.0,
+    26.0,
+    65.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "reus",
+      "loper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "zone": [
+    5.8,
+    18.6,
+    26.0,
+    29.2
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   2.5,
+   60.5
+  ],
+  [
+   17.0,
+   39.0
+  ],
+  [
+   24.25,
+   27.25
+  ]
  ]
 }

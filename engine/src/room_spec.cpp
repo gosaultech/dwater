@@ -173,6 +173,17 @@ RoomSpec RoomSpec::load(const std::string& path) {
     for (const auto& e : d.value("enemies", json::array()))
         r.enemies.push_back({e["id"], e.value("kind", "verdronkene"), e.value("requires_flag", ""), v3(e["pos"]),
                              e.value("yaw", 0.0f) * DEG, e.value("emerge", false), e.value("lying", false)});
+    for (const auto& f : d.value("fights", json::array())) {
+        FightSpec F;
+        F.id = f["id"];
+        F.flag = f.value("flag", "");
+        F.zone = {f["zone"][0].get<float>(), f["zone"][1].get<float>(), f["zone"][2].get<float>(), f["zone"][3].get<float>()};
+        for (const auto& w : f["waves"]) F.waves.push_back({w.value("left", 0), w.value("after", 0.0f), w["who"].get<std::vector<std::string>>()});
+        F.holds = f.value("holds", std::vector<std::string>{});
+        F.hold_text = f.value("hold_text", "");
+        r.fights.push_back(F);
+    }
+    for (const auto& g : d.value("gas", json::array())) r.gas.push_back({g[0].get<float>(), 0, g[1].get<float>()});
     for (const auto& i : d.value("interactables", json::array())) {
         Interactable I;
         I.id = i.value("id", "");
@@ -298,6 +309,8 @@ void RoomSpec::translate(float dx, float dz) {
     for (auto& f : fx) mv(f.pos);
     for (auto& b : dead) mv(b.pos);
     for (auto& e : enemies) mv(e.pos);
+    for (auto& f : fights) mr(f.zone);
+    for (auto& g : gas) mv(g);
     for (auto& i : interactables) { mv(i.pos); mv(i.peek.pos); mv(i.peek.look_at); }
     for (auto& c : colliders) { c.cx += dx; c.cz += dz; }
 }

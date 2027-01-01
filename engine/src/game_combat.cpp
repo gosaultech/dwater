@@ -23,7 +23,6 @@
 namespace dw {
 namespace {
 using namespace verbs;
-constexpr size_t MAX_ENEMIES = 8;
 constexpr float SIGHT = 9.0f;                              // how far a Drowned sees (m)
 constexpr float VIEW_HALF = 60.0f * kPi / 180.0f;          // ... and how wide (half angle)
 constexpr float STRIKE_HALF = 55.0f * kPi / 180.0f;        // a lunge only lands in front of it
@@ -55,6 +54,7 @@ Pose pose_for(const Enemy& e) {
 
 // How much a lunge takes out of him: less from a crawler; a Drowned with no hands and no jaw left
 // can only shove.
+constexpr int AT_ONCE = 2;                                 // how many of them lunge at him at a time: the rest wait their turn
 float strike_damage(const Enemy& e) {
     if (e.damage.hands() == 0 && e.damage.off[R_JAW]) return 5.0f;
     return e.bite;
@@ -239,7 +239,7 @@ void Game::update_player(float dt) {
                         e.push_x = dx / d * shove;
                         e.push_z = dz / d * shove;
                         input_.rumble(0.9f, 0.4f, 0.15f);
-                        if (e.brain.take_hit(KICK_DAMAGE, 2, true) == EHit::Died) kill_enemy(e);
+                        if (e.brain.take_hit(KICK_DAMAGE, 2, !breed(e.breed).tough) == EHit::Died) kill_enemy(e);
                     }
                 }
             }
@@ -459,12 +459,13 @@ void Game::enter_aim() {
     set_pmode(PMode::Aim);
     if (stowed_) switch_gun(gun_);
     std::array<AimCandidate, MAX_ENEMIES> c{};
-    const int n = int(std::min(enemies_.size(), MAX_ENEMIES));
+    const int n = int(std::min(enemies_.size(), size_t(MAX_ENEMIES)));
     for (int i = 0; i < n; ++i) {
         const Enemy& e = enemies_[size_t(i)];
         c[size_t(i)] = {e.a.x, e.a.z, e.active && !e.brain.dead() && e.rise < 0 && sight_clear(player_.x, player_.z, e.a.x, e.a.z)};
     }
     aim_target_ = pick_target(player_.x, player_.z, player_.yaw, c.data(), n);
+    if (aim_gas_ = bottle_worth_it(); aim_gas_ >= 0) aim_target_ = -1;
     aim_snap_ = 0.2f;
     aim_look_ = {};   // every lock starts on the chest
     flick_ = {};
@@ -472,6 +473,7 @@ void Game::enter_aim() {
 
 // A flick of the right stick (or the mouse wheel): the next Drowned that way across the screen.
 void Game::switch_target(int dir) {
+    if (aim_gas_ >= 0) { aim_gas_ = -1; gas_wait_ = 3; enter_aim(); return; }   // (not the bottle, then)
     if (aim_target_ < 0) { enter_aim(); return; }
     const Vector3 right = ear_right();
     const Enemy& cur = enemies_[size_t(aim_target_)];
@@ -533,9 +535,9 @@ Vector3 Game::aim_point(const Enemy& e) const {
 // along his facing at the aim pitch.
 // The way he faces to put the GUN on it, not his chest: the gun sits right of his middle, so he
 // turns a touch left of the target, more the closer it is (as a shooter does).
-float Game::aim_yaw(const Enemy& t) const {
+float Game::aim_yaw(Vector3 ap) const {
     const Actor& p = player_;
-    const Vector3 ap = aim_point(t), mz = hero_.muzzle();
+    const Vector3 mz = hero_.muzzle();
     const float right_x = std::cos(p.yaw), right_z = -std::sin(p.yaw);
     const float off = std::clamp((mz.x - p.x) * right_x + (mz.z - p.z) * right_z, -0.3f, 0.3f);
     const float dist = std::max(std::hypot(ap.x - p.x, ap.z - p.z), 0.4f);
@@ -545,15 +547,16 @@ float Game::aim_yaw(const Enemy& t) const {
 // Is the gun on the locked Drowned (he faces it, give or take LOCK_HALF)? Judged by where he faces,
 // not by the barrel in his animated hands, which lags a frame or two behind and climbs with recoil.
 bool Game::on_target() const {
+    if (aim_gas_ >= 0) return std::fabs(wrap_pi(aim_yaw(bottle_mark(aim_gas_)) - player_.yaw)) < LOCK_HALF;
     if (aim_target_ < 0 || aim_target_ >= int(enemies_.size())) return false;
     const Enemy& t = enemies_[size_t(aim_target_)];
-    return t.active && std::fabs(wrap_pi(aim_yaw(t) - player_.yaw)) < LOCK_HALF;
+    return t.active && std::fabs(wrap_pi(aim_yaw(aim_point(t)) - player_.yaw)) < LOCK_HALF;
 }
 
 Vector3 Game::shot_dir() const {
     const Vector3 mz = hero_.muzzle();
     if (on_target()) {
-        const Vector3 to = Vector3Subtract(aim_point(enemies_[size_t(aim_target_)]), mz);
+        const Vector3 to = Vector3Subtract(aim_gas_ >= 0 ? bottle_mark(aim_gas_) : aim_point(enemies_[size_t(aim_target_)]), mz);
         if (Vector3LengthSqr(to) > 1e-4f) return Vector3Normalize(to);
     }
     const V2 f = forward_from_yaw(player_.yaw);
@@ -561,6 +564,7 @@ Vector3 Game::shot_dir() const {
 }
 
 void Game::aim(float dt) {
+    constexpr float NEXT = 0.28f;   // s after one goes down that the gun finds the next
     Actor& p = player_;
     if (!aim_held()) { set_pmode(PMode::Normal); return; }
     if (common_actions()) return;   // dodging out of the aim
@@ -568,7 +572,7 @@ void Game::aim(float dt) {
     // The target went down: after a beat, the next one (if any).
     if (aim_target_ >= 0) {
         const Enemy& t = enemies_[size_t(aim_target_)];
-        if (t.brain.dead() && t.dead_t > 0.6f) enter_aim();
+        if (t.brain.dead() && t.dead_t > NEXT) enter_aim();
     }
     // The aim cursor over the body. A stick glides to where it's held (let go: back to the chest);
     // the mouse drags it; W/S hold it on the head or the legs.
@@ -583,7 +587,8 @@ void Game::aim(float dt) {
     }
     // Nothing locked (none in sight when the gun came up, or the last one fell): the next that comes
     // into sight is taken, so a Drowned walking in from the side is aimed at without a flick.
-    if (aim_target_ < 0 || (enemies_[size_t(aim_target_)].brain.dead() && enemies_[size_t(aim_target_)].dead_t > 0.6f)) {
+    if (aim_gas_ >= 0 && bottles_[size_t(aim_gas_)].gone) aim_gas_ = -1;
+    if (aim_gas_ < 0 && (aim_target_ < 0 || (enemies_[size_t(aim_target_)].brain.dead() && enemies_[size_t(aim_target_)].dead_t > NEXT))) {
         const int before = aim_target_;
         enter_aim();
         if (aim_target_ == before) aim_snap_ = 0;   // (the same: no new snap)
@@ -592,8 +597,9 @@ void Game::aim(float dt) {
     // The left stick walks him, any way, his eyes and the gun staying where they are; with nothing to lock on to, the right stick
     // (or the mouse) turns him. On tank controls the left one turns him, as it always did.
     float turn = 0;
-    if (settings_.tank) turn = in_.pad || !t ? in_.move.x : (std::fabs(in_.move.x) > 0.1f ? in_.move.x : 0.0f);
-    else if (!t) turn = in_.pad ? in_.look.x : std::clamp(in_.mouse.x * 0.09f, -3.0f, 3.0f);
+    const bool marked = t || aim_gas_ >= 0;
+    if (settings_.tank) turn = in_.pad || !marked ? in_.move.x : (std::fabs(in_.move.x) > 0.1f ? in_.move.x : 0.0f);
+    else if (!marked) turn = in_.pad ? in_.look.x : std::clamp(in_.mouse.x * 0.09f, -3.0f, 3.0f);
     if (!settings_.tank) {
         handling::Ask ask;
         const Vector2 w = stick_world(in_.move, frame_fwd_);
@@ -605,9 +611,9 @@ void Game::aim(float dt) {
         const V2 f = forward_from_yaw(p.yaw);
         hero_.stepping = {-f.z * mover_.v.x + f.x * mover_.v.z, f.x * mover_.v.x + f.z * mover_.v.z};
     }
-    const Vector3 ap = t ? aim_point(*t) : Vector3{}, mz = hero_.muzzle();
-    if (t && std::fabs(turn) < 0.2f) {   // turn onto it fast, then follow it round (the left stick or A/D takes over)
-        const float want = aim_yaw(*t);
+    const Vector3 ap = aim_gas_ >= 0 ? bottle_mark(aim_gas_) : t ? aim_point(*t) : Vector3{}, mz = hero_.muzzle();
+    if (marked && std::fabs(turn) < 0.2f) {   // turn onto it fast, then follow it round (the left stick or A/D takes over)
+        const float want = aim_yaw(ap);
         const float off = std::fabs(wrap_pi(want - p.yaw));
         p.yaw = step_yaw(p.yaw, want, (off > LOCK_HALF * 0.5f ? 14.0f : 6.0f) * dt);
     } else {
@@ -615,14 +621,14 @@ void Game::aim(float dt) {
     }
     aim_snap_ -= dt;
     float pitch = aim_look_.y * 0.4f;
-    if (t) pitch = std::atan2(ap.y - mz.y, std::max(std::hypot(ap.x - mz.x, ap.z - mz.z), 0.3f));   // from the muzzle
+    if (marked) pitch = std::atan2(ap.y - mz.y, std::max(std::hypot(ap.x - mz.x, ap.z - mz.z), 0.3f));   // from the muzzle
     aim_pitch_ += (std::clamp(pitch, -0.8f, 0.55f) - aim_pitch_) * smoothing(12.0f, dt);
     // A trigger pulled while he's still turning onto it goes off the moment the gun is on it (half a
     // second at most), not into the wall beside it: an aimed shot at a Drowned he can see hits it.
     if (fire_pressed()) fire_wait_ = 0.5f;
     if (fire_wait_ > 0) {
         fire_wait_ -= dt;
-        if (!t || on_target() || fire_wait_ <= 0) { fire_wait_ = 0; fire(); }
+        if (!marked || on_target() || fire_wait_ <= 0) { fire_wait_ = 0; fire(); }
     }
     if (in_.hit(ACT_KICK)) try_kick();   // a counter, or a kick at one that's down on its luck
 }
@@ -652,10 +658,12 @@ void Game::fire() {
     noise(player_.x, player_.z, s.noise);
 
     // Every body in the room can be hit, the dead too: a corpse can still be shot apart.
-    std::array<HitVolume, MAX_ENEMIES * 12> vols{};
+    std::array<HitVolume, (MAX_ENEMIES + 1) * 12> vols;   // (filled as far as it's used)
     int nv = 0;
     for (size_t i = 0; i < enemies_.size(); ++i)
         if (enemies_[i].active) nv += enemies_[i].body.hit_volumes(int(i), vols.data() + nv, int(vols.size()) - nv);
+    for (size_t k = 0; k < bottles_.size() && nv < int(vols.size()); ++k)   // (and the gas bottles: a hand wide of one is near enough)
+        if (const Vector3 b = bottles_[k].at; !bottles_[k].gone) vols[size_t(nv++)] = {MAX_ENEMIES + int(k), R_BODY, {b.x, 0.15f, b.z}, {b.x, 1.15f, b.z}, 0.24f};
     // One blast is one hit reaction: pellets are added up per Drowned, then applied together.
     struct Tally { float dmg[R_COUNT]{}; float life = 0; int pellets = 0, head_pellets = 0, wounds = 0; bool crit = false; Vector3 at{}; };
     std::array<Tally, MAX_ENEMIES> tally{};
@@ -674,6 +682,7 @@ void Game::fire() {
             if (++wide <= 2) missed(ro, d, s.range + 0.4f);   // (a pattern's worth of plaster is two or three, not eight)
             continue;
         }
+        if (h.owner >= MAX_ENEMIES) { blow_up(h.owner - MAX_ENEMIES); continue; }
         Enemy& e = enemies_[size_t(h.owner)];
         Tally& t = tally[size_t(h.owner)];
         Vector3 at = Vector3Add(ro, Vector3Scale(d, h.t)), n = Vector3Negate(d);
@@ -700,12 +709,15 @@ void Game::fire() {
         ++stats_.hits;
         Enemy& e = enemies_[i];
         const bool was_dead = e.brain.dead();
+        const Breed& kind = breed(e.breed);
+        const bool last = !was_dead && e.brain.hp <= t.life;   // (this does for it)
         impact(t.at, was_dead ? "hit_dead" : t.pellets >= 4 ? "hit_buck" : t.head_pellets > 0 ? "hit_head" : "hit_flesh");
         // What comes off. A crit bursts the head, and so does a face full of shot.
-        const bool burst = t.crit || (shotgun && t.head_pellets >= 4);
+        const bool burst = (t.crit || (shotgun && t.head_pellets >= 4)) && (!kind.tough || was_dead || last);
         for (int r = 0; r < R_COUNT; ++r) {
             if (t.dmg[r] <= 0) continue;
-            const int off = e.damage.hit(r, t.dmg[r], burst && (r == R_HEAD || r == R_JAW));
+            if (kind.tough && !was_dead && !last && (r == R_HEAD || r == R_JAW || e.breed == 3)) continue;   // (the Prince stays whole till the end)
+            const int off = e.damage.hit(r, t.dmg[r] * limb_share(kind), burst && (r == R_HEAD || r == R_JAW));
             if (off >= 0) cut_off(e, off, aim);
         }
         if (was_dead) continue;   // a corpse only comes apart
@@ -716,19 +728,20 @@ void Game::fire() {
             e.push_z = dz / dl * 1.5f;
             continue;
         }
-        const bool knock = s.knockdown_hits > 0 && t.pellets >= s.knockdown_hits;
-        const EHit hit = e.brain.take_hit(t.life, s.stagger_power, knock);
+        const bool knock = s.knockdown_hits > 0 && t.pellets >= s.knockdown_hits && !kind.tough;
+        if (kind.tough) e.brain.immune = std::max(e.brain.immune, 0.1f);   // (it doesn't so much as blink)
+        const EHit hit = e.brain.take_hit(t.life, kind.tough ? 1 : s.stagger_power, knock);
         // Every round jolts it back; two or three in quick succession drive it back a step, reeling
         // (Impact, core.hpp): a pistol round 1 (at the head 1.4), each pellet 0.35.
         const float force = shotgun ? 0.35f * float(t.pellets) : (t.head_pellets > 0 ? 1.4f : 1.0f);
-        const bool driven = hit != EHit::Died && hit != EHit::Floored && e.impact.hit(force);
+        const bool driven = hit != EHit::Died && hit != EHit::Floored && e.impact.hit(kind.tough ? force * 0.3f : force);
         const float side = std::clamp((aim.x * std::cos(e.a.yaw) - aim.z * std::sin(e.a.yaw)) * 2.0f, -1.0f, 1.0f);
         float push = 0.9f;   // every hit: the round's shove
-        if (hit == EHit::Died) { kill_enemy(e); push = shotgun ? 2.5f : 1.2f; }
+        if (hit == EHit::Died) { if (shotgun && dl < 4) stop_t_ = 0.05f; kill_enemy(e); push = shotgun ? 2.5f : 1.2f; }
         else if (hit == EHit::Floored) push = 3.0f;
         else if (driven) {
             e.brain.knock_back(1.0f);
-            push = shotgun ? 4.0f : 3.4f;   // about a metre back
+            push = (shotgun ? 4.0f : 3.4f) * (kind.tough ? 0.5f : 1.0f);   // about a metre back
         } else if (hit == EHit::Staggered) push = 1.4f;
         say(e, snd::Cue::Hurt);
         e.body.flinch(driven ? 1.6f : shotgun ? 1.3f : 0.8f, side);
@@ -897,6 +910,7 @@ void Game::kill_enemy(Enemy& e) {
     e.dead_t = 0;
     ++stats_.kills;
     say(e, snd::Cue::Death);
+    leave_something(e);
 }
 
 // A leg came off: it goes down, and then it drags itself on after you. Slower, shorter reach,
@@ -925,6 +939,8 @@ bool Game::wander_clear_of_doors(int room, float x, float z, float px, float pz)
 
 void Game::update_enemies(float dt) {
     const bool player_alive = pmode_ != PMode::Dead;
+    int lunging = 0;
+    for (const auto& e : enemies_) lunging += e.active && e.brain.state == EState::Attack;
     for (auto& e : enemies_) {
         if (e.submerged) { update_emerging(e, dt); e.heard = false; continue; }   // under the water, waiting
         if (!e.active) continue;
@@ -977,8 +993,10 @@ void Game::update_enemies(float dt) {
         const bool clear = sight_clear(a.x, a.z, player_.x, player_.z);
         const bool sees = player_alive && clear && dist < SIGHT && (ang < VIEW_HALF || dist < 1.5f);
         e.heard_t = e.heard ? 2.5f : std::max(0.0f, e.heard_t - dt);
-        const bool on_trail = sees || (e.heard_t > 0 && e.brain.state == EState::Pursuit);
-        const EEvent ev = e.brain.update(dt, on_trail, e.heard && player_alive, player_alive && clear ? dist : 99.0f);
+        const bool on_trail = sees || (e.hunts && player_alive) || (e.heard_t > 0 && e.brain.state == EState::Pursuit);
+        const bool turn_taken = e.brain.state == EState::Pursuit && lunging >= AT_ONCE;   // (it crowds him, and waits)
+        const EEvent ev = e.brain.update(dt, on_trail, e.heard && player_alive, player_alive && clear && !turn_taken ? dist : 99.0f);
+        lunging += ev == EEvent::Windup;
         e.heard = false;
         e.stumble = std::max(0.0f, e.stumble - dt);
         switch (ev) {
@@ -1003,6 +1021,7 @@ void Game::update_enemies(float dt) {
                 a.yaw = step_yaw(a.yaw, go, e.turn * dt);
                 v = e.speed * std::clamp(std::cos(wrap_pi(go - a.yaw)), 0.2f, 1.0f);   // turning slows it
                 if (!player_alive && dist < 0.9f) v = 0;   // it stands over him
+                if (turn_taken && dist < 1.3f) v = 0;
                 push_on_doors(e, dt);
                 if (e.bang_t > 0) v = 0;                    // beating on a shut door
                 break;

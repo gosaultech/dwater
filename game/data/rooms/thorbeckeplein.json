@@ -4167,6 +4167,45 @@
    ],
    "radius": 2.0,
    "text": "The Jacoba, out of Rondvaart de Zevensprong. A lamp on every table, and every lamp lit. There are handprints on the inside of the glass, up to the roof."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    6.25,
+    0.06,
+    32.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    15.0,
+    0.06,
+    17.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    6.5,
+    0.06,
+    0.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -4204,6 +4243,40 @@
     0.0,
     33.0
    ]
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    10.5,
+    0.0,
+    63.0
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    20.25,
+    0.0,
+    9.25
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    1.0,
+    0.0,
+    27.25
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "fx": [],
@@ -4258,5 +4331,69 @@
    "rough": 0.02,
    "mud": 0.018
   }
- }
+ },
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    21.0,
+    9.4,
+    37.2
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "zone": [
+    9.2,
+    11.2,
+    24.0,
+    24.4
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   12.5,
+   49.25
+  ],
+  [
+   8.5,
+   23.25
+  ],
+  [
+   22.75,
+   23.75
+  ]
+ ]
 }

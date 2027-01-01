@@ -4608,6 +4608,97 @@
    ],
    "radius": 1.8,
    "text": "Suitcases, in line, a step apart. They were told to leave them where they stood and somebody would bring them after. All of them believed it."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    52.0,
+    0.06,
+    30.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    42.75,
+    0.06,
+    12.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    6.0,
+    0.06,
+    15.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    27.25,
+    0.06,
+    11.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    44.75,
+    0.06,
+    23.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_5",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    67.75,
+    0.06,
+    51.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_6",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    59.25,
+    0.06,
+    68.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -4660,6 +4751,63 @@
     37.0
    ],
    "yaw": 160
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    1.5,
+    0.0,
+    57.5
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    0.75,
+    0.0,
+    1.75
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    56.25,
+    0.0,
+    2.25
+   ],
+   "yaw": 274,
+   "by": "action"
+  },
+  {
+   "id": "meer_3",
+   "kind": "verdronkene",
+   "pos": [
+    27.25,
+    0.0,
+    67.0
+   ],
+   "yaw": 51,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_4",
+   "kind": "verdronkene",
+   "pos": [
+    4.25,
+    0.0,
+    28.75
+   ],
+   "yaw": 188,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -4740,5 +4888,88 @@
    "prone": true,
    "blood": 0.6
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    43.4,
+    30.0,
+    57.4,
+    56.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.2,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.5,
+     "who": [
+      "reus",
+      "loper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "zone": [
+    26.0,
+    0.0,
+    49.0,
+    14.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   48.5,
+   44.75
+  ],
+  [
+   47.25,
+   54.75
+  ],
+  [
+   55.0,
+   20.0
+  ],
+  [
+   31.0,
+   39.75
+  ],
+  [
+   33.25,
+   1.0
+  ]
  ]
 }

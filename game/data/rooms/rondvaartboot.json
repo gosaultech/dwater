@@ -1414,6 +1414,32 @@
    ],
    "radius": 1.3,
    "text": "Handprints, all down the glass, both sides, hundreds. You rub at one with your sleeve. It doesn't come off. It's on the outside."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 15,
+   "pos": [
+    4.0,
+    0.06,
+    8.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    4.0,
+    0.06,
+    14.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1426,6 +1452,17 @@
     15.3
    ],
    "yaw": 0
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    4.0,
+    0.0,
+    2.5
+   ],
+   "yaw": 0,
+   "by": "action"
   }
  ],
  "lighting": "physical",

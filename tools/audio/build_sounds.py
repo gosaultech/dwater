@@ -1,7 +1,7 @@
 # damned_waters/tools/audio/build_sounds.py
 # Purpose: every sound in the game, built from its recipe into game/assets/audio/<name>_<take>.wav (44.1 kHz,
 # 16 bit; mono, but for the tails of shots and the ambience). The recipes are by family: guns.py, wet.py
-# (flesh, water, cloth), drowned.py, him.py, house.py; prototype.py has the Godot demo's. Each sound says how many takes it has and how loud
+# (flesh, water, cloth), drowned.py, him.py, house.py, blast.py; prototype.py has the Godot demo's. Each sound says how many takes it has and how loud
 # it is; here it's brought to that, its DC and any rumble under hearing taken out, its peaks held under -1 dBFS,
 # and written. Real recordings go in as layers wherever the ledger (sounds.json) says, or a recipe asks (recorded.py).
 #   python3 tools/audio/build_sounds.py                    everything (a few minutes; needs numpy, scipy, numba)
@@ -21,7 +21,7 @@ import dsp
 import recorded
 
 OUT = dsp.Path(__file__).resolve().parents[2] / "game" / "assets" / "audio"
-FAMILIES = ("guns", "wet", "drowned", "him", "house")
+FAMILIES = ("guns", "wet", "drowned", "him", "house", "blast")
 PROTOTYPE = "prototype"      # the Godot demo's single files: <name>.wav beside <name>_1.wav, which the engine ignores
 CEILING = dsp.db(-1.0)
 squeezed = 0.0

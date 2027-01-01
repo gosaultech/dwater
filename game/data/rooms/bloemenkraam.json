@@ -657,6 +657,19 @@
    ],
    "radius": 1.4,
    "text": "RUST ZACHT. VOOR OMA. PAPA. Ten wreaths done, the eleventh on the bench. The order book says thirty. No names after the ninth, only numbers."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 15,
+   "pos": [
+    6.5,
+    0.06,
+    4.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [],

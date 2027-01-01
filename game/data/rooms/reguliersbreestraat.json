@@ -3334,6 +3334,45 @@
    ],
    "radius": 1.7,
    "text": "The whole shop came out through the window. Atlases float. Poetry goes straight down."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    21.5,
+    0.06,
+    4.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    14.0,
+    0.06,
+    4.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    9.25,
+    0.06,
+    6.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -3356,6 +3395,40 @@
     6.4
    ],
    "yaw": 200
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    68.0,
+    0.0,
+    0.5
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    6.0,
+    0.0,
+    2.75
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    55.0,
+    0.0,
+    9.25
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -3427,5 +3500,49 @@
    "sitting": true,
    "blood": 0.35
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    13.6,
+    0.0,
+    23.4,
+    6.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "verdronkene",
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   48.25,
+   3.5
+  ],
+  [
+   34.25,
+   8.75
+  ],
+  [
+   16.25,
+   5.25
+  ]
  ]
 }

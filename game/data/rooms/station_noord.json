@@ -1716,7 +1716,7 @@
     3.2
    ],
    "radius": 2.0,
-   "text": "Noord. The army's floodlights are on over the bus station: tents pitched, trucks parked in rows, and beds, made up, as far as the lamps reach. The water stands between them without a ripple. Nobody. Not a soldier, not one of the thousands who came this way tonight.\n\nOut on the IJ a ship's horn sounds, once, and stops."
+   "text": "Noord. The army's floodlights are on over the bus station: tents pitched, trucks parked in rows, and beds, made up, as far as the lamps reach. The water stands between them without a ripple. Nobody left standing. Not a soldier, not one of the thousands who came this way tonight.\n\nOut on the IJ a ship's horn sounds, once, and stops."
   },
   {
    "id": "bedden",
@@ -1728,9 +1728,112 @@
    ],
    "radius": 1.6,
    "text": "A hundred and eighty beds. Every blanket squared, every sheet turned down, a paper tag on each with a name and a time from Centraal's list. One has been slept in. The tag on that one has been torn off."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    12.75,
+    0.06,
+    14.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    5.5,
+    0.06,
+    18.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    5.25,
+    0.06,
+    15.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    6.0,
+    0.06,
+    28.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    8.25,
+    0.06,
+    0.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_5",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    8.25,
+    0.06,
+    12.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
- "enemies": [],
+ "enemies": [
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    8.5,
+    0.0,
+    16.25
+   ],
+   "yaw": 0,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    10.25,
+    0.0,
+    38.0
+   ],
+   "yaw": 137,
+   "lying": true,
+   "by": "action"
+  }
+ ],
  "lighting": "physical",
  "flood": 0.6,
  "fx": [
@@ -1746,5 +1849,87 @@
    "seed": 5
   }
  ],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    4.6,
+    12.6,
+    13.4,
+    22.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.5,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.2,
+     "who": [
+      "reus",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.5,
+     "who": [
+      "reus",
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ],
+   "holds": [
+    "the_end"
+   ],
+   "hold_text": "They're still coming. Not yet."
+  }
+ ],
+ "gas": [
+  [
+   11.75,
+   26.75
+  ],
+  [
+   6.25,
+   22.25
+  ],
+  [
+   12.0,
+   21.5
+  ],
+  [
+   6.75,
+   8.5
+  ]
+ ]
 }

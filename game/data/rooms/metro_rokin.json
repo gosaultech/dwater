@@ -801,6 +801,32 @@
    ],
    "radius": 1.0,
    "text": "Ten pairs of shoes along the top step, laces tucked in. A child's among them. Someone left a lantern burning so they could find them again."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    0.5,
+    0.06,
+    1.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    2.25,
+    0.06,
+    6.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -933,5 +959,27 @@
    8.8
   ]
  ],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    16.0,
+    9.95
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 1.5,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ]
 }

@@ -912,6 +912,19 @@
    ],
    "radius": 1.3,
    "text": "The gaper, the chemist's carved fool, tongue out for his pill, eyes rolled up. Someone has hung a rosary on him. Someone else lit the first candle, and then there was a queue."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 10,
+   "pos": [
+    0.75,
+    0.06,
+    7.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [],

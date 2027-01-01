@@ -30,7 +30,7 @@ void Game::say(Enemy& e, snd::Cue cue) {
     static constexpr const char* EVENT[] = {"drowned_idle", "drowned_alert", "drowned_hurt", "drowned_attack", "drowned_windup", "drowned_death"};
     if (!e.throat.may(cue)) return;
     const int owner = int(&e - enemies_.data()) + 1;
-    const float t = sfx_.play_at(EVENT[int(cue)], e.body.head_point(), e.crawling ? 0.85f : 1.0f, whose(owner, e.muffle, e.variant));
+    const float t = sfx_.play_at(EVENT[int(cue)], e.body.head_point(), e.crawling ? 0.85f : 1.0f, [&] { snd::How h = whose(owner, e.muffle, e.variant); h.cents = e.body.size > 1.01f ? -900.0f * (e.body.size - 1) * 2.4f : e.breed == 1 ? 260.0f : 0.0f; return h; }());
     e.throat.say(cue, t);
 }
 

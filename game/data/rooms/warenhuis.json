@@ -2559,6 +2559,45 @@
    ],
    "radius": 1.5,
    "text": "Every mannequin in the building, brought down and stood in the window in its coat, so it would look as if somebody was in. A list on the till: 28, ticked off one by one. You count them. You count them again. There are 29."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    17.0,
+    0.06,
+    8.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    12.5,
+    0.06,
+    11.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    22.5,
+    0.06,
+    19.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2571,6 +2610,28 @@
     14.6
    ],
    "yaw": 200
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    0.75,
+    0.0,
+    1.25
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    3.75,
+    0.0,
+    12.5
+   ],
+   "yaw": 137,
+   "by": "action"
   }
  ],
  "style": "manor",
@@ -2681,5 +2742,45 @@
    "prone": true,
    "blood": 0.35
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    6.9,
+    5.6,
+    18.0,
+    13.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "verdronkene",
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   12.25,
+   6.0
+  ],
+  [
+   8.5,
+   13.5
+  ]
  ]
 }

@@ -1345,6 +1345,19 @@
    ],
    "radius": 0.9,
    "text": "A gilt frame, hung back on its nail with nothing in it. The canvas came out clean, along the edge. Somebody took their time over it, and took it with them."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    3.0,
+    0.06,
+    4.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1389,5 +1402,33 @@
   "beams": {
    "count": 5
   }
- }
+ },
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    6.68,
+    7.43
+   ],
+   "flag": "voorkamer/shotgun",
+   "waves": [
+    {
+     "left": 0,
+     "after": 1.2,
+     "who": [
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 3.0,
+     "who": [
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ]
 }

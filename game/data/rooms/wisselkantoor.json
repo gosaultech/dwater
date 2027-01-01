@@ -937,6 +937,19 @@
    ],
    "radius": 1.0,
    "text": "The display says 148. On the floor, torn off and trodden flat, are 149 to 163."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    1.5,
+    0.06,
+    5.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [],

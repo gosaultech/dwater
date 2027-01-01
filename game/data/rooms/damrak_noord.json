@@ -4237,6 +4237,58 @@
    ],
    "radius": 2.2,
    "text": "Centraal, across the Prins Hendrikkade, floodlit. Someone has dragged two of the barriers apart."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    9.75,
+    0.06,
+    54.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    11.25,
+    0.06,
+    43.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    17.25,
+    0.06,
+    81.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    18.5,
+    0.06,
+    40.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -4259,6 +4311,40 @@
     12.6
    ],
    "yaw": 20
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    3.75,
+    0.0,
+    89.5
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    16.5,
+    0.0,
+    64.0
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    2.5,
+    0.0,
+    47.75
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -4328,5 +4414,57 @@
    "prone": true,
    "blood": 0.5
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    42.6,
+    20.0,
+    67.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "reus"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   18.25,
+   49.0
+  ],
+  [
+   2.0,
+   62.0
+  ],
+  [
+   1.75,
+   26.0
+  ]
  ]
 }

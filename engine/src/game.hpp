@@ -30,6 +30,7 @@
 #include "dw/room_spec.hpp"
 #include "dw/settings.hpp"
 #include "dw/status.hpp"
+#include "dw/way.hpp"
 #include "dw/streaming.hpp"
 #include "dw/title.hpp"
 #include "dw/transition.hpp"
@@ -53,6 +54,7 @@ struct Enemy {
     EnemyBrain brain;
     BodyDamage damage;
     bool active = false;          // in the room (the second wave waits behind the front door)
+    float owed = 0;               // s of movement it still has to make up (out of the picture it moves in bigger steps)
     float gurgle = 3, dead_t = 0, push_x = 0, push_z = 0;
     // Its sounds (game_sound.cpp): its voice, its feet, its fall, its arms as it crawls, and how much of
     // the house is between it and him (0..1).
@@ -76,6 +78,11 @@ struct Enemy {
     float heard_t = 0;            // remembers a noise for a moment (keeps it on his trail through the house)
     float bang_t = 0;             // at a shut door: how long it has been beating on it
     std::string wake_flag;        // waits for this flag (requires_flag)
+    int breed = 0;                // what kind it is (dw/fights.hpp)
+    int fight = -1, wave = 0;     // the fight it belongs to (Game::fights_) and when it comes
+    bool waiting = false;         // ... and it hasn't yet
+    float come_t = -1;            // s it has been looking for a way in that he can't see (-1: it isn't coming yet)
+    bool hunts = false;           // it came for him: it knows where he is
 };
 
 // The survivor's fighting state.
@@ -111,6 +118,7 @@ public:
     int shoottest(const std::string& report, const std::string& room);   // (game_shoot.cpp) shots that miss a Drowned in plain sight
     int wandertest(const std::string& report, const std::string& room);  // (game_shoot.cpp) the Drowned on their own for half a minute
     bool wander_clear_of_doors(int room, float x, float z, float px, float pz) const;   // (game_combat.cpp)
+    int routetest(const std::string& report);   // (game_route.cpp) the whole game played by itself, first room to last
     int doortest(const std::string& report);   // (game_walk.cpp) walk up to every door and press the button
     // Studio turnaround of the cast (no room): body and head from several angles -> PNGs in dir.
     // only: a comma-separated list of subjects to render (empty: all).
@@ -198,7 +206,7 @@ private:
     bool fire_pressed() const;
     Vector3 aim_point(const Enemy& e) const;     // where on the target the gun points (W: the head, S: a leg)
     Vector3 shot_dir() const;                    // the way a shot flies (before any spread)
-    float aim_yaw(const Enemy& e) const;         // the way he faces to put the gun on it
+    float aim_yaw(Vector3 at) const;             // the way he faces to put the gun on it
     bool on_target() const;                      // the gun is on the locked Drowned
     void kill_enemy(Enemy& e);
     void become_crawler(Enemy& e);
@@ -269,6 +277,23 @@ private:
     void push_on_doors(Enemy& e, float dt);          // a Drowned at a shut door beats on it, then shoves it open
     void update_emerging(Enemy& e, float dt);        // under the water until he comes near; then it rises
     void update_lying(Enemy& e);                     // still on the floor until he comes near; then it gets up
+    // The action (game_fights.cpp).
+    void dress_enemy(Enemy& e, int breed);           // the numbers of its kind
+    void build_fights(int storey);                   // this storey's fights, gas bottles, and the way round its things
+    void update_fights(float dt);                    // who comes when; what the dead leave; what goes up
+    bool let_in(Enemy& e);                           // somewhere he can't see, a few seconds' walk off (false: no such place now)
+    bool in_picture(float x, float z) const;         // would the camera show someone standing here
+    bool in_frame(float x, float z) const;                  // ... by the edges of the picture alone
+    void leave_something(const Enemy& e);            // what a dead one had on him
+    void take_spoils();                              // ... picked up by walking over it
+    int bottle_worth_it() const;                     // the gas bottle to aim at: a crowd round it, him out of its reach (-1)
+    Vector3 bottle_mark(int k) const;                // where on it the gun points
+    void blow_up(int k);
+    void draw_bottles();
+    void draw_blasts() const;
+    Vector4 blast_light(Vector3& colour) const;      // the fireball as a light: where and how far (w 0: none)
+    void draw_taken() const;                         // "+10 9mm Rounds", for a moment
+    void mind_the_way(float dt);                     // the way to him, numbered afresh a few times a second
     void draw_leaves();
     void draw_rain() const;
     void draw_panes();                           // the glass in shop doors (drawn additively, after the solids)
@@ -332,6 +357,23 @@ private:
     Character hero_;
     Actor player_;
     std::vector<Enemy> enemies_;
+    struct FightRun { FightSpec spec; Fight run; std::string key; int room = -1; };
+    std::vector<FightRun> fights_;
+    struct Bottle { Vector3 at{}; std::string key; float fuse = -1; bool gone = false; };
+    std::vector<Bottle> bottles_;
+    struct Blast { Vector3 at{}; float t = 0; };
+    std::vector<Blast> blasts_;
+    Mesh bottle_mesh_{};
+    Droppings droppings_;
+    Way way_;                                    // from every spot near him, the way to him
+    float way_t_ = 0;
+    const FightRun* held_by(int room, const std::string& id) const;   // the fight that keeps him from using this, if one does
+    bool way_known_ = false;
+    bool peace_ = false;                         // (a test of the doors or the cameras: no fight starts)
+    int aim_gas_ = -1;                           // the gas bottle he aims at, if it's that and not a Drowned
+    float gas_wait_ = 0, shake_ = 0, stop_t_ = 0, beat_t_ = 0;   // s before he looks at a bottle again; the picture shaken; time held; a big moment drawn out
+    std::string taken_;                          // what he walked over just now
+    float taken_t_ = 0;
     SoundBank sfx_;
     snd::Foot feet_[2];                          // his feet, his fall, his breath
     snd::Fall his_fall_;

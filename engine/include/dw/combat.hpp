@@ -32,11 +32,11 @@ inline const ItemSpec& item_spec(int i) {
         {"", "", 0, 0, ""},
         {"handgun", "Corvo C9", 1, 0,
          "A Corvo C9 Inox, stainless steel. Police issue: you took it from an officer on the Herengracht. She won't need it."},
-        {"handgun_ammo", "9mm Rounds", 60, 0, "Pistol ammunition. Make every one count."},
+        {"handgun_ammo", "9mm Rounds", 120, 0, "Pistol ammunition."},
         {"shotgun", "Halvorsen 79", 1, 0,
          "An old Halvorsen Model 79 police gun, walnut and blued steel: pump action, six in the tube and one in the chamber. "
          "From the rack of a police van nose-down in the Prinsengracht."},
-        {"shotgun_shells", "Shotgun Shells", 30, 0, "12-gauge buckshot. At close range it puts anything down."},
+        {"shotgun_shells", "Shotgun Shells", 50, 0, "12-gauge buckshot. At close range it puts anything down."},
         // Med kits: one to a slot, used from the case (time stands still). Nothing else heals.
         {"med_small", "Field Dressing", 1, 30, "A pressure bandage in a paper wrapper. Stops the worst of it. Restores some health."},
         {"first_aid", "EHBO Kit", 1, 60, "A Dutch first aid kit: bandages, antiseptic, a foil blanket. Restores a lot of health."},
@@ -120,8 +120,8 @@ inline const WeaponSpec& weapon_spec(Weapon w) {
     // police shotgun (r870): 6 in its extended tube and 1 in the chamber; fire_interval includes
     // pumping the next one in.
     static const WeaponSpec T[int(Weapon::Count)] = {
-        {"Corvo C9", I_HANDGUN, I_HANDGUN_AMMO, 15, 0.42f, 1.4f, 10.0f, 1, 0.0f, 25.0f, 0.12f, 4.0f, 1, 0, 16.0f, false, 0.0f},
-        {"Halvorsen 79", I_SHOTGUN, I_SHELLS, 7, 0.8f, 0.5f, 8.0f, 8, 6.5f, 12.0f, 0.0f, 1.0f, 2, 5, 22.0f, true, 0.4f},
+        {"Corvo C9", I_HANDGUN, I_HANDGUN_AMMO, 15, 0.34f, 1.4f, 15.0f, 1, 0.0f, 25.0f, 0.22f, 4.0f, 1, 0, 16.0f, false, 0.0f},
+        {"Halvorsen 79", I_SHOTGUN, I_SHELLS, 7, 0.8f, 0.5f, 10.0f, 8, 6.5f, 12.0f, 0.0f, 1.0f, 2, 5, 22.0f, true, 0.4f},
     };
     return T[std::clamp(int(w), 0, int(Weapon::Count) - 1)];
 }

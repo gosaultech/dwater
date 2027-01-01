@@ -97,6 +97,7 @@ public:
     Vector3 face_dir() const { return Vector3Normalize({-W_[J_HEAD].m8, -W_[J_HEAD].m9, -W_[J_HEAD].m10}); }
     Vector3 chest_dir() const { return Vector3Normalize({-W_[J_CHEST].m8, -W_[J_CHEST].m9, -W_[J_CHEST].m10}); }
     Kind kind = Kind::Survivor;
+    float size = 1;        // 1: a person's (the giants among the Drowned are bigger)
     bool mirror = false;   // lying dead: sprawled the other way round (the other arm reaching, the face turned the other way)
     bool sit = false;      // dead: sat slumped against a wall or a car, not lying (Pose::Dead)
 

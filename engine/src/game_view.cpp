@@ -117,6 +117,7 @@ void Game::update_view(float dt) {
         if (aimed || (std::hypot(e.a.x - player_.x, e.a.z - player_.z) < THREAT && sight_clear(player_.x, player_.z, e.a.x, e.a.z)))
             hold_body(e.a.x, e.a.z);
     }
+    if (pmode_ == PMode::Aim && aim_gas_ >= 0) hold_body(bottles_[size_t(aim_gas_)].at.x, bottles_[size_t(aim_gas_)].at.z);
     int near = -1;
     float best = ITEM_NEAR;
     for (size_t i = 0; i < loot_.size(); ++i) {
@@ -143,6 +144,12 @@ void Game::update_view(float dt) {
         return;
     }
     win_ = view_.update(s, also, push, dt);
+    if (shake_ > 0.001f) {   // the ground jumped: the picture with it, and both settle
+        const float k = shake_ * shake_ * 0.022f, t = time_ * 61.0f, half = win_.h / 2;
+        shake_ = std::max(0.0f, shake_ - dt * 1.7f);
+        win_.cx = std::clamp(win_.cx + k * (std::sin(t) + 0.6f * std::sin(t * 1.71f + 1)), half, 1 - half);
+        win_.cy = std::clamp(win_.cy + k * (std::sin(t * 1.31f + 2) + 0.6f * std::sin(t * 2.17f)), half, 1 - half);
+    }
 }
 
 }  // namespace dw

@@ -417,6 +417,13 @@ void Game::upload_lights() {
         dcol[0] = {c.x, c.y, c.z, 0};
         if (n < 8) { pos[n] = dpos[0]; col[n] = dcol[0]; flash_light_ = n++; }
     }
+    Vector3 fire{};
+    if (const Vector4 b = blast_light(fire); b.w > 0) {   // (a fireball outshines any muzzle)
+        dpos[0] = b;
+        dcol[0] = {fire.x, fire.y, fire.z, 0};
+        if (flash_light_ < 0 && n < 8) flash_light_ = n++;
+        if (flash_light_ >= 0) pos[flash_light_] = dpos[0], col[flash_light_] = dcol[0];
+    }
     if (flashlight && hero_.has_lamp()) {
         const Vector3 at = hero_.lamp(), d = hero_.lamp_dir();
         dpos[1] = {at.x, at.y, at.z, LAMP_RANGE};
@@ -468,7 +475,10 @@ void Game::upload_lights() {
 
 void Game::collide(float& x, float& z, float r) const {
     for (int it = 0; it < 3; ++it)
-        for (const auto& b : solid_) resolve_circle_obb(x, z, r, b);
+        for (const auto& b : solid_) {
+            const float far = b.hx + b.hz + r;   // (a street has thousands: most are nowhere near)
+            if (std::fabs(x - b.cx) < far && std::fabs(z - b.cz) < far) resolve_circle_obb(x, z, r, b);
+        }
 }
 
 void Game::animate(float dt) {
@@ -482,7 +492,12 @@ void Game::animate(float dt) {
         // Rising out of the water: it comes up from under the floor (the painted water hides it).
         const float k = e.rise >= 0 ? 1.0f - (1.0f - e.rise) * (1.0f - e.rise) : 1.0f;
         e.body.place({e.a.x, -1.75f * (1.0f - k), e.a.z}, e.a.yaw);
-        e.body.animate(e.a.pose, e.a.speed, dt);
+        if (e.brain.dead() && e.dead_t > 6) continue;   // (it lies where it lies: nothing of it moves any more)
+        // Nobody sees the ones out of the picture: they move on in bigger steps, 15 a second, and cost a quarter.
+        e.owed += dt;
+        if (e.owed < 1.0f / 15 && !e.brain.dead() && !in_frame(e.a.x, e.a.z)) continue;
+        e.body.animate(e.a.pose, e.a.speed, e.owed);
+        e.owed = 0;
     }
 }
 
@@ -560,7 +575,10 @@ void Game::update(float dt) {
     if (in_.hit(ACT_FLASHLIGHT)) { flashlight = !flashlight; sfx_.play("flashlight"); }   // its switch clicks
     // The slow-motion beat after a perfect dodge (an option): the world slows, then catches up.
     slowmo_t_ = std::max(0.0f, slowmo_t_ - dt);
-    time_scale_ = slowmo_t_ > 0.2f ? 0.3f : slowmo_t_ > 0 ? 1.0f - 0.7f * slowmo_t_ / 0.2f : 1.0f;
+    beat_t_ = std::max(0.0f, beat_t_ - dt);
+    stop_t_ = std::max(0.0f, stop_t_ - dt);
+    const float slow = std::max(slowmo_t_, beat_t_);
+    time_scale_ = stop_t_ > 0 ? 0.05f : slow > 0.2f ? 0.3f : slow > 0 ? 1.0f - 0.7f * slow / 0.2f : 1.0f;
     const float g = dt * time_scale_;
     sfx_.listen(ear(), ear_right());
     // This storey's solids: walls, props and the door leaves where they hang now.
@@ -571,10 +589,14 @@ void Game::update(float dt) {
         solid_.push_back(leaves_[i].collider());
         if (!leaves_[i].passable() && !doorways_[i].grate && !doorways_[i].glass) shut_.push_back(leaves_[i].collider());   // (bars, glass: seen through)
     }
+    for (const Bottle& b : bottles_)
+        if (!b.gone) solid_.push_back({b.at.x, b.at.z, 0.14f, 0.14f, 0});
     update_player(g);
     update_doors(g, push_way(), std::min(1.0f, Vector2Length(in_.move)));
     if (wake_t_ >= 0 && (wake_t_ -= g) < 0) wake(wake_flag_);
+    mind_the_way(g);
     update_enemies(g);
+    update_fights(g);
     fx_.update(g);
     update_fx(g);   // (the street's fires, sparks and beacons: they pause with the game)
     landings();     // what falls to the floor is heard where it falls
@@ -755,6 +777,7 @@ std::string Game::stage(int i) {
         enter_room(room_);
         cut_to(select_shot(spec_.zones(), "", player_.x, player_.z));
     };
+    peace_ = true;   // (each setup is posed)
     reset_fight();
     inv_.add(I_SHOTGUN, 1);   // (the setups were made with both guns in the case)
     inv_.add(I_SHELLS, 4);
@@ -2066,6 +2089,7 @@ void Game::render() {
         if (white_) people_white(false);
     }
     fx_.draw(char_mat_);   // blood in the air, brass, what came off
+    draw_bottles();
     draw_loot();           // what's lying about to be picked up
     draw_leaves();         // the doors, where they hang now
     rlEnableBackfaceCulling();
@@ -2092,6 +2116,7 @@ void Game::render() {
     for (const auto& e : enemies_)
         if (e.active) blob(e.body, e.a);
     draw_fx();
+    draw_blasts();
     if (spec_.rain) draw_rain();
     EndBlendMode();
     rlEnableDepthMask();
@@ -2188,6 +2213,7 @@ void Game::present() const {
         DrawRectangleGradientH(int(sw * 0.7f), 0, int(sw * 0.3f) + 1, int(sh), Color{0, 0, 0, 0}, Color{0, 0, 0, 235});
     }
     draw_glints();
+    draw_taken();
     draw_text_box();
     if (banner_t_ > 0) {
         unsigned char a = static_cast<unsigned char>(std::min(1.0f, banner_t_) * 210);

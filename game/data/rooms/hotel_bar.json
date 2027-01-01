@@ -1231,6 +1231,19 @@
    ],
    "radius": 1.1,
    "text": "Every glass in the hotel, filled to the brim and set down in rings. Hundreds. You hold your breath without knowing why. The water in all of them is trembling, very slightly, in time."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    11.0,
+    0.06,
+    8.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1291,5 +1304,26 @@
    "seed": 5
   }
  ],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    12.0,
+    9.95
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 2.0,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ]
 }

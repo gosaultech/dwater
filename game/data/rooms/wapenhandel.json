@@ -1084,6 +1084,32 @@
    ],
    "radius": 1.0,
    "text": "He took the stag down off the wall, stood it on the counter and put a lantern in front of it. From the street it must have looked as if something was still in here, and big."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    7.0,
+    0.06,
+    1.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    1.5,
+    0.06,
+    8.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1146,5 +1172,34 @@
   }
  },
  "fx": [],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    9.0,
+    9.599999999999994
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 3.0,
+     "who": [
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ]
 }

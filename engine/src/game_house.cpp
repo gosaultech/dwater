@@ -194,12 +194,13 @@ void Game::build_storey(int storey) {
     // back where they were waiting.
     for (auto& e : enemies_) e.body.unload();
     enemies_.clear();
-    enemies_.reserve(8);
+    enemies_.reserve(MAX_ENEMIES);
     for (size_t r = 0; r < rooms_.size(); ++r) {
         if (rooms_[r].floor != storey) continue;
         for (const auto& s : rooms_[r].enemies) {
             const std::string k = status::WorldState::key(rooms_[r].id, s.id);
-            if (s.kind != "verdronkene" || enemies_.size() >= 8 || world_.dead.count(k)) continue;
+            const int kind = breed_by_key(s.kind);
+            if (kind < 0 || enemies_.size() >= size_t(MAX_ENEMIES) || world_.dead.count(k)) continue;
             Enemy e;
             e.id = s.id;
             e.key = k;
@@ -224,9 +225,11 @@ void Game::build_storey(int storey) {
             }
             e.gurgle = 2.0f + 3.0f * frand();
             e.body = Character::make(Kind::Drowned, e.variant);
+            dress_enemy(e, kind);
             enemies_.push_back(std::move(e));
         }
     }
+    build_fights(storey);
     build_corpses(storey);
     aim_target_ = kick_target_ = -1;
     refresh_loot();
@@ -368,6 +371,7 @@ void Game::update_doors(float dt, Vector2 want, float tilt) {
             const auto& d = doorways_[i];
             if (!d.live || rooms_[size_t(d.a)].floor != storey_) continue;
             doors::Leaf& L = leaves_[i];
+            if (L.give_way(player_.x, player_.z, want.x / wl, want.y / wl, dt)) continue;
             const float ux = (d.bx - d.ax) / d.width(), uz = (d.bz - d.az) / d.width();
             const float px = player_.x - d.mid_x(), pz = player_.z - d.mid_z();
             const float along = px * ux + pz * uz, across = px * d.nx + pz * d.nz;
@@ -423,6 +427,7 @@ void Game::update_doors(float dt, Vector2 want, float tilt) {
 bool Game::use_door(int room, const Interactable& it) {
     const RoomSpec& r = rooms_[size_t(room)];
     const std::string k = status::WorldState::key(r.id, it.id);
+    if (const FightRun* f = held_by(room, it.id)) { show_text(f->spec.hold_text); return true; }
     if (!it.lock.empty() && !world_.unlocked.count(k)) {
         const int key = item_by_key(it.lock.c_str());
         if (key != I_NONE && inv_.has(key)) {
@@ -538,6 +543,7 @@ bool Game::sight_clear(float ax, float az, float bx, float bz) const {
 void Game::steer_target(const Enemy& e, float& tx, float& tz) const {
     tx = player_.x;
     tz = player_.z;
+    if (way_known_ && !way_.clear(e.a.x, e.a.z, tx, tz) && way_.next(e.a.x, e.a.z, tx, tz)) return;   // (round the bus, not into it)
     if (e.room < 0 || e.room == room_) return;
     const int di = house::next_doorway(doorways_, e.room, room_);
     if (di < 0) return;
@@ -555,6 +561,11 @@ void Game::steer_target(const Enemy& e, float& tx, float& tz) const {
 
 // At a shut door on its way: it beats on it for a moment (he hears it), then shoves it open.
 void Game::push_on_doors(Enemy& e, float dt) {
+    if (e.brain.state == EState::Pursuit) {
+        const V2 f = forward_from_yaw(e.a.yaw);
+        for (size_t i = 0; i < leaves_.size(); ++i)
+            if (doorways_[i].live && !doorways_[i].passage) leaves_[i].give_way(e.a.x, e.a.z, f.x, f.z, dt);
+    }
     if (e.brain.state != EState::Pursuit || e.room == room_ || e.room < 0) { e.bang_t = 0; return; }
     const int di = house::next_doorway(doorways_, e.room, room_);
     if (di < 0) return;
@@ -597,7 +608,7 @@ void Game::update_emerging(Enemy& e, float dt) {
 void Game::update_lying(Enemy& e) {
     const float d = std::hypot(player_.x - e.a.x, player_.z - e.a.z);
     const bool near = d < RISE_NEAR && sight_clear(e.a.x, e.a.z, player_.x, player_.z);
-    if (!near && !e.heard && e.brain.state == EState::Floored) return;
+    if ((!near || e.waiting) && !e.heard && e.brain.state == EState::Floored) return;
     e.lying = false;
     if (e.brain.state != EState::Floored) return;   // hit: whatever the hit did, it does
     e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z);
@@ -628,7 +639,10 @@ void Game::retry() {
     guns_[1] = c.guns[1];
     gun_ = c.gun;
     hero_.set_weapon(gun_);
-    health_ = c.health;
+    // Nobody comes back to a fight he can't win: patched up, and something in both guns.
+    health_ = std::max(c.health, 75.0f);
+    if (const int r = guns_[0].mag + inv_.count_of(I_HANDGUN_AMMO); r < 45) inv_.add(I_HANDGUN_AMMO, 45 - r);
+    if (const int r = guns_[1].mag + inv_.count_of(I_SHELLS); inv_.has(I_SHOTGUN) && r < 12) inv_.add(I_SHELLS, 12 - r);
     world_ = c.world;
     notes_ = c.notes;
     player_ = c.at;

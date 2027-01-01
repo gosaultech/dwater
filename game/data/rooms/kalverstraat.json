@@ -5109,6 +5109,71 @@
    ],
    "radius": 1.5,
    "text": "A delivery van, nose to the Dam, lamps on. He'd got forty metres. The driver's belt is still done up."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    0.5,
+    0.06,
+    41.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    0.5,
+    0.06,
+    96.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    7.0,
+    0.06,
+    87.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    7.5,
+    0.06,
+    113.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    7.25,
+    0.06,
+    13.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -5141,6 +5206,63 @@
     131.6
    ],
    "yaw": 200
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    2.0,
+    0.0,
+    5.25
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    5.25,
+    0.0,
+    106.0
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    1.5,
+    0.0,
+    58.0
+   ],
+   "yaw": 274,
+   "by": "action"
+  },
+  {
+   "id": "meer_3",
+   "kind": "verdronkene",
+   "pos": [
+    0.5,
+    0.0,
+    21.25
+   ],
+   "yaw": 51,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_4",
+   "kind": "verdronkene",
+   "pos": [
+    2.5,
+    0.0,
+    93.0
+   ],
+   "yaw": 188,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -5234,5 +5356,74 @@
    "prone": true,
    "blood": 0.4
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    30.4,
+    8.0,
+    50.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "f1",
+   "zone": [
+    0.0,
+    91.4,
+    8.0,
+    106.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   6.75,
+   45.75
+  ],
+  [
+   7.0,
+   63.0
+  ],
+  [
+   5.5,
+   99.25
+  ],
+  [
+   1.0,
+   118.5
+  ]
  ]
 }

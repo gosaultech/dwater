@@ -1090,9 +1090,34 @@
    ],
    "radius": 1.2,
    "text": "A kitchen's back door, propped open. A pan still on the flame inside, burned black. Nobody turned it off."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 4,
+   "pos": [
+    6.0,
+    0.06,
+    2.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
- "enemies": [],
+ "enemies": [
+  {
+   "id": "meer_0",
+   "kind": "loper",
+   "pos": [
+    1.5,
+    0.0,
+    2.25
+   ],
+   "yaw": 0,
+   "by": "action"
+  }
+ ],
  "lighting": "physical",
  "flood": 0.6,
  "manor": {

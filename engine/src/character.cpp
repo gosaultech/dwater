@@ -498,6 +498,7 @@ void Character::fk() {
     // backward about the pivot; -x pitches it face-down.
     Matrix root = MatrixMultiply(MatrixMultiply(MatrixTranslate(0, -pivot_, 0), MatrixRotateX(pitch_)),
                                  MatrixTranslate(0, pivot_ + lift_, 0));
+    if (size != 1) root = MatrixMultiply(root, MatrixScale(size, size, size));
     root = MatrixMultiply(MatrixMultiply(root, MatrixRotateY(yaw_)), MatrixTranslate(pos_.x, pos_.y, pos_.z));
     for (int j = 0; j < J_COUNT; ++j) {
         const Vector3 a = Vector3Add(Vector3Add(ang_[j], twitch_[j]), Vector3Add(glance(j), bearing(j)));

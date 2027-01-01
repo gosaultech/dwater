@@ -573,6 +573,19 @@
    "radius": 1.1,
    "target_room": "waterpoort",
    "target_spawn": "from_kelder"
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 15,
+   "pos": [
+    1.25,
+    0.06,
+    3.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -599,15 +612,15 @@
    "emerge": true
   },
   {
-   "id": "grachtenvorst",
-   "kind": "grachtenvorst",
+   "id": "meer_0",
+   "kind": "loper",
    "pos": [
-    2.2,
+    0.5,
     0.0,
-    7.0
+    1.0
    ],
    "yaw": 0,
-   "requires_flag": "boss_awake"
+   "by": "action"
   }
  ],
  "render": {

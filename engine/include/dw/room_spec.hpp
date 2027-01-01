@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #include "dw/core.hpp"
+#include "dw/fights.hpp"
 
 namespace dw {
 
@@ -64,6 +65,8 @@ struct RoomSpec {
     std::vector<DeadSpawn> dead;   // the dead lying in the street (drawn by the engine, over the painting)
     std::vector<EnemySpawn> enemies;
     std::vector<Interactable> interactables;
+    std::vector<FightSpec> fights;     // who comes at him here, and when ("fights"; dw/fights.hpp)
+    std::vector<V3> gas;               // gas bottles standing about ("gas": [[x, z], ...]): one good shot and they go up
     int floor = 0;                 // which storey it's on ("storey": 0 the ground floor, -1 a cellar): for the map
     float origin_x = 0, origin_z = 0;   // where the room's corner lies in the house ("origin": [x, z])
     bool has_origin = false;

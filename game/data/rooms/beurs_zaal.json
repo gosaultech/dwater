@@ -1802,6 +1802,32 @@
    ],
    "radius": 1.6,
    "text": "Shoes, in pairs, in a line, laces tucked in. A soldier did this, at the end, when there was nothing left to be done for them. The last pair is army boots."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    5.0,
+    0.06,
+    23.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    18.75,
+    0.06,
+    16.25
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1826,6 +1852,30 @@
    ],
    "yaw": 180,
    "lying": true
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    9.75,
+    0.0,
+    42.0
+   ],
+   "yaw": 0,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    11.75,
+    0.0,
+    3.75
+   ],
+   "yaw": 137,
+   "lying": true,
+   "by": "action"
   }
  ],
  "style": "manor",
@@ -1917,5 +1967,47 @@
    "prone": true,
    "blood": 0.35
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    2.8,
+    15.0,
+    19.2,
+    33.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   11.25,
+   32.75
+  ],
+  [
+   11.25,
+   11.0
+  ]
  ]
 }

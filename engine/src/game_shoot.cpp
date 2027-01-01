@@ -21,6 +21,7 @@ int Game::shoottest(const std::string& report, const std::string& room_id) {
     end_t_ = -1;
     banner_t_ = 0;
     text_queue_.clear();
+    peace_ = true;
     reset_fight();
     const int r = room_index(room_id);
     if (r < 0) { out << "no room " << room_id << "\n"; return 1; }
@@ -157,6 +158,7 @@ int Game::wandertest(const std::string& report, const std::string& room_id) {
     end_t_ = -1;
     banner_t_ = 0;
     text_queue_.clear();
+    peace_ = true;
     reset_fight();
     if (room_index(room_id) < 0) { out << "no room " << room_id << "\n"; return 1; }
     if (const char* fl = std::getenv("DW_FLAGS")) {   // (the story so far: "heard_thud" wakes the hall's)

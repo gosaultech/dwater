@@ -1442,6 +1442,32 @@
    ],
    "radius": 1.4,
    "text": "Four hundred kilos of Bohemian crystal. It came down in one piece and half of it is still lit. You can hear the water boiling very quietly round the lamps."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    0.5,
+    0.06,
+    10.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    3.75,
+    0.06,
+    0.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1454,6 +1480,17 @@
     5.6
    ],
    "yaw": -90
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    11.25,
+    0.0,
+    12.5
+   ],
+   "yaw": 0,
+   "by": "action"
   }
  ],
  "style": "manor",
@@ -1571,6 +1608,27 @@
    "variant": 1,
    "prone": true,
    "blood": 0.35
+  }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    12.0,
+    14.95
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 2.0,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
   }
  ]
 }

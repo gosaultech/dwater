@@ -43,11 +43,11 @@ TEST(Firearm, TheM92FSHoldsFifteenAndCritsOnlyOnTheHead) {
     Firearm g{Weapon::Pistol, 15};
     EXPECT_EQ(g.spec().mag, 15);
     bool crit = false;
-    EXPECT_FLOAT_EQ(g.damage_for(true, 0.0f, 3.0f, &crit), 40.0f);
+    EXPECT_FLOAT_EQ(g.damage_for(true, 0.0f, 3.0f, &crit), 60.0f);
     EXPECT_TRUE(crit);
-    EXPECT_FLOAT_EQ(g.damage_for(true, 0.99f, 3.0f, &crit), 10.0f);
+    EXPECT_FLOAT_EQ(g.damage_for(true, 0.99f, 3.0f, &crit), 15.0f);
     EXPECT_FALSE(crit);
-    EXPECT_FLOAT_EQ(g.damage_for(false, 0.0f, 3.0f), 10.0f);
+    EXPECT_FLOAT_EQ(g.damage_for(false, 0.0f, 3.0f), 15.0f);
 }
 
 TEST(Firearm, ACritToTheHeadKillsADrownedOutright) {
@@ -58,8 +58,8 @@ TEST(Firearm, ACritToTheHeadKillsADrownedOutright) {
 TEST(Firearm, The870HoldsSixPlusOneAndItsPelletsFallOff) {
     Firearm g{Weapon::Shotgun, weapon_spec(Weapon::Shotgun).mag};
     EXPECT_EQ(g.mag, 7);
-    EXPECT_FLOAT_EQ(g.damage_for(false, 0.5f, 2.0f), 8.0f);
-    EXPECT_FLOAT_EQ(g.damage_for(false, 0.5f, 6.0f), 4.0f);
+    EXPECT_FLOAT_EQ(g.damage_for(false, 0.5f, 2.0f), 10.0f);
+    EXPECT_FLOAT_EQ(g.damage_for(false, 0.5f, 6.0f), 5.0f);
     EXPECT_FLOAT_EQ(g.damage_for(false, 0.5f, 20.0f), 0.0f);
 }
 
@@ -123,10 +123,10 @@ TEST(Health, FiveBitesKillFromFull) {
 // ── The case ─────────────────────────────────────────────────────────────────────
 TEST(Inventory, AmmoStacksToItsCapThenSpills) {
     Inventory inv;
-    EXPECT_EQ(inv.add(I_HANDGUN_AMMO, 50), 0);
+    EXPECT_EQ(inv.add(I_HANDGUN_AMMO, 110), 0);
     EXPECT_EQ(inv.add(I_HANDGUN_AMMO, 20), 0);
-    EXPECT_EQ(inv.count_of(I_HANDGUN_AMMO), 70);
-    EXPECT_EQ(inv.free_slots(), 6);                       // a 60 cap: the rest took a second slot
+    EXPECT_EQ(inv.count_of(I_HANDGUN_AMMO), 130);
+    EXPECT_EQ(inv.free_slots(), 6);                       // a 120 cap: the rest took a second slot
 }
 
 TEST(Inventory, AFullCaseReportsWhatDidNotFit) {

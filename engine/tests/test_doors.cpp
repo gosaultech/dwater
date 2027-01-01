@@ -112,6 +112,22 @@ TEST(Doors, ShutItSlams) {
     EXPECT_TRUE(l.shut());
 }
 
+TEST(Doors, AnOpenLeafGivesWayToWhoeverWalksIntoIt) {
+    Leaf l = door();
+    l.push(1);
+    run(l, 0.8f);                               // open: it stands along +z from the hinge, across a narrow hall
+    const float was = l.angle;
+    EXPECT_FALSE(l.give_way(0.3f, 0.5f, 1, 0, 0.1f));      // walking away from it
+    EXPECT_FALSE(l.give_way(1.5f, 0.5f, -1, 0, 0.1f));     // not at it yet
+    EXPECT_TRUE(l.give_way(-0.35f, 0.5f, 1, 0, 0.05f));    // from behind: it swings toward shut
+    EXPECT_LT(l.angle, was);
+    for (int k = 0; k < 200; ++k) l.give_way(l.hx + l.dir().x * 0.5f - l.dir().z * 0.3f, l.hz + l.dir().z * 0.5f + l.dir().x * 0.3f, l.dir().z, -l.dir().x, 0.02f);
+    EXPECT_GE(l.angle, 0);                      // never through its own doorway
+    EXPECT_LE(l.angle, FOLDED);
+    l.angle = l.target = 0;
+    EXPECT_FALSE(l.give_way(0.4f, -0.3f, 0, 1, 0.1f));     // (a shut one is opened, not shoved)
+}
+
 TEST(Doors, LockedWontBudge) {
     Leaf l = door();
     l.locked = true;

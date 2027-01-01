@@ -47,7 +47,7 @@ bool can_combine(int a, int b);
 int load_from_case(Inventory& inv, Firearm& gun);
 
 // ── What the world remembers ──────────────────────────────────────────────────
-struct Dropped { std::string room; int item, count; float x, z; };   // left on the floor, to make room
+struct Dropped { std::string room; int item, count; float x, z; bool spoils = false; };   // left on the floor, to make room; spoils: a dead one had it on him
 struct WorldState {
     std::set<std::string> taken;      // "room/id": picked up for good (the rest of a stack stays in `left`)
     std::vector<std::pair<std::string, int>> left;   // "room/id" -> how many are still there, after taking some

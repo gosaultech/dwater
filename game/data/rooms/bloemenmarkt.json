@@ -2811,6 +2811,32 @@
    ],
    "radius": 1.9,
    "text": "Thirty of them, heads to the houses, a number on a string at every foot. The army laid them out. The flower sellers did the rest. Fourteen of the sheets are lying flat."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    35.25,
+    0.06,
+    2.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    25.0,
+    0.06,
+    8.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2833,6 +2859,29 @@
     5.4
    ],
    "yaw": 100
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    30.75,
+    0.0,
+    10.75
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    66.0,
+    0.0,
+    11.5
+   ],
+   "yaw": 137,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -2879,5 +2928,37 @@
    "seed": 71
   }
  ],
- "dead": []
+ "dead": [],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    24.6,
+    0.0,
+    36.0,
+    12.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   56.5,
+   9.5
+  ],
+  [
+   26.25,
+   2.25
+  ]
+ ]
 }

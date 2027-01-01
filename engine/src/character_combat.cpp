@@ -109,7 +109,7 @@ Vector3 Character::skin_normal(const Skinned& s, int v) const {
 int Character::hit_volumes(int owner, HitVolume* out, int max) const {
     int n = 0;
     auto add = [&](int region, Vector3 a, Vector3 b, float r) {
-        if (n < max && !severed(region)) out[n++] = {owner, region, p3(a), p3(b), r};
+        if (n < max && !severed(region)) out[n++] = {owner, region, p3(a), p3(b), r * size};
     };
     const float fat = kind == Kind::Drowned ? 1.15f : 1.0f;   // bloated: they fill more of the doorway
     add(R_BODY, joint(J_PELVIS), joint(J_CHEST), 0.165f * fat);

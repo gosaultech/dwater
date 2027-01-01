@@ -81,6 +81,7 @@ int Game::walkthrough(const std::string& report) {
     end_t_ = -1;
     banner_t_ = 0;
     text_queue_.clear();
+    peace_ = true;
     reset_fight();
     int fails = 0, flips = 0, trials = 0;
 
@@ -267,6 +268,7 @@ int Game::doortest(const std::string& report) {
     title_ = paused_ = false;
     end_t_ = -1;
     banner_t_ = 0;
+    peace_ = true;
     reset_fight();
     int fails = 0, n = 0;
     size_t doors_seen = 0;

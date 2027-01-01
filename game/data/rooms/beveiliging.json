@@ -901,6 +901,19 @@
    ],
    "radius": 0.9,
    "text": "Camera 5: this room, from the corner over the door. The desk, the lamp, the chair. The picture is a few minutes behind. There is somebody standing in it, facing the screens, and it isn't you."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    1.75,
+    0.06,
+    4.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [],

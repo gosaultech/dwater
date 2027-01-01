@@ -2844,6 +2844,32 @@
    ],
    "radius": 1.2,
    "text": "The bridge over the Herengracht. The street runs on east, toward the lights of Thorbeckeplein."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    29.75,
+    0.06,
+    1.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 6,
+   "pos": [
+    17.0,
+    0.06,
+    7.5
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2866,6 +2892,28 @@
     4.6
    ],
    "yaw": 160
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    24.75,
+    0.0,
+    8.25
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    17.0,
+    0.0,
+    1.0
+   ],
+   "yaw": 137,
+   "by": "action"
   }
  ],
  "render": {
@@ -3056,5 +3104,44 @@
    "rough": 0.02,
    "mud": 0.018
   }
- }
+ },
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    16.5,
+    0.0,
+    31.2,
+    8.7
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.4,
+     "who": [
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   23.0,
+   4.75
+  ],
+  [
+   1.0,
+   3.5
+  ]
+ ]
 }

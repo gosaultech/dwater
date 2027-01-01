@@ -97,7 +97,7 @@ def station_noord(s):
         shot("e", [12.2, 1.4, 13.4], [8.4, 2.0, 0.0], 54, [4.6, 0.0], [13.4, 8.0]),                 # the gates
     ]
     interactable(s, "train_back", pos=[5.0, 1.0, 36.0])
-    interactable(s, "the_end", text="Noord. The army's floodlights are on over the bus station: tents pitched, trucks parked in rows, and beds, made up, as far as the lamps reach. The water stands between them without a ripple. Nobody. Not a soldier, not one of the "
+    interactable(s, "the_end", text="Noord. The army's floodlights are on over the bus station: tents pitched, trucks parked in rows, and beds, made up, as far as the lamps reach. The water stands between them without a ripple. Nobody left standing. Not a soldier, not one of the "
                                     "thousands who came this way tonight.\n\nOut on the IJ a ship's horn sounds, once, and stops.")
     if not any(i["id"] == "bedden" for i in s["interactables"]):
         s["interactables"] += [

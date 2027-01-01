@@ -1754,6 +1754,32 @@
    ],
    "radius": 2.0,
    "text": "The Dam's Christmas tree, a week early. They'd just finished the lamps. It floated round the corner standing up, somebody has written on a shutter, and then it got tired. There's a glove in the branches. It moves, when you don't."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    0.5,
+    0.06,
+    23.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 8,
+   "pos": [
+    2.0,
+    0.06,
+    17.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -1766,6 +1792,17 @@
     20.2
    ],
    "yaw": 60
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    0.5,
+    0.0,
+    1.25
+   ],
+   "yaw": 0,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -1820,5 +1857,45 @@
    "prone": true,
    "blood": 0.45
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    11.0,
+    17.0,
+    24.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   20.75,
+   13.0
+  ],
+  [
+   16.5,
+   22.5
+  ]
  ]
 }

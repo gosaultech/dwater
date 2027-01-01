@@ -2763,6 +2763,97 @@
    ],
    "radius": 1.5,
    "text": "Somebody cut a way through, frame by frame, and left the bolt cutters. The cuts are bright. The grips are still warm."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    29.0,
+    0.06,
+    34.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    38.25,
+    0.06,
+    36.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    28.75,
+    0.06,
+    22.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    21.25,
+    0.06,
+    15.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    39.5,
+    0.06,
+    63.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_5",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    33.75,
+    0.06,
+    32.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_6",
+   "kind": "pickup",
+   "item": "med_small",
+   "count": 1,
+   "pos": [
+    50.25,
+    0.06,
+    37.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2796,6 +2887,63 @@
    ],
    "yaw": 220,
    "lying": true
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    34.25,
+    0.0,
+    53.75
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    20.0,
+    0.0,
+    4.25
+   ],
+   "yaw": 137,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    34.75,
+    0.0,
+    38.75
+   ],
+   "yaw": 274,
+   "by": "action"
+  },
+  {
+   "id": "meer_3",
+   "kind": "verdronkene",
+   "pos": [
+    31.75,
+    0.0,
+    28.5
+   ],
+   "yaw": 51,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_4",
+   "kind": "verdronkene",
+   "pos": [
+    24.25,
+    0.0,
+    38.5
+   ],
+   "yaw": 188,
+   "lying": true,
+   "by": "action"
   }
  ],
  "lighting": "physical",
@@ -2897,5 +3045,69 @@
    "prone": true,
    "blood": 0.3
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    28.4,
+    23.8,
+    39.2,
+    37.6
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.2,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.5,
+     "who": [
+      "reus",
+      "reus",
+      "loper"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   30.25,
+   46.5
+  ],
+  [
+   40.0,
+   45.5
+  ],
+  [
+   37.75,
+   31.5
+  ],
+  [
+   37.5,
+   24.5
+  ],
+  [
+   33.5,
+   18.0
+  ]
  ]
 }

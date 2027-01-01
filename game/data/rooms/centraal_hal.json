@@ -2243,6 +2243,58 @@
    ],
    "radius": 1.7,
    "text": "The 23:47 to Haarlem. It got as far as the end of the viaduct. The driver's window is unbroken and the seat is wet. Every coat in the first carriage is still on its hook."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    8.0,
+    0.06,
+    30.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    3.0,
+    0.06,
+    26.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 20,
+   "pos": [
+    18.75,
+    0.06,
+    13.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    12.0,
+    0.06,
+    29.0
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2276,6 +2328,41 @@
    ],
    "yaw": 90,
    "lying": true
+  },
+  {
+   "id": "meer_0",
+   "kind": "verdronkene",
+   "pos": [
+    1.0,
+    0.0,
+    32.0
+   ],
+   "yaw": 0,
+   "by": "action"
+  },
+  {
+   "id": "meer_1",
+   "kind": "verdronkene",
+   "pos": [
+    1.5,
+    0.0,
+    19.75
+   ],
+   "yaw": 137,
+   "lying": true,
+   "by": "action"
+  },
+  {
+   "id": "meer_2",
+   "kind": "verdronkene",
+   "pos": [
+    9.0,
+    0.0,
+    24.75
+   ],
+   "yaw": 274,
+   "lying": true,
+   "by": "action"
   }
  ],
  "style": "stationshal",
@@ -2305,5 +2392,58 @@
    "prone": false,
    "blood": 0.5
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    18.4,
+    24.0,
+    31.2
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.3,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 0.8,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 1.0,
+     "who": [
+      "reus"
+     ]
+    }
+   ]
+  }
+ ],
+ "gas": [
+  [
+   20.5,
+   24.75
+  ],
+  [
+   15.0,
+   24.75
+  ],
+  [
+   8.75,
+   9.25
+  ]
  ]
 }

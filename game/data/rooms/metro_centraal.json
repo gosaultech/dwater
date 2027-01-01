@@ -2187,6 +2187,97 @@
    ],
    "radius": 1.5,
    "text": "The 00:10 to Noord. It came back. The lamp is still on, and there is somebody in the cab with their back to you."
+  },
+  {
+   "id": "vondst_0",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    11.5,
+    0.06,
+    53.75
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_1",
+   "kind": "pickup",
+   "item": "handgun_ammo",
+   "count": 30,
+   "pos": [
+    4.5,
+    0.06,
+    51.5
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_2",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    5.75,
+    0.06,
+    39.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_3",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    11.75,
+    0.06,
+    59.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_4",
+   "kind": "pickup",
+   "item": "shotgun_shells",
+   "count": 10,
+   "pos": [
+    5.25,
+    0.06,
+    43.0
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_5",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    4.5,
+    0.06,
+    61.25
+   ],
+   "radius": 1.0,
+   "by": "action"
+  },
+  {
+   "id": "vondst_6",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    4.5,
+    0.06,
+    46.75
+   ],
+   "radius": 1.0,
+   "by": "action"
   }
  ],
  "enemies": [
@@ -2240,5 +2331,78 @@
    "prone": true,
    "blood": 0.4
   }
+ ],
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    3.6,
+    48.0,
+    12.4,
+    60.4
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 0.6,
+     "who": [
+      "grachtenvorst"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 11.0,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 11.0,
+     "who": [
+      "verdronkene",
+      "verdronkene",
+      "verdronkene"
+     ]
+    },
+    {
+     "left": 1,
+     "after": 11.0,
+     "who": [
+      "loper",
+      "loper",
+      "loper"
+     ]
+    }
+   ],
+   "holds": [
+    "board_train_4"
+   ],
+   "hold_text": "Not with that thing on the platform. It would be in the carriage before the doors shut."
+  }
+ ],
+ "gas": [
+  [
+   5.75,
+   57.75
+  ],
+  [
+   8.0,
+   46.0
+  ],
+  [
+   11.0,
+   42.0
+  ],
+  [
+   7.0,
+   32.5
+  ],
+  [
+   11.0,
+   22.5
+  ]
  ]
 }

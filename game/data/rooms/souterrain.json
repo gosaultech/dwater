@@ -634,5 +634,25 @@
    "water": 0.12,
    "falls": 5
   }
- }
+ },
+ "fights": [
+  {
+   "id": "f0",
+   "zone": [
+    0.0,
+    0.0,
+    4.6,
+    7.0
+   ],
+   "waves": [
+    {
+     "left": 0,
+     "after": 3.0,
+     "who": [
+      "verdronkene"
+     ]
+    }
+   ]
+  }
+ ]
 }

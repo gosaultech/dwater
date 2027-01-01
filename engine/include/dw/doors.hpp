@@ -20,6 +20,7 @@ namespace dw::doors {
 
 constexpr float AJAR = 0.42f;        // rad (24 degrees): a crack you can see through
 constexpr float OPEN = 1.62f;        // rad (93 degrees): wide open
+constexpr float FOLDED = 2.8f;       // rad: pushed on past that, nearly flat against the wall
 constexpr float PASSABLE = 1.2f;     // rad: open enough to walk through
 constexpr float EASE_RATE = 0.55f;   // rad/s while he leans on it
 constexpr float OPEN_TIME = 0.5f;    // s, a push
@@ -79,6 +80,22 @@ struct Leaf {
         rate = EASE_RATE;
         closing = false;
         lean = dt * 1.5f;
+    }
+    // Somebody at (x, z) walks (wx, wz: unit) into the flat of a leaf that stands open: it swings on ahead of him, whichever way he
+    // pushes, so a door left open across a narrow hall never shuts it off. True: it gave.
+    bool give_way(float x, float z, float wx, float wz, float dt) {
+        if (locked || std::fabs(angle) < 0.06f || opening()) return false;
+        const V2 d = dir();
+        const float c = std::cos(angle), s = std::sin(angle), mx = nx * c - ux * s, mz = nz * c - uz * s;   // the way it swings as the angle grows
+        const float along = (x - hx) * d.x + (z - hz) * d.z, off = (x - hx) * mx + (z - hz) * mz;
+        if (along < 0.05f || along > width + 0.25f || std::fabs(off) > 0.42f) return false;
+        const float on = off < 0 ? 1.0f : -1.0f;
+        if ((wx * mx + wz * mz) * on < 0.2f) return false;
+        const float was = angle, side = angle > 0 ? 1.0f : -1.0f;
+        angle = side * std::clamp(side * (angle + on * dt * 1.8f / std::max(along, 0.4f)), 0.0f, FOLDED);
+        target = angle;
+        closing = moving = false;
+        return angle != was;
     }
     void shut_it() {
         if (locked || shut()) return;
