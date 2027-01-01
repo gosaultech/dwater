@@ -225,3 +225,26 @@ TEST(Framing, BehindSomethingForAWhileItOpensToTheWholePicture) {
     op.cut(s, {}, 2.0f, false);
     EXPECT_FLOAT_EQ(op.shown().h, 1.0f);
 }
+
+TEST(Framing, NothingIsEverStretched) {
+    using dw::framing::fit;
+    for (const auto& [w, h] : {std::pair{1920.0f, 1080.0f}, {1080.0f, 1920.0f}, {1280.0f, 800.0f}, {3440.0f, 1440.0f}})
+        for (const float at : {0.0f, 0.5f, 1.0f}) {
+            const auto f = fit(w, h, at);
+            EXPECT_NEAR(f.onto.width / (f.from.width * 16), f.onto.height / (f.from.height * 9), 1e-2f) << w << "x" << h;   // as wide as it's high
+            EXPECT_GE(f.from.x, 0);
+            EXPECT_LE(f.from.x + f.from.width, 1.0001f);
+        }
+    EXPECT_NEAR(fit(3440, 1440, 0.5f).onto.x, 440, 0.5f);                 // bars either side
+    EXPECT_NEAR(fit(1080, 1920, 0.5f).at({0.5f, 0.5f}).x, 540, 0.5f);     // the middle stays the middle
+    EXPECT_NEAR(fit(1080, 1920, 0.7f).at({0.7f, 0.5f}).x, 540, 0.5f);     // and so does who it's cut round
+}
+
+TEST(Framing, TheCutHoldsHimAndWhatHeFights) {
+    using dw::framing::focus_on;
+    EXPECT_FLOAT_EQ(focus_on(0.4f, 0.9f, false, 0.316f), 0.4f);
+    EXPECT_NEAR(focus_on(0.4f, 0.55f, true, 0.316f), 0.475f, 1e-5f);          // both go in
+    const float far = focus_on(0.2f, 0.9f, true, 0.316f);                   // they don't: he does
+    EXPECT_LT(far - 0.2f, 0.316f / 2);
+    EXPECT_GT(far, 0.2f);
+}

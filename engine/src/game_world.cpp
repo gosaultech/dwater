@@ -281,7 +281,7 @@ void Game::draw_glints() const {
         const Vector3 uv = lens().project(at);   // on the background, then through the window onto the screen
         const Vector2 q = framing::to_screen(win_, {uv.x, uv.y});
         if (q.x < 0 || q.x > 1 || q.y < 0 || q.y > 1) continue;
-        const Vector2 s{q.x * float(GetScreenWidth()), q.y * float(GetScreenHeight())};
+        const Vector2 s = framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), focus_).at(q);
         const float r = (6 + 10 * a) * k;
         const Color c{255, 236, 190, static_cast<unsigned char>(220 * a)};
         DrawLineEx({s.x - r, s.y}, {s.x + r, s.y}, 2 * k, c);

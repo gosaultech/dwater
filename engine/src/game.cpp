@@ -2200,11 +2200,13 @@ void Game::present() const {
     SetShaderValue(post_, l_time_, &t, SHADER_UNIFORM_FLOAT);
     SetShaderValue(post_, l_res_, res, SHADER_UNIFORM_VEC2);
     BeginShaderMode(post_);
-    DrawTexturePro(rt_.texture, {0, 0, float(RW), -float(RH)}, {0, 0, float(GetScreenWidth()), float(GetScreenHeight())}, {0, 0}, 0, WHITE);
+    const framing::Fit on = framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), focus_);
+    DrawTexturePro(rt_.texture, {on.from.x * float(RW), 0, on.from.width * float(RW), -float(RH)}, on.onto, {0, 0}, 0, WHITE);
     EndShaderMode();
     if (title_) { draw_title(); return; }
     if (status_.is_open() && status_drawn_) {   // the case, over everything
-        DrawTexturePro(ui_rt_.texture, {0, 0, float(W), -float(H)}, {0, 0, float(GetScreenWidth()), float(GetScreenHeight())}, {0, 0}, 0, WHITE);
+        const float sw = float(GetScreenWidth()), sh = float(GetScreenHeight()), uw = std::min(sw, sh * float(W) / float(H)), uh = uw * float(H) / float(W);
+        DrawTexturePro(ui_rt_.texture, {0, 0, float(W), -float(H)}, {(sw - uw) / 2, (sh - uh) / 2, uw, uh}, {0, 0}, 0, WHITE);
         return;
     }
     if (peek_ >= 0) {   // through the crack: the rest of the frame is the dark of the door

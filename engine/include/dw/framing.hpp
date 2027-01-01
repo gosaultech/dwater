@@ -53,6 +53,17 @@ Vector2 to_screen(const Window& w, Vector2 uv);
 struct Frustum { float l, r, b, t; };
 Frustum frustum(const Lens& lens, const Window& w);
 
+// The picture on a window that isn't 16:9. Wider: bars either side. Narrower (an old laptop, a phone held upright): its full height,
+// and across it the part round `focus` (0..1 of the picture), so nothing is ever stretched. ELI5: a letterbox, or scissors.
+struct Fit {
+    Rectangle from{0, 0, 1, 1};   // of the picture, 0..1
+    Rectangle onto{};             // on the window, pixels
+    Vector2 at(Vector2 s) const { return {onto.x + (s.x - from.x) / from.width * onto.width, onto.y + (s.y - from.y) / from.height * onto.height}; }
+};
+Fit fit(float window_w, float window_h, float focus);
+// Where to cut it: him, and what he fights if both go in; else him, with what he fights on his open side.
+float focus_on(float him, float foe, bool fights, float width);
+
 // Him, on the background: his feet and the top of his head (u, v), and which way he faces across
 // the picture (-1 left .. 1 right; 0 toward or away from the lens).
 struct Subject {

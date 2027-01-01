@@ -81,10 +81,12 @@ int Game::routetest(const std::string& report) {
         clock += DT;
         if (marks && frames % 60 == 0) {
             int near = 0;
-            for (const auto& e : enemies_) near += e.active && !e.brain.dead() && std::hypot(e.a.x - player_.x, e.a.z - player_.z) < 9;
+            float closest = 99;
+            for (const auto& e : enemies_)
+                if (const float d = std::hypot(e.a.x - player_.x, e.a.z - player_.z); e.active && !e.brain.dead()) near += d < 9, closest = std::min(closest, d);
             int blown = 0;
             for (const auto& b : bottles_) blown += b.gone;
-            marks << int(clock + 0.5f) << " " << rooms_[size_t(room_)].id << " " << shot_ << " kills " << stats_.kills << " hp " << int(health_) << " near " << near << " bottles " << blown
+            marks << int(clock + 0.5f) << " " << rooms_[size_t(room_)].id << " " << shot_ << " kills " << stats_.kills << " hp " << int(health_) << " near " << near << " closest " << closest << " mode " << int(pmode_) << " gun " << gun_ << ":" << guns_[gun_].mag << " bottles " << blown
                   << " at " << player_.x - rooms_[size_t(room_)].bounds.x0 << "," << player_.z - rooms_[size_t(room_)].bounds.z0 << std::endl;
         }
         if (film && clock >= film_from && frames % 2 == 0) {
@@ -97,7 +99,7 @@ int Game::routetest(const std::string& report) {
             UnloadImage(img);
             EndDrawing();
         }
-        staged_aim_ = false;
+        staged_aim_ = staged_run_ = false;
         staged_in_ = {};
         if (calm) for (auto& e : enemies_) e.active = false, e.submerged = false;
     };
@@ -123,9 +125,11 @@ int Game::routetest(const std::string& report) {
         if (!go.next(player_.x, player_.z, tx, tz, 40)) return false;
         if (std::hypot(tx - player_.x, tz - player_.z) < 0.2f) tx = x, tz = z;
         push(tx - player_.x, tz - player_.z, tilt);
+        staged_run_ = tilt >= 1 && std::hypot(x - player_.x, z - player_.z) > 3;
         return true;
     };
 
+    int astray = 0;
     float spent[6] = {};   // s: walking, backing off, aiming, reloading, hurt, dead
     float run_t = 0, ease = 0, flee_x = 0, flee_z = 0, fire_gap = 0, side = 1;
     // One frame of looking after himself. True: he was busy with that.
@@ -148,7 +152,7 @@ int Game::routetest(const std::string& report) {
         }
         if (who < 0) { run_t = 0; return false; }
         const Enemy& e = enemies_[size_t(who)];
-        if (run_t > 0) { push(flee_x, flee_z, 1); return true; }   // (backing off)
+        if (run_t > 0) { push(flee_x, flee_z, 1); staged_run_ = true; return true; }   // (backing off)
         const float strike = e.brain.time_to_strike();
         if (near < 2.0f && strike >= 0 && strike < 0.22f && ease <= 0) {   // he sees about half of them coming
             ease = 0.8f;
@@ -161,7 +165,9 @@ int Game::routetest(const std::string& report) {
             for (int k = 0; k < 16; ++k) {
                 const float a = float(k) * kPi / 8, dx = std::sin(a), dz = std::cos(a);
                 float free = 0;
-                while (free < 7 && go.open(player_.x + dx * (free + 0.3f), player_.z + dz * (free + 0.3f))) free += 0.3f;
+                const Rect2& in = rooms_[size_t(room_)].bounds;   // (not out of the door)
+                while (free < 7 && player_.x + dx * (free + 1) > in.x0 && player_.x + dx * (free + 1) < in.x1 && player_.z + dz * (free + 1) > in.z0 && player_.z + dz * (free + 1) < in.z1 &&
+                       go.open(player_.x + dx * (free + 0.3f), player_.z + dz * (free + 0.3f))) free += 0.3f;
                 for (const Enemy& o : enemies_)
                     if (o.active && !o.brain.dead()) free -= 3 * std::max(0.0f, 2.2f - std::hypot(o.a.x - player_.x - dx * 2.5f, o.a.z - player_.z - dz * 2.5f));
                 if (free > best) best = free, flee_x = dx, flee_z = dz;
@@ -169,7 +175,7 @@ int Game::routetest(const std::string& report) {
             if (best > 1.5f) { run_t = breed(e.breed).tough ? 1.5f : 0.8f; push(flee_x, flee_z, 1); return true; }
         }
         const int shells = guns_[1].mag + inv_.count_of(I_SHELLS), rounds = guns_[0].mag + inv_.count_of(I_HANDGUN_AMMO);
-        const int want = inv_.has(I_SHOTGUN) && shells > 0 && (near < 4.5f || rounds == 0 || breed(e.breed).tough) ? 1 : rounds > 0 ? 0 : gun_;
+        const int want = inv_.has(I_SHOTGUN) && shells > 0 && (near < 4.5f || rounds == 0 || breed(e.breed).tough) && (guns_[1].mag > 0 || guns_[0].mag == 0) ? 1 : rounds > 0 ? 0 : gun_;
         if (want != gun_ && !hero_.changing()) { press(want ? ACT_WEAPON_2 : ACT_WEAPON_1); return true; }
         if (dry && near < 2.5f) { press(ACT_KICK); return true; }
         if (dry) return false;   // (nothing to shoot with: on with the road)
@@ -238,6 +244,7 @@ int Game::routetest(const std::string& report) {
         const Interactable* thing = nullptr;
         for (const auto& i : room.interactables) if (i.id == s.id) thing = &i;
         float x = (room.bounds.x0 + room.bounds.x1) / 2, z = (room.bounds.z0 + room.bounds.z1) / 2;
+        if (!room.spawns.empty()) x = room.spawns.begin()->second.pos.x, z = room.spawns.begin()->second.pos.z;   // (just inside one of its doors)
         if (thing) x = thing->pos.x, z = thing->pos.z;
         if (room.floor != storey_) { out << "LOST     he's on storey " << storey_ << ", not where " << s.room << " is\n"; ++fails; break; }
         // Where to stand: by the thing, or some way into the room.
@@ -265,10 +272,20 @@ int Game::routetest(const std::string& report) {
             switch (s.what) {
                 case Step::Go: done = room_ == to && room.bounds.has(player_.x, player_.z); break;
                 case Step::Take: done = world_.taken.count(key) > 0; break;
-                case Step::Through: done = storey_ != room.floor; break;
+                case Step::Through: {
+                    const int past = thing ? room_index(thing->target_room) : -1;
+                    done = storey_ != room.floor && (past < 0 || storey_ == rooms_[size_t(past)].floor);
+                    break;
+                }
                 case Step::End: done = end_t_ >= 0; break;
             }
             if (done) break;
+            if (storey_ != room.floor) {   // (backed out of another door in a fight: in again)
+                ++astray;
+                start_beat(s.room, room.spawns.begin()->first);
+                tick();
+                continue;
+            }
             if (!calm && fight()) { tick(); stuck = std::max(0.0f, stuck - DT); continue; }
             if (!calm && loot()) { tick(); continue; }
             if (guns_[gun_].mag < guns_[gun_].spec().mag / 2 && !guns_[gun_].is_reloading() && inv_.count_of(guns_[gun_].spec().ammo) > 0) press(ACT_RELOAD);
@@ -319,6 +336,7 @@ int Game::routetest(const std::string& report) {
             }
         }
     }
+    if (astray) out << "backed out of a wrong door " << astray << " times\n";
     if (film) pclose(film);
     char tail[400];
     std::snprintf(tail, sizeof tail, "%d failed; %.0f minutes, %d killed, %d deaths, %d shots, %d hits, %d heads, %d limbs; at most %d up at once, %d within 12 m; a frame's thinking %.2f ms, the longest %.0f, %ld of %ld over 8",

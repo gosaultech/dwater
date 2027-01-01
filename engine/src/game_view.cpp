@@ -138,12 +138,28 @@ void Game::update_view(float dt) {
         push *= 1.0f + 0.7f * k * k * (3 - 2 * k);
     }
     if (view_cut_) {
-        view_.cut(s, also, shot_zoom(shot_), view_establish_, shot_least(shot_));
+        // (held upright it shows a strip a third as wide: from further back, so who he fights is in it too)
+        const float upright = framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), 0.5f).from.width < 0.55f ? 0.64f : 1.0f;
+        view_.cut(s, also, std::max(1.0f, shot_zoom(shot_) * upright), view_establish_, shot_least(shot_) * upright);
         view_cut_ = view_establish_ = false;
         win_ = view_.update(s, also, push, 0);
+        focus_ = framing::focus_on(framing::to_screen(win_, s.feet).x, 0, false, 1);
         return;
     }
     win_ = view_.update(s, also, push, dt);
+    if (s.seen) {   // (only a window narrower than the picture shows less than all of it)
+        float foe = 0, closest = 9;
+        bool fights = false;
+        for (size_t i = 0; i < enemies_.size(); ++i) {
+            const Enemy& e = enemies_[i];
+            if (!e.active || e.brain.dead()) continue;
+            const float d = pmode_ == PMode::Aim && int(i) == aim_target_ ? 0.0f : std::hypot(e.a.x - player_.x, e.a.z - player_.z);
+            const Vector3 q = L.project({e.a.x, 1.0f, e.a.z});
+            if (d < closest && q.z > 0.3f) closest = d, foe = framing::to_screen(win_, {q.x, q.y}).x, fights = true;
+        }
+        const float want = framing::focus_on(framing::to_screen(win_, s.feet).x, foe, fights, framing::fit(float(GetScreenWidth()), float(GetScreenHeight()), 0.5f).from.width);
+        focus_ += (want - focus_) * smoothing(3.5f, dt);
+    }
     if (shake_ > 0.001f) {   // the ground jumped: the picture with it, and both settle
         const float k = shake_ * shake_ * 0.022f, t = time_ * 61.0f, half = win_.h / 2;
         shake_ = std::max(0.0f, shake_ - dt * 1.7f);

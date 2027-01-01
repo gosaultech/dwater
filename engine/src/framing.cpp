@@ -52,6 +52,27 @@ Vector3 Lens::project(Vector3 p) const {
 
 Vector2 to_screen(const Window& w, Vector2 uv) { return {(uv.x - w.x0()) / w.h, (uv.y - w.y0()) / w.h}; }
 
+Fit fit(float ww, float wh, float focus) {
+    constexpr float SHAPE = 16.0f / 9.0f;
+    const float a = ww / std::max(wh, 1.0f);
+    Fit f;
+    if (a >= SHAPE - 0.002f) {
+        const float w = std::min(ww, wh * SHAPE);
+        f.onto = {(ww - w) / 2, 0, w, wh};
+        return f;
+    }
+    f.from.width = a / SHAPE;
+    f.from.x = std::clamp(focus - f.from.width / 2, 0.0f, 1 - f.from.width);
+    f.onto = {0, 0, ww, wh};
+    return f;
+}
+
+float focus_on(float him, float foe, bool fights, float width) {
+    if (!fights) return him;
+    const float room = width * 0.27f;   // how far off the middle he may stand
+    return him + std::clamp((foe - him) / 2, -room, room);
+}
+
 Frustum frustum(const Lens& lens, const Window& w) {
     const float tx = lens.tan_v * lens.aspect, ty = lens.tan_v;
     return {(2 * w.x0() - 1) * tx, (2 * (w.x0() + w.h) - 1) * tx, (1 - 2 * (w.y0() + w.h)) * ty, (1 - 2 * w.y0()) * ty};
