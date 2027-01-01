@@ -123,8 +123,9 @@ void Game::update_grabbed(float dt) {
     if (alone && grab_.phase != grab::Phase::Free) { let_go(); return; }      // (something else killed it)
     const bool tapped = in_.hit(ACT_INTERACT);
     const grab::Phase was = grab_.phase;
-    const grab::Event ev = grab_.update(dt, tapped);
-    if (tapped && grab_.struggling()) {
+    const float shoved = grab_.jolt;
+    const grab::Event ev = grab_.update(dt, tapped, settings_.hold_free && in_.held(ACT_INTERACT));
+    if ((tapped || grab_.jolt > shoved + 0.3f) && grab_.struggling()) {      // (held, he shoves in time by himself)
         input_.rumble(0.25f + 0.5f * grab_.lean, 0.35f, 0.08f);
         sfx_.play_at(frand() < 0.5f ? "flesh_slap" : "kick_swing", hero_.joint(J_CHEST), 0.55f);
         if (grab_grunt_ <= 0) his_voice("player_strain"), grab_grunt_ = 0.55f + 0.25f * frand(), grab_breath_ = 0.5f;
@@ -248,7 +249,7 @@ void Game::shape_grab(Enemy* e, float dt) {
 void Game::draw_struggle() const {
     if (pmode_ != PMode::Grabbed || !grab_.struggling()) return;
     const float sw = float(GetScreenWidth()), sh = float(GetScreenHeight()), u = std::min(sw, sh) / 720.0f;
-    const float beat = 1 + 0.10f * std::fabs(std::sin(grab_.clock * 9.0f)) - 0.14f * grab_.jolt, s = 46 * u * beat;
+    const float beat = 1 + (settings_.hold_free ? 0.0f : 0.10f * std::fabs(std::sin(grab_.clock * 9.0f))) - 0.14f * grab_.jolt, s = 46 * u * beat;
     const Vector2 c{sw / 2, sh * 0.88f};
     DrawRing(c, s * 0.78f, s * 0.94f, 0, 360, 48, Color{20, 18, 18, 170});
     DrawRing(c, s * 0.78f, s * 0.94f, -90, -90 + 360 * grab_.won, 48, Color{225, 215, 195, 240});

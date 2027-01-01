@@ -517,6 +517,7 @@ void Game::update(float dt) {
     in_ = input_.poll();
     in_.move = {in_.move.x + staged_in_.x, in_.move.y + staged_in_.y};   // (capture setups hold the stick from code)
     in_.down[ACT_AIM] = in_.down[ACT_AIM] || staged_aim_;
+    in_.down[ACT_INTERACT] = in_.down[ACT_INTERACT] || staged_hold_;
     in_.down[ACT_RUN] = in_.down[ACT_RUN] || staged_run_;
     if (staged_sneak_) in_.move = Vector2Scale(in_.move, 0.25f);
     if (staged_hit_ >= 0) { in_.pressed[staged_hit_] = in_.down[staged_hit_] = true; staged_hit_ = -1; }
@@ -653,8 +654,8 @@ void Game::update_title(float dt) {
 
 // ── The pause menu ──────────────────────────────────────────────────────────────
 namespace {
-// resume, controller layout, run, quick turn on back + Circle, slow motion, movement, quit
-constexpr int MENU_ITEMS = 7;
+// resume, controller layout, run, quick turn on back + Circle, slow motion, movement, breaking free, quit
+constexpr int MENU_ITEMS = 8;
 }
 
 void Game::update_menu() {
@@ -678,6 +679,7 @@ void Game::update_menu() {
         case 3: if (!change) return; settings_.back_turn = !settings_.back_turn; break;
         case 4: if (!change) return; settings_.slowmo = !settings_.slowmo; break;
         case 5: if (!change) return; settings_.tank = !settings_.tank; break;
+        case 6: if (!change) return; settings_.hold_free = !settings_.hold_free; break;
         default: if (in_.hit(ACT_CONFIRM)) quit_ = true; return;
     }
     save_settings();
@@ -685,7 +687,7 @@ void Game::update_menu() {
 }
 
 void Game::draw_menu() const {
-    const int sw = GetScreenWidth(), sh = GetScreenHeight(), fs = std::max(14, sh / 26), x = sw / 2 - fs * 11, y0 = sh / 5;
+    const int sw = GetScreenWidth(), sh = GetScreenHeight(), fs = std::max(14, sh / 26), x = sw / 2 - fs * 11, y0 = sh * 33 / 200;
     const int step = fs * 3 / 2, hs = std::max(12, fs * 3 / 4);
     DrawRectangle(0, 0, sw, sh, Color{0, 0, 0, 175});
     DrawText("PAUSED", x, y0 - fs * 3, fs * 2, Color{200, 190, 170, 255});
@@ -700,6 +702,7 @@ void Game::draw_menu() const {
         std::string("Quick turn on stick back + ") + circle + ":  < " + (settings_.back_turn ? "On" : "Off") + " >",
         std::string("Slow motion on a perfect dodge:  < ") + (settings_.slowmo ? "On" : "Off") + " >",
         std::string("Movement:  < ") + (settings_.tank ? "Tank (classic)" : "Modern") + " >",
+        std::string("Break free of a grab:  < ") + (settings_.hold_free ? "Hold the button" : "Tap the button") + " >",
         "Quit"};
     for (int i = 0; i < MENU_ITEMS; ++i) {
         const bool sel = i == menu_sel_;
@@ -711,6 +714,8 @@ void Game::draw_menu() const {
     if (menu_sel_ == 3)
         what = !back_turn_shares_dodge(s) ? std::string("In this layout ") + circle + " turns him on its own; this matters in Type B and C, where it dodges."
                : std::string("Stick back (behind him) and ") + circle + ": he turns round. " + circle + " alone, or with the stick any other way, dodges.";
+    else if (menu_sel_ == 6)
+        what = std::string("When one of them has hold of him: ") + (settings_.hold_free ? "hold " : "tap ") + pad_button_name(pad_button(s, ACT_INTERACT)) + " (E) until he's loose.";
     else if (settings_.run == RunMode::Analog)
         what = "Left stick: a light touch sneaks (he barely makes a sound), half way walks, all the way runs.";
     else

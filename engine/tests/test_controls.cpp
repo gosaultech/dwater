@@ -355,14 +355,17 @@ TEST(Settings, TheRunOptionAndTheBackTurnComeBackToo) {
     std::remove(path.c_str());
     EXPECT_EQ(Settings::load(path).run, RunMode::StickHold);   // the defaults: L3 held, back + Circle on
     EXPECT_TRUE(Settings::load(path).back_turn);
+    EXPECT_FALSE(Settings::load(path).hold_free);              // tapping, unless he asks for the other
     for (int m = 0; m < int(RunMode::Count); ++m) {
         Settings s;
         s.run = RunMode(m);
         s.back_turn = m % 2 == 0;
+        s.hold_free = m % 2 == 1;
         EXPECT_TRUE(s.save(path));
         const Settings r = Settings::load(path);
         EXPECT_EQ(r.run, RunMode(m));
         EXPECT_EQ(r.back_turn, m % 2 == 0);
+        EXPECT_EQ(r.hold_free, m % 2 == 1);
     }
     Settings bad;
     bad.run = RunMode(int(RunMode::Count) + 3);             // a value from some future version: the default

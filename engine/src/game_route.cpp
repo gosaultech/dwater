@@ -114,6 +114,7 @@ int Game::routetest(const std::string& report) {
         }
         staged_aim_ = staged_run_ = false;
         staged_in_ = {};
+        staged_hold_ = false;
         if (calm) for (auto& e : enemies_) e.active = false, e.submerged = false;
     };
     const auto press = [&](int act) { staged_hit_ = act; };
@@ -155,6 +156,7 @@ int Game::routetest(const std::string& report) {
                 grab_.counter = grab::Counter(std::clamp(how[0] - '0', 0, grab::COUNTERS - 1));
                 if (how[1] == 'b') return true;
             }
+            if (settings_.hold_free) { staged_hold_ = true; return true; }
             if (fire_gap -= DT; fire_gap <= 0) press(ACT_INTERACT), fire_gap = (std::getenv("DW_ROUTE_LET") ? 0.24f : 0.14f) + 0.22f * frand();
             return true;
         }
@@ -252,6 +254,7 @@ int Game::routetest(const std::string& report) {
         was = stats_;
     };
     bool started = from == nullptr;
+    if (std::getenv("DW_ROUTE_HOLD")) settings_.hold_free = true;      // (he holds the button to get free, instead of tapping it)
     for (const Step& s : ROUTE) {
         if (s.aside && !all) continue;
         const int to = room_index(s.room);

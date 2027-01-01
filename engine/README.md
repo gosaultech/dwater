@@ -1054,7 +1054,7 @@ and a fight in the hall.
 
 A walker with a hand left doesn't swipe at him: it takes hold (`dw/grab.hpp` the rules and both bodies' movements, `src/game_grab.cpp` the playing).
 It goes still, falls forward off its feet, and its hands close on his coat (4 health, every time). Tap interact (Cross/A, E): six taps in two
-seconds throw it off; hammering faster wins nothing more. Too slow (2.4 s) and it bites before he tears loose.
+seconds throw it off; hammering faster wins nothing more. The pause menu's *Break free of a grab* changes tapping into holding. Too slow (2.4 s) and it bites before he tears loose.
 One arm shot off, its hold is weaker. A dodge or a counter kick before the hands land still works. While one has him the others close in, and wait.
 ELI5: arm wrestling; stop pushing and the arm comes back.
 
