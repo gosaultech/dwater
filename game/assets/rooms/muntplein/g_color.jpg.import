@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/muntplein/e_color.png"
+source_file="res://assets/rooms/muntplein/g_color.jpg"
 
 [params]
 

@@ -179,6 +179,7 @@ def muntplein(s):
             if e["id"] == i:
                 e["pos"] = p
                 e.pop("pos0", None)
+    s["spawns"]["from_rokin"]["pos"] = [32.5, 0.0, 2.0]          # in through the gap, clear of the barrier that was pushed flat
     s["dead"] = [{"pos": [2.4, -0.012, 23.4], "yaw": 20, "variant": 1, "prone": False, "sitting": True, "blood": 0.35}, {"pos": [24.6, -0.012, 15.4], "yaw": 62, "variant": 0, "prone": True, "blood": 0.6}]
     return s
 
