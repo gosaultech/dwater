@@ -64,6 +64,8 @@ def asked() -> set[str]:
         for p in room.get("props", []):              # the army's signs, both faces (hero_props.evac_board)
             if p["type"] == "munttoren":              # (what hangs from its balcony)
                 out |= {q["text"] for q in p.get("sheets", ())}
+            if p["type"] == "paleis_dam" and p.get("sheet"):   # (over the palace's balcony)
+                out.add(p["sheet"])
             if p["type"] == "evac_board":
                 out |= {f"EVACUATIE|{a}|{p.get('to', 'CENTRAAL')}" for a in {"up": "^", "left": "<>", "right": "<>"}[p.get("arrow", "up")]}
     return out

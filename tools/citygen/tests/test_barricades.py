@@ -62,7 +62,7 @@ class CordonTests(unittest.TestCase):
             self.assertEqual(int(outside.sum()), 0, rid)
 
     def test_the_big_rooms_lose_most_of_their_open_floor(self):
-        for rid in ("dam", "rembrandtplein"):        # (stationsplein is laid out by hand now: test_stationsplein walks it)
+        for rid in [r for r in ("dam", "stationsplein", "rembrandtplein") if r in LANED or r == "rembrandtplein"]:   # (the Dam by hand: test_dam)
             open_square = json.loads((ROOMS / f"{rid}.json").read_text())
             open_square["props"] = [p for p in open_square["props"] if not p.get("barricade")]
             before = cameras.floor_grid(open_square)[2].sum()
@@ -101,7 +101,7 @@ class CordonTests(unittest.TestCase):
                                 barricades.in_lanes(barricades.LANES[other["id"]], np.array(bx), np.array(bz)))
                             with self.subTest(a=rid, b=other["id"], at=(round(x, 2), round(z, 2))):
                                 self.assertEqual(mine, theirs)
-        self.assertGreater(checked, 100)
+        self.assertGreater(checked, 20)   # (fewer with every square laid out by hand)
 
 
 if __name__ == "__main__":

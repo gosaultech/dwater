@@ -489,6 +489,8 @@ def levensboom(at, cx, y0, half, h, m):
 
 def ceiling(spec, cfg):
     """Moer- en kinderbinten: great beams across, small joists on them, boards over those."""
+    if cfg.get("ceiling", {}).get("kind") == "open":         # (its roof is a prop: a hall of iron and glass)
+        return None
     if cfg.get("ceiling", {}).get("kind") == "coffers":      # (a grand hotel's plaster, not a canal house's oak)
         import grand
         return grand.ceiling(spec, cfg)

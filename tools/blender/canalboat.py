@@ -19,13 +19,14 @@ import street
 L, B = 16.0, 1.95                       # its length, half its beam
 ROWS = [(0.0, 0.0), (0.62, 0.0), (0.86, 0.045), (0.965, 0.2), (0.992, 0.42), (1.0, 0.62), (1.004, 0.7), (1.012, 0.86), (1.02, 1.0), (1.03, 1.0)]   # (share of the beam, share of the way up)
 AFT, FORE, BAY = -6.5, 4.75, 1.125      # the cabin, and a window's width
+SHOULDER, STERN = 3.6, 5.0              # where the bow starts to round, where the stern starts to draw in
 
 
 def beam(x):
     """Half its width at x: round in the bow, a little drawn in at the stern."""
-    if x > 3.6:
-        return B * max(0.0, 1 - ((x - 3.6) / (L / 2 - 3.6)) ** 2.3) ** (1 / 1.9)
-    return B - 0.42 * max(0.0, (-x - 5.0) / 3.0) ** 1.8
+    if x > SHOULDER:
+        return B * max(0.0, 1 - ((x - SHOULDER) / (L / 2 - SHOULDER)) ** 2.3) ** (1 / 1.9)
+    return B - 0.42 * max(0.0, (-x - STERN) / 3.0) ** 1.8
 
 
 def sheer(x):
@@ -37,20 +38,23 @@ def skin(j, x, s, out=0.0):
     """A point of the hull: row j at x, side s, `out` metres off it. The bow rakes forward as it climbs."""
     k, t = ROWS[j]
     y = t * sheer(x)
-    back = 0.95 * (1 - t) ** 1.5 * max(0.0, (x - 3.6) / 4.4) ** 1.6
+    back = 0.95 * (1 - t) ** 1.5 * max(0.0, (x - SHOULDER) / (L / 2 - SHOULDER)) ** 1.6
     return (x - back, y, s * (beam(x) * k + out))
 
 
-def stations(a=-L / 2, b=L / 2, n=90):
+def stations(a=None, b=None, n=90):
+    a, b = -L / 2 if a is None else a, L / 2 if b is None else b
     return [a + (b - a) * (i / n) for i in range(n)] + [b - 0.0005]
 
 
-def rows(root, name, j0, j1, m, xs, sharp=60):
-    for s in (-1, 1):
+def rows(root, name, j0, j1, m, xs, sharp=60, sides=(-1, 1), stern=True):
+    for s in sides:
         vs = [skin(j, x, s) for x in xs for j in range(j0, j1 + 1)]
         c = j1 - j0 + 1
         fs = [((i + 1) * c + j, i * c + j, i * c + j + 1, (i + 1) * c + j + 1)[::s] for i in range(len(xs) - 1) for j in range(c - 1)]
         manor.fab(name, vs, fs, m, root, sharp)
+    if not stern:
+        return
     x = xs[0]                                  # the flat of the stern
     ring = [skin(j, x, 1) for j in range(j0, j1 + 1)] + [skin(j, x, -1) for j in range(j1, j0 - 1, -1)]
     manor.fab(name, ring, [tuple(range(len(ring)))], m, root)
@@ -100,6 +104,11 @@ def table(root, x, z, wood, brass, glow, r):
 def glass_boat(root, p, w, h, d):
     r = random.Random(p.get("seed", 4))
     xs = stations()
+    door = p.get("doorway")                                 # [from, to, side]: a way in through its flank, cut down to the sole
+    if door:
+        xs = sorted({x for x in xs if min(abs(x - door[0]), abs(x - door[1])) > 0.03} | {door[0], door[1]})
+    runs = lambda s: [xs] if not door or s != door[2] else [[x for x in xs if x <= door[0]], [x for x in xs if x >= door[1]]]
+    aisle = p.get("aisle", 0.3)
     mat = builders.material
     navy = mat({"color": p.get("color", [0.012, 0.032, 0.05]), "rough": 0.22, "noise": 0.35, "grime": 0.9, "streaks": 0.8, "rust": 0.28, "silt": 0.0, "bevel": 0.0})
     line = mat({"color": [0.5, 0.47, 0.4], "rough": 0.35, "noise": 0.3, "grime": 1.0, "streaks": 0.6, "rust": 0.2, "silt": 0.0, "bevel": 0.0})
@@ -123,12 +132,19 @@ def glass_boat(root, p, w, h, d):
     # ── the hull ──
     rows(root, "belly", 0, 5, weed, xs)
     rows(root, "boot_top", 5, 6, line, xs)
-    rows(root, "topside", 6, 9, navy, xs)
+    if door:
+        rows(root, "topside", 6, 9, navy, xs, sides=(-door[2],))
+        rows(root, "topside", 6, 9, navy, runs(door[2])[0], sides=(door[2],), stern=False)
+        rows(root, "topside", 6, 9, navy, runs(door[2])[1], sides=(door[2],), stern=False)
+    else:
+        rows(root, "topside", 6, 9, navy, xs)
     mussels(root, r, 2600)
     for s in (-1, 1):
         for j, out, q in ((8, 0.018, 0.036), (7, 0.012, 0.022)):       # the rubbing strakes
-            manor.tube([skin(j, x, s, out) for x in xs], q, rubber, 10, "strake").parent = root
-        manor.tube([(a, b + 0.012, c) for a, b, c in (skin(8, x, s, -0.02) for x in xs)], 0.022, alu, 8, "gunwale").parent = root
+            for run in runs(s):
+                manor.tube([skin(j, x, s, out) for x in run], q, rubber, 10, "strake").parent = root
+        for run in runs(s):
+            manor.tube([(a, b + 0.012, c) for a, b, c in (skin(8, x, s, -0.02) for x in run)], 0.022, alu, 8, "gunwale").parent = root
     side = [(x, sheer(x) - 0.012, beam(x)) for x in xs]
     n = len(side)
     vs = [(x, y, z) for x, y, z in side] + [(x, y, -z) for x, y, z in side]
@@ -136,15 +152,17 @@ def glass_boat(root, p, w, h, d):
     manor.fab("deck", vs, [(i, i + 1, n + i + 1, n + i) for i in range(n - 1) if not inner((xs[i] + xs[i + 1]) / 2)], deck, root, 60)
     cab = lambda x: beam(x) - 0.27
     for s in (-1, 1):
-        rim = [x for x in xs if AFT - 0.1 < x < FORE + 0.1]
-        vs = [q for x in rim for q in ((x, sheer(x) - 0.012, s * beam(x)), (x, sheer(x) - 0.012, s * cab(x)))]
-        manor.fab("side_deck", vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::s] for i in range(len(rim) - 1)], deck, root, 60)
+        for run in runs(s):
+            rim = [x for x in run if AFT - 0.1 < x < FORE + 0.1]
+            vs = [q for x in rim for q in ((x, sheer(x) - 0.012, s * beam(x)), (x, sheer(x) - 0.012, s * cab(x)))]
+            manor.fab("side_deck", vs, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2)[::s] for i in range(len(rim) - 1)], deck, root, 60)
 
     # ── the cabin: a white coaming, posts, panes leaning in, and a roof that is glass at its shoulders ──
-    y0, y1, top = lambda x: sheer(x) + 0.13, 2.02, 2.3
+    y0, y1 = lambda x: sheer(x) + 0.13, p.get("eave", 2.02)
     count = round((FORE - AFT) / BAY)
     posts = [AFT + (FORE - AFT) * i / count for i in range(count + 1)]
     lean = 0.13
+    way = lambda i, s: door and s == door[2] and door[0] < (posts[i] + posts[i + 1]) / 2 < door[1]       # (the bay he comes in by)
     foot = lambda x, s: (x, y0(x), s * cab(x))
     eave = lambda x, s: (x, y1, s * (cab(x) - lean))
     arch = [(0.0, 0.0), (0.045, 0.1), (0.13, 0.185), (0.25, 0.24), (0.4, 0.27), (0.62, 0.28)]     # (in from the eave, up from it)
@@ -158,7 +176,7 @@ def glass_boat(root, p, w, h, d):
                 continue
             manor.tube([a, b] + [(x, y1 + v, s * (cab(x) - lean - u)) for u, v in arch[1:]], 0.026, alu, 8, "post").parent = root
         coam = [q for x in posts for q in ((x, sheer(x) - 0.02, s * (cab(x) + 0.015)), (x, y0(x), s * (cab(x) + 0.015)), (x, y0(x), s * (cab(x) - 0.05)))]
-        manor.fab("coaming", coam, [((i + 1) * 3 + j, i * 3 + j, i * 3 + j + 1, (i + 1) * 3 + j + 1)[::s] for i in range(count) for j in range(2)], white, root, 40)
+        manor.fab("coaming", coam, [((i + 1) * 3 + j, i * 3 + j, i * 3 + j + 1, (i + 1) * 3 + j + 1)[::s] for i in range(count) if not way(i, s) for j in range(2)], white, root, 40)
         for f in (foot, eave):
             if burnt and f is eave:                        # the eave's rail, sagging between them, parted once
                 gap = r.randrange(3, 7)
@@ -166,10 +184,17 @@ def glass_boat(root, p, w, h, d):
                     run = [posts[lo] + (posts[hi] - posts[lo]) * k / 24 for k in range(25)]
                     manor.tube([(x, eave(x, s)[1] - 0.16 * abs(math.sin((x - AFT) / BAY * 1.57)) - 0.5 * max(0.0, 1 - abs(x - posts[gap]) / 1.6) ** 2, eave(x, s)[2]) for x in run], 0.024, alu, 8, "rail").parent = root
                 continue
-            manor.tube([f(x, s) for x in posts], 0.024, alu, 8, "rail").parent = root
+            for run in ([posts] if f is eave or not door or s != door[2] else [[x for x in posts if x <= door[0] + 0.05], [x for x in posts if x >= door[1] - 0.05]]):
+                manor.tube([f(x, s) for x in run], 0.024, alu, 8, "rail").parent = root
         for i in range(count):
             a, b = posts[i] + 0.02, posts[i + 1] - 0.02
             if burnt:
+                continue
+            if way(i, s):
+                for x in (posts[i], posts[i + 1]):              # its jambs, down to the sole; a brass sill
+                    manor.tube([(x, p.get("sole", 0.34), s * (cab(x) + 0.0)), foot(x, s)], 0.026, alu, 8, "post").parent = root
+                    kit.soft(root, "cheek", (x, (p.get("sole", 0.34) + sheer(x)) / 2, s * (cab(x) + beam(x)) / 2), (0.04, sheer(x) - p.get("sole", 0.34), beam(x) - cab(x) + 0.04), white, 0.006, 2)
+                kit.soft(root, "drempel", ((a + b) / 2, p.get("sole", 0.34) + 0.008, s * (cab(a) + beam(a)) / 2), (b - a, 0.03, beam(a) - cab(a) + 0.06), alu, 0.006, 2)
                 continue
             if s == open_side and i in gone:      # what's left of it, in its frame
                 for _ in range(9):
@@ -219,13 +244,21 @@ def glass_boat(root, p, w, h, d):
         kit.soft(root, "sill", (x, (sheer(x) + y0(x)) / 2 - 0.01, 0), (0.05, y0(x) - sheer(x) + 0.03, 2 * c + 0.05), white, 0.012, 2)
 
     # ── inside: two rows of tables, a lamp to each, the skipper's wheel ──
+    hull, up = root, p.get("sole", 0.34) - 0.34             # (its sole may lie higher in it than this one's: everything on it goes along)
+    if up:
+        root = kit.bpy.data.objects.new("saloon", None)
+        kit.bpy.context.scene.collection.objects.link(root)
+        root.parent, root.location = hull, builders.g2b((0, up, 0))
     builders.part(root, "sole", ((AFT + FORE) / 2, 0.34, 0), (FORE - AFT, 0.03, 2 * (B - 0.3)), wood)
     if not burnt:
-        kit.soft(root, "soffit", ((AFT + FORE) / 2, y1 + 0.262, 0), (FORE - AFT, 0.015, half * 2 - 0.06), wood, 0.004, 1)
+        kit.soft(root, "soffit", ((AFT + FORE) / 2, y1 - up + 0.262, 0), (FORE - AFT, 0.015, half * 2 - 0.06), wood, 0.004, 1)
     for s in (-1, 1):
         x = AFT + 0.75
         while x < FORE - 2.2 and not burnt:
-            z0, z1 = s * 0.3, s * (cab(x) - 0.06)
+            z0, z1 = s * aisle, s * (cab(x) - 0.06)
+            if door and s == door[2] and x - 0.3 < door[1] and x + 1.74 > door[0]:            # (nobody sits in the way in)
+                x = door[1] + 0.3
+                continue
             bench(root, x, z0, z1, -1, leather, wood)
             table(root, x + 0.72, (z0 + z1) / 2, wood, brass, glow, r)
             bench(root, x + 1.44, z0, z1, 1, leather, wood)
@@ -238,8 +271,9 @@ def glass_boat(root, p, w, h, d):
     wheel = acc.build("wheel", wood, root)
     wheel.location, wheel.rotation_euler = builders.g2b((FORE - 1.05, 1.32, -0.6)), (0, math.radians(-20), math.radians(90))
     for x in (AFT + 1.6, -1.6, FORE - 2.4):                # what the lamps throw on the benches, and out through the panes
-        ob = street.area_light(root, (x, y1 + 0.2, 0), 2.4, 1.0, p.get("power", 34.0), (1.0, 0.62, 0.3), "cabin")
+        ob = street.area_light(root, (x, y1 - up + 0.2, 0), 2.4, 1.0, p.get("power", 34.0), (1.0, 0.62, 0.3), "cabin")
         ob.rotation_euler = (0, 0, 0)
+    root = hull
 
     if p.get("burning"):
         for s in (-1, 1):
