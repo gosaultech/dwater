@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/kalversteeg/a_color.png"
+source_file="res://assets/rooms/kalversteeg/k_color.jpg"
 
 [params]
 

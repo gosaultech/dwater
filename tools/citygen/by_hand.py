@@ -5,13 +5,19 @@ A street joins the list when its pictures go into the game.
 
 ELI5: a "please don't tidy" note for the cleaners.
 """
+import beveiliging  # noqa: F401
 import canal_cellars  # noqa: F401  (each adds its rooms to canal_house.MAKERS)
 import canal_house
 import hotel_lobby  # noqa: F401
+import kalversteeg  # noqa: F401
+import kalverstraat  # noqa: F401
+import kalverstraat_noord  # noqa: F401
 import rembrandtplein  # noqa: F401
 import rokin_noord  # noqa: F401
 import rokin_zuid  # noqa: F401
 import thorbeckeplein  # noqa: F401
+import warenhuis  # noqa: F401
 
-ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby"]
+ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein", "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby",
+         "warenhuis", "beveiliging", "kalverstraat", "kalverstraat_noord", "kalversteeg"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"
