@@ -28,7 +28,7 @@ class Approved(unittest.TestCase):
             self.assertEqual([g.say for g in gates if not g.ok], [], r)
 
     def test_the_old_ones_do_not(self):
-        for r in ("nieuwe_kerk", "drogist", "politiepost", "muntplein"):
+        for r in ("nieuwe_kerk", "politiepost", "muntplein"):
             self.assertGreater(len([g for g in standard.measure(r)[0] if not g.ok]), 3, r)
 
 

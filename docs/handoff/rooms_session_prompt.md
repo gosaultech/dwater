@@ -62,7 +62,7 @@ The rooms off a finished street come first: walking from a finished street into 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
 
 ## The six small shops (`tools/citygen/{juwelier,wapenhandel,drogist,souvenirwinkel,magazijn,wisselkantoor}.py`)
-Rebuilt on 2026-12-31, all six in the game, 16 views, every gate and playtest passed (but see below). The user has not judged them yet, so they are not in `APPROVED`. Each is one idea and one hard lamp:
+Rebuilt on 2026-12-31, all six in the game, 16 views, every gate and playtest passed (but see below). The user approved all six on 2027-01-01 ("approved for now"): adjustments may still come. Each is one idea and one hard lamp:
 `juwelier` its open strongroom; `wapenhandel` a stag before a lantern, and the receipts of the guns he lent; `drogist` a gaper over candles;
 `souvenirwinkel` clogs over a lamp that fell; `magazijn` a bed up on a shelf; `wisselkantoor` hands on the cashiers' glass. Shared parts: `tools/blender/winkels.py`.
 - **Draw again when the streets change**: `juwelier/b`, `wapenhandel/b`, `drogist/b` and `c`, `souvenirwinkel/b`, `wisselkantoor/b` look out on one (the others only at an edge).

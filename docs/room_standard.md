@@ -107,6 +107,8 @@ The same, and first:
 ## What the finished rooms taught
 - **Hotel lobby** (2026-12-31): settle every view small, look at it full size and stand him in it *before* any final; two finals were drawn twice (a stair post with corners, a doorway with no surround).
   Paint a surround (`portaal`) where the game hangs its own door in glass. Red walls drink cold light: count on it when choosing a wall. A lamp that must be strong for the painter gets `people_power`, or it burns him white.
+- **The six small shops** (2027-01-01): one idea and one hard lamp each is enough, if what it throws on the wall is bigger than the thing itself. Stand him *behind* every counter and pane, not
+  only in front: he vanished behind glass and threw his shadow through a counter. Draw finals with the room's own street in (`DW_SKIP` left it out once: two finals wasted).
 
 ## What the user has said, so it isn't learned twice
 - "the Rokin area pales in comparison and looks unfinished, unpolished and uncinematic": twenty views built at once, cameras placed by a script, a light over the whole street. *One picture first.*
