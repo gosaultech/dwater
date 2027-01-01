@@ -623,6 +623,35 @@ Matrix blend_frames(const Matrix& a, const Matrix& b, Vector3 at, float k) {
 Vector3 origin(const Matrix& m) { return {m.m12, m.m13, m.m14}; }
 }  // namespace
 
+// The front of the torso at a height: from well ahead of it, in until it's met.
+Vector3 Character::coat_at(float x, float y) const {
+    float z = -0.34f;
+    if (!torso_[0].empty())
+        while (z < 0 && torso_[0].depth({x, y, z}, 0) < 0) z += 0.004f;
+    else z = -0.14f;
+    return Vector3Transform({x, y, z}, W_[J_CHEST]);
+}
+
+Vector3 Character::palm_point(bool right) const {
+    const int w = right ? J_WRI_R : J_WRI_L;
+    return Vector3Transform(Vector3Scale(off_[finger_joint(right, F_MIDDLE, 0)], 0.75f), W_[w]);
+}
+
+Matrix Character::palm_to(bool right, const Palm& p) const {
+    const int m = finger_joint(right, F_MIDDLE, 0);
+    const Vector3 mid = off_[m], f = Vector3Normalize(mid), h = hinge_[m];
+    const Vector3 n = Vector3Normalize(Vector3CrossProduct(h, f));                        // (the hinge curls the fingers toward the palm)
+    const Vector3 into = Vector3Normalize(p.into), along = Vector3Normalize(Vector3Subtract(p.fingers, Vector3Scale(into, Vector3DotProduct(p.fingers, into))));
+    auto frame = [](Vector3 a, Vector3 b) {       // a, b, a x b as the axes
+        const Vector3 c = Vector3CrossProduct(a, b);
+        return Matrix{a.x, b.x, c.x, 0, a.y, b.y, c.y, 0, a.z, b.z, c.z, 0, 0, 0, 0, 1};
+    };
+    Matrix R = MatrixMultiply(MatrixTranspose(frame(f, n)), frame(along, into));
+    const Vector3 palm = Vector3Transform(Vector3Add(Vector3Scale(mid, 0.75f), Vector3Scale(n, 0.016f)), R);
+    R.m12 = p.at.x - palm.x, R.m13 = p.at.y - palm.y, R.m14 = p.at.z - palm.z;
+    return R;
+}
+
 Matrix Character::reload_place(const reload::Step& s, const Matrix& G) const {
     switch (s.place) {
         case reload::Place::Grip: {   // on the gun (the 870's fore-end where the pump has it)
@@ -693,6 +722,8 @@ Matrix Character::load_frame() const { return W_[J_WRI_R]; }
 //    over from where it was (lh_fade_), held on the gun meanwhile (support_w_ eases it on and off).
 void Character::hands(float dt) {
     ik_[0] = ik_[1] = false;
+    const bool grapples = pose_was_ == Pose::Grapple;
+    bar_ += ((grapples && weapon_ == 1 && kind == Kind::Survivor ? 1.0f : 0.0f) - bar_) * smoothing(13.0f, dt);
     // What's in the gun, what's in the hand.
     reload::Step st[reload::MAX_STEPS];
     int n = 0, seg = 0;
@@ -732,6 +763,13 @@ void Character::hands(float dt) {
         ik_wrist_[1] = arm_to(true, MatrixMultiply(MatrixInvert(pistol_hold()), G), close_w_, reloading.on);
         ik_[1] = true;
     }
+    // In a grab: each palm where it belongs on the other one. (With the shotgun it's the gun that holds it off.)
+    if (grapples && !(kind == Kind::Survivor && weapon_ == 1))
+        for (int side = 0; side < 2; ++side)
+            if (const Palm& p = held.palm[side]; p.w > 1e-3f && !severed(side ? R_FARM_R : R_FARM_L) && !severed(side ? R_UARM_R : R_UARM_L)) {
+                ik_wrist_[side] = arm_to(side == 1, palm_to(side == 1, p), p.w, true);
+                ik_[side] = true;
+            }
     // 2. The left hand.
     if (!support_ || support_w_ < 1e-3f) { lh_source_ = 0; return; }
     const Matrix G = gun_frame();   // the gun's built space -> world
@@ -810,7 +848,7 @@ void Character::leg_to(int side, Vector3 goal, Quaternion foot, Vector3 across) 
 // he has gone too far past it or round on it: then it steps after him. In the frame of his middle, so his going along isn't a jump.
 void Character::feet(Pose pose, float dt) {
     const bool keyed = pose == Pose::Kick || pose == Pose::Dodge;
-    const bool stands = keyed || pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Aim || pose == Pose::Reload || pose == Pose::Hurt;
+    const bool stands = keyed || pose == Pose::Grapple || pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Aim || pose == Pose::Reload || pose == Pose::Hurt;
     if (!stands || pitch_ != 0 || root_k_ < 1) {
         for (Foot& f : foot_) f = Foot{};
         return;
@@ -959,6 +997,14 @@ void Character::ride() {
         const Vector3 at = Vector3Subtract(Vector3Lerp(from, up, raise_gun_), Vector3Transform(mid, r));
         now = r, now.m12 = at.x, now.m13 = at.y, now.m14 = at.z;
     }
+    if (weapon_ == 1 && bar_ > 1e-3f) {             // the long gun across him, between him and it
+        const Vector3 mid = cast::r870_at(110, -35), from = Vector3Transform(mid, now), at = Vector3Transform({0.02f, 0.03f, -0.36f}, C);
+        Matrix a = now, across = MatrixMultiply(MatrixMultiply(MatrixMultiply(MatrixRotateX(PI / 2), MatrixRotateX(0.22f)), MatrixRotateY(PI / 2)), MatrixRotateY(yaw_));
+        a.m12 = a.m13 = a.m14 = 0;
+        const Matrix r = blend_frames(a, across, {}, bar_);
+        const Vector3 to2 = Vector3Subtract(Vector3Lerp(from, at, bar_), Vector3Transform(mid, r));
+        now = r, now.m12 = to2.x, now.m13 = to2.y, now.m14 = to2.z;
+    }
     press_ = weapon_ == 0 ? 0.045f : 0.0f;       // (his sleeves press into his coat: it's soft, and his elbows belong at his ribs)
     ik_wrist_[1] = arm_to(true, MatrixMultiply(MatrixInvert(weapon_ == 1 ? shotgun_hold() : pistol_hold()), now), 1, false);
     ik_[1] = true;
@@ -994,10 +1040,17 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
         const Vector3 at = hips_at_.step({sway_t_.x, bob, sway_t_.y}, dt, half, 0.012f);
         bob_ = at.y, sway_ = {at.x, at.z};
     } else {
-        for (int j = 0; j < J_COUNT; ++j)
-            ang_[j] = j >= J_THUMB1_L ? slerp_angles(ang_[j], T[j], k) : Vector3Lerp(ang_[j], T[j], mocap_feet_ && (j <= J_HEAD || (j >= J_HIP_L && j <= J_ANK_R)) ? smoothing(30.0f, dt) : k);
-        bob_ = Lerp(bob_, bob, mocap_feet_ ? smoothing(30.0f, dt) : k);
-        sway_ = Vector2Lerp(sway_, sway_t_, mocap_feet_ ? smoothing(30.0f, dt) : k);
+        // The dead run on from one movement into the next as he does (dw/flow.hpp), heavier: what's further from the middle comes later.
+        const float half = pose == Pose::Stagger || pose == Pose::Strike || pose == Pose::CrawlStrike ? 0.045f : pose == Pose::Grapple ? 0.055f : 0.11f;
+        for (int j = 0; j < J_COUNT; ++j) {
+            const bool hinge = j == J_ELB_L || j == J_ELB_R || j == J_KNE_L || j == J_KNE_R;
+            const float late = half * (j == J_HEAD || j == J_WRI_L || j == J_WRI_R ? 1.5f : j == J_NECK || j == J_ELB_L || j == J_ELB_R ? 1.25f : 1.0f);
+            if (hinge) { ang_[j] = folds_[j].step(T[j], dt, late, 0.06f); continue; }
+            const Matrix m = QuaternionToMatrix(turns_[j].step(QuaternionFromMatrix(turned(T[j])), dt, late));
+            ang_[j] = angles_near({std::asin(std::clamp(-m.m9, -1.0f, 1.0f)), std::atan2(m.m8, m.m10), std::atan2(m.m1, m.m5)}, T[j]);
+        }
+        const Vector3 at = hips_at_.step({sway_t_.x, bob, sway_t_.y}, dt, half, 0.012f);
+        bob_ = at.y, sway_ = {at.x, at.z};
     }
     // Trigger discipline (ready.hpp): the gun comes up as the arms ease to the aim, and only once
     // it's nearly there does the trigger finger leave the frame for the trigger; it comes off first
@@ -1058,7 +1111,7 @@ void Character::animate(Pose pose, float speed, float dt, float aim_pitch) {
     lift_ = Lerp(from_lift_, tl, e);
 
     fk();
-    if (kind == Kind::Survivor) feet(pose, dt);
+    if (kind == Kind::Survivor || pose == Pose::Grapple) feet(pose, dt);
     hands(dt);
     for (int j = 0; j < J_COUNT; ++j)   // skinning: rest-pose vertex -> joint space -> where the joint is now
         bones_[j] = MatrixMultiply(MatrixTranslate(-rest_[j].x, -rest_[j].y, -rest_[j].z), W_[j]);
@@ -1405,6 +1458,28 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
             }
             break;
         }
+        case Pose::Grapple: {   // a grab: the shape the two of them make (dw/grab.hpp); the palms go on by hands()
+            const grab::Shape& g = held.shape;
+            play(g.body, T, bob);
+            T[J_NECK] = Vector3Add(T[J_NECK], g.neck), T[J_HEAD] = Vector3Add(T[J_HEAD], g.head);
+            T[J_JAW] = {-g.jaw, 0, 0};
+            // The knees give as far as his hips come down, the feet fore and aft and flat.
+            const float fold = std::acos(std::clamp(1 + bob / 0.87f, -1.0f, 1.0f));
+            for (int side = 0; side < 2; ++side) {
+                const float ahead = (side ? -1.0f : 1.0f) * g.split, tip = g.body.pelvis.x;
+                T[side ? J_HIP_R : J_HIP_L] = {fold + ahead - tip, 0, side ? 0.09f : -0.09f};
+                T[side ? J_KNE_R : J_KNE_L] = {-2 * fold - 0.25f * std::max(0.0f, -ahead), 0, 0};
+                T[side ? J_ANK_R : J_ANK_L] = {fold - ahead + 0.25f * std::max(0.0f, -ahead), 0, side ? -0.09f : 0.09f};
+            }
+            for (int side = 0; side < 2; ++side)
+                if (kind == Kind::Drowned || (weapon_ != 1 && (side == 0 || weapon_ < 0)))
+                    for (int f = F_THUMB; f <= F_LITTLE; ++f) {
+                        const float c = g.fist, more = 0.06f * float(f);
+                        if (f == F_THUMB) curl(T, side == 1, f, 0.15f * c, 0.35f * c, 0.30f * c);
+                        else curl(T, side == 1, f, 0.10f + 0.45f * c + more * c, 0.18f + 0.95f * c, 0.10f + 0.55f * c, 0.35f);
+                    }
+            break;
+        }
         case Pose::Windup: {   // the readable tell: arms flung up and wide, spine arched, jaw gaping
             const float shiver = std::sin(t_ * 38.0f) * 0.035f;
             T[J_SHO_L] = {2.5f + shiver, 0, -0.38f};
@@ -1534,7 +1609,8 @@ void Character::targets(Pose pose, float speed, float dt, float ap, Vector3* T, 
     }
     // Holding a gun without aiming it (standing, walking, running, knocked back, ducking away, kicking): carried at the
     // ready in both hands, the trigger finger along the frame (animate()), ready to come up.
-    const bool carried = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Hurt || pose == Pose::Dodge || pose == Pose::Kick;
+    const bool carried = pose == Pose::Idle || pose == Pose::Walk || pose == Pose::Run || pose == Pose::Hurt || pose == Pose::Dodge || pose == Pose::Kick ||
+                         (pose == Pose::Grapple && weapon_ == 1);      // (the shotgun he keeps in both hands, between them)
     if (!drowned && weapon_ == 0 && carried) {
         // The pistol in both hands, always, drawn in to him: his elbows bent nearly square and in at his ribs, the muzzle at the floor ahead
         // (--fitcarry). Running and sneaking it's up at the bottom of his ribs; standing and walking a hand lower.

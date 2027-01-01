@@ -37,6 +37,7 @@ P3 p3(Vector3 v) { return {v.x, v.y, v.z}; }
 Pose pose_for(const Enemy& e) {
     const EnemyBrain& b = e.brain;
     if (b.state == EState::Dead) return Pose::Dead;
+    if (e.thrown >= 0 && b.state == EState::Stagger) return Pose::Grapple;
     if (e.crawling) {
         if (b.state == EState::Attack) return b.t >= b.windup ? Pose::CrawlStrike : Pose::CrawlWindup;
         return Pose::Crawl;
@@ -45,7 +46,8 @@ Pose pose_for(const Enemy& e) {
         case EState::Pursuit:
         case EState::Retreat: return Pose::Shamble;
         case EState::Idle: return e.a.speed > 0.05f ? Pose::Shamble : Pose::Idle;   // shuffling about on its own
-        case EState::Attack: return b.t >= b.windup ? Pose::Strike : Pose::Windup;
+        case EState::Attack: if (e.breed == 0 && e.damage.hands() > 0) return Pose::Grapple; return b.t >= b.windup ? Pose::Strike : Pose::Windup;
+        case EState::Recovery: return e.breed == 0 && b.t < 0.25f && e.damage.hands() > 0 ? Pose::Grapple : Pose::Idle;      // (its hands closed on nothing)
         case EState::Stagger: return e.stumble > 0 ? Pose::Strike : Pose::Stagger;   // overbalanced: carried on by its lunge
         case EState::Floored: return Pose::Floored;
         default: return Pose::Idle;
@@ -95,6 +97,7 @@ void Game::reset_fight() {
     set_pmode(PMode::Normal);
     invuln_ = dodge_cd_ = aim_pitch_ = aim_snap_ = dead_t_ = step_accum_ = 0;
     death_sel_ = 0;
+    grab_.end(), grab_foe_ = -1, grab_rest_ = 0;
     focus_t_ = slowmo_t_ = 0;
     time_scale_ = 1;
     dodge_dir_ = knock_ = {};
@@ -186,7 +189,9 @@ void Game::update_player(float dt) {
         float yaw = p.yaw;
         mover_.step(dt, {}, yaw);
     }
+    grab_rest_ = std::max(0.0f, grab_rest_ - dt);
     switch (pmode_) {
+        case PMode::Grabbed: update_grabbed(dt); return;
         case PMode::Dead:
             dead_t_ += dt;
             p.pose = Pose::Dead;
@@ -431,7 +436,7 @@ int Game::kickable() const {
 }
 
 void Game::hurt_player(float dmg, float from_x, float from_z) {
-    if (pmode_ == PMode::Dead) return;
+    if (pmode_ == PMode::Dead || pmode_ == PMode::Grabbed) return;       // (one thing at a time: what has hold of him does its own harm)
     if (pmode_ == PMode::Dodge && pmode_t_ <= DODGE_IFRAMES) return;   // dodged it
     if (invuln_ > 0) return;
     health_ = std::max(0.0f, health_ - dmg);
@@ -941,7 +946,10 @@ void Game::update_enemies(float dt) {
     const bool player_alive = pmode_ != PMode::Dead;
     int lunging = 0;
     for (const auto& e : enemies_) lunging += e.active && e.brain.state == EState::Attack;
+    if (pmode_ == PMode::Grabbed) lunging = AT_ONCE;      // (one has him: the others close in round them, and wait)
     for (auto& e : enemies_) {
+        if (grab_foe_ >= 0 && &e == &enemies_[size_t(grab_foe_)] && !e.brain.dead()) { e.heard = false; continue; }      // (update_grabbed() moves it)
+        if (e.thrown >= 0 && ((e.thrown += dt) > grab::REELS || e.brain.state != EState::Stagger)) e.thrown = -1;
         if (e.submerged) { update_emerging(e, dt); e.heard = false; continue; }   // under the water, waiting
         if (!e.active) continue;
         Actor& a = e.a;
@@ -994,7 +1002,7 @@ void Game::update_enemies(float dt) {
         const bool sees = player_alive && clear && dist < SIGHT && (ang < VIEW_HALF || dist < 1.5f);
         e.heard_t = e.heard ? 2.5f : std::max(0.0f, e.heard_t - dt);
         const bool on_trail = sees || (e.hunts && player_alive) || (e.heard_t > 0 && e.brain.state == EState::Pursuit);
-        const bool turn_taken = e.brain.state == EState::Pursuit && lunging >= AT_ONCE;   // (it crowds him, and waits)
+        const bool turn_taken = e.brain.state == EState::Pursuit && (lunging >= AT_ONCE || (grabs(e) && grab_rest_ > 0.8f));   // (it crowds him, and waits)
         const EEvent ev = e.brain.update(dt, on_trail, e.heard && player_alive, player_alive && clear && !turn_taken ? dist : 99.0f);
         lunging += ev == EEvent::Windup;
         e.heard = false;
@@ -1006,7 +1014,9 @@ void Game::update_enemies(float dt) {
                 say(e, snd::Cue::Attack);
                 if (player_alive && pmode_ == PMode::Dodge && perfect_dodge(pmode_t_) && dist <= e.reach + 1.2f)
                     perfect_dodge_on(e);   // it bites the air
-                else if (player_alive && clear && dist <= e.reach && ang <= STRIKE_HALF)
+                else if (grabs(e)) {
+                    if (player_alive && clear && dist <= grab::REACH && ang <= STRIKE_HALF) grab_him(int(&e - enemies_.data()));
+                } else if (player_alive && clear && dist <= e.reach && ang <= STRIKE_HALF)
                     hurt_player(strike_damage(e), a.x, a.z);
                 break;
             default: break;
@@ -1030,6 +1040,10 @@ void Game::update_enemies(float dt) {
                 const bool striking = e.brain.t >= e.brain.windup;
                 if (!striking) a.yaw = step_yaw(a.yaw, want, e.turn * 0.6f * dt);
                 v = striking ? (e.crawling ? 1.6f : 2.2f) : 0.0f;   // the lunge
+                if (grabs(e)) {   // it falls forward onto him: still, then all at once, so that its hands are there as it lands
+                    const float left = e.brain.windup - e.brain.t;
+                    v = striking ? 0.9f * std::max(0.0f, 1 + left / 0.25f) : e.brain.t < 0.42f * e.brain.windup ? 0.0f : std::clamp((dist - 0.62f) / std::max(left, 0.08f), 0.0f, 2.6f);
+                }
                 break;
             }
             case EState::Stagger: v = e.crawling ? 0.0f : -0.9f; break;
@@ -1069,7 +1083,7 @@ void Game::update_enemies(float dt) {
         }
     }
     // Bodies don't overlap: the ones on their feet shove the survivor and each other apart.
-    auto solid = [](const Enemy& e) { return e.active && !e.brain.dead() && e.brain.state != EState::Floored; };
+    auto solid = [&](const Enemy& e) { return !(grab_foe_ >= 0 && &e == &enemies_[size_t(grab_foe_)]) && e.active && !e.brain.dead() && e.brain.state != EState::Floored; };
     for (auto& e : enemies_) {
         if (!solid(e) || !player_alive) continue;
         const float r = e.crawling ? 0.5f : 0.6f;
@@ -1080,6 +1094,18 @@ void Game::update_enemies(float dt) {
         }
     }
     collide(player_.x, player_.z, PLAYER_R);
+    if (pmode_ == PMode::Grabbed && grab_foe_ >= 0)      // the others make room round the two of them, and stand there wanting him
+        for (auto& e : enemies_) {
+            if (!solid(e)) continue;
+            const Actor& it = enemies_[size_t(grab_foe_)].a;
+            for (const auto& [x, z, r] : {std::array{player_.x, player_.z, 1.0f}, std::array{it.x, it.z, 0.85f}}) {
+                const float dx = e.a.x - x, dz = e.a.z - z, d = std::hypot(dx, dz);
+                if (d >= r || d < 1e-4f) continue;
+                const float k = std::min(r - d, 1.4f * dt) / d;
+                e.a.x += dx * k, e.a.z += dz * k;
+            }
+            collide(e.a.x, e.a.z, ENEMY_R);
+        }
     for (size_t i = 0; i < enemies_.size(); ++i)
         for (size_t j = i + 1; j < enemies_.size(); ++j) {
             Enemy &a = enemies_[i], &b = enemies_[j];

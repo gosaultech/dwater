@@ -22,6 +22,7 @@
 #include <vector>
 #include "dw/face.hpp"
 #include "dw/flow.hpp"
+#include "dw/grab.hpp"
 #include "dw/handling.hpp"
 #include "dw/anatomy.hpp"
 #include "dw/clearance.hpp"
@@ -75,7 +76,8 @@ enum class Pose {
     Idle, Walk, Run, Aim, Hurt, Dead,                       // shared
     Dodge, Kick, Reload,                                    // the survivor fighting
     Shamble, Windup, Strike, Stagger, Floored,              // the Drowned on its feet
-    Crawl, CrawlWindup, CrawlStrike                         // the Drowned after losing a leg
+    Crawl, CrawlWindup, CrawlStrike,                        // the Drowned after losing a leg
+    Grapple                                                 // either, in a grab: as `held` says (dw/grab.hpp)
 };
 
 class Character {
@@ -241,6 +243,17 @@ public:
     std::string fit_reload();
     struct Reloading { bool on = false; reload::Kind kind = reload::Kind::Magazine; float t = 0; bool from_grip = true; };
     Reloading reloading;
+    // In a grab (Pose::Grapple): the shape of his body, and where his palms lie on the other one's (world): the point, the way the palm
+    // presses, the way the fingers lie, and how much of the way there the hand is (0..1). left, right.
+    struct Palm { Vector3 at{}, into{}, fingers{}; float w = 0; };
+    struct Held { grab::Shape shape{}; Palm palm[2]{}; };
+    Held held;
+    // On the front of the torso (the coat, the skin): `x` to the right of the chest joint, `y` up from it (m). And which way is out of it there.
+    Vector3 coat_at(float x, float y) const;
+    float arm_length() const { return size * (Vector3Length(off_[J_ELB_R]) + Vector3Length(off_[J_WRI_R])); }
+    Vector3 palm_point(bool right) const;      // the middle of a palm (world)
+    Vector3 mouth() const { return Vector3Add(head_point(), Vector3Add(Vector3Scale(face_dir(), 0.085f), Vector3Scale(head_up(), -0.065f))); }
+    float body_depth(Vector3 p, float r) const { return torso_in(p, r); }      // a ball into the torso (m; <= 0: clear)
     // Where the gun's load (cast::GunParts::load: the magazine in the grip) is, its space -> world:
     // for the game to drop the empty magazine from where it was.
     Matrix load_frame() const;
@@ -497,6 +510,8 @@ private:
     float swivel_[2]{};                                             // each elbow swung out of the body (arm_to), radians
     float dt_ = 1.0f / 60;                                          // this frame's step (animate)
     clearance::Torso torso_[2]{{-0.45f, 0.35f}, {-0.3f, 0.45f}};    // his torso's shape about the chest and the pelvis (load_body)
+    Matrix palm_to(bool right, const Palm& p) const;                // the wrist (world) that lays a palm there
+    float bar_ = 0;                                                 // 0..1: the shotgun held across him, between them
     float torso_in(Vector3 p, float r) const;                       // a ball into it (m; <= 0 clear)
     int load_at_ = 0;                                               // the load: 0 in the gun, 1 nowhere, 2 in the left hand, 3 going in
     float load_along_ = 0;                                          // (3) how far along its way in

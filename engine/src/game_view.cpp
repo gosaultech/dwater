@@ -112,7 +112,7 @@ void Game::update_view(float dt) {
     };
     for (size_t i = 0; i < enemies_.size(); ++i) {
         const Enemy& e = enemies_[i];
-        if (!e.active) continue;
+        if (!e.active || (pmode_ == PMode::Grabbed && int(i) != grab_foe_)) continue;      // (held, the picture is the two of them)
         const bool aimed = pmode_ == PMode::Aim && int(i) == aim_target_;
         if (aimed || (std::hypot(e.a.x - player_.x, e.a.z - player_.z) < THREAT && sight_clear(player_.x, player_.z, e.a.x, e.a.z)))
             hold_body(e.a.x, e.a.z);
@@ -132,6 +132,13 @@ void Game::update_view(float dt) {
     // In closer: a little, facing a pickup in reach; at once, for a blow; slowly, as he dies.
     item_push_ += ((loot_in_reach() >= 0 ? 1.12f : 1.0f) - item_push_) * smoothing(3.0f, dt);
     float push = item_push_;
+    grab_push_ += ((pmode_ == PMode::Grabbed ? 1.0f : 0.0f) - grab_push_) * smoothing(pmode_ == PMode::Grabbed ? 5.0f : 2.5f, dt);
+    if (pmode_ == PMode::Grabbed && grab_.struggling() && s.seen) {      // (in on the two of them, till he stands half the picture high)
+        const float tall = std::max(0.02f, s.feet.y - s.head.y);
+        grab_zoom_ = std::clamp(0.52f * win_.h * push_was_ / tall, 1.22f, 2.3f);
+    }
+    push *= 1 + (grab_zoom_ - 1) * grab_push_;
+    if (pmode_ == PMode::Grabbed) push *= 1 + 0.10f * grab_.lean + 0.02f * grab_.jolt;
     if (pmode_ == PMode::Hurt) push *= 1.0f + 0.09f * (pmode_t_ < 0.05f ? pmode_t_ / 0.05f : std::exp(-(pmode_t_ - 0.05f) / 0.3f));
     if (pmode_ == PMode::Dead) {
         const float k = std::min(1.0f, dead_t_ / 3.0f);
@@ -146,6 +153,7 @@ void Game::update_view(float dt) {
         focus_ = framing::focus_on(framing::to_screen(win_, s.feet).x, 0, false, 1);
         return;
     }
+    push_was_ = push;
     win_ = view_.update(s, also, push, dt);
     if (s.seen) {   // (only a window narrower than the picture shows less than all of it)
         float foe = 0, closest = 9;

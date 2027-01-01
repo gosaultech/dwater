@@ -63,6 +63,7 @@ struct Enemy {
     snd::Fall fall;
     snd::Reach reach_out[2];
     float muffle = 0, since_step = 1;
+    float thrown = -1;            // s since he threw it off him (-1: he hasn't; dw/grab.hpp)
     float stumble = 0;            // overbalanced by a perfect dodge: its lunge still carrying it on
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
     bool wanders = false;         // on its own, it shuffles about where it was left (core.hpp, Wander); else it stands
@@ -86,7 +87,7 @@ struct Enemy {
 };
 
 // The survivor's fighting state.
-enum class PMode { Normal, Aim, QuickTurn, Dodge, Kick, Hurt, Dead };
+enum class PMode { Normal, Aim, QuickTurn, Dodge, Kick, Hurt, Dead, Grabbed };
 
 class Game {
 public:
@@ -115,6 +116,7 @@ public:
     // The walk-through (game_walk.cpp): the stick held through every doorway and staircase, both
     // ways, walking and running; a line per try in `report`. Returns how many went wrong.
     int walkthrough(const std::string& report);
+    int grabtest(const std::string& report);     // (game_grab.cpp) the hands on him, the bodies out of each other, the feet down
     int shoottest(const std::string& report, const std::string& room);   // (game_shoot.cpp) shots that miss a Drowned in plain sight
     int wandertest(const std::string& report, const std::string& room);  // (game_shoot.cpp) the Drowned on their own for half a minute
     bool wander_clear_of_doors(int room, float x, float z, float px, float pz) const;   // (game_combat.cpp)
@@ -141,7 +143,7 @@ public:
     void open_title();
     // What happened in the fight, for the telemetry database.
     struct Stats {
-        int shots = 0, hits = 0, kills = 0, limbs = 0, heads = 0, kicks = 0, counters = 0, dodges = 0, perfect_dodges = 0, deaths = 0;
+        int shots = 0, hits = 0, kills = 0, limbs = 0, heads = 0, kicks = 0, counters = 0, dodges = 0, perfect_dodges = 0, deaths = 0, grabs = 0, escapes = 0;
         float damage_taken = 0;
     };
     const Stats& stats() const { return stats_; }
@@ -181,6 +183,17 @@ private:
     // Combat (game_combat.cpp).
     void reset_fight();                          // a fresh start: full health, guns loaded, the first Drowned waiting
     void update_player(float dt);
+    // A Drowned with its hands on him (game_grab.cpp; the rules and the movements: dw/grab.hpp).
+    bool grab_him(int i);                        // it lands its hands on him (false: it can't, now)
+    void update_grabbed(float dt);               // ... and he fights it off (PMode::Grabbed)
+    void let_go();
+    bool grabs(const Enemy& e) const;            // this kind takes hold, rather than bite and back off
+    void shape_grab(Enemy* e);                   // before a body is animated: what shape it is in, where its palms go (nullptr: his)
+    void draw_struggle() const;
+    grab::Grab grab_;
+    grab::Seek seek_;
+    int grab_foe_ = -1;
+    float grab_rest_ = 0, grab_side_ = 1, grab_push_ = 0, grab_zoom_ = 1.22f, push_was_ = 1;
     void update_enemies(float dt);
     void enter_aim();
     void aim(float dt);

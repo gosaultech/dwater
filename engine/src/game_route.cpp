@@ -6,6 +6,8 @@
 //   DW_ROUTE=all     looks into every room on the way, and takes what lies there (else the story's road only)
 //   DW_ROUTE_FROM=<room>   starts at the first step in that room, both guns on him
 //   DW_ROUTE_PEACE=1       nobody about: the doors, the keys and the way only
+//   DW_ROUTE_LET=<n>       lets a Drowned take hold of him n times before he fights back; DW_ROUTE_STAGE="x,z x,z ..." puts him, then the
+//                          room's Drowned, there to start with (both for filming a grab)
 //   DW_ROUTE_MARKS=<file>  a line a second: when, where, how many dead, his health, how many near him (to find the best bits by)
 //   DW_REEL=<from>,<to>,<out>   films those seconds of it, 30 pictures a second, sized as the window is (tools/dev/reel.py)
 //
@@ -16,6 +18,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <sstream>
 
 #include <raylib.h>
 #include <rlgl.h>
@@ -147,6 +150,10 @@ int Game::routetest(const std::string& report) {
     float run_t = 0, ease = 0, flee_x = 0, flee_z = 0, fire_gap = 0, side = 1;
     // One frame of looking after himself. True: he was busy with that.
     const auto fight = [&]() -> bool {
+        if (pmode_ == PMode::Grabbed) {        // taps, about as fast as a person does, and sometimes not fast enough
+            if (fire_gap -= DT; fire_gap <= 0) press(ACT_INTERACT), fire_gap = (std::getenv("DW_ROUTE_LET") ? 0.24f : 0.14f) + 0.22f * frand();
+            return true;
+        }
         run_t -= DT, ease -= DT, fire_gap -= DT;
         know_floor();
         if (health_ < 45 && run_t <= 0)
@@ -166,6 +173,10 @@ int Game::routetest(const std::string& report) {
         }
         if (who < 0) { run_t = 0; return false; }
         const Enemy& e = enemies_[size_t(who)];
+        if (std::getenv("DW_ROUTE_LET") && stats_.grabs < std::atoi(std::getenv("DW_ROUTE_LET")) && grabs(e)) {      // (to film it: he lets one take hold of him)
+            player_.yaw = yaw_towards(player_.x, player_.z, e.a.x, e.a.z);
+            return true;
+        }
         if (run_t > 0) { push(flee_x, flee_z, 1); staged_run_ = true; return true; }   // (backing off)
         const float strike = e.brain.time_to_strike();
         if (near < 2.0f && strike >= 0 && strike < 0.22f && ease <= 0) {   // he sees about half of them coming
@@ -256,6 +267,15 @@ int Game::routetest(const std::string& report) {
             player_ = {at.pos.x, at.pos.z, at.yaw};
             build_storey(r.floor);
             enter_room(first);
+            if (const char* p = std::getenv("DW_ROUTE_STAGE")) {      // (him there, and those of the room's Drowned that are up)
+                std::istringstream where(p);
+                char comma;
+                where >> player_.x >> comma >> player_.z;
+                player_.x += r.bounds.x0, player_.z += r.bounds.z0;      // (as the room file has them)
+                for (auto& e : enemies_)
+                    if (float ex, ez; e.active && e.room == first && !e.lying && where >> ex >> comma >> ez)
+                        e.a.x = ex + r.bounds.x0, e.a.z = ez + r.bounds.z0, e.a.yaw = yaw_towards(e.a.x, e.a.z, player_.x, player_.z), e.hunts = true, e.brain.go(EState::Pursuit);
+            }
         }
         const RoomSpec& room = rooms_[size_t(to)];
         const Interactable* thing = nullptr;
@@ -358,8 +378,8 @@ int Game::routetest(const std::string& report) {
     if (astray) out << "backed out of a wrong door " << astray << " times\n";
     if (film) pclose(film);
     char tail[400];
-    std::snprintf(tail, sizeof tail, "%d failed; %.0f minutes, %d killed, %d deaths, %d shots, %d hits, %d heads, %d limbs; at most %d up at once, %d within 12 m; a frame's thinking %.2f ms, the longest %.0f, %ld of %ld over 8",
-                  fails, clock / 60, stats_.kills, deaths, stats_.shots, stats_.hits, stats_.heads, stats_.limbs, most, most_near, busy / double(std::max(frames, 1L)), worst, late, frames);
+    std::snprintf(tail, sizeof tail, "%d failed; %.0f minutes, %d killed, %d deaths, %d shots, %d hits, %d heads, %d limbs, %d grabs (%d shaken off); at most %d up at once, %d within 12 m; a frame's thinking %.2f ms, the longest %.0f, %ld of %ld over 8",
+                  fails, clock / 60, stats_.kills, deaths, stats_.shots, stats_.hits, stats_.heads, stats_.limbs, stats_.grabs, stats_.escapes, most, most_near, busy / double(std::max(frames, 1L)), worst, late, frames);
     out << tail << "\n";
     TraceLog(LOG_INFO, "route: %s", tail);
     return fails;

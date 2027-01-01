@@ -1050,6 +1050,21 @@ eye sees them:
 `python3 tools/audio/reel.py --mixer <build>/dw_mixdown --before <git rev> --out <dir>` makes the audition reel (old, then new)
 and a fight in the hall.
 
+## The grab
+
+A walker with a hand left doesn't swipe at him: it takes hold (`dw/grab.hpp` the rules and both bodies' movements, `src/game_grab.cpp` the playing).
+It goes still, falls forward off its feet, and its hands close on his coat (4 health, every time). Tap interact (Cross/A, E): six taps in two
+seconds throw it off, and it reels, open to a kick or a shot; hammering faster wins nothing more. Too slow (2.4 s) and it bites before he tears loose.
+One arm shot off, its hold is weaker. A dodge or a counter kick before the hands land still works. While one has him the others close in, and wait.
+ELI5: arm wrestling; stop pushing and the arm comes back.
+
+- Both bodies are worked out from one state, so a push on the one is always seen on the other. The palms are put on the coat by two-bone arms
+  (`Character::palm_to`, `arm_to`), its hips and back follow its mouth to his neck (`grab::Seek`), and everybody's feet stay down and step after them.
+- The Drowned run on from one movement into the next as he does (`dw/flow.hpp`) instead of easing toward each pose.
+- `--grabtest report.txt`: every walker, both guns, won and lost: hands on the coat (20 mm), bodies out of each other (30 mm), feet not sliding, its mouth
+  at his neck. `DW_GRAB_STRIP=/tmp/g/f` saves pictures of one. `DW_ROUTE_LET=1 DW_ROUTE_STAGE="x,z x,z"` with the route bot stages one in a room, to film.
+- So far only the walkers; the runners, giants, the Canal Prince and the crawlers keep their old attack.
+
 ## The action
 
 About 300 Drowned stand between the front door and the last stop of line 52. ELI5: a fight is a concert with a running order.
