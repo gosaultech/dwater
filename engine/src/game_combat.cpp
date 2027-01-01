@@ -1028,7 +1028,8 @@ void Game::update_enemies(float dt) {
             case EState::Pursuit: {   // after him: through the doorways if he's in another room
                 float tx, tz;
                 steer_target(e, tx, tz);
-                const float go = yaw_towards(a.x, a.z, tx, tz);
+                const bool stands = (!player_alive && dist < 0.9f) || dist < 1.3f || (turn_taken && dist < 2.5f) || e.bang_t > 0;
+                const float go = wrap_pi(yaw_towards(a.x, a.z, tx, tz) + e.wedge.turn(dt, a.x, a.z, stands ? 0.0f : e.speed * dt));
                 a.yaw = step_yaw(a.yaw, go, e.turn * dt);
                 v = e.speed * std::clamp(std::cos(wrap_pi(go - a.yaw)), 0.2f, 1.0f);   // turning slows it
                 if (!player_alive && dist < 0.9f) v = 0;   // it stands over him

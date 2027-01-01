@@ -1054,16 +1054,36 @@ and a fight in the hall.
 
 A walker with a hand left doesn't swipe at him: it takes hold (`dw/grab.hpp` the rules and both bodies' movements, `src/game_grab.cpp` the playing).
 It goes still, falls forward off its feet, and its hands close on his coat (4 health, every time). Tap interact (Cross/A, E): six taps in two
-seconds throw it off, and it reels, open to a kick or a shot; hammering faster wins nothing more. Too slow (2.4 s) and it bites before he tears loose.
+seconds throw it off; hammering faster wins nothing more. Too slow (2.4 s) and it bites before he tears loose.
 One arm shot off, its hold is weaker. A dodge or a counter kick before the hands land still works. While one has him the others close in, and wait.
 ELI5: arm wrestling; stop pushing and the arm comes back.
 
+- **He is frightened first.** `Held::panic` starts at 1 (he leans away, his head turns from side to side, he breathes fast) and falls as the taps win him
+  room. Bitten, he screams and folds over the place, and nurses his neck for a moment afterwards.
+- **Three ways out** (`grab::Counter`), never the same one twice running: the forehead (it is dazed for 2.2 s), the shove (it flies back into those behind
+  it) and the kick (it goes down on its back).
 - Both bodies are worked out from one state, so a push on the one is always seen on the other. The palms are put on the coat by two-bone arms
   (`Character::palm_to`, `arm_to`), its hips and back follow its mouth to his neck (`grab::Seek`), and everybody's feet stay down and step after them.
-- The Drowned run on from one movement into the next as he does (`dw/flow.hpp`) instead of easing toward each pose.
+- His voice (`him_gasp`, `him_strain`, `him_scream`, `him_roar`) is made by `tools/audio/him.py`.
 - `--grabtest report.txt`: every walker, both guns, won and lost: hands on the coat (20 mm), bodies out of each other (30 mm), feet not sliding, its mouth
-  at his neck. `DW_GRAB_STRIP=/tmp/g/f` saves pictures of one. `DW_ROUTE_LET=1 DW_ROUTE_STAGE="x,z x,z"` with the route bot stages one in a room, to film.
+  at his neck. `DW_GRAB_HOW=0|1|2` picks the way out, `DW_GRAB_STRIP=/tmp/g/f` saves pictures of one.
+- To film one in a room, the route bot: `DW_ROUTE_LET=1 DW_ROUTE_STAGE="x,z x,z"`, and `DW_ROUTE_HOW=0|1|2` (`2b`: bitten first, then the kick).
 - So far only the walkers; the runners, giants, the Canal Prince and the crawlers keep their old attack.
+
+## How the Drowned move
+
+No two alike, and nobody quite in charge of their own body (`dw/manner.hpp` the numbers, `src/character_drowned.cpp` the body).
+ELI5: a puppet whose strings are of different lengths, carried by somebody tired.
+
+- **Its own manner** (`Manner`, drawn from its name, so it is the same one each time): which of the captured walks it uses and how much of a second one is
+  mixed in, whether that is mirrored, its pace, its hunch, which shoulder hangs, how far the head lolls.
+- **It heaves** (`heave`): it gains ground on the good leg and nearly stops on the bad one. Its speed over the floor follows that, so the feet don't slide.
+- **The arms hang** (`Hang`, a pendulum) and swing late. They only come up when he is near, and not both as far.
+- **Nerves** (`Fit`): a short burst of twitches now and then, from the neck outward.
+- **A hit throws the part it hits** (`struck`): a shoulder spins it, a leg folds it, the head snaps back. Each blow goes through a spring (`Spring`) over
+  about 60 ms, so nothing jumps.
+- `--shambletest report.txt` walks each of them in a row: feet not sliding (0.10 m/s), nothing jerking, and no two in step. `DW_SHAMBLE_STRIP=/tmp/s/f`
+  saves pictures.
 
 ## The action
 
@@ -1079,6 +1099,7 @@ Stepping onto the stage starts it, each act waits for the one before to thin out
   minutes it lets him go whatever happens, so a fight can never lock the game.
 - **The way round** (`include/dw/way.hpp`): the floor in 25 cm squares, numbered outward from him four times a second. Whoever hunts him
   walks down the numbers, so nobody runs into the side of a bus. ELI5: number the ripples round a stone dropped in a pond.
+  One that walks and gets nowhere (shoved in behind a bollard) turns off to a side for a moment, then to the other, until it's out (`Wedge`).
 - **Gas bottles** (`"gas"`): shoot one, or let him aim at it by himself when two or more stand round it and he's far enough off.
   4.2 m, and it sets off the next one.
 - **What they leave**: the less he carries, the likelier the next body has some on it, and never more than four kills without. He

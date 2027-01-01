@@ -69,6 +69,7 @@ struct Enemy {
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
     bool wanders = false;         // on its own, it shuffles about where it was left (core.hpp, Wander); else it stands
     Wander wander;
+    Wedge wedge;                  // hunting him and getting nowhere: round whatever it is
     float last_x = 0, last_z = 0; // where it stood last frame (a wanderer stuck against something gives up)
     float speed = 0.85f, turn = 2.2f, reach = 1.7f, bite = 20;     // m/s, rad/s, m, and what a lunge takes off him
     bool pooled = false;          // blood has started spreading under it

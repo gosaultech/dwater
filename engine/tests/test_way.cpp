@@ -81,3 +81,34 @@ TEST(Way, PressedAgainstAWallHeIsStillOnTheFloor) {
     EXPECT_TRUE(w.stand(x, z));
     EXPECT_EQ(x, 2);
 }
+
+// ── Stuck behind something ─────────────────────────────────────────────────────
+TEST(Wedge, LeavesAWalkerBe) {
+    Wedge w;
+    float x = 0;
+    for (int f = 0; f < 600; ++f) {
+        const float v = 0.85f * (1 + 0.9f * std::sin(float(f) * 0.15f)) / 60;      // (in heaves, as they go)
+        ASSERT_EQ(w.turn(1 / 60.0f, x, 0, v), 0.0f) << f;
+        x += v;
+    }
+}
+
+TEST(Wedge, LeavesSomebodyStandingBe) {
+    Wedge w;
+    for (int f = 0; f < 600; ++f) ASSERT_EQ(w.turn(1 / 60.0f, 3, 4, 0), 0.0f);
+}
+
+TEST(Wedge, TriesOneSideThenTheOtherThenBack) {
+    Wedge w;
+    std::vector<float> tried;
+    float was = 0;
+    for (int f = 0; f < 60 * 7; ++f) {
+        const float by = w.turn(1 / 60.0f, 1, 1, 0.85f / 60);
+        if (by != 0 && was == 0) tried.push_back(by);
+        was = by;
+    }
+    ASSERT_GE(tried.size(), 3u);
+    EXPECT_GT(tried[0], 1.0f);
+    EXPECT_LT(tried[1], -1.0f);
+    EXPECT_GT(std::fabs(tried[2]), 3.0f);
+}

@@ -161,5 +161,34 @@ private:
     uint32_t now_ = 0;
 };
 
+// Somebody who walks and gets nowhere: shoved in behind a bollard, say, where the squares above don't know of him. After a second of
+// it he turns off to a side for a moment, then to the other, then back the way he came, until he's out.
+//
+// ELI5: a clockwork toy against a skirting board; give it a quarter turn and let go.
+struct Wedge {
+    static constexpr float SPELL = 1.0f, AWAY = 0.9f;      // s: how long he's watched, and how long he turns off
+    float t = 0, asked = 0, x = 0, z = 0, away = 0;
+    int tries = 0;
+
+    // Every frame he walks: where he is, and how far he meant to go in it (m). Returns how far to turn from where he wants to go (rad).
+    float turn(float dt, float at_x, float at_z, float meant) {
+        if (t <= 0) x = at_x, z = at_z;
+        t += dt, asked += meant;
+        if (away > 0) {
+            away -= dt;
+            if (away <= 0) t = asked = 0;
+            constexpr float TO[4] = {1.75f, -1.75f, 3.14f, 2.5f};
+            return TO[(tries - 1) % 4];
+        }
+        if (t >= SPELL) {
+            const bool stuck = asked > 0.3f && std::hypot(at_x - x, at_z - z) < 0.2f * asked;
+            if (stuck) ++tries, away = AWAY;
+            else tries = 0;
+            t = asked = 0;
+        }
+        return 0;
+    }
+};
+
 }  // namespace dw
 #endif
