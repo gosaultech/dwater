@@ -58,14 +58,14 @@ def departure_board(root, p, w, h, d):
         z = face * (d / 2 + 0.004)
         yaw = 0.0 if face > 0 else 180.0
         s = face
-        text(root, p.get("title", "VERTREK"), (s * (-w / 2 + 0.12), h - r * 0.6, z), r * 0.5, white, depth=0.0, yaw=yaw, align="LEFT" if s > 0 else "RIGHT")
+        text(root, p.get("title", "VERTREK"), (s * (-w / 2 + 0.12), h - r * 0.6, z), r * 0.5, white, depth=0.0, yaw=yaw, align="LEFT")
         lbox(root, "board_rule", (-w / 2 + 0.1, h - r * 1.15, z - 0.002), (w / 2 - 0.1, h - r * 1.12, z + 0.002), white)
         for k, (t, dest, spoor, state) in enumerate(rows):
             y = h - r * (k + 1.9)
-            text(root, t, (s * (-w / 2 + 0.12), y, z), r * 0.42, white, font="DejaVuSansMono-Bold.ttf", depth=0.0, yaw=yaw, align="LEFT" if s > 0 else "RIGHT")
-            text(root, dest, (s * (-w / 2 + 0.2 + w * 0.14), y, z), r * 0.42, white, depth=0.0, yaw=yaw, align="LEFT" if s > 0 else "RIGHT")
+            text(root, t, (s * (-w / 2 + 0.12), y, z), r * 0.42, white, font="DejaVuSansMono-Bold.ttf", depth=0.0, yaw=yaw, align="LEFT")
+            text(root, dest, (s * (-w / 2 + 0.2 + w * 0.14), y, z), r * 0.42, white, depth=0.0, yaw=yaw, align="LEFT")
             text(root, spoor, (s * (w * 0.12), y, z), r * 0.42, white, font="DejaVuSansMono-Bold.ttf", depth=0.0, yaw=yaw)
-            text(root, state, (s * (w / 2 - 0.12), y, z), r * 0.36, amber, depth=0.0, yaw=yaw, align="RIGHT" if s > 0 else "LEFT")
+            text(root, state, (s * (w / 2 - 0.12), y, z), r * 0.36, amber, depth=0.0, yaw=yaw, align="RIGHT")
     a = Acc()
     for sx in (-1, 1):
         a.rod((sx * (w / 2 - 0.3), h, 0.0), (sx * (w / 2 - 0.3), h + p.get("hang", 1.5), 0.0), 0.012, 0.012, 5)

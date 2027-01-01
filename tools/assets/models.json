@@ -94,6 +94,17 @@
   "uid": "48d33832605545828f8297b64ddf599d",
   "url": "https://sketchfab.com/3d-models/smartinius-body-bag-3d-asset-48d33832605545828f8297b64ddf599d"
  },
+ "buggy": {
+  "author": "WaajaaH",
+  "author_url": "https://sketchfab.com/WaajaaH",
+  "faces": 18592,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "the pushchairs on line 52's platform",
+  "title": "Pram Asset",
+  "uid": "ddca7fa72a104d63ae220c6f4d950194",
+  "url": "https://sketchfab.com/3d-models/pram-asset-ddca7fa72a104d63ae220c6f4d950194"
+ },
  "bus_town": {
   "author": "own.guest",
   "author_url": "https://sketchfab.com/own.guest",
@@ -372,6 +383,17 @@
   "title": "A little prince",
   "uid": "792e8711bc0a4b3795181c184e93fca6",
   "url": "https://sketchfab.com/3d-models/a-little-prince-792e8711bc0a4b3795181c184e93fca6"
+ },
+ "metro_s": {
+  "author": "timblewee",
+  "author_url": "https://sketchfab.com/timblewee",
+  "faces": 585045,
+  "full": true,
+  "licence": "CC BY 4.0",
+  "role": "line 52's trains, and the one in the station's hall",
+  "title": "Bombardier S Stock London Underground",
+  "uid": "a6718eff2dc843c48fd54376b4c70b06",
+  "url": "https://sketchfab.com/3d-models/bombardier-s-stock-london-underground-a6718eff2dc843c48fd54376b4c70b06"
  },
  "moped": {
   "author": "Scanamatics",

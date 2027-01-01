@@ -88,8 +88,9 @@ def string_lights(strings):
 # ── Trams ────────────────────────────────────────────────────────────────────────────
 def tracks(lines):
     """Tram rails let into the road and the wire overhead on poles: [{"from": [x, z], "to": [x, z],
-    "y": road height}, ...] (straight runs)."""
-    rails, wires, poles = Acc(), Acc(), Acc()
+    "y": road height}, ...] (straight runs). "head": m: rails with a flat worn head this high over the road, a groove and its
+    lip, for a lens close to them (the plain ones are thin rods: pipes, from two metres)."""
+    rails, heads, wires, poles = Acc(), Acc(), Acc(), Acc()
     for ln in lines:
         (x0, z0), (x1, z1) = ln["from"], ln["to"]
         y = ln.get("y", 0.0)
@@ -97,6 +98,13 @@ def tracks(lines):
         ux, uz = (x1 - x0) / L, (z1 - z0) / L
         nx, nz = -uz, ux
         for off in (-0.72, 0.72):   # the two rails, standard gauge apart, flush with the road
+            if "head" in ln:
+                s, top = math.copysign(1.0, -off), y + ln["head"]
+                for a, b in ((-0.028, 0.028), (0.064, 0.078)):       # (the head, then the lip on the inside of the groove)
+                    P = lambda q, h, end: ((x1 if end else x0) + nx * (off + s * q), h, (z1 if end else z0) + nz * (off + s * q))
+                    for (q0, h0), (q1, h1) in (((a - 0.004, top - 0.05), (a, top)), ((a, top), (b, top)), ((b, top), (b + 0.004, top - 0.05))):
+                        heads.quad(P(q0, h0, 0), P(q0, h0, 1), P(q1, h1, 1), P(q1, h1, 0))
+                continue
             rails.rod((x0 + nx * off, y + 0.005, z0 + nz * off), (x1 + nx * off, y + 0.005, z1 + nz * off), 0.035, 0.035, 4)
         wires.rod((x0, y + 5.8, z0), (x1, y + 5.8, z1), 0.008, 0.008, 4)
         n = max(1, int(L / 24.0))
@@ -106,6 +114,7 @@ def tracks(lines):
             poles.rod((px, y, pz), (px, y + 6.6, pz), 0.11, 0.08, 10)
             wires.rod((px, y + 6.3, pz), (x0 + (x1 - x0) * t, y + 5.85, z0 + (z1 - z0) * t), 0.01, 0.01, 4)
     rails.build("rails", M({"color": [0.45, 0.45, 0.47], "rough": 0.15, "metal": 1.0, "noise": 0.2}), None)
+    heads.build("rail_heads", M({"color": [0.13, 0.115, 0.105], "rough": 0.34, "metal": 1.0, "noise": 0.3, "bevel": 0.0}), None)
     wires.build("tram_wire", M({"color": [0.05, 0.04, 0.03], "rough": 0.5, "metal": 0.8}), None)
     poles.build("tram_poles", M(POLE), None)
 
