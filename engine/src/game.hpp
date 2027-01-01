@@ -472,6 +472,7 @@ private:
     int staged_hit_ = -1;                        // a test presses a button from code (an ACT_*), once
     bool staged_run_ = false, staged_sneak_ = false;
     bool staged_aim_ = false;                    // capture setups hold the aim and the stick from code
+    bool staged_holds_ = false;                  // filming: every one that can take hold of him does
     bool staged_hold_ = false;                   // and the button to get free
     Vector2 staged_in_{};
     std::vector<const Character*> casters_, gun_lit_;   // who casts shadows this frame (kept: no allocation per frame)

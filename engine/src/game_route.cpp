@@ -153,7 +153,7 @@ int Game::routetest(const std::string& report) {
     const auto fight = [&]() -> bool {
         if (pmode_ == PMode::Grabbed) {        // taps, about as fast as a person does, and sometimes not fast enough
             if (const char* how = std::getenv("DW_ROUTE_HOW")) {      // (for a film: "0" forehead, "1" shove, "2" kick, "b" after it: it bites him first)
-                grab_.counter = grab::Counter(std::clamp(how[0] - '0', 0, grab::COUNTERS - 1));
+                if (const auto c = grab::Counter(std::clamp(how[0] - '0', 0, grab::COUNTERS - 1)); grab::answers(grab_.hold, c)) grab_.counter = c;
                 if (how[1] == 'b') return true;
             }
             if (settings_.hold_free) { staged_hold_ = true; return true; }
@@ -179,7 +179,7 @@ int Game::routetest(const std::string& report) {
         }
         if (who < 0) { run_t = 0; return false; }
         const Enemy& e = enemies_[size_t(who)];
-        if (std::getenv("DW_ROUTE_LET") && stats_.grabs < std::atoi(std::getenv("DW_ROUTE_LET")) && grabs(e)) {      // (to film it: he lets one take hold of him)
+        if (std::getenv("DW_ROUTE_LET") && stats_.grabs < std::atoi(std::getenv("DW_ROUTE_LET")) && e.damage.hands() > 0 && near < 4 && grab_rest_ <= 0) {      // (to film it: he lets one take hold of him)
             player_.yaw = yaw_towards(player_.x, player_.z, e.a.x, e.a.z);
             return true;
         }
@@ -274,6 +274,7 @@ int Game::routetest(const std::string& report) {
             player_ = {at.pos.x, at.pos.z, at.yaw};
             build_storey(r.floor);
             enter_room(first);
+            staged_holds_ = std::getenv("DW_ROUTE_KINDS") != nullptr;
             if (const char* p = std::getenv("DW_ROUTE_STAGE")) {      // (him there, and those of the room's Drowned that are up)
                 std::istringstream where(p);
                 char comma;

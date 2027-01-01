@@ -144,7 +144,7 @@ void strike_it(float& its_neck, Character& him, const Character* it, const grab:
 bool Game::grabs(const Enemy& e) const { return e.damage.hands() > 0 && ((e.breed == 0 && !e.crawling) || e.takes_hold); }
 bool Game::will_hold(const Enemy& e) {
     if (e.damage.hands() == 0) return false;
-    if (e.breed == 0 && !e.crawling) return true;
+    if ((e.breed == 0 && !e.crawling) || staged_holds_) return true;
     return grab_rest_ <= 0.4f && pmode_ != PMode::Grabbed && frand() < (e.crawling ? 0.55f : e.breed == 1 ? 0.75f : 0.6f);
 }
 

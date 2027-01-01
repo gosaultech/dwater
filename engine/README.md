@@ -1068,7 +1068,19 @@ ELI5: arm wrestling; stop pushing and the arm comes back.
 - `--grabtest report.txt`: every walker, both guns, won and lost: hands on the coat (20 mm), bodies out of each other (30 mm), feet not sliding, its mouth
   at his neck. `DW_GRAB_HOW=0|1|2` picks the way out, `DW_GRAB_STRIP=/tmp/g/f` saves pictures of one.
 - To film one in a room, the route bot: `DW_ROUTE_LET=1 DW_ROUTE_STAGE="x,z x,z"`, and `DW_ROUTE_HOW=0|1|2` (`2b`: bitten first, then the kick).
-- So far only the walkers; the runners, giants, the Canal Prince and the crawlers keep their old attack.
+
+**The other kinds** (`dw/holds.hpp`) play by the same rules, each with its own hold. ELI5: the same dance with four partners.
+
+| Who | How it has him | Too slow | His way out |
+|---|---|---|---|
+| Runner | round the waist, driving him 1 m back | it bites his side | a shove, or his knee in its face (it goes down) |
+| Giant | under the arms, off the floor | it bites his neck | his forehead, or both boots |
+| Canal Prince | the same, higher | it hurls him across the room (30 health, never his last) | his forehead, or both boots |
+| Crawler | by the ankle | it bites his leg | his other boot on its head |
+
+- The runner, the big ones and the crawlers don't always take hold: some of their attacks are a swing of the arm (`swipe`) or a snap of the jaws.
+- No two bodies are the same size, so the fit is found as it goes (`Snug`): where its hands were a frame ago says how much nearer it has to come.
+- `--grabtest` measures all five; `DW_GRAB_KIND=0..4` picks one. `DW_ROUTE_KINDS=124` dresses the Drowned of a staged film (4: a crawler).
 
 ## How the Drowned move
 
