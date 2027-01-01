@@ -93,6 +93,17 @@ THINGS = {
     "cctv_monitor": dict(key="cctv_monitor", length=None, tall=0.4, keep=13000, pca=False, px=1024),
     "keuken": dict(key="keuken", length=None, tall=2.26, keep=100000, pca=False, px=2048),
     "wheelie_bin": dict(key="wheelie_bin", length=None, tall=1.07, keep=14000, pca=False, px=1024, patch=("image_0", (0.445, 0.09, 0.545, 0.16), (0.445, 0.225, 0.545, 0.295), (0.06, 0.09, 0.11, 0.14), (0.003, 0.283, 0.053, 0.333))),
+    # ── the small shops off the Kalverstraat and the Damrak (tools/blender/winkels.py) ──
+    "hertenkop": dict(key="hertenkop", length=None, tall=1.25, keep=200000, pca=False, px=2048),
+    "vos": dict(key="vos", length=0.8, keep=140000, pca=False, px=2048, mow=0.135),
+    "bosuil": dict(key="bosuil", length=None, tall=0.5, keep=90000, pca=False, px=2048, mow=0.012),
+    "zwijnskop": dict(key="zwijnskop", length=None, tall=0.55, keep=150000, pca=False, px=2048),
+    "jachtgeweer": dict(key="jachtgeweer", length=1.12, keep=17000, px=2048),
+    "sieraden": dict(key="sieraden", length=0.62, keep=47000, pca=False, px=2048),
+    "kassa_winkel": dict(key="kassa_winkel", length=0.46, keep=79000, pca=False, px=2048),
+    "klomp_wit": dict(key="klomp_wit", length=0.27, keep=9000, px=1024),
+    "steekwagen": dict(key="steekwagen", length=None, tall=1.2, keep=24000, pca=False, px=1024),
+    "draaistoel": dict(key="draaistoel", length=None, tall=0.98, keep=27000, pca=False, px=1024),
 }
 
 

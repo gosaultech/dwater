@@ -90,7 +90,6 @@ Never skip a step, and never build the next view before the last step it depends
    6. Where does he walk, and can I see the floor there?
 4. **Show the user that one picture beside the approved one** (`draft.sh ... 1536x864 32`, then `beside.py`). **Stop. Build nothing else of it until they approve.**
 5. **The other views**, by the same rules, judged small on one sheet, then one by one. `standard.py <place> --drafts` passes every gate, and `tools/dev/nearby.py` the two it can't measure on a draft (what stands near the lens).
-5. **The other views**, by the same rules, judged small on one sheet, then one by one. `standard.py <place> --drafts` passes every gate.
    Without a draft's `_depth16.png` beside it, the two gates on what stands near the lens are left out, not passed: look for their lines. (The store failed both on its finals.)
 6. **Finals** at 2048x1152 (24 samples in a street, 44 in a room), queued, one Blender at a time, nothing beside a street. Look at every one at full size before packing it. A street's neighbours see it: draw their views of it again.
 7. **Into the game:** the generator without `DW_ROOMS`; `depth_pack.py --prune`; its name in `tools/citygen/by_hand.py`; `build_city.py` on a copy changes nothing.
@@ -112,6 +111,8 @@ The same, and first:
   Paint a surround (`portaal`) where the game hangs its own door in glass. Red walls drink cold light: count on it when choosing a wall. A lamp that must be strong for the painter gets `people_power`, or it burns him white.
 - **Kalverstraat, its lane, the department store** (2026-12-31): a doorway you look into needs its house empty behind it: ask Blender what the light hits (a ray from the lamp), a neighbour's side wall stood in the kitchen.
   A street of thirty-four fine fronts fills 16 GB: leave out what no view sees (`DW_SKIP`) and draw three views to a run. Fog in a long street eats the main light: 0.0017 did what 0.003 spoiled.
+- **The six small shops** (2027-01-01): one idea and one hard lamp each is enough, if what it throws on the wall is bigger than the thing itself. Stand him *behind* every counter and pane, not
+  only in front: he vanished behind glass and threw his shadow through a counter. Draw finals with the room's own street in (`DW_SKIP` left it out once: two finals wasted).
 
 ## What the user has said, so it isn't learned twice
 - "the Rokin area pales in comparison and looks unfinished, unpolished and uncinematic": twenty views built at once, cameras placed by a script, a light over the whole street. *One picture first.*

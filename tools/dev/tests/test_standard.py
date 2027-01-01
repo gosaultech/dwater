@@ -1,5 +1,5 @@
 # damned_waters/tools/dev/tests/test_standard.py
-# Purpose: the gates every place goes through (tools/dev/standard.py): all the approved places pass every one, the old ones don't, and each
+# Purpose: the gates every place goes through (tools/dev/standard.py): every place passes every one, and each
 # gate catches what it is there for.
 import copy
 import json
@@ -27,9 +27,12 @@ class Approved(unittest.TestCase):
             self.assertGreater(len(views), 1, r)
             self.assertEqual([g.say for g in gates if not g.ok], [], r)
 
-    def test_the_old_ones_do_not(self):
-        for r in ("nieuwe_kerk", "drogist", "politiepost"):
-            self.assertGreater(len([g for g in standard.measure(r)[0] if not g.ok]), 3, r)
+    def test_no_old_rooms_are_left(self):
+        """Every room is approved, or named here as waiting for the user's word (and passes the gates all the same)."""
+        waiting = {"politiepost", "metro_rokin", "nieuwe_kerk", "hotel_bar", "badkamer"}
+        self.assertEqual({p.stem for p in standard.ROOMS.glob("*.json")} - set(standard.APPROVED), waiting)
+        for r in waiting:
+            self.assertEqual([g.say for g in standard.measure(r)[0] if not g.ok], [], r)
 
 
 class Plan(unittest.TestCase):

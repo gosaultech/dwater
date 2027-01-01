@@ -31,7 +31,7 @@ constexpr int VARIANTS[] = {0, 2, 1};   // who they were: the office worker, Pie
 Mesh pane_mesh(float w, float h) {
     MeshData d;
     MeshBuilder b(d);
-    b.material(MAT_WATER).color({4, 5, 6, 255}).plank({w / 2, (0.24f + h - 0.1f) / 2, 0}, {w / 2 - 0.07f, (h - 0.1f - 0.24f) / 2, 0.004f});
+    b.material(MAT_PANE).color({4, 5, 6, 255}).plank({w / 2, (0.24f + h - 0.1f) / 2, 0}, {w / 2 - 0.07f, (h - 0.1f - 0.24f) / 2, 0.004f});
     return upload(d);
 }
 

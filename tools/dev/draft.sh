@@ -13,7 +13,7 @@ ROOM=$1; SHOTS=$2; RES=${3:-1024x576}; SAMPLES=${4:-12}; D=$PWD/pipeline_out/dra
 [ -n "$SHOTS" ] || { echo "usage: draft.sh <room> <shots, comma separated> [WxH] [samples]"; exit 2; }
 exec 9> "$D/lock"; flock -n 9 || { echo "another draft is running"; exit 1; }
 cp game/data/rooms/*.json "$D/specs/"
-for f in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby; do
+for f in reguliersbreestraat bioscoop apotheek_zwarte_kat muntplein bloemenmarkt bloemenkraam rokin_zuid rokin_noord hotel_lobby juwelier wapenhandel souvenirwinkel magazijn wisselkantoor drogist; do
   DW_ROOMS=$D/specs/ python3 tools/citygen/$f.py > /dev/null || { echo "layout of $f failed"; exit 1; }; done
 DW_NO_GRID=1 DW_ASSET_RES=${DW_ASSET_RES:-1k} blender -b --factory-startup -P tools/blender/render_rooms.py -- --rooms "$ROOM" --shots "$SHOTS" --res "$RES" --samples "$SAMPLES" --specs "$D/specs" --out "$D" > "$D/$ROOM.log" 2>&1 \
   || { echo "render failed: $D/$ROOM.log"; grep -aE "Error|line [0-9]+, in" "$D/$ROOM.log" | tail -5; exit 1; }

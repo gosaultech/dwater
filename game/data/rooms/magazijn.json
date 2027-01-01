@@ -1,454 +1,714 @@
 {
-  "_file": "damned_waters/game/data/rooms/magazijn.json \u2014 RoomSpec for Magazijn (the city, district 6: Damrak): the souvenir shop's stockroom: steel shelving to the ceiling, cartons of stock, a first aid box on the wall. Its front wall is the street's shopfront (\"facade\": the street builds it); its door is the street's. Every business name is made up. Single source of truth for Blender (render) and the engine (collision, cameras, things).",
-  "id": "magazijn",
-  "display_name": "Magazijn",
-  "storey": 15,
-  "origin": [
-    898.4000000000001,
-    -356.15
+ "_file": "damned_waters/game/data/rooms/magazijn.json — RoomSpec for Magazijn (the city, district 6: Damrak): the souvenir shop's stockroom: steel racking to the ceiling, a bed made on top of it above the waterline, a stair of cartons, a torch still on, a child's clogs. Every business name is made up. Laid out by tools/citygen/magazijn.py.",
+ "id": "magazijn",
+ "display_name": "Magazijn",
+ "storey": 15,
+ "origin": [
+  898.4000000000001,
+  -356.15
+ ],
+ "bounds": {
+  "min": [
+   0.0,
+   0.0
   ],
-  "bounds": {
+  "max": [
+   4.0,
+   7.949999999999999
+  ]
+ },
+ "height": 3.6,
+ "materials": {
+  "floor": {
+   "ph": "concrete_floor_painted",
+   "tint": [
+    0.55,
+    0.56,
+    0.58
+   ],
+   "rough": 0.7
+  },
+  "wall": {
+   "ph": "plastered_wall",
+   "tint": [
+    0.897,
+    0.94,
+    0.983
+   ],
+   "rough": 0.8
+  },
+  "ceiling": {
+   "ph": "ceiling_interior",
+   "tint": [
+    0.897,
+    0.994,
+    1.093
+   ],
+   "rough": 0.9
+  },
+  "skirting": null
+ },
+ "footsteps": "marble",
+ "ambience": "amb_cellar",
+ "move_scale": 1.0,
+ "world": {
+  "color": [
+   0.012,
+   0.015,
+   0.022
+  ],
+  "strength": 0.9
+ },
+ "render": {
+  "exposure": 1.2,
+  "air": 0.004,
+  "bloom": {
+   "threshold": 1.1,
+   "strength": 0.34,
+   "size": 0.55
+  }
+ },
+ "walls": {
+  "east": {
+   "openings": [
+    {
+     "kind": "door",
+     "center": 1.4,
+     "width": 0.9,
+     "height": 2.1,
+     "hinge": "left"
+    }
+   ]
+  }
+ },
+ "props": [
+  {
+   "type": "stelling",
+   "pos": [
+    0.36,
+    0.0,
+    4.85
+   ],
+   "yaw": 90,
+   "size": [
+    5.4,
+    3.2,
+    0.62
+   ],
+   "shelves": [
+    0.12,
+    0.85,
+    1.6,
+    2.36
+   ],
+   "bare": [
+    3
+   ],
+   "stock": 0.8,
+   "seed": 1,
+   "by": "house"
+  },
+  {
+   "type": "stelling",
+   "pos": [
+    3.68,
+    0.0,
+    5.3
+   ],
+   "yaw": -90,
+   "size": [
+    4.6,
+    2.5,
+    0.56
+   ],
+   "shelves": [
+    0.12,
+    0.8,
+    1.5,
+    2.2
+   ],
+   "stock": 0.7,
+   "seed": 2,
+   "by": "house"
+  },
+  {
+   "type": "bovenbed",
+   "pos": [
+    0.36,
+    2.372,
+    3.5
+   ],
+   "size": [
+    2.0,
+    0.3,
+    0.6
+   ],
+   "yaw": 90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "beer",
+   "pos": [
+    0.5,
+    2.372,
+    4.72
+   ],
+   "size": [
+    0.3,
+    0.34,
+    0.3
+   ],
+   "yaw": 62,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "zaklamp",
+   "pos": [
+    0.3,
+    2.372,
+    5.05
+   ],
+   "size": [
+    0.1,
+    0.1,
+    0.3
+   ],
+   "yaw": 66,
+   "collide": false,
+   "aim": 6,
+   "by": "house"
+  },
+  {
+   "type": "dozen",
+   "pos": [
+    0.36,
+    2.372,
+    7.2
+   ],
+   "size": [
+    0.5,
+    0.7,
+    0.5
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 2,
+   "seed": 9,
+   "open": 0.0,
+   "by": "house"
+  },
+  {
+   "type": "trapdozen",
+   "pos": [
+    1.0,
+    0.0,
+    3.3
+   ],
+   "size": [
+    0.62,
+    1.7,
+    1.9
+   ],
+   "yaw": 180,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.98,
+    0.0,
+    3.3
+   ],
+   "yaw": 0,
+   "size": [
+    0.66,
+    1.2,
+    1.95
+   ],
+   "by": "house"
+  },
+  {
+   "type": "kinderklompen",
+   "pos": [
+    1.08,
+    0.012,
+    4.5
+   ],
+   "size": [
+    0.2,
+    0.1,
+    0.2
+   ],
+   "yaw": 90,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "hero",
+   "name": "steekwagen",
+   "pos": [
+    1.5,
+    0.0,
+    7.45
+   ],
+   "yaw": 160,
+   "collide": false,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    1.5,
+    0.0,
+    7.45
+   ],
+   "yaw": 0,
+   "size": [
+    1.0,
+    1.0,
+    0.8
+   ],
+   "by": "house"
+  },
+  {
+   "type": "dozen",
+   "pos": [
+    2.9,
+    0.0,
+    0.42
+   ],
+   "size": [
+    1.5,
+    1.1,
+    0.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 7,
+   "seed": 5,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    3.0,
+    0.0,
+    0.4
+   ],
+   "yaw": 0,
+   "size": [
+    1.6,
+    1.0,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "dozen",
+   "pos": [
+    0.5,
+    0.0,
+    0.45
+   ],
+   "size": [
+    0.7,
+    1.5,
+    0.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 7,
+   "seed": 6,
+   "open": 0.1,
+   "by": "house"
+  },
+  {
+   "type": "collider",
+   "pos": [
+    0.5,
+    0.0,
+    0.4
+   ],
+   "yaw": 0,
+   "size": [
+    0.8,
+    1.5,
+    0.7
+   ],
+   "by": "house"
+  },
+  {
+   "type": "klompen_los",
+   "pos": [
+    2.2,
+    0.0,
+    5.0
+   ],
+   "size": [
+    1.4,
+    0.0,
+    3.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 11,
+   "seed": 7,
+   "by": "house"
+  },
+  {
+   "type": "papers",
+   "pos": [
+    2.2,
+    0.0,
+    3.2
+   ],
+   "size": [
+    1.4,
+    0.02,
+    2.4
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 8,
+   "seed": 61,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    2.2,
+    0.01,
+    6.4
+   ],
+   "size": [
+    1.6,
+    0.02,
+    1.6
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 40,
+   "planks": 1,
+   "seed": 62,
+   "by": "house"
+  },
+  {
+   "type": "flotsam",
+   "pos": [
+    1.9,
+    0.01,
+    1.3
+   ],
+   "size": [
+    2.0,
+    0.02,
+    1.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 30,
+   "planks": 0,
+   "seed": 63,
+   "by": "house"
+  },
+  {
+   "type": "kaarten",
+   "pos": [
+    2.3,
+    0.0,
+    4.2
+   ],
+   "size": [
+    1.2,
+    0.0,
+    2.0
+   ],
+   "yaw": 0,
+   "collide": false,
+   "count": 24,
+   "seed": 4,
+   "by": "house"
+  },
+  {
+   "type": "ehbo_kast",
+   "pos": [
+    0.7,
+    0.95,
+    6.75
+   ],
+   "size": [
+    0.4,
+    0.5,
+    0.15
+   ],
+   "yaw": 90,
+   "collide": false,
+   "ajar": 70,
+   "by": "house"
+  },
+  {
+   "type": "daklicht",
+   "pos": [
+    2.35,
+    3.34,
+    6.5
+   ],
+   "size": [
+    1.0,
+    0.1,
+    1.3
+   ],
+   "yaw": 0,
+   "collide": false,
+   "by": "house"
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    0.42,
+    2.435,
+    5.1
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "blender_power": 1300,
+   "godot_energy": 4.4,
+   "range": 9.0,
+   "look_at": [
+    2.7,
+    0.0,
+    5.0
+   ],
+   "spot_angle": 86,
+   "blend": 0.35,
+   "radius": 0.012,
+   "unseen": true,
+   "shadow": 2.4,
+   "by": "house"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    0.62,
+    2.76,
+    4.6
+   ],
+   "color": [
+    1.0,
+    0.84,
+    0.6
+   ],
+   "blender_power": 45,
+   "godot_energy": 0.6,
+   "range": 3.5,
+   "radius": 0.05,
+   "unseen": true,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    2.35,
+    3.3000000000000003,
+    6.5
+   ],
+   "color": [
+    0.6,
+    0.76,
+    1.0
+   ],
+   "blender_power": 520,
+   "godot_energy": 2.4,
+   "range": 8.0,
+   "look_at": [
+    2.3,
+    0.0,
+    5.9
+   ],
+   "spot_angle": 110,
+   "blend": 0.4,
+   "radius": 0.12,
+   "unseen": true,
+   "shadow": 2.4,
+   "by": "house"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    3.7,
+    2.5,
+    1.0
+   ],
+   "color": [
+    0.6,
+    0.76,
+    1.0
+   ],
+   "blender_power": 160,
+   "godot_energy": 1.0,
+   "range": 5.0,
+   "look_at": [
+    1.2,
+    0.4,
+    1.6
+   ],
+   "spot_angle": 90,
+   "blend": 0.5,
+   "radius": 0.1,
+   "unseen": true,
+   "by": "house"
+  }
+ ],
+ "shots": [
+  {
+   "id": "a",
+   "pos": [
+    2.75,
+    1.5,
+    7.55
+   ],
+   "look_at": [
+    1.5,
+    1.45,
+    2.2
+   ],
+   "fov": 58,
+   "zone": {
     "min": [
-      0.0,
-      0.0
+     0.0,
+     0.0
     ],
     "max": [
-      4.0,
-      7.949999999999999
+     4.0,
+     4.6
     ]
+   },
+   "priority": 1,
+   "zoom": 1.0,
+   "film_fills": false
   },
-  "height": 3.0,
-  "materials": {
-    "floor": {
-      "ph": "concrete_floor_painted",
-      "tint": [
-        0.55,
-        0.56,
-        0.58
-      ],
-      "rough": 0.7
-    },
-    "wall": {
-      "ph": "plastered_wall",
-      "tint": [
-        0.897,
-        0.94,
-        0.983
-      ],
-      "rough": 0.8
-    },
-    "ceiling": {
-      "ph": "ceiling_interior",
-      "tint": [
-        0.897,
-        0.994,
-        1.093
-      ],
-      "rough": 0.9
-    },
-    "skirting": null
-  },
-  "footsteps": "marble",
-  "ambience": "amb_cellar",
-  "move_scale": 1.0,
-  "world": {
-    "color": [
-      0.01,
-      0.012,
-      0.016
+  {
+   "id": "b",
+   "pos": [
+    2.25,
+    1.75,
+    0.65
+   ],
+   "look_at": [
+    1.75,
+    1.25,
+    6.2
+   ],
+   "fov": 58,
+   "zone": {
+    "min": [
+     0.0,
+     4.6
     ],
-    "strength": 0.5
+    "max": [
+     4.0,
+     7.95
+    ]
+   },
+   "priority": 2,
+   "zoom": 1.0,
+   "film_fills": false
+  }
+ ],
+ "spawns": {
+  "from_winkel": {
+   "pos": [
+    3.2,
+    0.0,
+    1.4
+   ],
+   "yaw": 90
+  }
+ },
+ "interactables": [
+  {
+   "id": "door_winkel",
+   "kind": "door",
+   "pos": [
+    3.55,
+    1.0,
+    1.4
+   ],
+   "radius": 1.0
   },
-  "render": {
-    "exposure": 0.738,
-    "bloom": {
-      "threshold": 0.95,
-      "strength": 0.25,
-      "size": 0.5
-    }
+  {
+   "id": "first_aid_box",
+   "kind": "pickup",
+   "item": "first_aid",
+   "count": 1,
+   "pos": [
+    0.9,
+    1.1,
+    6.75
+   ],
+   "radius": 1.0
   },
-  "walls": {
-    "east": {
-      "openings": [
-        {
-          "kind": "door",
-          "center": 1.4,
-          "width": 0.9,
-          "height": 2.1,
-          "hinge": "left"
-        }
-      ]
-    }
+  {
+   "id": "bovenbed",
+   "kind": "examine",
+   "pos": [
+    1.5,
+    1.0,
+    3.2
+   ],
+   "radius": 1.0,
+   "text": "Cartons stacked for a stair, a bed on the top shelf where the water never came. Two hollows in the blanket, one of them small. The torch is still on, so they can't be long gone."
   },
-  "props": [
-    {
-      "type": "shelving",
-      "pos": [
-        0.3,
-        0.0,
-        3.9749999999999996
-      ],
-      "yaw": 90,
-      "size": [
-        6.4,
-        2.8,
-        0.55
-      ],
-      "palette": "grocery",
-      "empty": 0.2,
-      "seed": 71,
-      "fallen": 3,
-      "frame": {
-        "color": [
-          0.3,
-          0.33,
-          0.36
-        ],
-        "rough": 0.4,
-        "metal": 0.8
-      }
-    },
-    {
-      "type": "shelving",
-      "pos": [
-        2.2,
-        0.0,
-        7.6499999999999995
-      ],
-      "yaw": 180,
-      "size": [
-        3.0,
-        2.8,
-        0.55
-      ],
-      "palette": "souvenir",
-      "empty": 0.25,
-      "seed": 72,
-      "frame": {
-        "color": [
-          0.3,
-          0.33,
-          0.36
-        ],
-        "rough": 0.4,
-        "metal": 0.8
-      }
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        2.6,
-        0.0,
-        3.0
-      ],
-      "yaw": 20,
-      "scale": 1.0,
-      "size": [
-        0.5,
-        0.4,
-        0.5
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:cardboard_box_01",
-      "pos": [
-        2.9,
-        0.0,
-        3.8
-      ],
-      "yaw": 70,
-      "scale": 0.8,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        3.2,
-        0.0,
-        5.6
-      ],
-      "yaw": 10,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "strip_light",
-      "pos": [
-        2.0,
-        3.0,
-        3.9749999999999996
-      ],
-      "size": [
-        3.0,
-        0.1,
-        0.2
-      ],
-      "yaw": 90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:trashbag",
-      "pos": [
-        3.58,
-        0.0,
-        4.03
-      ],
-      "yaw": -93,
-      "scale": 0.94,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_crate_02",
-      "pos": [
-        3.58,
-        0.0,
-        3.27
-      ],
-      "yaw": -80,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:potted_plant_04",
-      "pos": [
-        1.74,
-        0.0,
-        0.42
-      ],
-      "yaw": -26,
-      "scale": 0.96,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:wall_clock",
-      "pos": [
-        3.97,
-        2.15,
-        6.86
-      ],
-      "yaw": -90,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:hanging_picture_frame_02",
-      "pos": [
-        2.75,
-        1.75,
-        0.03
-      ],
-      "yaw": 0,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "duct",
-      "pos": [
-        1.4,
-        2.55,
-        3.975
-      ],
-      "size": [
-        6.95,
-        0.32,
-        0.5
-      ],
-      "yaw": 90,
-      "collide": false
-    },
-    {
-      "type": "exit_sign",
-      "pos": [
-        3.92,
-        2.28,
-        1.4
-      ],
-      "size": [
-        0.42,
-        0.17,
-        0.07
-      ],
-      "yaw": -90,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:security_camera_01",
-      "pos": [
-        0.2,
-        2.5,
-        7.75
-      ],
-      "yaw": 135,
-      "scale": 1.0,
-      "collide": false
-    },
-    {
-      "type": "leaflets",
-      "pos": [
-        1.9,
-        0.0,
-        2.29
-      ],
-      "size": [
-        1.6,
-        0.01,
-        3.0
-      ],
-      "seed": 989,
-      "count": 2,
-      "paper": [
-        0.5,
-        0.48,
-        0.44
-      ],
-      "rough": 0.7,
-      "lift": 0.5,
-      "collide": false
-    },
-    {
-      "type": "model",
-      "model": "ph:plastic_monobloc_chair_01",
-      "pos": [
-        1.6,
-        0.0,
-        4.86
-      ],
-      "yaw": 108,
-      "tip": 90,
-      "scale": 1.0,
-      "size": [
-        0.9,
-        0.5,
-        0.6
-      ]
-    },
-    {
-      "type": "model",
-      "model": "ph:steel_frame_shelves_01",
-      "pos": [
-        3.7,
-        0.0,
-        5.435
-      ],
-      "yaw": -90,
-      "scale": 1.0,
-      "size": [
-        1.1,
-        2.14,
-        0.5
-      ]
-    }
-  ],
-  "lights": [
-    {
-      "kind": "area",
-      "pos": [
-        2.0,
-        2.9,
-        3.9749999999999996
-      ],
-      "look_at": [
-        2.0,
-        0.0,
-        3.9749999999999996
-      ],
-      "size": 0.55,
-      "color": [
-        0.95,
-        0.97,
-        1.0
-      ],
-      "blender_power": 45,
-      "godot_energy": 0.4,
-      "range": 5.0
-    },
-    {
-      "kind": "point",
-      "pos": [
-        3.65,
-        2.13,
-        1.4
-      ],
-      "color": [
-        0.25,
-        1.0,
-        0.42
-      ],
-      "blender_power": 7,
-      "godot_energy": 0.06,
-      "range": 3.0,
-      "radius": 0.08
-    }
-  ],
-  "shots": [
-    {
-      "id": "a",
-      "pos": [
-        3.6,
-        2.5,
-        7.549999999999999
-      ],
-      "look_at": [
-        0.6,
-        1.0,
-        1.0
-      ],
-      "fov": 68,
-      "zone": {
-        "min": [
-          0.0,
-          0.0
-        ],
-        "max": [
-          4.0,
-          7.949999999999999
-        ]
-      },
-      "priority": 1
-    }
-  ],
-  "spawns": {
-    "from_winkel": {
-      "pos": [
-        3.2,
-        0.0,
-        1.4
-      ],
-      "yaw": 90
-    }
+  {
+   "id": "kinderklompen",
+   "kind": "examine",
+   "pos": [
+    1.3,
+    0.3,
+    4.5
+   ],
+   "radius": 0.9,
+   "text": "A child's clogs, painted with windmills, set side by side at the foot of the stair. The pair missing from the shop. You take your shoes off when you're home."
+  }
+ ],
+ "enemies": [],
+ "style": "manor",
+ "flood": 0.6,
+ "lighting": "physical",
+ "manor": {
+  "wainscot": 1.2,
+  "crown": 3.12,
+  "water": 0.01,
+  "paint": {
+   "manor": "paint",
+   "color": [
+    0.1,
+    0.115,
+    0.1
+   ]
   },
-  "interactables": [
-    {
-      "id": "door_winkel",
-      "kind": "door",
-      "pos": [
-        3.55,
-        1.0,
-        1.4
-      ],
-      "radius": 1.0
-    },
-    {
-      "id": "first_aid_box",
-      "kind": "pickup",
-      "item": "first_aid",
-      "count": 1,
-      "pos": [
-        0.5,
-        1.1,
-        6.749999999999999
-      ],
-      "radius": 0.9
-    }
-  ],
-  "enemies": []
+  "hanging": null,
+  "plaster": {
+   "manor": "lime"
+  },
+  "beams": {
+   "count": 4,
+   "depth": 0.22,
+   "width": 0.16,
+   "corbels": false
+  },
+  "floor": {
+   "kind": "planks"
+  }
+ },
+ "fx": [],
+ "dead": []
 }

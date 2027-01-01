@@ -766,6 +766,7 @@ def build_prop(p, room_h):
     import kerstboom  # noqa: F401  (the Dam's Christmas tree, washed round the corner)
     import rolluik  # noqa: F401  (roller shutters; fairy lights that came down)
     import draaiorgel  # noqa: F401  (the Kalverstraat's street organ, and its music on the water)
+    import winkels  # noqa: F401  (the small shops: the jeweller's vault, the gunsmith's trophies, the chemist's gaper, clogs, the exchange)
     import metro  # noqa: F401  (the metro's mouth, full of lit water; umbrellas; the wall of the missing; concrete and wire)
     import centraal  # noqa: F401  (Centraal Station: its front, the wave of bicycles, its hall and trains)
     import lijn52  # noqa: F401  (metro line 52: its trains)

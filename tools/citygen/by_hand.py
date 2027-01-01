@@ -18,11 +18,14 @@ import centraal_hal  # noqa: F401
 import dam  # noqa: F401
 import damrak_noord  # noqa: F401
 import damrak_zuid  # noqa: F401
+import drogist  # noqa: F401
 import hotel_bar  # noqa: F401
 import hotel_lobby  # noqa: F401
+import juwelier  # noqa: F401
 import kalversteeg  # noqa: F401
 import kalverstraat  # noqa: F401
 import kalverstraat_noord  # noqa: F401
+import magazijn  # noqa: F401
 import metro_centraal  # noqa: F401
 import metro_rokin  # noqa: F401
 import muntplein  # noqa: F401
@@ -33,14 +36,18 @@ import rembrandtplein  # noqa: F401
 import rokin_noord  # noqa: F401
 import rokin_zuid  # noqa: F401
 import rondvaartboot  # noqa: F401
+import souvenirwinkel  # noqa: F401
 import station_noord  # noqa: F401
 import stationsplein  # noqa: F401
 import thorbeckeplein  # noqa: F401
+import wapenhandel  # noqa: F401
 import warenhuis  # noqa: F401
+import wisselkantoor  # noqa: F401
 
 ROOMS = ["voorkamer", "gang", "bibliotheek", "herengracht", "kelder", "souterrain", "waterpoort", "thorbeckeplein",
          "rembrandtplein", "rokin_noord", "rokin_zuid", "hotel_lobby", "reguliersbreestraat", "bioscoop", "apotheek", "bloemenmarkt",
          "bloemenkraam", "muntplein", "stationsplein", "centraal_hal", "metro_centraal", "station_noord", "politiepost", "badkamer",
          "nieuwe_kerk", "metro_rokin", "hotel_bar", "dam", "damrak_zuid", "damrak_noord", "beurs_zaal", "rondvaartboot",
-         "warenhuis", "beveiliging", "kalverstraat", "kalverstraat_noord", "kalversteeg"]
+         "warenhuis", "beveiliging", "kalverstraat", "kalverstraat_noord", "kalversteeg", "juwelier", "souvenirwinkel", "magazijn",
+         "wisselkantoor", "drogist", "wapenhandel"]
 assert not set(ROOMS) - set(canal_house.MAKERS), "a room on the list that nobody makes"
