@@ -170,6 +170,43 @@ def him_death(r, k):
     return fade(y, 0.002, 0.3)
 
 
+def him_gasp(r, k):
+    """Hands on him out of nowhere: all his breath in at once, and a yelp on the end of it."""
+    sec = r.uniform(0.50, 0.62)
+    air = norm(whisper(r, sec, shape(sec, [(0, 0.2), (0.05, 1.0), (0.17, 0.7), (0.23, 0), (sec, 0)]), "eeh", "uh", 0.3, 0.0, 20, 500, 7500, nose=0.3))
+    push = shape(sec, [(0, 0), (0.19, 0), (0.22, 1.0), (0.33, 0.7), (sec, 0)])
+    yelp = norm(voice(r, sec, shape(sec, [(0, 190), (0.22, r.uniform(215, 245)), (0.30, r.uniform(250, 285)), (sec, 150)]), push, 0.82, "uh", "aah", shape(sec, [(0, 0.3), (0.28, 0.9), (sec, 0.4)]), 0.03, breath=1.5, nose=0.2, chest=0.5))
+    return fade(air * 0.55 + yelp, 0.004, 0.10)
+
+
+def him_strain(r, k):
+    """Pushing with everything, his teeth shut: a grunt held in and let go."""
+    sec = r.uniform(0.34, 0.50)
+    push = shape(sec, [(0, 0.1), (0.05, 0.8), (sec * 0.6, 1.0), (sec * 0.8, 0.5), (sec, 0)])
+    shake = (1 + dsp.drift(r, sec, 14, 0.35)).clip(0.3)
+    y = norm(voice(r, sec, shape(sec, [(0, r.uniform(115, 135)), (sec * 0.6, r.uniform(150, 185)), (sec, 110)]), push * shake, 0.66, "eeh", "uh", 0.35, 0.03, breath=1.1, nose=0.6, tight=1.4, chest=0.8))
+    y += norm(whisper(r, sec, shape(sec, [(0, 0), (sec * 0.7, 0.2), (sec * 0.82, 1), (sec, 0)]), "uh", "aah", 0.5, 0.0, nose=0.3)) * 0.4
+    return fade(y, 0.006, 0.08)
+
+
+def him_scream(r, k):
+    """Teeth in him: up as high as it goes, breaking, and down into a groan."""
+    sec = r.uniform(0.95, 1.15)
+    push = shape(sec, [(0, 0.5), (0.03, 1.0), (0.42, 0.95), (0.62, 0.55), (sec, 0)])
+    high = r.uniform(300, 345)
+    f0 = shape(sec, [(0, 210), (0.07, high), (0.36, high * 0.94), (0.60, 190), (sec, 105)])
+    y = voice(r, sec, f0, push, shape(sec, [(0, 0.85), (0.25, 0.60), (sec, 0.7)]), "aah", "uh", shape(sec, [(0, 0), (0.45, 0.15), (sec, 0.9)]), 0.06, breath=1.3, nose=0.1, tight=1.3, chest=0.6)
+    return fade(drive(dsp.unit(y), 2.0), 0.002, 0.16)
+
+
+def him_roar(r, k):
+    """Enough: up out of his chest as his head goes forward."""
+    sec = r.uniform(0.44, 0.56)
+    push = shape(sec, [(0, 0.15), (0.14, 0.6), (0.24, 1.0), (0.34, 0.8), (sec, 0)])
+    y = voice(r, sec, shape(sec, [(0, 105), (0.14, 130), (0.26, r.uniform(185, 210)), (sec, 112)]), push, 0.58, "uh", "aah", shape(sec, [(0, 0.1), (0.25, 1.0), (sec, 0.3)]), 0.04, breath=1.0, nose=0.2, tight=1.4, chest=1.0)
+    return fade(drive(dsp.unit(y), 2.2), 0.006, 0.10)
+
+
 def him_fall(r, k):
     """The knees, the hip and the pack, the gun out of his hand."""
     sec = 1.1
@@ -188,7 +225,9 @@ SOUNDS = {
     "dodge": (4, dodge, -22), "perfect_dodge": (2, perfect, -19),
     "breath_in": (5, breath("in", False), -32), "breath_out": (5, breath("out", False), -31),
     "breath_hurt_in": (5, breath("in", True), -30), "breath_hurt_out": (5, breath("out", True), -28),
-    "him_hurt": (5, him_hurt, -18), "him_death": (2, him_death, -19), "him_fall": (2, him_fall, -17),
+    "him_hurt": (5, him_hurt, -18), "him_death": (2, him_death, -19),
+    "him_gasp": (4, him_gasp, -19), "him_strain": (5, him_strain, -22), "him_scream": (3, him_scream, -16), "him_roar": (3, him_roar, -17),
+    "him_fall": (2, him_fall, -17),
 }
 for _f in FLOORS:
     SOUNDS[f"step_{_f}_walk"] = (8, step(_f, False), -24.5)

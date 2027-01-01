@@ -949,7 +949,7 @@ void Game::update_enemies(float dt) {
     if (pmode_ == PMode::Grabbed) lunging = AT_ONCE;      // (one has him: the others close in round them, and wait)
     for (auto& e : enemies_) {
         if (grab_foe_ >= 0 && &e == &enemies_[size_t(grab_foe_)] && !e.brain.dead()) { e.heard = false; continue; }      // (update_grabbed() moves it)
-        if (e.thrown >= 0 && ((e.thrown += dt) > grab::REELS || e.brain.state != EState::Stagger)) e.thrown = -1;
+        if (e.thrown >= 0 && ((e.thrown += dt) > (e.thrown_by == grab::Counter::Headbutt ? grab::DAZED : grab::REELS) || e.brain.state != EState::Stagger)) e.thrown = -1;
         if (e.submerged) { update_emerging(e, dt); e.heard = false; continue; }   // under the water, waiting
         if (!e.active) continue;
         Actor& a = e.a;

@@ -88,3 +88,50 @@ TEST(Grab, TheLungeIsStillThenSudden) {
     EXPECT_GT(grab::lunge(lands, lands, 1).body.sho_l.x, 1.5f);
     EXPECT_LT(grab::lunge(lands, lands, 1).body.sho_l.x, 2.3f);              // ... nor over its head at the end
 }
+
+TEST(Grab, FrightThenFight) {       // all of it as it takes hold; winning, he steadies; by the time he strikes there is none left
+    grab::Grab g;
+    g.begin(2);
+    float first = 0, before = 1, at_strike = 1;
+    for (int f = 0; f < 600 && g.on(); ++f) {
+        const Event e = g.update(1.0f / 60, f % 18 == 0);
+        if (g.clock < 0.3f) first = std::max(first, g.panic);
+        if (g.phase == Phase::Struggle) before = g.panic;
+        if (e == Event::Shove) at_strike = g.panic;
+    }
+    EXPECT_GT(first, 0.8f);
+    EXPECT_LT(before, 0.35f);
+    EXPECT_LT(at_strike, 0.1f);
+}
+
+TEST(Grab, LosingHeStaysFrightenedAndABiteHurts) {
+    grab::Grab g;
+    g.begin(2);
+    bool hurt = false;
+    while (g.on()) {
+        g.update(1.0f / 60, false);
+        if (g.phase == Phase::Struggle) EXPECT_GT(g.panic, 0.7f);
+        hurt = hurt || g.hurting();
+        if (g.phase == Phase::Free) EXPECT_TRUE(g.bitten);
+    }
+    EXPECT_TRUE(hurt);
+}
+
+TEST(Grab, EveryCounterIsItsOwn) {
+    const auto at = [](grab::Counter c, float t) {
+        grab::Grab g;
+        g.begin(2, c);
+        g.go(Phase::Free);
+        g.t = t;
+        return g;
+    };
+    using grab::Counter;
+    const float hit = grab::SHOVE_AT;
+    EXPECT_LT(grab::victim(at(Counter::Headbutt, hit), 1).head.x, -0.25f);      // his forehead goes down into it
+    EXPECT_GT(grab::victim(at(Counter::Shove, hit), 1).head.x, -0.05f);
+    EXPECT_GT(grab::victim(at(Counter::Kick, hit), 1).leg, 0.9f);               // his leg is out
+    EXPECT_EQ(grab::victim(at(Counter::Shove, hit), 1).leg, 0);
+    EXPECT_LT(grab::victim(at(Counter::Kick, grab::FREE), 1).knee, 0.01f);      // and down again before he may walk
+    EXPECT_LT(grab::gap(at(Counter::Headbutt, hit)), grab::gap(at(Counter::Shove, hit)));   // (each from as far off as it reaches)
+    EXPECT_LT(grab::gap(at(Counter::Shove, hit)), grab::gap(at(Counter::Kick, hit)));
+}

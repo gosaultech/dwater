@@ -18,6 +18,13 @@ face::Cue Game::face_cue() {
     face_shots_ = stats_.shots, face_health_ = health_;
     c.hurt = std::clamp((60 - health_) / 50, 0.0f, 1.0f);
     c.effort = pmode_ == PMode::Dodge || pmode_ == PMode::Kick ? 1.0f : std::max(player_.pose == Pose::Run ? 0.75f : 0.0f, 0.6f * hero_.spent());
+    if (pmode_ == PMode::Grabbed) {      // the fright, then the fight; and if it gets its teeth in him, that
+        const bool hurts = grab_.hurting();
+        c.fight = 1 - grab_.panic, c.effort = std::max(c.effort, c.fight);
+        c.grabbed = !hurts && grab_.panic > 0.4f;
+        c.struck = c.struck || hurts;
+        c.cry = hurts ? 1 - grab::ease((grab_.t - grab::BITE_AT - 0.45f) / 0.3f) : grab_.phase == grab::Phase::Free ? 0.6f * grab::ease(grab_.t / 0.2f) * (1 - grab::ease((grab_.t - 0.4f) / 0.2f)) : 0.45f * grab_.panic * (1 - grab::ease((grab_.clock - 0.25f) / 0.35f));
+    }
     c.reading = !text_queue_.empty();
 
     // Which way a point is, from the way his chest faces, and how far up or down his eyes would have to go.

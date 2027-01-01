@@ -94,7 +94,7 @@ void Face::update(float dt, const Cue& c) {
         const float calm = (1 - std::min(1.0f, c.danger * 1.6f)) * (1 - 0.8f * c.effort);
         to[DEAD] = c.dead ? 1.0f : 0.0f;
         to[PAIN] = wince_ > 0 ? 1.0f : 0.0f;
-        to[FEAR] = c.grabbed ? 1.0f : scared_ > 0 ? (busy ? 0.35f : 0.8f) : 0.0f;
+        to[FEAR] = (c.grabbed ? 1.0f : scared_ > 0 ? (busy ? 0.35f : 0.8f) : 0.0f) * (1 - std::clamp(c.fight, 0.0f, 1.0f));
         to[FOCUS] = c.aiming ? 1.0f : c.reloading ? 0.7f : 0.0f;
         to[STRAIN] = c.effort;
         to[READ] = c.reading ? 1.0f : 0.0f;
@@ -134,6 +134,7 @@ void Face::update(float dt, const Cue& c) {
     w[MOUTH_OPEN] += 0.11f * work * in * (1 - dead);
     w[LIPS_PART] += 0.25f * work * in * (1 - dead);
     mouth(dt, c, w);
+    w[MOUTH_OPEN] += 0.55f * c.cry, w[LIPS_PART] += 0.5f * c.cry, w[NECK_TENSE] += 0.6f * c.cry;
     w[NECK_TENSE] += 0.25f * work * in * (1 - dead);
 
     // Where he looks. What matters to him, or what might: his eyes hop from one thing to the next, and his head comes after.

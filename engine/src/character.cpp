@@ -873,12 +873,20 @@ void Character::feet(Pose pose, float dt) {
         } else {
             const Matrix& A = W_[ankle];
             goal = {A.m12, std::max(A.m13, pos_.y + rest_[ankle].y), A.m14}, turn = QuaternionFromMatrix(A), across = {W_[hip].m0, W_[hip].m1, W_[hip].m2};
+            const grab::Shape& g = held.shape;
+            const bool kicks = pose == Pose::Grapple && side == held.kicks && g.knee > 1e-3f;      // (up in front of him, and out into it)
+            if (kicks) {
+                const Vector3 knee = Vector3Transform({side ? 0.07f : -0.07f, 0.56f, -0.27f}, R);
+                goal = Vector3Lerp(Vector3Lerp(goal, knee, g.knee), held.boot, g.leg);
+                turn = QuaternionSlerp(turn, QuaternionMultiply(about, QuaternionFromMatrix(MatrixRotateX(0.35f + 0.75f * g.leg))), g.knee);
+            }
             const Vector3 v = dt > 1e-5f ? Vector3Scale(Vector3Subtract(goal, f.was), 1 / dt) : Vector3{};
             const Vector3 toe = Vector3Subtract(Vector3Transform({0, 0, -1}, A), goal);
             const float over = goal.y - pos_.y - rest_[ankle].y, slip = std::hypot(v.x, v.z), yaw = std::atan2(-toe.x, -toe.z);
             f.was = goal, f.step += dt;
             const float away = std::hypot(f.held.x - goal.x, f.held.z - goal.z), round = std::fabs(std::remainder(f.held_yaw - yaw, 2 * PI));
-            if (f.down) {
+            if (kicks) f.down = false, f.catches_up = true, f.step = STEP;
+            else if (f.down) {
                 const bool lifted = goes && over > low + 0.018f, left = away > (goes ? reach : 0.11f) || round > 0.45f;
                 const bool now = other.down || away > reach + 0.10f || round > 1.1f;         // (one at a time, unless it can't wait)
                 if (away > 0.7f) f = Foot{}, f.was = goal;                             // (he's somewhere else altogether)

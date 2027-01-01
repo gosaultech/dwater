@@ -35,6 +35,7 @@ struct Look { float yaw = 0, pitch = 0; };                           // radians;
 struct Cue {
     bool aiming = false, fired = false, reloading = false;          // (fired: this frame)
     float danger = 0;                                                // 0..1: how close something that would kill him is, that he knows of
+    float fight = 0, cry = 0;                                        // 0..1: he has got over the fright and is fighting it; how loud he cries out
     bool grabbed = false, struck = false;                            // it has hold of him; it hurt him (this frame)
     float hurt = 0;                                                  // 0..1: how badly off he is
     float effort = 0;                                                // 0..1: running, kicking, dodging

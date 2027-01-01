@@ -485,7 +485,7 @@ void Game::animate(float dt) {
     hero_.place({player_.x, 0, player_.z}, player_.yaw);
     hero_.weight = mover_.body;
     hero_.express(dt, face_cue());
-    shape_grab(nullptr);
+    shape_grab(nullptr, dt);
     hero_.animate(player_.pose, player_.speed, dt, aim_pitch_);
     fx_.follow_flash(hero_.muzzle(), hero_.barrel_dir());   // the flame stays on the barrel as it kicks
     for (auto& e : enemies_) {
@@ -497,7 +497,7 @@ void Game::animate(float dt) {
         // Nobody sees the ones out of the picture: they move on in bigger steps, 15 a second, and cost a quarter.
         e.owed += dt;
         if (e.owed < 1.0f / 15 && !e.brain.dead() && !in_frame(e.a.x, e.a.z)) continue;
-        if (e.a.pose == Pose::Grapple) shape_grab(&e);
+        if (e.a.pose == Pose::Grapple) shape_grab(&e, e.owed);
         e.body.animate(e.a.pose, e.a.speed, e.owed);
         e.owed = 0;
     }

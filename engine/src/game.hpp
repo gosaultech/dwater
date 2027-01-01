@@ -63,6 +63,7 @@ struct Enemy {
     snd::Fall fall;
     snd::Reach reach_out[2];
     float muffle = 0, since_step = 1;
+    grab::Counter thrown_by = grab::Counter::Headbutt;
     float thrown = -1;            // s since he threw it off him (-1: he hasn't; dw/grab.hpp)
     float stumble = 0;            // overbalanced by a perfect dodge: its lunge still carrying it on
     Impact impact;                // the force of the shots it has taken (core.hpp): enough of it drives it back
@@ -188,10 +189,14 @@ private:
     void update_grabbed(float dt);               // ... and he fights it off (PMode::Grabbed)
     void let_go();
     bool grabs(const Enemy& e) const;            // this kind takes hold, rather than bite and back off
-    void shape_grab(Enemy* e);                   // before a body is animated: what shape it is in, where its palms go (nullptr: his)
+    void shape_grab(Enemy* e, float dt);                   // before a body is animated: what shape it is in, where its palms go (nullptr: his)
     void draw_struggle() const;
     grab::Grab grab_;
-    grab::Seek seek_;
+    grab::Seek seek_;                            // its mouth after his neck
+    float strike_ = 0;                           // how high its neck was as he went for its face
+    int grab_last_ = 0;                          // how he got out of the last one
+    float grab_breath_ = 0, grab_grunt_ = 0;     // s to his next breath, and until he may grunt again
+    bool grab_in_ = false;
     int grab_foe_ = -1;
     float grab_rest_ = 0, grab_side_ = 1, grab_push_ = 0, grab_zoom_ = 1.22f, push_was_ = 1;
     void update_enemies(float dt);

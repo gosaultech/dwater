@@ -246,13 +246,14 @@ public:
     // In a grab (Pose::Grapple): the shape of his body, and where his palms lie on the other one's (world): the point, the way the palm
     // presses, the way the fingers lie, and how much of the way there the hand is (0..1). left, right.
     struct Palm { Vector3 at{}, into{}, fingers{}; float w = 0; };
-    struct Held { grab::Shape shape{}; Palm palm[2]{}; };
+    struct Held { grab::Shape shape{}; Palm palm[2]{}; Vector3 boot{}; int kicks = 0; };      // (boot: where his foot goes in, kicks: which foot)
     Held held;
     // On the front of the torso (the coat, the skin): `x` to the right of the chest joint, `y` up from it (m). And which way is out of it there.
     Vector3 coat_at(float x, float y) const;
     float arm_length() const { return size * (Vector3Length(off_[J_ELB_R]) + Vector3Length(off_[J_WRI_R])); }
     Vector3 palm_point(bool right) const;      // the middle of a palm (world)
     Vector3 mouth() const { return Vector3Add(head_point(), Vector3Add(Vector3Scale(face_dir(), 0.085f), Vector3Scale(head_up(), -0.065f))); }
+    Vector3 brow() const { return Vector3Add(head_point(), Vector3Add(Vector3Scale(face_dir(), 0.085f), Vector3Scale(head_up(), 0.045f))); }
     float body_depth(Vector3 p, float r) const { return torso_in(p, r); }      // a ball into the torso (m; <= 0: clear)
     // Where the gun's load (cast::GunParts::load: the magazine in the grip) is, its space -> world:
     // for the game to drop the empty magazine from where it was.

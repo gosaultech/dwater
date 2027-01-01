@@ -7,7 +7,7 @@
 //   DW_ROUTE_FROM=<room>   starts at the first step in that room, both guns on him
 //   DW_ROUTE_PEACE=1       nobody about: the doors, the keys and the way only
 //   DW_ROUTE_LET=<n>       lets a Drowned take hold of him n times before he fights back; DW_ROUTE_STAGE="x,z x,z ..." puts him, then the
-//                          room's Drowned, there to start with (both for filming a grab)
+//                          room's Drowned, there to start with; DW_ROUTE_HOW=0|1|2[b] is how he ends it, b: bitten first (all for filming a grab)
 //   DW_ROUTE_MARKS=<file>  a line a second: when, where, how many dead, his health, how many near him (to find the best bits by)
 //   DW_REEL=<from>,<to>,<out>   films those seconds of it, 30 pictures a second, sized as the window is (tools/dev/reel.py)
 //
@@ -151,6 +151,10 @@ int Game::routetest(const std::string& report) {
     // One frame of looking after himself. True: he was busy with that.
     const auto fight = [&]() -> bool {
         if (pmode_ == PMode::Grabbed) {        // taps, about as fast as a person does, and sometimes not fast enough
+            if (const char* how = std::getenv("DW_ROUTE_HOW")) {      // (for a film: "0" forehead, "1" shove, "2" kick, "b" after it: it bites him first)
+                grab_.counter = grab::Counter(std::clamp(how[0] - '0', 0, grab::COUNTERS - 1));
+                if (how[1] == 'b') return true;
+            }
             if (fire_gap -= DT; fire_gap <= 0) press(ACT_INTERACT), fire_gap = (std::getenv("DW_ROUTE_LET") ? 0.24f : 0.14f) + 0.22f * frand();
             return true;
         }
