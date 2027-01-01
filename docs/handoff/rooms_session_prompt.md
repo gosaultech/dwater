@@ -56,7 +56,7 @@ The rooms off a finished street come first: walking from a finished street into 
 | 6 | `muntplein`; `bloemenmarkt` with `bloemenkraam` | 12; 11, 2 | layouts and builders (`heli`, `klok`, `bloemen`) | The helicopter in the Munttoren; the sheeted dead among the flowers. The same light over the roofs: try each without it. |
 | 7 | `dam`, `damrak_zuid`, `damrak_noord`, with `beurs_zaal`, `warenhuis`, `beveiliging`, `hotel_bar`, `rondvaartboot` | 26, 9, 15; 10, 5, 1, 2, 2 | nothing new | Body bags in the Beurs, one unzipped from the inside. The department store that smells of roses and canal. |
 | 8 | `kalverstraat`, `kalverstraat_noord`, `kalversteeg`, with `drogist`, `juwelier`, `souvenirwinkel`, `magazijn`, `wapenhandel`, `wisselkantoor` | 16, 8, 2; 1 each | nothing new | Six shops that all look like one shop now. Each needs its trade: the jeweller's open safe, the gunsmith's chained rifles. Give each 2 or 3 views, not one. |
-| 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 9, 6, 4, 5 | rebuilt (2026-12-31); the user hasn't seen them yet | below; "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
+| 9 | `stationsplein`, `centraal_hal`, `metro_centraal`, `station_noord` | 9, 6, 4, 5 | rebuilt, approved 2027-01-01 ("looks good for now") | below; "METRO 52, NOORD, 00:30. STAAT KLAAR." The demo's end. |
 | 10 | `badkamer` | 2 | nothing new | The canal house's attic: its one room that isn't done. |
 
 **Fewer views, each a picture.** The Dam has 26 cameras because a script placed them. The finished Rokin does 26 by 80 m with 12. Cut a place's views down when you lay it out again.
