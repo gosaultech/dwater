@@ -73,7 +73,7 @@ What it taught:
 - The game hangs its own door leaf: paint a surround for it (`portaal`), or it floats in a glass front.
 - A lamp strong enough to be seen on red walls burns him white. Give it `people_power` (what falls on him) apart from what the painter uses.
 
-## The Kalverstraat, its lane and the department store (2026-12-31, seen by the user? not yet)
+## The Kalverstraat, its lane and the department store (approved by the user for now, 2027-01-01)
 Five places, 24 views (the old ones had 32), each laid out by `tools/citygen/<place>.py`. The user asked for all of them to be taken through without stopping, and will say what to adjust per room.
 - `warenhuis`: the window's mannequins on the wrong side of the glass, the army's lamp on the Dam throwing them life size over the walls; the escalators still running. Its list says 28, "There are 29".
 - `beveiliging`: fifteen screens, five alive. They show the store in real frames (`tools/art/camera.py` puts a drawing through a guard's camera), and camera 5 shows this room with somebody at the desk.
