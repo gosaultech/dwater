@@ -28,6 +28,8 @@ int Game::shoottest(const std::string& report, const std::string& room_id) {
     beat_room_ = room_id;
     beat_spawn_ = "";
     finish_beat();
+    if (enemies_.empty()) { out << room_id << ": nobody on this floor, nothing to shoot at\n"; return 0; }
+    for (Bottle& b : bottles_) b.gone = true;   // (one in the line of fire would take the round, as it should)
     const RoomSpec& rs = rooms_[size_t(room_)];
     // An open spot: the middle of the room's widest clear space near its middle.
     const float cx = (rs.bounds.x0 + rs.bounds.x1) / 2, cz = (rs.bounds.z0 + rs.bounds.z1) / 2;

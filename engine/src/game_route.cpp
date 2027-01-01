@@ -110,7 +110,7 @@ int Game::routetest(const std::string& report) {
         const Vector2 f = frame_fwd_;
         staged_in_ = {(dx * -f.y + dz * f.x) / l * tilt, (dx * f.x + dz * f.y) / l * tilt};
     };
-    const auto walk_to = [&](float x, float z, float tilt) {
+    const auto know_floor = [&] {
         if (go_storey != storey_) {
             std::vector<Rect2> floors;
             for (const auto& r : rooms_) if (r.floor == storey_) floors.push_back(r.bounds);
@@ -120,6 +120,9 @@ int Game::routetest(const std::string& report) {
             go_storey = storey_;
             gx = 1e9f;
         }
+    };
+    const auto walk_to = [&](float x, float z, float tilt) {
+        know_floor();
         if (std::hypot(gx - x, gz - z) > 0.3f) { go.from(x, z); gx = x, gz = z; }
         float tx, tz;
         if (!go.next(player_.x, player_.z, tx, tz, 40)) return false;
@@ -135,6 +138,7 @@ int Game::routetest(const std::string& report) {
     // One frame of looking after himself. True: he was busy with that.
     const auto fight = [&]() -> bool {
         run_t -= DT, ease -= DT, fire_gap -= DT;
+        know_floor();
         if (health_ < 45 && run_t <= 0)
             for (int k = 0; k < int(inv_.slots.size()); ++k)
                 if (is_medicine(inv_.slots[size_t(k)].item)) { apply({status::Command::Use, k}); break; }
@@ -175,7 +179,7 @@ int Game::routetest(const std::string& report) {
             if (best > 1.5f) { run_t = breed(e.breed).tough ? 1.5f : 0.8f; push(flee_x, flee_z, 1); return true; }
         }
         const int shells = guns_[1].mag + inv_.count_of(I_SHELLS), rounds = guns_[0].mag + inv_.count_of(I_HANDGUN_AMMO);
-        const int want = inv_.has(I_SHOTGUN) && shells > 0 && (near < 4.5f || rounds == 0 || breed(e.breed).tough) && (guns_[1].mag > 0 || guns_[0].mag == 0) ? 1 : rounds > 0 ? 0 : gun_;
+        const int want = inv_.has(I_SHOTGUN) && shells > 0 && (rounds == 0 || (near < (breed(e.breed).tough ? 7.0f : 4.5f) && (guns_[1].mag > 0 || guns_[0].mag == 0))) ? 1 : rounds > 0 ? 0 : gun_;
         if (want != gun_ && !hero_.changing()) { press(want ? ACT_WEAPON_2 : ACT_WEAPON_1); return true; }
         if (dry && near < 2.5f) { press(ACT_KICK); return true; }
         if (dry) return false;   // (nothing to shoot with: on with the road)
@@ -233,12 +237,14 @@ int Game::routetest(const std::string& report) {
             inv_.add(I_HANDGUN_AMMO, 30);
             inv_.add(I_MED_M, 1);
             if (s.what != Step::Take) inv_.add(I_STAFF_PASS, 1);
-            const RoomSpec& r = rooms_[size_t(to)];
+            const char* in = std::getenv("DW_ROUTE_IN");   // (the same steps, but on from another room)
+            const int first = in ? room_index(in) : to;
+            const RoomSpec& r = rooms_[size_t(first)];
             Spawn at = r.spawns.begin()->second;
             for (const auto& [name, where] : r.spawns) if (const char* p = std::getenv("DW_ROUTE_SPAWN"); p && name == p) at = where;
             player_ = {at.pos.x, at.pos.z, at.yaw};
             build_storey(r.floor);
-            enter_room(to);
+            enter_room(first);
         }
         const RoomSpec& room = rooms_[size_t(to)];
         const Interactable* thing = nullptr;

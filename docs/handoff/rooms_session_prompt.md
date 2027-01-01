@@ -36,7 +36,12 @@ in the background and wait for them. Push only to your own branch; the playtest 
 (claude/canal-house-playtest) and pull requests only when I say so.
 ```
 
-## Where everything stands (2026-12-30)
+## Since 2027-01-01: one build, all 43 rooms, and the action
+- All six room branches are merged on `claude/project-thread-mo1idq`. The user wants a demo that is "very action oriented", "clippable, and reel-able", with nothing blocking the way from the first room to the last.
+- `engine/README.md`, "The action", says how the fights, the bot that plays the route and the clip tool work. Who stands where: `tools/citygen/action.py`.
+- Still to do, cosmetic: views that look onto a street rebuilt in another branch still show its old neighbour (the lists are in "The order" and in this project's memory).
+
+## Where everything stood (2026-12-30)
 - **One branch has everything:** `claude/vigilant-ride-9mig0k`. The user plays from `claude/canal-house-playtest`, which has all of the game's code and pictures up to that day.
 - **Places:** 11 of 43 meet the standard (`python3 tools/dev/standard.py --all`). `docs/handoff/pictures/interiors_2026-12-30.jpg` shows all 28 interiors.
 - **Him: done for now** (the user has moved on to the rooms). Face, locs, movement, gun handling, empty hands: `engine/README.md`, "How he moves" and "How he holds the guns". Leave him alone unless asked. If he is

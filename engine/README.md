@@ -1050,6 +1050,36 @@ eye sees them:
 `python3 tools/audio/reel.py --mixer <build>/dw_mixdown --before <git rev> --out <dir>` makes the audition reel (old, then new)
 and a fight in the hall.
 
+## The action
+
+About 300 Drowned stand between the front door and the last stop of line 52. ELI5: a fight is a concert with a running order.
+Stepping onto the stage starts it, each act waits for the one before to thin out, and nobody plays before their turn.
+
+- **Who** (`include/dw/fights.hpp`, `Breed`): the walker (60 hp, slow), the runner (`loper`, 45 hp, 2.3 m/s: weak, and on him in
+  seconds), the giant (`reus`, 260 hp: a pistol doesn't stagger it) and the Canal Prince (`grachtenvorst`, 850 hp), who keeps the
+  platform under Centraal. No more than two lunge at once, and no more than 40 are on a storey.
+- **Fights** (a room file's `"fights"`): a zone that starts it, then waves; each comes once no more than `left` of the last still
+  stand, and `after` seconds more. They walk in from where the camera isn't looking; if there is no such place, they come up
+  through the water. `holds` names what he can't use until it's over (the train), and `hold_text` what he says to that. After four
+  minutes it lets him go whatever happens, so a fight can never lock the game.
+- **The way round** (`include/dw/way.hpp`): the floor in 25 cm squares, numbered outward from him four times a second. Whoever hunts him
+  walks down the numbers, so nobody runs into the side of a bus. ELI5: number the ripples round a stone dropped in a pond.
+- **Gas bottles** (`"gas"`): shoot one, or let him aim at it by himself when two or more stand round it and he's far enough off.
+  4.2 m, and it sets off the next one.
+- **What they leave**: the less he carries, the likelier the next body has some on it, and never more than four kills without. He
+  sweeps up ammunition, and dressings on the ground, by walking over them. *Try again* gives him back at least 75 health, 45
+  rounds and 12 shells, and a fight that is won stays won.
+- **Where it all stands** is `tools/citygen/action.py`: `PLAN` says who and what per room, `action_spots.json` holds the exact spots.
+  After changing a room's layout or the plan: `python3 tools/citygen/action.py <room>`, then `build_city.py`.
+
+**The bot that plays it** (`src/game_route.cpp`): `--routetest report.txt` plays the whole story through the same stick and buttons a
+player has, and says per step how long it took, what it cost and what was left. `DW_ROUTE=all` adds every side room,
+`DW_ROUTE_FROM=<room>` starts there, `DW_ROUTE_PEACE=1` leaves the Drowned out. ELI5: a friend who plays badly, never gives up, and keeps a diary.
+
+**Clips for phones**: `python3 tools/dev/reel.py station_noord out.mp4 --spawn from_metro --secs 18` lets the bot play, finds its best
+seconds and films them upright (1080x1920) with the game's own sound. The picture is cut round him and what he fights, never
+stretched (`framing.hpp`, `Fit`); a screen wider than 16:9 gets bars.
+
 ## The death screen
 
 When he goes down, the picture drains into a deep red-black and blood seeps in from the edges;
