@@ -5,7 +5,7 @@ type="CompressedTexture2D"
 
 [deps]
 
-source_file="res://assets/rooms/kalverstraat_noord/e_depth.png"
+source_file="res://assets/rooms/kalverstraat_noord/c_color.jpg"
 
 [params]
 
